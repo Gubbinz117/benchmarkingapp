@@ -14,8 +14,9 @@
   message rather than a "Bad Request" page.
 
 ## One-time setup by the user (confirm before the first promotion)
-- `production` environment with the user as required reviewer, holding the
-  `RELEASE_DEPLOY_KEY` secret
+- `production` environment limited to the `main` branch, holding the
+  `RELEASE_DEPLOY_KEY` secret (required reviewer is an optional extra gate)
+- `GH_TOKEN` with Actions: Read and write, so Claude can start the promote workflow
 - matching deploy key with write access
 - ruleset protecting `release`, with deploy keys as the only bypass
 - Portainer Repository stack on `refs/heads/release`
