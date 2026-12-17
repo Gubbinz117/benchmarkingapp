@@ -1,67 +1,28 @@
 {% extends "core/base.html" %}
 {% load humanize %}
 {% block content %}
-<h1>Benchmarking App</h1>
+<h1>Overview</h1>
 {% if not database_ok %}
-<p>The database is not working. Check the container log.</p>
+<div class="message danger" role="alert">The database is not working. Check the container log.</div>
 {% else %}
-<h2>Raw data</h2>
-<p>Files are checked every day. When one changes, the whole file is saved as a new
-  version and earlier versions are kept. {{ rows_stored|intcomma }} rows stored.</p>
-<div class="scroll">
-<table>
-  <thead><tr><th>File</th><th>Last checked</th><th>Result</th><th>Saved versions</th></tr></thead>
-  <tbody>
-  {% for source in sources %}
-    <tr>
-      <th scope="row">{{ source.title }}</th>
-      {% if source.check %}
-      <td>{{ source.check.checked_at|date:"j M Y, H:i" }}</td>
-      <td>{{ source.check.get_outcome_display }}{% if source.check.detail %}<br><small>{{ source.check.detail }}</small>{% endif %}</td>
-      {% else %}
-      <td>Not yet</td><td>Waiting for the first check</td>
-      {% endif %}
-      <td>
-        {% for version in source.versions %}
-        <div><a href="{% url 'snapshot' version.pk %}">{{ version.ingested_at|date:"j M Y, H:i" }}</a>
-          ({{ version.row_count|intcomma }} rows)</div>
-        {% empty %}None{% endfor %}
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-
-<h2>Clean data</h2>
-<p>The latest raw data with uniform column names. If a new version can't be mapped,
-  the previous clean data stays in use until the mapping is updated.</p>
-<div class="scroll">
-<table>
-  <thead><tr><th>Dataset</th><th>Status</th><th>Built from</th><th>Rows</th><th>Column changes to review</th><th>Mapping</th></tr></thead>
-  <tbody>
-  {% for dataset in datasets %}
-    <tr>
-      <th scope="row">{{ dataset.title }}</th>
-      <td>{% if not dataset.last %}Not built yet
-        {% elif not dataset.last.ok %}Needs your choice<br><small>{{ dataset.last.error }}</small>
-        {% elif dataset.last.guessed_columns or dataset.last.new_columns or dataset.last.missing_columns or dataset.last.unreadable_values %}Working, with changes to review
-        {% else %}Up to date{% endif %}</td>
-      <td>{% if dataset.current %}{{ dataset.current.snapshot.ingested_at|date:"j M Y, H:i" }}{% endif %}</td>
-      <td>{{ dataset.current.row_count|intcomma }}</td>
-      <td>
-        {% if dataset.last.guessed_columns %}<div>Guessed: {{ dataset.last.guessed_columns|join:", " }}</div>{% endif %}
-        {% if dataset.last.new_columns %}<div>New: {{ dataset.last.new_columns|join:", " }}</div>{% endif %}
-        {% if dataset.last.missing_columns %}<div>Missing: {{ dataset.last.missing_columns|join:", " }}</div>{% endif %}
-        {% for column, problem in dataset.last.unreadable_values.items %}<div>{{ column }}: {{ problem.count|intcomma }} value{{ problem.count|pluralize }} not a number, e.g. “{{ problem.example }}”</div>{% endfor %}
-        {% if dataset.last and not dataset.last.guessed_columns and not dataset.last.new_columns and not dataset.last.missing_columns and not dataset.last.unreadable_values and dataset.last.ok %}None{% endif %}
-      </td>
-      <td>{% if dataset.last %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
+{% for file in failed_files %}
+<div class="message danger"><strong>{{ file.title }}</strong> could not be checked. The app tries again every hour. <a href="{% url 'raw' %}">See raw data</a></div>
+{% endfor %}
+{% for dataset in attention %}
+<div class="message {{ dataset.state }}"><strong>{{ dataset.title }}:</strong>
+  {% if dataset.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}
+  <a href="{% url 'mapping' dataset.source %}">Open mapping</a></div>
+{% endfor %}
+{% if last_check and not failed_files and not attention %}
+<div class="message success">All data is up to date.</div>
+{% elif not last_check %}
+<div class="message">The first download is about to start. Reload this page in a minute.</div>
+{% endif %}
+<dl class="cards">
+  <div class="card"><dt>Last checked</dt><dd>{% if last_check %}{{ last_check.checked_at|date:"j M Y, H:i" }}{% else %}Not yet{% endif %}</dd></div>
+  <div class="card"><dt>Daily check</dt><dd>{{ check_time|time:"H:i" }}</dd></div>
+  <div class="card"><dt>Versions saved</dt><dd>{{ versions|intcomma }}</dd></div>
+  <div class="card"><dt>Raw rows stored</dt><dd>{{ rows_stored|intcomma }}</dd></div>
+</dl>
 {% endif %}
 {% endblock %}
-{% block version %}<p>Version {{ version }}</p>{% endblock %}

@@ -46,6 +46,15 @@ class Build(models.Model):
     def __str__(self):
         return f"{self.source} {self.built_at:%Y-%m-%d %H:%M}"
 
+    @property
+    def to_review(self) -> bool:
+        return bool(
+            self.guessed_columns
+            or self.new_columns
+            or self.missing_columns
+            or self.unreadable_values
+        )
+
 
 class SilverRow(models.Model):
     source_row = models.PositiveIntegerField()

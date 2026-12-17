@@ -25,31 +25,74 @@ def database_ok() -> bool:
     return True
 
 
-@never_cache
-def home(request):
-    context = {"version": settings.APP_VERSION, "database_ok": database_ok()}
-    if context["database_ok"]:
-        snapshots = Snapshot.objects.all()
-        context["sources"] = [
-            {
-                "title": source.title,
-                "check": Check.objects.filter(source=source.key).first(),
-                "versions": [s for s in snapshots if s.source == source.key],
-            }
-            for source in SOURCES
-        ]
-        context["datasets"] = [
+def raw_files() -> list[dict]:
+    snapshots = list(Snapshot.objects.all())
+    return [
+        {
+            "title": source.title,
+            "check": Check.objects.filter(source=source.key).first(),
+            "versions": [s for s in snapshots if s.source == source.key],
+        }
+        for source in SOURCES
+    ]
+
+
+def clean_datasets() -> list[dict]:
+    datasets = []
+    for mapping in MAPPINGS:
+        builds = Build.objects.filter(source=mapping.source).select_related("snapshot")
+        last = builds.first()
+        if last is None:
+            state, label = "idle", "Not built yet"
+        elif not last.ok:
+            state, label = "danger", "Needs your choice"
+        elif last.to_review:
+            state, label = "warning", "Check changes"
+        else:
+            state, label = "success", "Up to date"
+        datasets.append(
             {
                 "source": mapping.source,
                 "title": mapping.title,
-                "last": builds.first(),
+                "last": last,
                 "current": builds.filter(ok=True).first(),
+                "state": state,
+                "label": label,
             }
-            for mapping in MAPPINGS
-            for builds in [Build.objects.filter(source=mapping.source).select_related("snapshot")]
-        ]
-        context["rows_stored"] = sum(s.row_count for s in snapshots)
-    return render(request, "core/home.html", context)
+        )
+    return datasets
+
+
+@never_cache
+def home(request):
+    if not database_ok():
+        return render(request, "core/home.html", {"database_ok": False})
+    files, datasets = raw_files(), clean_datasets()
+    return render(
+        request,
+        "core/home.html",
+        {
+            "database_ok": True,
+            "last_check": Check.objects.first(),
+            "check_time": settings.INGEST_TIME,
+            "versions": sum(len(file["versions"]) for file in files),
+            "rows_stored": sum(v.row_count for file in files for v in file["versions"]),
+            "failed_files": [
+                f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
+            ],
+            "attention": [d for d in datasets if d["state"] in ("danger", "warning")],
+        },
+    )
+
+
+@never_cache
+def raw(request):
+    return render(request, "core/raw.html", {"files": raw_files()})
+
+
+@never_cache
+def clean(request):
+    return render(request, "core/clean.html", {"datasets": clean_datasets()})
 
 
 @never_cache

@@ -7,6 +7,7 @@
   Earlier versions are never altered.
 - **New:** clean data with the same column names whatever the source calls them.
   Renamed columns are recognised automatically, and guesses are flagged for checking.
+- **New:** a sidebar and a Fluent UI look, in light and dark, on computer and phone.
 - **New:** a mapping page for each dataset, to override the automatic choices, keep new
   columns, or accept that one has gone.
 - **Try:** open a saved version to see its rows, then "Edit" next to a clean dataset.

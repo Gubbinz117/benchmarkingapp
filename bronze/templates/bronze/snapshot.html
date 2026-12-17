@@ -2,15 +2,15 @@
 {% load humanize %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'home' %}">All files</a></p>
+<p><a href="{% url 'raw' %}">Raw data</a></p>
 <h1>{{ title }}</h1>
-<dl>
+<dl class="facts">
   <dt>Saved</dt><dd>{{ snapshot.ingested_at|date:"j M Y, H:i" }}</dd>
-  <dt>Published</dt><dd>{{ snapshot.source_modified|default:"Unknown" }}</dd>
+  <dt>Published</dt><dd>{{ snapshot.source_modified|slice:":10"|default:"Unknown" }}</dd>
   <dt>Rows</dt><dd>{{ snapshot.row_count|intcomma }}</dd>
   <dt>Source</dt><dd><a href="{% url 'original' snapshot.pk %}">Download this version's original file</a></dd>
 </dl>
-<div class="scroll">
+<div class="card table data">
 <table>
   <thead><tr><th>Row</th>{% for column in snapshot.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
   <tbody>
@@ -20,9 +20,9 @@
   </tbody>
 </table>
 </div>
-<nav aria-label="Pages">
-  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<nav aria-label="Pages" class="actions">
+  {% if page.has_previous %}<a class="button" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
   Page {{ page.number }} of {{ page.paginator.num_pages }}
-  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+  {% if page.has_next %}<a class="button" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
 </nav>
 {% endblock %}

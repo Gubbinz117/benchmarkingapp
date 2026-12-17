@@ -34,7 +34,7 @@ CMD ["/app/deploy/entrypoint.sh"]
 
 # Build with `--target smoke` to test the image from the inside. Not shipped.
 FROM runtime AS smoke
-RUN deploy/smoke-test.sh
+RUN timeout 120 deploy/smoke-test.sh
 
 # Default target: the release image.
 FROM runtime AS release

@@ -62,8 +62,10 @@ def read_choices(post, mapping: Mapping, keys: list[str], unused: list[int]):
 def mapping_page(request, source):
     mapping = next((m for m in MAPPINGS if m.source == source), None)
     snapshot = Snapshot.objects.filter(source=source).first()
-    if mapping is None or snapshot is None:
+    if mapping is None:
         raise Http404
+    if snapshot is None:
+        return render(request, "silver/mapping.html", {"mapping": mapping})
     keys = column_keys(snapshot.columns)
     choice = MappingChoice.objects.filter(source=source).first()
     result = resolve(mapping, snapshot, choice)

@@ -76,7 +76,7 @@ class BuildTests(TestCase):
         self.assertIn("local_authority", build.error)
         self.assertIn("Council", build.error)
         self.assertEqual(IndicatorValue.objects.count(), 1)
-        self.assertContains(self.client.get("/"), "Needs your choice")
+        self.assertContains(self.client.get("/clean/"), "Needs your choice")
         self.assertEqual(build_stale(), [])  # not retried until something changes
 
     def test_mapping_change_rebuilds_without_a_new_download(self):
@@ -140,7 +140,7 @@ class AutomaticMappingTests(TestCase):
         (build,) = publish(renamed("LocalAuthority", "Council"), *MANY)
         self.assertTrue(build.ok)
         self.assertEqual(build.guessed_columns, ["Council as local_authority"])
-        self.assertContains(self.client.get("/"), "Guessed: Council as local_authority")
+        self.assertContains(self.client.get("/clean/"), "Guessed: Council as local_authority")
         # The guess still holds for the next version, whose values have moved on.
         (build,) = publish(renamed("LocalAuthority", "Council"), *MANY, ["C&L99", *ROW[1:]])
         self.assertTrue(build.ok)

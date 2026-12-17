@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+{% block title %}Clean data{% endblock %}
+{% block content %}
+<h1>Clean data</h1>
+<p>The latest raw data with uniform column names. If a new version can't be mapped, the
+  previous clean data stays in use until you choose its columns.</p>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Dataset</th><th>Status</th><th>Built from</th><th>Rows</th><th>Changes to check</th><th>Mapping</th></tr></thead>
+  <tbody>
+  {% for dataset in datasets %}
+    <tr>
+      <th scope="row">{{ dataset.title }}</th>
+      <td data-label="Status"><span class="badge {{ dataset.state }}">{{ dataset.label }}</span></td>
+      <td data-label="Built from">{% if dataset.current %}{{ dataset.current.snapshot.ingested_at|date:"j M Y, H:i" }}{% else %}None{% endif %}</td>
+      <td data-label="Rows">{{ dataset.current.row_count|default:0|intcomma }}</td>
+      <td data-label="Changes to check">
+        {% with last=dataset.last %}
+        {% if last.error %}<div>{{ last.error }}</div>{% endif %}
+        {% if last.guessed_columns %}<div>Guessed: {{ last.guessed_columns|join:", " }}</div>{% endif %}
+        {% if last.new_columns %}<div>New: {{ last.new_columns|join:", " }}</div>{% endif %}
+        {% if last.missing_columns %}<div>Missing: {{ last.missing_columns|join:", " }}</div>{% endif %}
+        {% for column, problem in last.unreadable_values.items %}<div>{{ column }}: {{ problem.count|intcomma }} value{{ problem.count|pluralize }} not a number, e.g. “{{ problem.example }}”</div>{% endfor %}
+        {% if not last.error and not last.to_review %}None{% endif %}
+        {% endwith %}
+      </td>
+      <td data-label="Mapping">{% if dataset.last %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

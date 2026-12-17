@@ -25,6 +25,9 @@
 - **Extra columns** kept on the mapping page go in each silver row's `extra` JSON as text.
 - **Left out:** the dataset's CPOP files, which belong to a different framework.
 
+- **Fluent UI look in plain CSS** (user's request, with a sidebar): Fluent 2 values and icons
+  in `core/static/core/app.css`, so there's no JavaScript build step.
+
 ## Things to know
 - Real-terms figures for every year change when prices are rebased.
 - Numerators and denominators are as published, often in thousands. The LGBF repo applies

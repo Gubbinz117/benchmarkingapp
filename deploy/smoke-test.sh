@@ -35,8 +35,8 @@ PY
     kill -TERM "$pid"
     wait "$pid" || { echo "unclean shutdown"; exit 1; }
   else
-    # A dead scheduler must stop the container, so that Docker restarts it.
-    scheduler=$(grep -lz run_scheduler /proc/[0-9]*/cmdline 2>/dev/null | cut -d/ -f3 | head -n1)
+    # [r] stops grep finding its own command line. A dead scheduler must stop the container, so that Docker restarts it.
+    scheduler=$(grep -lz "[r]un_scheduler" /proc/[0-9]*/cmdline 2>/dev/null | cut -d/ -f3 | head -n1)
     [ -n "$scheduler" ] || { echo "scheduler is not running"; exit 1; }
     kill -KILL "$scheduler"
     if wait "$pid"; then echo "kept quiet about a dead scheduler"; exit 1; fi

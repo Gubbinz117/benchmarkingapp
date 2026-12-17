@@ -3,15 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Benchmarking App{% endblock %}</title>
+  <title>{% block title %}Overview{% endblock %} | Benchmarking App</title>
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
+  <script src="{% static 'core/nav.js' %}" defer></script>
 </head>
 <body>
-  <main>{% block content %}{% endblock %}</main>
-  <footer>
-    <p>Data: Local Government Benchmarking Framework, Improvement Service, under the
-      <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
-    {% block version %}{% endblock %}
-  </footer>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button type="button" class="subtle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% include "core/icons/navigation.svg" %}</button>
+    <span>Benchmarking App</span>
+  </header>
+  <div class="sidebar" id="sidebar">
+    <p class="brand">Benchmarking App</p>
+    {% with here=request.resolver_match.url_name %}
+    <nav aria-label="Main">
+      <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
+      <a href="{% url 'raw' %}"{% if here == "raw" or here == "snapshot" %} aria-current="{% if here == 'raw' %}page{% else %}true{% endif %}"{% endif %}>{% include "core/icons/database.svg" %}Raw data</a>
+      <a href="{% url 'clean' %}"{% if here == "clean" %} aria-current="page"{% endif %}>{% include "core/icons/table.svg" %}Clean data</a>
+      <p class="group" id="nav-mapping">Column mapping</p>
+      <ul aria-labelledby="nav-mapping">
+        {% for item in nav_datasets %}
+        <li><a href="{% url 'mapping' item.source %}"{% if mapping.source == item.source %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endwith %}
+    <p class="version">Version {{ version }}</p>
+  </div>
+  <main id="content" tabindex="-1">
+    {% block content %}{% endblock %}
+    <footer>Data: Local Government Benchmarking Framework, Improvement Service, under the
+      <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</footer>
+  </main>
 </body>
 </html>
