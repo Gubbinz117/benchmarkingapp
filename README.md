@@ -28,4 +28,13 @@ The app serves plain HTTP on port 8000. `/healthz` reports status and version.
 | `APP_PORT` | `8000` | Stack only: port on the server |
 | `APP_MEM_LIMIT`, `APP_CPUS` | `1g`, `2` | Stack only: resource limits |
 
+## Accounts
+
+Everything except `/healthz` needs an account. The first visitor creates the administrator,
+who adds everyone else under **People**. If the only administrator forgets their password,
+run `python manage.py changepassword <username>` in the container.
+
+`silver/starting/lgbf_repo.csv` was copied from [SC-TPP/LGBF](https://github.com/SC-TPP/LGBF)
+under the MIT licence in [`LICENSE-LGBF.txt`](silver/starting/LICENSE-LGBF.txt).
+
 `APP_VERSION` is set when the image is built.

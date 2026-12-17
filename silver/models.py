@@ -5,6 +5,7 @@ Everything is rebuilt from bronze, except what people decide in the app:
 snapshot of the build.
 """
 
+from django.conf import settings
 from django.db import models
 
 
@@ -139,6 +140,8 @@ class CalculatedColumns(models.Model):
 class IndicatorValue(CalculatedColumns, AmendedRow):
     """One council's figure for one indicator and year, in real or cash terms."""
 
+    # Empty for the rows everyone shares. See layer.py.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, null=True, related_name="+")
     price_basis = models.CharField(max_length=4)
     code = models.CharField(max_length=20)
     local_authority = models.CharField(max_length=50)
@@ -158,8 +161,13 @@ class IndicatorValue(CalculatedColumns, AmendedRow):
         constraints = [
             models.UniqueConstraint(
                 fields=["price_basis", "code", "local_authority", "year"],
-                name="silver_indicatorvalue_unique",
-            )
+                condition=models.Q(owner=None),
+                name="silver_indicatorvalue_shared",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "price_basis", "code", "local_authority", "year"],
+                name="silver_indicatorvalue_own",
+            ),
         ]
 
     def __str__(self):
@@ -255,18 +263,25 @@ class Correction(SilverRow):
 
 
 class IndicatorEdit(models.Model):
-    """Properties someone set on the indicator page, in place of Spatial Hub's."""
+    """Properties someone set on the indicator page, in place of the starting values."""
 
-    code = models.CharField(max_length=20, unique=True)
+    # Empty only for edits made before accounts existed. The first account takes them over.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, null=True, related_name="+")
+    code = models.CharField(max_length=20)
     values = models.JSONField(default=dict)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "code"], name="silver_indicatoredit_own")
+        ]
 
     def __str__(self):
         return self.code
 
 
 class Indicator(models.Model):
-    """An indicator's properties in use: the source's, with any edits made in the app.
+    """An indicator's properties in use: the starting values, or one person's version.
 
     Each field is described in properties.py.
     """
@@ -278,8 +293,12 @@ class Indicator(models.Model):
         "none": "Not ranked",
     }
 
-    code = models.CharField(max_length=20, unique=True)
-    edited = models.JSONField(default=list)  # names of properties that differ from the source
+    # Empty for the rows everyone shares. See layer.py.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, null=True, related_name="+")
+    code = models.CharField(max_length=20)
+    edited = models.JSONField(default=list)  # names of properties the owner changed
+    # Whether the changes affect ranks, so the owner has their own figures and averages too.
+    own_figures = models.BooleanField(default=False)
 
     title = models.TextField()
     description = models.TextField()
@@ -323,6 +342,14 @@ class Indicator(models.Model):
 
     class Meta:
         ordering = ["sort_code"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code"],
+                condition=models.Q(owner=None),
+                name="silver_indicator_shared",
+            ),
+            models.UniqueConstraint(fields=["owner", "code"], name="silver_indicator_own"),
+        ]
 
     def __str__(self):
         return self.code
@@ -339,6 +366,8 @@ class Indicator(models.Model):
 class IndicatorAverage(models.Model):
     """Averages across all councils (`group` is "Scotland") or one family group."""
 
+    # Empty for the rows everyone shares. See layer.py.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, null=True, related_name="+")
     price_basis = models.CharField(max_length=4)
     code = models.CharField(max_length=20)
     year = models.CharField(max_length=20)
@@ -357,8 +386,13 @@ class IndicatorAverage(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["code", "price_basis", "year", "group"],
-                name="silver_indicatoraverage_unique",
-            )
+                condition=models.Q(owner=None),
+                name="silver_indicatoraverage_shared",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "code", "price_basis", "year", "group"],
+                name="silver_indicatoraverage_own",
+            ),
         ]
 
     def __str__(self):

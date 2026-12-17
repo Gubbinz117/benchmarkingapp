@@ -1,18 +1,18 @@
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from . import layer
 from .calculate import SCOTLAND
 from .enrich import digest, save_edit
-from .models import Indicator, IndicatorAverage, IndicatorEdit, IndicatorValue
+from .models import Indicator, IndicatorEdit
 from .properties import (
     AIM,
     INFO,
-    LOCAL,
     LONG,
     METADATA,
     NUMBER,
+    REPO,
     SECTIONS,
     SUGGEST,
     defaults,
@@ -20,12 +20,12 @@ from .properties import (
 )
 
 BASES = {"real": "Real terms", "cash": "Cash"}
-ORIGINS = {INFO: "Spatial Hub", METADATA: "Spatial Hub", LOCAL: ""}
+ORIGINS = {INFO: "Spatial Hub", METADATA: "Spatial Hub", REPO: "LGBF repository"}
 
 
 @never_cache
 def indicator_list(request):
-    everything = list(Indicator.objects.all())
+    everything = list(layer.indicators(request.user))
     query = request.GET.get("q", "").strip()
     area = request.GET.get("area", "")
     show = request.GET.get("show", "")
@@ -55,10 +55,11 @@ def indicator_list(request):
 
 @never_cache
 def indicator_results(request, code):
-    indicator = get_object_or_404(Indicator, code=code)
+    indicator = get_object_or_404(layer.indicators(request.user), code=code)
     basis = request.GET.get("basis")
     basis = basis if basis in BASES else "real"
-    results = IndicatorValue.objects.filter(code=code, price_basis=basis).exclude(value=None)
+    results = layer.values(request.user).filter(code=code, price_basis=basis)
+    results = results.exclude(value=None)
     years = sorted(results.values_list("year", flat=True).distinct(), reverse=True)
     year = request.GET.get("year")
     year = year if year in years else (years[0] if years else "")
@@ -66,7 +67,7 @@ def indicator_results(request, code):
         results.filter(year=year),
         key=lambda row: (row.scot_rank is None, row.scot_rank, row.local_authority),
     )
-    averages = list(IndicatorAverage.objects.filter(code=code, price_basis=basis, year=year))
+    averages = list(layer.averages(request.user).filter(code=code, price_basis=basis, year=year))
     averages.sort(key=lambda row: (row.group != SCOTLAND, row.group))
     return render(
         request,
@@ -92,11 +93,9 @@ def as_text(value) -> str:
 @never_cache
 @require_http_methods(["GET", "POST"])
 def indicator_properties(request, code):
-    indicator = Indicator.objects.filter(code=code).first()
-    if indicator is None:
-        raise Http404
+    indicator = get_object_or_404(layer.indicators(request.user), code=code)
     start = defaults(code)
-    edit = IndicatorEdit.objects.filter(code=code).first()
+    edit = IndicatorEdit.objects.filter(owner=request.user, code=code).first()
     edited = edit.values if edit else {}
     # Saving compares the form with the source, so both must be the same version.
     version = digest([start, edited])
@@ -104,7 +103,7 @@ def indicator_properties(request, code):
 
     if request.method == "POST":
         if "reset" in request.POST:
-            save_edit(code, {})
+            save_edit(request.user, code, {})
             return redirect("indicator-properties", code=code)
         if request.POST.get("form_version") != version:
             errors[""] = "This indicator changed while the page was open. Reload it and try again."
@@ -129,10 +128,10 @@ def indicator_properties(request, code):
                 if values.get("target", start["target"]) is None:
                     errors["target"] = "enter a target, or choose another aim."
             if not errors:
-                save_edit(code, values)
+                save_edit(request.user, code, values)
                 return redirect("indicator-properties", code=code)
 
-    everyone = list(Indicator.objects.all())
+    everything = list(layer.indicators(request.user))
     sections = []
     for title, items in SECTIONS.items():
         fields = []
@@ -153,7 +152,7 @@ def indicator_properties(request, code):
                     "long": item.kind == LONG,
                     "aim": item.kind == AIM,
                     "number": item.kind == NUMBER,
-                    "suggestions": sorted({getattr(i, item.name) for i in everyone} - {""})
+                    "suggestions": sorted({getattr(i, item.name) for i in everything} - {""})
                     if item.kind == SUGGEST
                     else None,
                 }

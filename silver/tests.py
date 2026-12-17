@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
 
+from accounts.testing import SignedIn
 from bronze.sources import SOURCES
 from bronze.tests import run
 from silver import build as build_module
@@ -48,7 +49,7 @@ class MappingTests(TestCase):
             self.assertEqual(fields, targets, mapping.source)
 
 
-class BuildTests(TestCase):
+class BuildTests(SignedIn, TestCase):
     def test_maps_and_types_values(self):
         (build,) = publish()
         self.assertTrue(build.ok)
@@ -150,7 +151,7 @@ def renamed(old, new):
     return [new if c == old else c for c in COLUMNS]
 
 
-class AutomaticMappingTests(TestCase):
+class AutomaticMappingTests(SignedIn, TestCase):
     def test_renamed_column_is_recognised_by_its_values(self):
         publish(COLUMNS, *MANY)
         (build,) = publish(renamed("LocalAuthority", "Council"), *MANY)
@@ -184,7 +185,7 @@ def without_cell(row, name):
     return row[:position] + row[position + 1 :]
 
 
-class MappingPageTests(TestCase):
+class MappingPageTests(SignedIn, TestCase):
     url = "/mapping/lgbf_real/"
 
     def post(self, **data):
@@ -250,7 +251,7 @@ def with_value(value, row=ROW):
     return [*row[:4], value, *row[5:]]
 
 
-class AmendmentTests(TestCase):
+class AmendmentTests(SignedIn, TestCase):
     def changes(self):
         return [a["changes"] for a in IndicatorValue.objects.get(year="2010-11").amendments or []]
 

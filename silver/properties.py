@@ -1,20 +1,24 @@
 """The properties of an indicator, where each starts from, and how to edit it.
 
-Starting values come from Spatial Hub's indicator information and metadata, or are
-worked out from the figures. An edit made in the app replaces the starting value;
-everything else keeps following the source.
+Starting values come from Spatial Hub's indicator information and metadata, are worked
+out from the figures, or come from starting/lgbf_repo.csv, which was copied from
+https://github.com/SC-TPP/LGBF (MIT licence, see LICENSE-LGBF.txt). An edit made in the
+app replaces the starting value; everything else keeps following the source.
 """
 
+import csv
 import math
 import re
 from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
 from statistics import median
 
 from .formats import is_valid
 from .models import Indicator, IndicatorInfo, IndicatorMetadata, IndicatorValue
 
 TEXT, SUGGEST, LONG, NUMBER, AIM, FORMAT = "text", "suggest", "long", "number", "aim", "format"
-INFO, METADATA, WORKED_OUT, LOCAL = "info", "metadata", "worked out", "local"
+INFO, METADATA, WORKED_OUT, REPO = "info", "metadata", "worked out", "repo"
 
 
 @dataclass(frozen=True)
@@ -22,7 +26,7 @@ class Property:
     name: str
     label: str
     kind: str = TEXT
-    origin: str = LOCAL
+    origin: str = REPO
     source: str = ""  # silver field, if the name differs
     help: str = ""
 
@@ -109,6 +113,14 @@ SECTIONS = {
     ),
 }
 PROPERTIES = tuple(item for section in SECTIONS.values() for item in section)
+# Changing any of these changes ranks, changes or averages.
+USED_IN_CALCULATIONS = {
+    "aim",
+    "target",
+    "measure_type",
+    "numerator_multiplier",
+    "denominator_multiplier",
+}
 
 # Plausible denominator multipliers: plain, per 1,000, per 10,000, percentage, weekly, £000.
 KNOWN_SCALES = (1, 0.001, 0.0001, 0.01, 52, 1000)
@@ -156,6 +168,13 @@ def default_multipliers(code: str, numerator_title: str) -> tuple[float | None, 
     return 1.0, 1.0  # not a simple division, so leave the figures as published
 
 
+@cache
+def repo_values() -> dict[str, dict[str, str]]:
+    path = Path(__file__).parent / "starting" / "lgbf_repo.csv"
+    with path.open(encoding="utf-8", newline="") as file:
+        return {row["code"]: row for row in csv.DictReader(file)}
+
+
 def defaults(code: str) -> dict:
     """Starting values for every property of one indicator."""
     sources = {
@@ -169,7 +188,8 @@ def defaults(code: str) -> dict:
                 getattr(sources[item.origin], item.source or item.name, "") or ""
             )
         else:
-            values[item.name] = None if item.kind == NUMBER else ""
+            text = repo_values().get(code, {}).get(item.name, "")
+            values[item.name] = read_property(item, text) if text or item.kind == NUMBER else ""
     info, metadata = sources[INFO], sources[METADATA]
     values["title"] = values["title"] or (metadata.title if metadata else "") or code
     values["aim"], values["target"] = default_aim(

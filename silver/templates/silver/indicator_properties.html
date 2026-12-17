@@ -4,8 +4,8 @@
 {% block scripts %}<script src="{% static 'silver/properties.js' %}" defer></script>{% endblock %}
 {% block content %}
 {% include "silver/tabs.html" with tab="properties" %}
-<p>Anything you change here is used instead of Spatial Hub's version. Everything else keeps
-  following the source. Ranks and changes are recalculated when you save.</p>
+<p>Your changes replace the starting values, and only you see them. Everything else keeps
+  following the source. Your ranks and changes are recalculated when you save.</p>
 {% if errors %}<div class="message danger" role="alert"><strong>Not saved.</strong> {{ general_error|default:"Fix the marked properties." }}</div>{% endif %}
 {% if edit %}<div class="message brand">Edited on {{ edit.updated_at|date:"j M Y, H:i" }}: {{ indicator.edited|length }} propert{{ indicator.edited|length|pluralize:"y,ies" }}.</div>{% endif %}
 <form method="post">

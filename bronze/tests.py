@@ -7,6 +7,8 @@ import openpyxl
 from django.db import DatabaseError, transaction
 from django.test import TestCase
 
+from accounts.testing import SignedIn
+
 from . import ingest as ingest_module
 from .ingest import fetch, ingest, parse
 from .models import Check, OriginalFile, Row, Snapshot
@@ -125,7 +127,7 @@ class ScheduleTests(TestCase):
         self.assertTrue(is_due(None, now, time(6)))
 
 
-class SnapshotPageTests(TestCase):
+class SnapshotPageTests(SignedIn, TestCase):
     def test_rows_and_original_file(self):
         pk = run(V1).snapshot.pk
         self.assertContains(self.client.get(f"/raw/{pk}/"), "C&amp;L01")

@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}{{ someone.username }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people' %}">People</a></p>
+<h1>{{ someone.username }}</h1>
+<p>{% if someone.is_staff %}Administrator{% else %}User{% endif %}{% if not someone.is_active %}. Turned off, so they can't sign in. Their edits are kept{% endif %}.</p>
+<form method="post" class="actions">{% csrf_token %}
+  {% if someone.is_staff %}<button name="action" value="remove-admin">Remove administrator role</button>
+  {% else %}<button name="action" value="make-admin">Make administrator</button>{% endif %}
+  {% if someone.is_active %}<button name="action" value="turn-off">Turn off account</button>
+  {% else %}<button name="action" value="turn-on">Turn on account</button>{% endif %}
+</form>
+<form method="post" class="card narrow">
+  <h2>Set a new password</h2>
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button name="action" value="password" class="primary">Set password</button></p>
+</form>
+{% endblock %}

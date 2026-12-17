@@ -1,8 +1,10 @@
 # Handover
 
 ## Current state (2026-12-17)
-- 0.2.0 is live (first download confirmed on the server): bronze and silver layers, column mapping, amendments, and the
-  indicator list, results and properties pages.
+- 0.2.0 is live (first download confirmed on the server): bronze and silver layers, column
+  mapping, amendments, and the indicator list, results and properties pages.
+- On `main`, not released: accounts, a personal silver layer for each user, and properties
+  prefilled from the LGBF repo.
 - 0.1.0 was a starter app, confirmed live in Portainer.
 - Purpose: an app for LGBF data, which compares Scotland's 32 councils. Reference (read-only, don't
   copy code without asking): https://github.com/SC-TPP/LGBF, cloned to `/workspace/_ref/LGBF`.
@@ -10,8 +12,7 @@
 ## Decisions
 - **Starter app first:** the repo was empty when the first release was requested, and
   the user chose a minimal app to prove the release path.
-- **Django + SQLite, no login:** no auth app is installed. If accounts are needed, add a
-  custom user model before the first auth migration.
+- **Django + SQLite.** Accounts use a custom user model. `is_staff` means administrator.
 - **Images are published by GitHub Actions:** the dev container has no registry credentials.
 - **`ALLOWED_HOSTS` is required in the stack**, so a missing value fails with a clear
   message rather than a "Bad Request" page.
@@ -31,7 +32,15 @@
 - **Rounding isn't an amendment:** the source moves between two decimals and full precision.
 - **Indicator properties** replace the LGBF repo's SharePoint list. They start from the
   indicator information and metadata files. Committee, council service, report groups, axis
-  limits and dashed years aren't published there, so they start blank.
+  limits and dashed years aren't published there, so they start from a copy of the LGBF
+  repo's files (user agreed; MIT licence). Committees and services are Stirling's.
+  Axis limits are its Plotly ones, which use the same units as our values.
+- **Each user has their own silver layer** (user's request), stored as their own copy of only
+  the indicators they edited, and of the figures only if ranks change. A full copy would add
+  about 60 MB a person. Raw data and column mappings are shared, so only administrators map.
+- **The first visitor creates the administrator**, so no password is needed in Portainer. That
+  account takes over the edits made in 0.2.0, when there was no login.
+- **Accounts are turned off, not deleted**, which keeps the person's edits.
 - **Guessed mappings are used at once but flagged.** Files missing a key column are refused,
   and the previous silver data stays.
 - **Extra columns** kept on the mapping page go in each silver row's `extra` JSON as text.
@@ -51,7 +60,7 @@
 - Stirling's SharePoint aims differ from Spatial Hub's for CORP03b (target 0.5), CORP11 and
   CORP12 (target 1), ECON06 (lower) and FINSUS05 (lower). Not changed here.
 - A full rebuild takes 10-20 seconds and about 260 MB. The database starts near 60 MB.
-- There's no login, so anyone who can open the app can change the mapping and indicator properties.
+- There's no limit on sign-in attempts yet. Add one before exposing the app to the internet.
 - Every database backup is a full copy, so `/data/backups` grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs
   **Pull and redeploy** on the stack.
@@ -66,5 +75,5 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. Ask whether to prefill the blank properties from the LGBF repo's indicator file.
+2. Release accounts when the user asks, and have them create the first account at once.
 3. Council pages and charts.

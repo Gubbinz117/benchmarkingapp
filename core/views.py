@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -8,8 +9,9 @@ from django.views.decorators.cache import never_cache
 
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
+from silver import layer
 from silver.mappings import MAPPINGS
-from silver.models import Build, Indicator
+from silver.models import Build
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +82,7 @@ def home(request):
             "failed_files": [
                 f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
             ],
-            "unranked": [item for item in Indicator.objects.all() if item.problem],
+            "unranked": [item for item in layer.indicators(request.user) if item.problem],
             "attention": [d for d in datasets if d["state"] in ("danger", "warning")],
         },
     )
@@ -97,6 +99,7 @@ def clean(request):
 
 
 @never_cache
+@login_not_required
 def healthz(request):
     ok = database_ok()
     return JsonResponse(

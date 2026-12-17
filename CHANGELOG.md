@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **New:** signing in. The first person to open the app creates the administrator account,
+  so do that straight after updating. Administrators add everyone else under People.
+- **New:** everyone has their own indicator properties. Your changes affect only the ranks,
+  changes and averages you see. Edits made before this version go to the first account.
+- **New:** committee, council service, report groups, chart axis limits and dashed years are
+  filled in from the LGBF repository. You can change them like any other property.
+- **Changed:** only administrators can change column mappings, because everyone shares them.
+- **Try:** add a second person, change an indicator's aim, and compare what each of you sees.
+- **Nothing to change in Portainer.**
+
 ## 0.2.0 (2026-12-17)
 
 - **New:** the six LGBF files on Spatial Hub are downloaded when the app first starts,

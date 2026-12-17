@@ -2,12 +2,14 @@ from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 
+from accounts.testing import SignedIn
+
 
 @override_settings(
     APP_VERSION="9.8.7",
     STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}},
 )
-class PageTests(TestCase):
+class PageTests(SignedIn, TestCase):
     def test_home_shows_version(self):
         self.assertContains(self.client.get("/"), "Version 9.8.7")
 

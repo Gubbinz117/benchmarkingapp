@@ -28,7 +28,7 @@
         {% if not last.error and not last.duplicates.dropped and not last.amended_rows and not last.withdrawn_rows and not last.to_review %}None{% endif %}
         {% endwith %}
       </td>
-      <td data-label="Mapping">{% if dataset.last %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
+      <td data-label="Mapping">{% if dataset.last and user.is_staff %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

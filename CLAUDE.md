@@ -18,10 +18,16 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `amendments.py`: compares saved versions to find amended figures. The publisher's
     corrections list is only checked against these; never treat it as evidence.
   - `properties.py`: every indicator property, its source and default. Edits are stored in
-    `IndicatorEdit` as differences from the source.
+    `IndicatorEdit`, per person, as differences from the starting values.
+  - `layer.py` gives one person's view. **Pages must read indicators, values and averages
+    through it**, never from the models directly. Rows with no `owner` are shared; a person
+    gets their own rows only for indicators they edited.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver, not in a gold layer.
+- `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
+  user unless marked `login_not_required`. `admin_required` guards what everyone shares.
+  In tests, use `accounts.testing.SignedIn`.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.

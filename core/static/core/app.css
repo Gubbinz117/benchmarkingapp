@@ -162,3 +162,14 @@ button.link { min-height: 0; padding: 0; border: 0; background: none; color: var
 }
 .filters input, .filters select { font-weight: 400; }
 .nowrap { white-space: nowrap; }
+
+/* Accounts */
+.account { margin-top: auto; }
+.account form { margin: 0; }
+.account button { width: 100%; padding-left: 2.625rem; justify-content: flex-start; text-align: left; font-weight: 400; }
+.account + .version { margin-top: 0; }
+.narrow { max-width: 26rem; display: grid; gap: 1rem; margin-top: 1.5rem; }
+.narrow > * { margin: 0; }
+.field ul { margin: 0; padding-left: 1rem; }
+.tick { display: flex; align-items: center; gap: .5rem; }
+.tick input { width: 1.125rem; min-width: 0; min-height: 0; height: 1.125rem; accent-color: var(--brand); }

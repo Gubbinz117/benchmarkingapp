@@ -51,7 +51,7 @@ class Mapping:
     drop: tuple[str, ...] = ()
     unique: tuple[str, ...] = ()  # one row is kept per combination of these
     track: tuple[str, ...] = ()  # columns whose later changes are recorded as amendments
-    constants: dict[str, str] = field(default_factory=dict)
+    constants: dict[str, str | None] = field(default_factory=dict)
 
     @property
     def hash(self) -> str:
@@ -64,7 +64,7 @@ def indicator_values(source: str, title: str, basis: str, numerator: str, drop=(
         source=source,
         title=title,
         model=models.IndicatorValue,
-        constants={"price_basis": basis.lower()},
+        constants={"price_basis": basis.lower(), "owner": None},
         unique=("code", "local_authority", "year"),
         # Not the Scotland and family figures: those move whenever any council's does.
         track=("value", "numerator", "denominator", "family_group"),

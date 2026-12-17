@@ -11,25 +11,30 @@
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="topbar">
-    <button type="button" class="subtle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% include "core/icons/navigation.svg" %}</button>
+    {% if user.is_authenticated %}<button type="button" class="subtle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% include "core/icons/navigation.svg" %}</button>{% endif %}
     <span>Benchmarking App</span>
   </header>
   <div class="sidebar" id="sidebar">
     <p class="brand">Benchmarking App</p>
-    {% with here=request.resolver_match.url_name %}
+    {% if user.is_authenticated %}{% with here=request.resolver_match.url_name %}
     <nav aria-label="Main">
       <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
       <a href="{% url 'indicators' %}"{% if here == "indicators" %} aria-current="page"{% elif here == "indicator" or here == "indicator-properties" %} aria-current="true"{% endif %}>{% include "core/icons/chart.svg" %}Indicators</a>
       <a href="{% url 'raw' %}"{% if here == "raw" or here == "snapshot" %} aria-current="{% if here == 'raw' %}page{% else %}true{% endif %}"{% endif %}>{% include "core/icons/database.svg" %}Raw data</a>
       <a href="{% url 'clean' %}"{% if here == "clean" %} aria-current="page"{% endif %}>{% include "core/icons/table.svg" %}Clean data</a>
+      {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People</a>
       <p class="group" id="nav-mapping">Column mapping</p>
       <ul aria-labelledby="nav-mapping">
         {% for item in nav_datasets %}
         <li><a href="{% url 'mapping' item.source %}"{% if mapping.source == item.source %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
         {% endfor %}
-      </ul>
+      </ul>{% endif %}
     </nav>
-    {% endwith %}
+    <div class="account">
+      <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="subtle">Sign out</button></form>
+    </div>
+    {% endwith %}{% endif %}
     <p class="version">Version {{ version }}</p>
   </div>
   <main id="content" tabindex="-1">

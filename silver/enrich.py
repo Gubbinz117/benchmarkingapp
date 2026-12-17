@@ -26,13 +26,14 @@ from .models import (
     IndicatorValue,
     MappingChoice,
 )
-from .properties import defaults
+from .properties import USED_IN_CALCULATIONS, defaults
 from .read import MappingError, read_rows
 
 logger = logging.getLogger(__name__)
 
 # Raise this when a change to the calculations should redo everything.
-ENRICH_VERSION = 1
+ENRICH_VERSION = 2
+BASES = ("real", "cash")
 CORRECTIONS = "lgbf_changelog"
 SOURCES = ("lgbf_real", "lgbf_cash", "lgbf_indicator_info", "lgbf_metadata", CORRECTIONS)
 INPUTS = (
@@ -48,11 +49,17 @@ INPUTS = (
     "amendments",
 )
 WRITTEN = tuple(field.name for field in CalculatedColumns._meta.get_fields())
+# Checked corrections are the same for everyone, so a personal copy keeps the shared ones.
+RECALCULATED = tuple(name for name in WRITTEN if name != "reported_corrections")
 CORRECTED = ("value", "numerator", "denominator")
 
 
 def digest(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def owned_edits():
+    return IndicatorEdit.objects.exclude(owner=None).order_by("owner", "code")
 
 
 def current_keys() -> dict[str, str]:
@@ -61,7 +68,7 @@ def current_keys() -> dict[str, str]:
         Build.objects.filter(source=source, ok=True).values_list("pk", flat=True).first()
         for source in SOURCES
     ]
-    edits = list(IndicatorEdit.objects.order_by("code").values_list("code", "values"))
+    edits = list(owned_edits().values_list("owner", "code", "values"))
     return {"data_key": digest([ENRICH_VERSION, builds]), "edits_key": digest(edits)}
 
 
@@ -114,20 +121,13 @@ def update_rows(rows: list[dict]) -> None:
         )
 
 
-def enrich_indicator(code: str, corrections: dict) -> int:
-    """Recalculate one indicator. Call inside a transaction."""
-    start = defaults(code)
-    edit = IndicatorEdit.objects.filter(code=code).first()
-    # Ignore edits to properties that no longer exist.
-    edited = {name: v for name, v in edit.values.items() if name in start} if edit else {}
-    Indicator.objects.filter(code=code).delete()
-    IndicatorAverage.objects.filter(code=code).delete()
-    indicator = Indicator.objects.create(code=code, edited=sorted(edited), **{**start, **edited})
-
+def enrich_shared(code: str, corrections: dict) -> int:
+    """Calculate one indicator with its starting properties. Call inside a transaction."""
+    indicator = Indicator.objects.create(code=code, **defaults(code))
     count = 0
-    for basis in ("real", "cash"):
-        rows = list(IndicatorValue.objects.filter(code=code, price_basis=basis).values(*INPUTS))
-        results, averages = calculate(rows, indicator)
+    for basis in BASES:
+        rows = IndicatorValue.objects.filter(owner=None, code=code, price_basis=basis)
+        results, averages = calculate(list(rows.values(*INPUTS)), indicator)
         for row in results:
             checked = check_corrections(
                 row["value"],
@@ -137,12 +137,45 @@ def enrich_indicator(code: str, corrections: dict) -> int:
             )
             row["reported_corrections"] = json.dumps(checked) if checked else None
         update_rows(results)
-        IndicatorAverage.objects.bulk_create(
-            [IndicatorAverage(code=code, price_basis=basis, **row) for row in averages],
-            batch_size=500,
-        )
+        add_averages(averages, code=code, price_basis=basis)
         count += len(results)
     return count
+
+
+def enrich_own(edit: IndicatorEdit) -> None:
+    """Give someone their own version of an indicator they edited. Call in a transaction."""
+    code, owner = edit.code, edit.owner
+    start = defaults(code)
+    # Ignore edits to properties that no longer exist.
+    edited = {name: value for name, value in edit.values.items() if name in start}
+    own_figures = any(edited.get(name, start[name]) != start[name] for name in USED_IN_CALCULATIONS)
+    indicator = Indicator.objects.create(
+        owner=owner,
+        code=code,
+        edited=sorted(edited),
+        own_figures=own_figures,
+        **{**start, **edited},
+    )
+    if not own_figures:
+        return
+    for basis in BASES:
+        stored = IndicatorValue.objects.filter(owner=None, code=code, price_basis=basis)
+        items = {item.pk: item for item in stored}
+        inputs = [{name: getattr(item, name) for name in INPUTS} for item in items.values()]
+        results, averages = calculate(inputs, indicator)
+        for row in results:
+            for name in RECALCULATED:
+                setattr(items[row["pk"]], name, row[name])
+        for item in items.values():
+            item.pk, item.owner = None, owner
+        IndicatorValue.objects.bulk_create(items.values(), batch_size=500)
+        add_averages(averages, owner=owner, code=code, price_basis=basis)
+
+
+def add_averages(averages: list[dict], **shared) -> None:
+    IndicatorAverage.objects.bulk_create(
+        [IndicatorAverage(**shared, **row) for row in averages], batch_size=500
+    )
 
 
 def record(row_count: int) -> Enrichment:
@@ -150,26 +183,45 @@ def record(row_count: int) -> Enrichment:
 
 
 def enrich_stale() -> Enrichment | None:
-    """Recalculate everything if the mapped data or the edits changed."""
+    """Recalculate everything, for everyone, if the mapped data or the edits changed."""
     if is_current() or not IndicatorValue.objects.exists():
         return None
     with transaction.atomic():
         codes, corrections = known_codes(), read_corrections()
         Indicator.objects.all().delete()
         IndicatorAverage.objects.all().delete()
-        result = record(sum(enrich_indicator(code, corrections.get(code, {})) for code in codes))
-    logger.info("Silver: %s indicators, %s rows calculated", len(codes), result.row_count)
+        IndicatorValue.objects.exclude(owner=None).delete()
+        count = sum(enrich_shared(code, corrections.get(code, {})) for code in codes)
+        for edit in owned_edits().filter(code__in=codes):
+            enrich_own(edit)
+        result = record(count)
+    logger.info("Silver: %s indicators, %s rows calculated", len(codes), count)
     return result
 
 
-def save_edit(code: str, values: dict) -> None:
-    """Store one indicator's edits and recalculate just that indicator."""
+def save_edit(owner, code: str, values: dict) -> None:
+    """Store someone's edits to one indicator and recalculate it just for them."""
     with transaction.atomic():
         was_current = is_current()
+        for model in (Indicator, IndicatorAverage, IndicatorValue):
+            model.objects.filter(owner=owner, code=code).delete()
         if values:
-            IndicatorEdit.objects.update_or_create(code=code, defaults={"values": values})
+            edit, _ = IndicatorEdit.objects.update_or_create(
+                owner=owner, code=code, defaults={"values": values}
+            )
+            enrich_own(edit)
         else:
-            IndicatorEdit.objects.filter(code=code).delete()
-        enrich_indicator(code, read_corrections().get(code, {}))
+            IndicatorEdit.objects.filter(owner=owner, code=code).delete()
         if was_current:  # otherwise the scheduler still has everything else to do
-            record(IndicatorValue.objects.exclude(value=None).count())
+            record(IndicatorValue.objects.filter(owner=None).exclude(value=None).count())
+
+
+def claim_edits(owner) -> None:
+    """Hand the edits made before accounts existed to the first account."""
+    known = set(known_codes())
+    for edit in list(IndicatorEdit.objects.filter(owner=None)):
+        if edit.code in known:
+            save_edit(owner, edit.code, edit.values)
+            edit.delete()
+        else:
+            IndicatorEdit.objects.filter(pk=edit.pk).update(owner=owner)

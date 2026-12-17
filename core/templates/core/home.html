@@ -11,7 +11,7 @@
 {% for dataset in attention %}
 <div class="message {{ dataset.state }}"><strong>{{ dataset.title }}:</strong>
   {% if dataset.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}
-  <a href="{% url 'mapping' dataset.source %}">Open mapping</a></div>
+  {% if user.is_staff %}<a href="{% url 'mapping' dataset.source %}">Open mapping</a>{% else %}An administrator can do this.{% endif %}</div>
 {% endfor %}
 {% for item in unranked %}
 <div class="message warning"><strong>{{ item.title }}:</strong> {{ item.problem }} <a href="{% url 'indicator-properties' item.code %}">Open properties</a></div>

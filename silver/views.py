@@ -5,6 +5,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from accounts.access import admin_required
 from bronze.models import Snapshot
 
 from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
@@ -58,6 +59,7 @@ def read_choices(post, mapping: Mapping, keys: list[str], unused: list[int]):
 
 
 @never_cache
+@admin_required
 @require_http_methods(["GET", "POST"])
 def mapping_page(request, source):
     mapping = next((m for m in MAPPINGS if m.source == source), None)

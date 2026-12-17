@@ -4,7 +4,11 @@ from unittest.mock import patch
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 
+from accounts.models import User
+from accounts.testing import SignedIn
+
 from . import enrich as enrich_module
+from . import layer
 from .calculate import aim_change, calculate, ranks
 from .enrich import enrich_stale
 from .formats import format_number, is_valid
@@ -17,7 +21,7 @@ from .models import (
     IndicatorMetadata,
     IndicatorValue,
 )
-from .properties import PROPERTIES, default_aim
+from .properties import PROPERTIES, default_aim, defaults, repo_values
 
 
 def rows(*figures):
@@ -124,7 +128,7 @@ class FormatTests(SimpleTestCase):
             self.assertEqual(default_aim(ranking, metadata, percentage), expected)
 
 
-class IndicatorTests(TestCase):
+class IndicatorTests(SignedIn, TestCase):
     code = "C&L01"
     url = "/indicators/C&L01/properties/"
 
@@ -157,6 +161,7 @@ class IndicatorTests(TestCase):
                     )
 
     def setUp(self):
+        super().setUp()
         with patch.object(enrich_module, "logger"):
             enrich_stale()
 
@@ -167,7 +172,8 @@ class IndicatorTests(TestCase):
         return self.client.post(self.url, {"form_version": version, **data, **changes})
 
     def test_every_property_has_a_column(self):
-        fields = {f.name for f in Indicator._meta.fields} - {"id", "code", "edited"}
+        fields = {f.name for f in Indicator._meta.fields} - {"id", "owner", "code"}
+        fields -= {"edited", "own_figures"}
         self.assertEqual(fields, {item.name for item in PROPERTIES})
 
     def test_starts_from_both_spatial_hub_files(self):
@@ -185,7 +191,7 @@ class IndicatorTests(TestCase):
 
     def test_edit_recalculates_and_survives_new_source_data(self):
         self.save(aim="higher", committee="Finance", axis_min="1.5")
-        best = IndicatorValue.objects.filter(scot_rank=1).values_list("local_authority", flat=True)
+        best = layer.values(self.user).filter(scot_rank=1).values_list("local_authority", flat=True)
         self.assertEqual(set(best), {"Fife"})
         self.assertIsNone(enrich_stale())  # the save already brought everything up to date
 
@@ -193,7 +199,7 @@ class IndicatorTests(TestCase):
         with patch.object(enrich_module, "ENRICH_VERSION", 99):
             with patch.object(enrich_module, "logger"):
                 enrich_stale()
-        item = Indicator.objects.get()
+        item = layer.indicators(self.user).get()
         self.assertEqual((item.title, item.aim, item.committee), ("New title", "higher", "Finance"))
         self.assertEqual(item.edited, ["aim", "axis_min", "committee"])
         page = self.client.get(self.url)
@@ -202,12 +208,54 @@ class IndicatorTests(TestCase):
         self.assertContains(page, f"Version {settings.APP_VERSION}")
 
         self.client.post(self.url, {"reset": "1"})
-        self.assertEqual(Indicator.objects.get().aim, "lower")
+        self.assertEqual(layer.indicators(self.user).get().aim, "lower")
         self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_edits_affect_only_the_person_who_made_them(self):
+        other = User.objects.create(username="other")
+        self.save(aim="higher")
+        first = {
+            user.username: {row.local_authority for row in layer.values(user).filter(scot_rank=1)}
+            for user in (self.user, other)
+        }
+        self.assertEqual(first, {"tester": {"Fife"}, "other": {"Angus"}})
+        for user in (self.user, other):
+            self.assertEqual(layer.indicators(user).count(), 1)
+            self.assertEqual(layer.values(user).count(), 8)
+            self.assertEqual(layer.averages(user).count(), 8)
+        own_changes = {a.value_mean for a in layer.averages(self.user)}
+        self.assertEqual(own_changes, {a.value_mean for a in layer.averages(other)})
+
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(self.url), "Edited")
+        self.save(committee="Theirs")
+        self.assertNotEqual(layer.indicators(self.user).get().committee, "Theirs")
+
+        # A full rebuild keeps both, and removing a person removes their layer.
+        with patch.object(enrich_module, "ENRICH_VERSION", 99):
+            with patch.object(enrich_module, "logger"):
+                enrich_stale()
+        self.assertEqual(layer.indicators(self.user).get().aim, "higher")
+        self.assertEqual(layer.indicators(other).get().committee, "Theirs")
+        self.user.delete()
+        self.assertEqual(IndicatorValue.objects.count(), 8)
+
+    def test_edits_that_dont_affect_ranks_share_the_figures(self):
+        self.save(committee="Finance")
+        self.assertFalse(Indicator.objects.get(owner=self.user).own_figures)
+        self.assertEqual(IndicatorValue.objects.count(), 8)
+        self.assertEqual(layer.values(self.user).count(), 8)
+
+    def test_repo_values_are_valid_and_used(self):
+        for code in repo_values():
+            defaults(code)
+        self.assertEqual(defaults("CHN04")["axis_max"], 0.8)
+        self.assertIn("2019-20", defaults("CHN04")["dashed_years"])
+        self.assertEqual(defaults("CHN04")["report_group"], "Education")
 
     def test_source_text_can_be_blanked(self):
         self.save(description="")
-        self.assertEqual(Indicator.objects.get().description, "")
+        self.assertEqual(layer.indicators(self.user).get().description, "")
         self.assertEqual(IndicatorEdit.objects.get().values, {"description": ""})
 
     def test_bad_values_are_refused_and_kept_on_the_page(self):

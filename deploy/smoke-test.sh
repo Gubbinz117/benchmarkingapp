@@ -20,16 +20,26 @@ for run in first second; do
     [ "$n" -lt 30 ] && kill -0 "$pid" || { echo "app did not become healthy ($run start)"; exit 1; }
     sleep 1
   done
-  python - <<'PY'
-import json, os, re, urllib.request
-def get(path):
-    request = urllib.request.Request(f"http://127.0.0.1:{os.environ['PORT']}{path}", headers={"Host": "smoke.test"})
-    return urllib.request.urlopen(request, timeout=5).read().decode()
+  RUN=$run python - <<'PY'
+import http.cookiejar, json, os, re, urllib.parse, urllib.request
+base = f"http://localhost:{os.environ['PORT']}"
+cookies = urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+browser = urllib.request.build_opener(cookies)
+def get(path, data=None):
+    data = urllib.parse.urlencode(data).encode() if data else None
+    return browser.open(base + path, data, timeout=20).read().decode()
 version = os.environ["APP_VERSION"]
 assert json.loads(get("/healthz"))["version"] == version
 page = get("/")
 assert f"Version {version}" in page
 assert "color-scheme" in get(re.search(r'href="(/static/[^"]+\.css)"', page)[1])
+if "Create the first account" in page:
+    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page)[1]
+    password = "smoke-test-only-1"
+    page = get("/setup/", {"csrfmiddlewaretoken": token, "username": "smoke", "password1": password, "password2": password})
+    assert "Sign out" in page and "Sign out" in get("/indicators/")
+else:
+    assert "Sign in" in page and os.environ["RUN"] == "second"
 PY
   if [ "$run" = first ]; then
     kill -TERM "$pid"
