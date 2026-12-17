@@ -8,7 +8,7 @@ export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test
 PORT=$(python -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
 export PORT
 pid=
-trap '[ -z "$pid" ] || kill -TERM "$pid" 2>/dev/null || true' EXIT
+trap '[ -z "$pid" ] || { kill -TERM "$pid" && wait "$pid"; } 2>/dev/null || true' EXIT
 [ "$(id -u)" != 0 ] || { echo "image runs as root"; exit 1; }
 
 for run in first second; do
@@ -35,8 +35,12 @@ PY
     kill -TERM "$pid"
     wait "$pid" || { echo "unclean shutdown"; exit 1; }
   else
-    # [r] stops grep finding its own command line. A dead scheduler must stop the container, so that Docker restarts it.
-    scheduler=$(grep -lz "[r]un_scheduler" /proc/[0-9]*/cmdline 2>/dev/null | cut -d/ -f3 | head -n1)
+    # A dead scheduler must stop the container, so that Docker restarts it. Look only at
+    # our own children, because builds on the same builder can see each other's processes.
+    scheduler=
+    for child in $(cat "/proc/$pid/task/$pid/children"); do
+      if grep -q run_scheduler "/proc/$child/cmdline"; then scheduler=$child; fi
+    done
     [ -n "$scheduler" ] || { echo "scheduler is not running"; exit 1; }
     kill -KILL "$scheduler"
     if wait "$pid"; then echo "kept quiet about a dead scheduler"; exit 1; fi
