@@ -8,9 +8,14 @@
   changes and averages you see. Edits made before this version go to the first account.
 - **New:** committee, council service, report groups, chart axis limits and dashed years are
   filled in from the LGBF repository. You can change them like any other property.
+- **New:** My datasets. Write Python notebooks that turn your own clean data into exactly the
+  datasets you want, then view them or download them as CSV. They run again by themselves
+  when your data changes. You can bring in and take out Jupyter `.ipynb` files.
 - **Changed:** only administrators can change column mappings, because everyone shares them.
 - **Try:** add a second person, change an indicator's aim, and compare what each of you sees.
-- **Nothing to change in Portainer.**
+- **Try:** open My datasets, create a notebook and press Save and run. The example works as is.
+- **In Portainer:** if you set `APP_MEM_LIMIT` yourself, raise it to `2g`. It's now the
+  default, to leave room for notebooks. `NOTEBOOK_MEMORY_MB` (default `768`) is optional.
 
 ## 0.2.0 (2026-12-17)
 

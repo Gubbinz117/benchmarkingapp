@@ -72,6 +72,12 @@ def current_keys() -> dict[str, str]:
     return {"data_key": digest([ENRICH_VERSION, builds]), "edits_key": digest(edits)}
 
 
+def layer_key(owner) -> str:
+    """Changes whenever this person's silver layer does."""
+    edits = list(owned_edits().filter(owner=owner).values_list("code", "values"))
+    return digest([current_keys()["data_key"], edits])
+
+
 def is_current() -> bool:
     last = Enrichment.objects.first()
     return last is not None and current_keys() == {

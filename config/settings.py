@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "core",
     "bronze",
     "silver",
+    "gold",
 ]
 
 MIDDLEWARE = [
@@ -123,6 +124,12 @@ try:
     INGEST_TIME = time.fromisoformat(os.environ.get("INGEST_TIME") or "06:00")
 except ValueError as error:
     raise ImproperlyConfigured("INGEST_TIME must look like 06:00.") from error
+
+# The most memory one notebook run can use. They run one at a time.
+try:
+    NOTEBOOK_MEMORY_MB = int(os.environ.get("NOTEBOOK_MEMORY_MB") or 768)
+except ValueError as error:
+    raise ImproperlyConfigured("NOTEBOOK_MEMORY_MB must be a whole number.") from error
 
 LOGGING = {
     "version": 1,

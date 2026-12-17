@@ -1,0 +1,10 @@
+<div class="card cell" data-cell>
+  <div class="bar"><span>{% if cell.kind == "code" %}Python{% else %}Text{% endif %}</span>
+    <button type="button" class="subtle" data-do="up">Up</button>
+    <button type="button" class="subtle" data-do="down">Down</button>
+    <button type="button" class="subtle" data-do="delete">Delete</button></div>
+  <input type="hidden" name="kind" value="{{ cell.kind }}">
+  <textarea name="source" rows="{% if cell.kind == 'code' %}4{% else %}2{% endif %}" aria-label="{% if cell.kind == 'code' %}Python code{% else %}Text{% endif %}"{% if cell.kind == "code" %} class="code" spellcheck="false" autocapitalize="off" autocomplete="off"{% endif %}>
+{{ cell.source }}</textarea>
+  <div class="output" data-output>{% if cell.output %}{% with out=cell.output %}{% if out.text %}<pre class="code">{{ out.text }}</pre>{% endif %}{% if out.value %}<pre class="code">{{ out.value }}</pre>{% endif %}{% if out.error %}<pre class="code error">{{ out.error }}</pre>{% endif %}{% if out.table %}<div class="scroll" tabindex="0" role="region" aria-label="Result"><table class="data"><thead><tr>{% for name in out.table.columns %}<th>{{ name }}</th>{% endfor %}</tr></thead><tbody>{% for row in out.table.rows %}<tr>{% for item in row %}<td>{{ item }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div><small>{{ out.table.size.0 }} rows, {{ out.table.size.1 }} columns. Shows up to 20 rows.</small>{% endif %}{% endwith %}{% endif %}</div>
+</div>

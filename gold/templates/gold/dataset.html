@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+{% block title %}{{ dataset.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'notebooks' %}">My datasets</a></p>
+<h1>{{ dataset.name }}</h1>
+<p>{{ dataset.row_count|intcomma }} rows, made {{ dataset.created_at|date:"j M Y, H:i" }} by
+  <a href="{% url 'notebook' dataset.notebook.pk %}">{{ dataset.notebook.name }}</a>.</p>
+<p class="actions"><a class="button" href="{% url 'dataset-file' dataset.pk %}">Download CSV</a></p>
+<div class="card table" tabindex="0" role="region" aria-label="Rows">
+<table class="data">
+  <thead><tr>{% for column in dataset.columns %}<th{% if column.number %} class="number"{% endif %}>{{ column.name }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr>{% for column, value in row %}<td{% if column.number %} class="number"{% endif %}>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+<p class="actions">{% if previous %}<a class="button" href="?page={{ previous }}">Previous</a>{% endif %}
+  Page {{ page }} of {{ pages|intcomma }}
+  {% if next %}<a class="button" href="?page={{ next }}">Next</a>{% endif %}</p>
+{% endblock %}

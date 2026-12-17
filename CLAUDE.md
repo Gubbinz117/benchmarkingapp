@@ -24,7 +24,13 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     gets their own rows only for indicators they edited.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
-  - The user wants all of this in silver, not in a gold layer.
+  - The user wants all of this in silver. Gold is only for what people make themselves.
+- `gold/`: people's own datasets, made by Python notebooks from their own silver layer.
+  - `run_notebooks` (its own process) takes queued runs one at a time. `runner.py` copies the
+    owner's silver layer to a temporary database and starts `kernel.py` as a separate process.
+  - `sandbox.py` locks that process down before any user code runs. **Never weaken it or let code
+    run without it.** `gold/tests.py` tries to escape; add a case for anything you open up.
+  - Treat everything the kernel sends back as untrusted.
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.

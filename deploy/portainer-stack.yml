@@ -19,11 +19,12 @@ services:
       INGEST_TIME: "${INGEST_TIME:-06:00}"
       WEB_WORKERS: ${WEB_WORKERS:-2}
       WEB_THREADS: ${WEB_THREADS:-4}
+      NOTEBOOK_MEMORY_MB: ${NOTEBOOK_MEMORY_MB:-768}
       BACKUP_ON_START: ${BACKUP_ON_START:-true}
       BACKUP_KEEP: ${BACKUP_KEEP:-10}
     volumes:
       - data:/data
-    mem_limit: ${APP_MEM_LIMIT:-1g}
+    mem_limit: ${APP_MEM_LIMIT:-2g}
     cpus: ${APP_CPUS:-2}
     healthcheck:
       test: ["CMD", "python", "deploy/healthcheck.py"]

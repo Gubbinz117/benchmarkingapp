@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+{% load humanize static %}
+{% block title %}{{ notebook.name }}{% endblock %}
+{% block scripts %}<script src="{% static 'gold/notebook.js' %}" defer></script>{% endblock %}
+{% block content %}
+<p><a href="{% url 'notebooks' %}">My datasets</a></p>
+<h1>{{ notebook.name }}</h1>
+{% if error %}<div class="message danger" role="alert"><strong>Not saved.</strong> {{ error }}</div>{% endif %}
+<div id="status" role="status" data-active="{{ run.active|yesno:'yes,no' }}" data-url="{% url 'notebook-status' notebook.pk %}">
+{% if run.active %}<div class="message brand">{{ run.get_state_display }}… Results appear here when it finishes.
+  <form method="post" action="{% url 'notebook-stop' notebook.pk %}">{% csrf_token %}<button type="submit">Stop</button></form></div>
+{% elif run %}<div class="message {% if run.state == 'done' %}success{% elif run.state == 'failed' %}danger{% endif %}">{{ run.get_state_display }}{% if run.finished_at %} {{ run.finished_at|date:"j M Y, H:i" }}{% endif %}{% if run.automatic %}, after your data changed{% endif %}.
+  {% if run.error %}{{ run.error }}{% elif run.state == "failed" %}See the cell marked below.{% endif %}
+  {% if run.state == "failed" and datasets %}Your datasets are still the ones from the last run that worked.{% endif %}
+  {% if changed %}The notebook has changed since this run.{% endif %}</div>{% endif %}
+{% if datasets %}<div class="card"><strong>Datasets</strong>
+  {% for item in datasets %}<div><a href="{% url 'dataset' item.pk %}">{{ item.name }}</a> <small>{{ item.row_count|intcomma }} rows, {{ item.columns|length }} columns, {{ item.created_at|date:"j M Y, H:i" }}</small></div>{% endfor %}</div>
+{% elif run.state == "done" %}<div class="message">Nothing was saved. Add save(your_table, "a name") to make a dataset.</div>{% endif %}
+</div>
+<details class="card"><summary>Tables you can load</summary>
+  <p>load("indicator_values", price_basis="real") gets only the rows that match. pandas and numpy are available.
+    A run can take up to 2 minutes, and can't use the internet or files.</p>
+  {% for table in tables %}<strong class="code">{{ table.name }}</strong><ul class="columns code">{% for name in table.columns %}<li>{{ name }}</li>{% endfor %}</ul>{% endfor %}
+</details>
+<form method="post" id="notebook">
+  {% csrf_token %}
+  <div class="filters">
+    <label>Name <input name="name" value="{{ notebook.name }}" maxlength="100"></label>
+    <label class="tick"><input type="checkbox" name="keep_updated"{% if notebook.keep_updated %} checked{% endif %}> Run again when my data changes</label>
+  </div>
+  <div id="cells">{% for cell in cells %}{% include "gold/cell.html" %}{% endfor %}</div>
+  <p class="actions"><button type="button" data-add="code">Add Python</button> <button type="button" data-add="text">Add text</button></p>
+  <p class="actions sticky"><button type="submit" name="run" value="1" class="primary">Save and run</button>
+    <button type="submit">Save</button></p>
+  <p><small>Ctrl+Enter saves and runs. In a Python cell, Tab indents; press Escape first to move on with Tab.</small></p>
+</form>
+<template id="new-code">{% include "gold/cell.html" with cell=blank_code %}</template>
+<template id="new-text">{% include "gold/cell.html" with cell=blank_text %}</template>
+<h2>Notebook file</h2>
+<div class="actions"><a class="button" href="{% url 'notebook-file' notebook.pk %}">Download .ipynb</a>
+<form method="post" action="{% url 'notebook-delete' notebook.pk %}">{% csrf_token %}<button type="submit" data-confirm="Delete this notebook and its datasets?">Delete notebook</button></form></div>
+{% endblock %}

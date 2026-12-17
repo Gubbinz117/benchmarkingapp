@@ -3,8 +3,8 @@
 ## Current state (2026-12-17)
 - 0.2.0 is live (first download confirmed on the server): bronze and silver layers, column
   mapping, amendments, and the indicator list, results and properties pages.
-- On `main`, not released: accounts, a personal silver layer for each user, and properties
-  prefilled from the LGBF repo.
+- On `main`, not released: accounts, a personal silver layer for each user, properties
+  prefilled from the LGBF repo, and the gold layer (notebooks and the datasets they save).
 - 0.1.0 was a starter app, confirmed live in Portainer.
 - Purpose: an app for LGBF data, which compares Scotland's 32 councils. Reference (read-only, don't
   copy code without asking): https://github.com/SC-TPP/LGBF, cloned to `/workspace/_ref/LGBF`.
@@ -38,6 +38,12 @@
 - **Each user has their own silver layer** (user's request), stored as their own copy of only
   the indicators they edited, and of the figures only if ranks change. A full copy would add
   about 60 MB a person. Raw data and column mappings are shared, so only administrators map.
+- **Gold is notebooks** (user's request): people write Python to reach their own final datasets.
+  Notebooks are edited in the app rather than in JupyterLab, which would give anyone signed in
+  the run of the container. Every run starts fresh, top to bottom, so results can be repeated.
+- **A failed run keeps the last good datasets.** Notebooks rerun when their owner's silver layer
+  changes, but only after the owner has run them once.
+- **Notebooks and datasets are private**, also from administrators. Sharing could come next.
 - **The first visitor creates the administrator**, so no password is needed in Portainer. That
   account takes over the edits made in 0.2.0, when there was no login.
 - **Accounts are turned off, not deleted**, which keeps the person's edits.
@@ -76,4 +82,5 @@
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
 2. Release accounts when the user asks, and have them create the first account at once.
-3. Council pages and charts.
+3. Council pages and charts, from silver or from people's gold datasets.
+4. Maybe: sharing notebooks and datasets, loading one dataset from another notebook, plotting.

@@ -21,7 +21,7 @@ for run in first second; do
     sleep 1
   done
   RUN=$run python - <<'PY'
-import http.cookiejar, json, os, re, urllib.parse, urllib.request
+import http.cookiejar, json, os, re, time, urllib.parse, urllib.request
 base = f"http://localhost:{os.environ['PORT']}"
 cookies = urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
 browser = urllib.request.build_opener(cookies)
@@ -38,6 +38,23 @@ if "Create the first account" in page:
     password = "smoke-test-only-1"
     page = get("/setup/", {"csrfmiddlewaretoken": token, "username": "smoke", "password1": password, "password2": password})
     assert "Sign out" in page and "Sign out" in get("/indicators/")
+    # Run a notebook that tries to read the app's files.
+    def token(page):
+        return re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page)[1]
+    page = get("/notebooks/", {"csrfmiddlewaretoken": token(get("/notebooks/")), "name": "smoke"})
+    place = re.search(r'data-url="(/notebooks/[0-9]+/)status"', page)[1]
+    code = "import pandas\nprint('pandas', 'works')\nopen('/app/manage.py')"
+    get(place, {"csrfmiddlewaretoken": token(page), "name": "smoke", "kind": "code", "source": code, "run": "1"})
+    for _ in range(40):
+        status = json.loads(get(place + "status"))
+        if not status["active"]:
+            break
+        time.sleep(0.5)
+    page = get(place)
+    if "turned off" in page:
+        print("NOTE: this builder has no notebook sandbox, so notebooks were refused")
+    else:
+        assert "pandas works" in page and "PermissionError" in page, status
 else:
     assert "Sign in" in page and os.environ["RUN"] == "second"
 PY

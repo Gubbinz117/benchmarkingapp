@@ -21,12 +21,20 @@ The app serves plain HTTP on port 8000. `/healthz` reports status and version.
 | `TZ` | `Europe/London` | Time zone |
 | `INGEST_TIME` | `06:00` | When to check Spatial Hub each day, in `TZ` |
 | `WEB_WORKERS`, `WEB_THREADS` | `2`, `4` | Web server processes, and threads in each |
+| `NOTEBOOK_MEMORY_MB` | `768` | The most memory one notebook run can use |
 | `BACKUP_ON_START` | `true` | Back up the database before migrations on every start |
 | `BACKUP_KEEP` | `10` | Number of backups to keep in `/data/backups` |
 | `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
 | `PORT` | `8000` | Port inside the container. Leave as is in the stack |
 | `APP_PORT` | `8000` | Stack only: port on the server |
-| `APP_MEM_LIMIT`, `APP_CPUS` | `1g`, `2` | Stack only: resource limits |
+| `APP_MEM_LIMIT`, `APP_CPUS` | `2g`, `2` | Stack only: resource limits |
+
+## Notebooks
+
+Each run is a separate process with a time and memory limit. It gets a copy of its owner's
+silver tables and nothing else: the Linux kernel (Landlock and seccomp) blocks the network,
+other files and starting programs. This needs an x86-64 server with Linux 6.2 or later.
+Without that, notebooks refuse to run and the rest of the app still works.
 
 ## Accounts
 
