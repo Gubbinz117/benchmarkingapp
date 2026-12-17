@@ -2,6 +2,15 @@
 
 ## Next version
 
+- **New:** a condensed ready-made report. It has the same figures and groupings as the full one
+  in about 20 pages instead of 32. Each theme is a box of panels that are all one size, laid out
+  to leave as few gaps as possible. Each panel has the latest result, its change, the family
+  group rank, a chart and a table with the family and Scotland ranks. Costs are drawn as
+  columns, everything else as lines, and each chart shows the family group's range in grey. The
+  overview tables spread out to fill their pages, and each group of indicators has an icon.
+- **New:** charts can be columns with marks for the other series, and can show a grey range
+  between two columns, such as the lowest and highest in the family group. Year labels are the
+  same size on every chart. Pages can use `icon("Education")` and the other group names.
 - **New:** seven more ready-made snippets for your pages: Chart and ranks card, Scorecard, Family
   group ranking, Rank over time, What is behind it, Theme at a glance and Distance from the median.
 - **New:** charts can show ranks with 1 at the top, bars across, one bar split by count, or a
@@ -10,6 +19,8 @@
 - **Changed:** missing results are taken into account. Rankings say how many councils have a
   result and list those that don't, and old results say if you have none since. In the overview
   tables, a * marks ranks that leave out councils with no result, with a note below.
+- **Try:** on Reports, create a report starting with **A ready-made benchmarking report,
+  condensed** and make its PDF. It also adds an Indicator panel snippet you can use elsewhere.
 - **Try:** open Reports and press **Add ready-made snippets**. It also updates the data notebook,
   data card and overview tables of a ready-made report you already have, where you haven't
   changed them yourself.

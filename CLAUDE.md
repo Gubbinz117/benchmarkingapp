@@ -41,7 +41,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `charts.py` draws SVG and `pictures.py` has the built-in SVG map, logo and icons.
     Never assume 8 councils in a family group or 32 in Scotland: results are often missing, so
     use `family_count` and `scot_count`, and say when there's no result.
-    `starter.py` is the ready-made report and snippets. If `DATA` or the data card changes, add the
+    `starter.py` is the ready-made report (full or condensed) and snippets; the condensed
+    layout's packing is in the `DATA` cell. Theme icons are in `pictures.THEMES`, `icon()` in templates. If `DATA` or the data card changes, add the
     old version's hash to `OLD_DATA` / `OLD_DATA_CARD`, so untouched copies can be updated. Compare changes to it with `_ref/LGBF/FinalReport.pdf`. `static/reports/designer.js`
     is the designer: plain JavaScript, no build step.
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in

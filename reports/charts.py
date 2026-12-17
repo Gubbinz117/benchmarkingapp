@@ -106,14 +106,19 @@ def chart_svg(
     dashed=(),
     legend=True,
     ends=None,
+    band=None,
 ) -> str:
     """`series` is [(values, label, colour)]. Sizes are in mm. `show` writes the axis labels.
 
-    `ends` writes the latest value of each line, next to where it ends.
+    `ends` writes the latest value of each line, next to where it ends. `band` is [(low, high)]
+    for each point, such as the range of a group: a grey band behind lines, or a whisker beside
+    each column. Kind "columns" draws the first series as columns and the others as ticks.
     """
     labels, width, height = labels[:MAX_POINTS], max(width, 10), max(height, 10)
     series = [(list(values[:MAX_POINTS]), label, color) for values, label, color in series]
+    band = [(None, None)] * len(labels) if band is None else list(band[:MAX_POINTS])
     numbers = [v for values, _, _ in series for v in values if v is not None]
+    numbers += [v for pair in band for v in pair if v is not None]
     if not labels or not numbers:
         return ""
     least, most = min(numbers), max(numbers)
@@ -135,7 +140,7 @@ def chart_svg(
     if ends and kind != "bar":
         room = [width_of(ends(value)) for value in latest if value is not None]
         right = min(right, width - max(room, default=0) * FONT * 1.1 - 3)
-    if kind == "bar":
+    if kind in ("bar", "columns"):
         slot = (right - left) / len(labels)
         places = [left + slot * (n + 0.5) for n in range(len(labels))]
     else:
@@ -157,7 +162,8 @@ def chart_svg(
             f"{escape(name)}</text>"
         )
     # Make the labels smaller if that fits them all in. Otherwise leave some out.
-    room = (right - left) / max(1, len(labels) - (kind != "bar")) - 0.8
+    # As if there were at least 10, so that charts of the same size have the same labels.
+    room = (right - left) / max(9, len(labels) - (kind not in ("bar", "columns"))) - 0.8
     small = min(FONT, max(SMALLEST, room / letters)) if letters else FONT
     every = max(1, math.ceil(letters * small / max(room, 0.1) - 0.001))
     shown = list(range(len(labels) - 1, -1, -every))
@@ -170,7 +176,13 @@ def chart_svg(
         )
 
     base = level(0) if low < 0 < high else level(low)
-    for order, (values, _, color) in enumerate(series):
+    if kind == "columns":
+        out += columns(series, band, places, slot, level, base, labels, dashed)
+        series_drawn = []
+    else:
+        out += band_path(band, places, level, top, bottom)
+        series_drawn = series
+    for order, (values, _, color) in enumerate(series_drawn):
         if kind == "bar":
             bar = slot * 0.75 / len(series)
             for place, value in zip(places, values, strict=True):
@@ -201,7 +213,16 @@ def chart_svg(
                 out.append(
                     f'<path d="{piece}" fill="none" stroke="{color}" stroke-width=".9"{dash}/>'
                 )
-    if ends and kind != "bar":
+    if ends and kind == "columns":
+        # Beside the last column: the council's value, then the others' in their colours
+        x = places[-1] + slot * 0.42
+        found = [(level(v), v, n) for n, v in enumerate(latest) if v is not None]
+        found.sort()
+        spots = apart([y for y, *_ in found], FONT * 1.25, top, bottom)
+        for y, (_, value, order) in zip(spots, found, strict=True):
+            weight, shade = (400, MUTED) if order else (700, INK)
+            out.append(words(x + 1.2, y + FONT * 0.35, ends(value), weight=weight, color=shade))
+    elif ends and kind != "bar":
         marks = [(level(v), v, s[2], n) for n, (v, s) in enumerate(zip(latest, series, strict=True))
                  if v is not None]  # fmt: skip
         out += [dot(right, y, color) for y, _, color, _ in reversed(marks)]
@@ -220,6 +241,51 @@ def chart_svg(
             )
             x += 9 + width_of(label) * FONT
     return "".join(out) + "</svg>"
+
+
+def band_path(band, places, level, top, bottom) -> list[str]:
+    """A grey band between low and high, broken where there is no range."""
+    out = []
+    for run in runs([None if low is None or high is None else 1 for low, high in band]):
+        if len(run) < 2:
+            continue
+        upper = [(places[n], level(band[n][1])) for n in run]
+        lower = [(places[n], level(band[n][0])) for n in reversed(run)]
+        path = curve(upper, top, bottom) + "L" + curve(lower, top, bottom)[1:] + "Z"
+        out.append(f'<path d="{path}" fill="#e4e4e4"/>')
+    return out
+
+
+def columns(series, band, places, slot, level, base, labels, dashed) -> list[str]:
+    """The first series as columns, a whisker for the band and the others as ticks."""
+    out = []
+    values, _, color = series[0]
+    wide = slot * 0.5
+    for n, place in enumerate(places):
+        low, high = band[n]
+        if low is not None and high is not None:
+            x = place + wide / 2 + slot * 0.08
+            y1, y2 = level(high), level(low)
+            out.append(
+                f'<path d="M{x:.2f},{y1:.2f}V{y2:.2f}M{x - 0.7:.2f},{y1:.2f}h1.4M{x - 0.7:.2f},'
+                f'{y2:.2f}h1.4" stroke="#a9a9a9" stroke-width=".3" fill="none"/>'
+            )
+        if values[n] is not None:
+            y = level(values[n])
+            faded = ' fill-opacity=".55"' if labels[n] in dashed else ""
+            out.append(
+                f'<rect x="{place - wide / 2:.2f}" y="{min(y, base):.2f}" width="{wide:.2f}" '
+                f'height="{max(abs(base - y), 0.1):.2f}" fill="{color}"{faded}/>'
+            )
+        for other, _, tick in series[1:]:
+            if other[n] is not None:
+                y = level(other[n])
+                out.append(
+                    f'<path d="M{place - wide / 2 - 0.6:.2f},{y:.2f}h{wide + 1.2:.2f}" '
+                    f'stroke="#ffffff" stroke-width="1.1"/><path d="M{place - wide / 2 - 0.6:.2f},'
+                    f'{y:.2f}h{wide + 1.2:.2f}" stroke="{tick}" stroke-width=".6"/>'
+                )
+    return out
 
 
 def stretches(pieces: list[str], points, dashed: list[bool]):

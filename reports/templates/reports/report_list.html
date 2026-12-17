@@ -23,10 +23,11 @@
   {% csrf_token %}
   <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100"></div>
   <div class="field"><label for="start">Start with</label><select id="start" name="start">
-    {% if councils %}<option value="ready">A ready-made benchmarking report</option>{% endif %}
+    {% if councils %}<option value="ready">A ready-made benchmarking report</option>
+    <option value="condensed">A ready-made benchmarking report, condensed</option>{% endif %}
     <option value="blank">A blank page</option></select>
-    {% if councils %}<small>The ready-made one has a cover, contents, overview tables and a page of cards and charts for each group of indicators. It also makes a notebook for its data.</small>{% endif %}</div>
-  {% if councils %}<div class="field"><label for="council">Council, for the ready-made report</label>
+    {% if councils %}<small>The ready-made one has a cover, contents, overview tables and a page of cards and charts for each group of indicators. It also makes a notebook for its data. The condensed one fits the same figures in fewer pages: an overview, then each theme as a block of panels that are all one size.</small>{% endif %}</div>
+  {% if councils %}<div class="field"><label for="council">Council, for a ready-made report</label>
     <select id="council" name="council">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select></div>{% endif %}
   <p class="actions"><button type="submit" class="primary">Create</button></p>
 </form>

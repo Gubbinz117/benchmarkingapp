@@ -83,6 +83,17 @@
   Scotland 19 to 32. So places are in quarters of those ranked, rank charts grey out places that
   didn't exist, and family rankings list councils with no result. Rank arrows still compare plain
   positions (user agreed), so ranks with councils missing get a * and a note below the tables.
+- **Condensed layout** (user's request, approved from samples on 2026-12-17, built as a second
+  ready-made layout; the full one stays). The user asked for no lost data or changed groupings,
+  graphs all one size ("different sizes imply some are more important"), uniform spacing rather
+  than uneven gaps, centred text except titles, no "was" for previous ranks, text away from edges,
+  clear separation between themes, icons, and costs drawn differently from other indicators.
+  The data cell works out the layout: theme blocks in the shape that suits them (4 as 2 by 2, no
+  gaps inside a theme, nothing tall and thin), fewest pages then fewest empty places, each group
+  on a new page, then the tallest panel that keeps that plan. Overview tables are split over 3
+  pages of 2 columns where every row gets the most room, with the same row padding everywhere.
+  The family range comes from every council's values. Contents icons use `nth-of-type`, so they
+  assume the usual order of groups. `starter.create_report(..., layout="condensed")`.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
@@ -113,5 +124,5 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. The ready-made snippets are built but not released. Offer to put some on the report's pages.
+2. The ready-made snippets and the condensed layout are built but not released.
 3. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

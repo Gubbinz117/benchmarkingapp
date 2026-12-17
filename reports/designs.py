@@ -122,7 +122,7 @@ def clean_element(item: dict, number_: int) -> dict:
         case "chart":
             result["kind"] = item.get("kind") if item.get("kind") in KINDS else "area"
             result |= {name: text(item.get(name)) for name in ("across", "format", "dashed")}
-            result |= {name: text(item.get(name)) for name in ("mark", "line", "rank")}
+            result |= {name: text(item.get(name)) for name in ("mark", "line", "rank", "band")}
             result |= {name: item.get(name) is True for name in ("ends", "signs")}
             result["mark_color"] = colour(item.get("mark_color")) or "#5d2381"
             result |= {name: text(str(item.get(name) or "")) for name in ("low", "high")}
@@ -156,7 +156,7 @@ def clean_element(item: dict, number_: int) -> dict:
     return result
 
 
-KINDS = ("area", "line", "bar", "small", "rank", "across", "share")
+KINDS = ("area", "line", "bar", "columns", "small", "rank", "across", "share")
 NO_AXIS = ("small", "share")  # these need no column along the bottom
 
 
@@ -323,6 +323,8 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
                 options.append(f"dashed={pattern(item['dashed'])}")
             if item["ends"]:
                 options.append("ends=true")
+            if item["band"] and item["kind"] in ("area", "line", "columns"):
+                options.append(f"band={literal(item['band'])}")
             if item["kind"] == "across":
                 if item["mark"]:
                     options.append(f"mark={expression(item['mark'])}")

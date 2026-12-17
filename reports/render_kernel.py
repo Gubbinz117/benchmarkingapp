@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "gold"), os.path.join(HERE, "..", "silver")]
 from charts import across_svg, chart_svg, rank_svg, share_svg, small_svg  # noqa: E402
 from formats import format_number, format_ticks  # noqa: E402
-from pictures import badge_svg, picture_svg, trend_svg  # noqa: E402
+from pictures import badge_svg, picture_svg, theme_icon_svg, trend_svg  # noqa: E402
 from sandbox import SandboxError, lock_down  # noqa: E402
 
 MAX_PAGES, MAX_REPEATS, MAX_DEPTH = 300, 100, 3
@@ -102,6 +102,7 @@ class Renderer:
             "image": self.image,
             "picture": self.picture,
             "badge": self.badge,
+            "icon": self.icon,
             "vars": job["values"],
             "report": {"name": job["name"]},
         }
@@ -194,7 +195,7 @@ class Renderer:
     def chart(
         self, rows, series, x, width, height, kind="area", low=None, high=None, format="",
         dashed="", legend=True, ends=False, mark="", mark_color="#5d2381", line="", rank="",
-        signs=False, count="",
+        signs=False, count="", band="",
     ):  # fmt: skip
         rows, series = list(rows), list(series)
         pattern = str(format or "#,##0.##")
@@ -222,6 +223,11 @@ class Renderer:
                 dashed=set(str(dashed or "").replace(" ", "").split(";")),
                 legend=legend,
                 ends=(lambda value: format_number(value, pattern)) if ends else None,
+                band=[
+                    tuple(as_number(row[name]) for name in str(band).split(";")[:2]) for row in rows
+                ]
+                if str(band).count(";") == 1
+                else None,
             )
         )
 
@@ -280,6 +286,10 @@ class Renderer:
         if not svg:
             self.warn(f"There is no picture called “{name}”.")
         return self.Markup(svg)
+
+    def icon(self, name, color=""):
+        """The icon for a group of indicators, such as Education."""
+        return self.Markup(theme_icon_svg(str(name), str(color)))
 
     def badge(self, rank, color=""):
         text = self.show(rank, "0") if as_number(rank) is not None else str(rank or "")

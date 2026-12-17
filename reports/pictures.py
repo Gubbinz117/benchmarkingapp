@@ -1,7 +1,7 @@
 """Pictures that come with the app, as SVG so they stay sharp in a PDF.
 
 The map, the Stirling Council logo and the icons are from https://github.com/SC-TPP/LGBF
-(see silver/starting/LICENSE-LGBF.txt).
+(see silver/starting/LICENSE-LGBF.txt). The theme icons are drawn for this app.
 """
 
 import re
@@ -67,6 +67,47 @@ def picture_svg(name: str, color: str = "", highlight: str = "", highlight_color
         return f'<path fill="{mark}" stroke="{mark}" data-name="{match[1]}"'
 
     return re.sub(r'<path data-name="([^"]+)"', paint, svg)
+
+
+# Line icons on a 24 by 24 grid, one for each group of indicators
+THEMES = {
+    "Opening": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+    "Education": (
+        '<path d="M2 9.5 12 4.5l10 5-10 5z"/>'
+        '<path d="M6 11.6V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.4M22 9.5v6"/>'
+    ),
+    "Care": (
+        '<path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4'
+        'C19.5 15.4 12 20 12 20z"/>'
+    ),
+    "Environment": (
+        '<path d="M5.5 19.5C4 11 9 4.5 20 4.5c0 10.5-5.5 15.5-14 15"/><path d="M5.5 19.5 13 12"/>'
+    ),
+    "Economy": (
+        '<path d="M3.5 20.5h17M7 17v-3.5M12 17v-6M17 17V9"/>'
+        '<path d="m4.5 10 5-4.5 3 2.5 6.5-5M15.5 3h3.5v3.5"/>'
+    ),
+    "Property & Regulation": (
+        '<path d="M4.5 20.5V5.5l8-3v18M12.5 9.5h7v11M3 20.5h18M8 8h1.5M8 12h1.5M8 16h1.5'
+        'M15.5 13h1.5M15.5 17h1.5"/>'
+    ),
+    "Corporate": (
+        '<path d="M3 9 12 4l9 5H3zM5.5 9v8.5M10 9v8.5M14 9v8.5M18.5 9v8.5M3 20.5h18M4 17.5h16"/>'
+    ),
+}
+
+
+def theme_icon_svg(name: str, color: str = "", width: float = 1.7, standalone=False) -> str:
+    """The icon for a group of indicators, or "" if there isn't one."""
+    if name not in THEMES:
+        return ""
+    width = min(max(width, 0.5), 4)
+    start = 'xmlns="http://www.w3.org/2000/svg"' if standalone else 'class="icon"'
+    return (
+        f'<svg {start} viewBox="0 0 24 24" fill="none" stroke="{colour(color, "currentColor")}" '
+        f'stroke-width="{width:g}" stroke-linecap="round" stroke-linejoin="round">'
+        f"{THEMES[name]}</svg>"
+    )
 
 
 def icon_svg(path: str, color: str, name: str = "arrow") -> str:

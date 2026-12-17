@@ -37,7 +37,7 @@ from .charts import (
 )
 from .designs import DesignError, clean_body, compile_body
 from .models import Design, Export, Image, Report
-from .pictures import FILES, badge_svg, picture_svg, plain_name
+from .pictures import FILES, badge_svg, picture_svg, plain_name, theme_icon_svg
 from .render import RenderError, document
 
 ROWS = [
@@ -124,6 +124,33 @@ class ChartTests(SimpleTestCase):
         self.assertLess(second, third)
         self.assertLess(heights(5000)[2], third)
 
+    def test_columns_and_a_range(self):
+        years = ["a", "b", "c"]
+        series = [([5, None, 7], "Us", "#111111"), ([6, 6, 6], "Median", "#222222")]
+        band = [(4, 9), (None, None), (3, 8)]
+        svg = chart_svg(
+            years, series, 100, 50, "columns", band=band, dashed={"c"}, ends=str, legend=False
+        )
+        self.assertEqual(svg.count('fill="#111111"'), 2)  # no column without a value
+        self.assertEqual(svg.count('fill-opacity=".55"'), 1)  # a dashed year is faded
+        self.assertEqual(svg.count('stroke="#222222"'), 3)  # a mark for each median
+        self.assertEqual(svg.count('stroke="#a9a9a9"'), 2)  # whiskers where there's a range
+        self.assertIn(">7<", svg)
+        lines = chart_svg(years, series, 100, 50, "line", band=[(4, 9), (4, 9), (3, 8)])
+        self.assertEqual(lines.count('fill="#e4e4e4"'), 1)
+        broken = chart_svg(years, series, 100, 50, "line", band=band)
+        self.assertNotIn("#e4e4e4", broken)  # no band from single points
+        # The range counts for the axis
+        self.assertIn(">10<", chart_svg(years, series, 100, 50, "line", band=[(0, 10)] * 3))
+
+    def test_labels_are_the_same_size_however_many_years(self):
+        def size(count):
+            years = [f"20{n}-{n + 1}" for n in range(10, 10 + count)]
+            svg = chart_svg(years, [(list(range(count)), "x", "#000")], 74, 34)
+            return re.findall(r'font-size="([\d.]+)" text-anchor="middle"', svg)[0]
+
+        self.assertEqual(size(3), size(10))
+
     def test_every_year_is_shown_if_there_is_room(self):
         years = [f"20{n}-{n + 1}" for n in range(14, 24)]
         svg = chart_svg(years, [(list(range(90, 100)), "x", "#000")], 125, 90)
@@ -152,6 +179,9 @@ class ChartTests(SimpleTestCase):
         self.assertNotIn("<script", picture_svg("councils", '"><script>', "<script>", "<script>"))
         self.assertEqual(picture_svg("../charts"), "")
         self.assertIn(">#&lt;b&gt;</text>", badge_svg("#<b>"))
+        self.assertIn('stroke="#123456"', theme_icon_svg("Care", "#123456"))
+        self.assertIn('stroke="currentColor"', theme_icon_svg("Care", '"><script>'))
+        self.assertEqual(theme_icon_svg("Nothing"), "")
 
     def test_curve_stays_between_its_points(self):
         path = curve([(0, 0), (1, 10), (2, 10), (3, 0)], 0, 10)
@@ -529,10 +559,10 @@ class PageTests(SignedIn, TestCase):
         self.assertIn("COUNCIL = 'Angus'", notebook.cells[1]["source"])
         starter.create_report(self.user, "Again", "Angus")  # shares the notebook and snippets
         self.assertEqual(Notebook.objects.count(), 2)
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
         starter.create_report(self.user, "Other", "Fife")
         self.assertEqual(Notebook.objects.count(), 3)
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
         base = report.designs.get(kind="base")
         self.assertEqual(self.save(base)["error"], "")
 
@@ -574,7 +604,7 @@ class PageTests(SignedIn, TestCase):
         mine.refresh_from_db()
         self.assertEqual((card.version, mine.version), (2, 1))
         self.assertGreater(len(card.body["elements"]), 1)
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 11)
 
     def test_marks_for_missing_results_in_older_reports(self):
         report = starter.create_report(self.user, "Ready", "Angus")
@@ -601,11 +631,37 @@ class PageTests(SignedIn, TestCase):
                 changed.add(page.name)
         self.assertEqual(changed, {"Overview", "About this report"})
 
+    def test_condensed_report(self):
+        self.client.post(
+            reverse("reports"), {"name": "Short", "start": "condensed", "council": "Angus"}
+        )
+        report = Report.objects.get(name="Short")
+        names = list(report.designs.order_by("position").values_list("name", flat=True))
+        self.assertEqual(names, [
+            "Every page", "Cover", "Contents and introduction", "About this report",
+            "Family groups", "Overview", "{{ row.condensed_title }}",
+        ])  # fmt: skip
+        panel = Design.objects.get(kind="snippet", name="Indicator panel")
+        about = report.designs.get(name="About this report")
+        self.assertIn(panel.pk, [item.get("snippet") for item in about.body["elements"]])
+        themes = report.designs.get(position=6)
+        texts = [item.get("text", "") for item in themes.body["elements"]]
+        self.assertTrue(any('repeat("Indicator panel"' in text for text in texts))
+        for design in report.designs.all():
+            self.assertEqual(self.save(design)["error"], "", design.name)
+        for column in ("condensed_page", "overview_page", "family_low", "is_cost"):
+            self.assertIn(f'"{column}"', starter.DATA)
+        compile(starter.DATA, "data", "exec")
+        # The standard one is still there and doesn't use the panel
+        standard = starter.create_report(self.user, "Long", "Angus")
+        self.assertGreater(standard.designs.count(), 7)
+        self.assertNotIn("Indicator panel", json.dumps([d.body for d in standard.designs.all()]))
+
     def test_ready_made_snippets_alone(self):
         self.client.post(reverse("snippet-ready"), {"council": "Fife"})
         notebook = Notebook.objects.get(name="Report data")
         self.assertIn("COUNCIL = 'Fife'", notebook.cells[1]["source"])
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
         self.assertContains(self.client.get("/reports/?added=snippets"), "are here")
 
 

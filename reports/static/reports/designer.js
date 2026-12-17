@@ -364,7 +364,7 @@ const PANELS = {
       panel();
     });
     const numbers = { numbers: true, none: "None" };
-    const kinds = [["line", "Lines"], ["area", "Lines, first one filled"], ["bar", "Bars"], ["across", "Bars across, one for each row"],
+    const kinds = [["line", "Lines"], ["area", "Lines, first one filled"], ["bar", "Bars"], ["columns", "Columns for the first series, marks for the others"], ["across", "Bars across, one for each row"],
       ["rank", "Ranks, with 1 at the top"], ["small", "Small line, no axis"], ["share", "One bar, split by count"]];
     const basics = [field("Kind", select(item, "kind", kinds, { after: panel }))];
     if (kind === "across") basics.push(field("Names from", select(item, "across", columnOptions(source))));
@@ -388,6 +388,8 @@ const PANELS = {
       parts.push(heading("Axis"), grid(low, high, format, settingBox(item, "dashed", source, "Dashed years"),
         hint("Leave From and To empty to go from 0 to the highest value. Type @ to take any of these from a column."),
         tick(item, "legend", "Show the legend"), kind === "bar" ? null : tick(item, "ends", "Show the latest values")));
+      if (kind !== "bar") parts.push(heading("Range"), grid(field("Grey range between", input(item, "band", { placeholder: "family_low;family_high" })),
+        hint("Two columns with a ; between them, such as the lowest and highest in a group. Lines get a band, columns a whisker.")));
     }
     return parts;
   },

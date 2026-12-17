@@ -6,6 +6,7 @@ The layout, colours, pictures and wording follow the report in https://github.co
 
 import hashlib
 import json
+import urllib.parse
 
 from django.db import transaction
 
@@ -14,6 +15,7 @@ from gold.runner import queue as queue_notebook
 
 from .designs import clean_body
 from .models import Design, Report
+from .pictures import THEMES, theme_icon_svg
 
 PURPLE, BLUE, GREEN, GREY = "#5d2381", "#2b4563", "#23815d", "#808080"
 MUTED = "#5f5f5f"
@@ -269,6 +271,140 @@ family["family_total"] = family.groupby("code")["local_authority"].transform("co
 family = family.sort_values(["position", "sort_code", "family_rank", "local_authority"])
 save(family.drop(columns=["code", "position"]), "Family comparison")
 
+# For the condensed layout. Each theme is a block of panels of one size, in the shape that suits
+# it (4 as 2 by 2). Blocks sit side by side on shelves, and each group starts a page. It looks for
+# the fewest pages, then the fewest empty places, then the tallest panels that keep that plan.
+from functools import lru_cache
+import itertools, math
+
+ACROSS, ROOM, HEADING, GAP, SHELF_GAP = 3, 267, 10.5, 4.0, 4.0
+
+def shapes(count):
+    found = {(wide, math.ceil(count / wide)) for wide in range(1, min(ACROSS, count) + 1)}
+    # No empty line, and nothing tall and thin
+    return [(wide, high) for wide, high in found if wide * high - count < wide and wide >= high - 1]
+
+order = data.drop_duplicates("section").sort_values("position")
+themes = [
+    (section, group, int(data.loc[data["section"] == section, "code"].nunique()))
+    for section, group in zip(order["section"], order["report_group"])
+]
+
+def shelf_height(lines, panel):
+    return HEADING + lines * panel + (lines - 1) * GAP + 3
+
+def plan(items, panel):
+    # The best (pages, empty places, shelves) for one group of themes
+    @lru_cache(None)
+    def best(start, used):
+        if start == len(items):
+            return (0, 0, ())
+        options = []
+        for end in range(start + 1, min(start + ACROSS, len(items)) + 1):
+            for chosen in itertools.product(*(shapes(n) for _, _, n in items[start:end])):
+                if sum(wide for wide, _ in chosen) > ACROSS:
+                    continue
+                lines = max(high for _, high in chosen)
+                empty = ACROSS * lines - sum(n for _, _, n in items[start:end])
+                # A gap inside a theme looks odder than a free column beside it.
+                empty += 2 * sum(
+                    wide * high - n for (wide, high), (_, _, n) in zip(chosen, items[start:end])
+                )
+                tall = shelf_height(lines, panel)
+                if tall > ROOM:
+                    continue
+                shelf = tuple(zip((name for name, _, _ in items[start:end]), chosen))
+                if used and used + SHELF_GAP + tall <= ROOM:  # on the same page
+                    pages, more, rest = best(end, round(used + SHELF_GAP + tall, 1))
+                    options.append((pages, empty + more, ((False, shelf),) + rest))
+                pages, more, rest = best(end, round(tall, 1))  # on a new page
+                options.append((pages + 1, empty + more, ((True, shelf),) + rest))
+        return min(options, key=lambda option: option[:2]) if options else (999, 999, ())
+    return best(0, 0)
+
+def arrange(panel):
+    score, shelves = [0, 0], []
+    for _, items in itertools.groupby(themes, key=lambda theme: theme[1]):
+        pages, empty, found = plan(tuple(items), panel)
+        score, shelves = [score[0] + pages, score[1] + empty], shelves + list(found)
+    return score, shelves
+
+panel = 55
+score, shelves = arrange(panel)
+for taller in [size / 2 for size in range(111, 141)]:
+    if arrange(taller) == (score, shelves):
+        panel = taller
+page_of, shelf_of, shape = {}, {}, {}
+page = shelf = 0
+for new_page, parts in shelves:
+    page, shelf = (page + 1, 1) if new_page else (page, shelf + 1)
+    for section, size in parts:
+        page_of[section], shelf_of[section], shape[section] = page, shelf, size
+data["condensed_page"] = data["section"].map(page_of).map("{:02d}".format)
+data["condensed_title"] = data["condensed_page"].map(
+    data.drop_duplicates("section").groupby("condensed_page")["report_subgroup"].agg(" · ".join)
+)
+data["shelf"] = data["section"].map(shelf_of)
+data["block_columns"] = data["section"].map(lambda section: shape[section][0])
+data["block_rows"] = data["section"].map(lambda section: shape[section][1])
+data["panel_height"] = panel
+data["theme_note"] = data["section"].map(NOTES).fillna("")
+
+# The overview tables, in order, over 3 pages of 2 columns. It picks the breaks that leave the
+# most room for every row, and the rows all get that same room.
+LINE, HEADER, GROUP_HEADING, TABLE_GAP, ROOM, PAGES = 2.95, 9.3, 9.2, 3.2, 261, 3
+NARROW = dict.fromkeys(".,-'() il", 0.33) | {"%": 0.9, "m": 0.95, "w": 0.85}
+
+def text_width(text):
+    return sum(NARROW.get(letter, 0.6) for letter in text)
+
+tables = []
+latest_rows = data[data["is_latest"] == 1].sort_values(["position", "sort_code"])
+for section, rows in latest_rows.groupby("section", sort=False):
+    lines = [math.ceil(text_width(label) / 33) for label in rows["label"]]
+    tables.append({"section": section, "group": rows["report_group"].iloc[0],
+                   "rows": len(lines), "height": sum(lines) * LINE + HEADER})
+
+def room(part):
+    used = sum(table["height"] for table in part) + TABLE_GAP * (len(part) - 1)
+    used += (GROUP_HEADING + TABLE_GAP) * sum(
+        1 for n, table in enumerate(part) if n == 0 or table["group"] != part[n - 1]["group"]
+    )
+    rows = sum(table["rows"] for table in part)
+    return (ROOM - used - rows * 0.15) / (2 * rows)  # above and below each row
+
+found = (-999, [0, *range(1, PAGES * 2), len(tables)])
+if len(tables) >= PAGES * 2:
+    for cuts in itertools.combinations(range(1, len(tables)), PAGES * 2 - 1):
+        edges = [0, *cuts, len(tables)]
+        padding = min(room(tables[a:b]) for a, b in zip(edges, edges[1:]))
+        if padding > found[0]:
+            found = (padding, edges)
+padding, edges = found
+place = {}
+for part, (a, b) in enumerate(zip(edges, edges[1:])):
+    for n, table in enumerate(tables[a:b]):
+        before = tables[a + n - 1]["group"] if a + n else None
+        heading = "new" if table["group"] != before else "continued" if n == 0 else "no"
+        place[table["section"]] = (f"Overview {part // 2 + 1}", part % 2 + 1, heading)
+for n, column in enumerate(("overview_page", "overview_side", "overview_heading")):
+    data[column] = data["section"].map(lambda section: place.get(section, ("", 0, ""))[n])
+data["overview_padding"] = round(max(min(padding, 4), 0.5), 2)
+
+# The lowest and highest result in the family group each year, and which indicators are costs
+spread = everyone.groupby(["code", "year", "family_group"])["value"].agg(
+    family_low="min", family_high="max"
+).reset_index()
+data = data.merge(spread, on=["code", "year", "family_group"], how="left")
+data["is_cost"] = data["number_format"].fillna("").str.startswith("£").map(
+    {True: "yes", False: "no"}
+)
+CONDENSED_COLUMNS = [
+    "condensed_page", "condensed_title", "shelf", "block_columns", "block_rows", "panel_height",
+    "theme_note", "overview_page", "overview_side", "overview_heading", "overview_padding",
+    "family_low", "family_high", "is_cost",
+]
+
 data = data[[
     "overview", "theme", "theme_name", "page_title", "note", "layout", "side",
     "section", "report_group", "report_subgroup", "sort_code", "title", "year", "value",
@@ -283,7 +419,7 @@ data = data[[
     *marks, "incomplete",
     "has_parts", "is_ratio", "numerator", "numerator_title", "numerator_format",
     "numerator_since", "denominator", "denominator_title", "denominator_format",
-    "denominator_since",
+    "denominator_since", *CONDENSED_COLUMNS,
 ]]
 latest = data[data["is_latest"]].drop(columns="is_latest")
 trends = data.groupby("sort_code").tail(YEARS).drop(columns="is_latest")
@@ -883,6 +1019,253 @@ def theme_pages(latest: str, trends: str, card_id: int, chart_id: int) -> list[t
     ]  # fmt: skip
 
 
+# The condensed layout: an overview, then each theme as a block of panels that are all one size.
+PANEL = (123.33, 55)
+CHANGE = (
+    "{% if last.change_way %}{{ trend(last.value_change, last.value_better, caption=false) }} "
+    "{% if last.direction %}<b>{{ last.direction }}</b><br>{% endif %}"
+    "{% if last.value_change %}{{ last.change_size|number(last.change_format) }} {% endif %}"
+    "{{ last.change_way }} <span class=y>{{ last.previous_year }}</span>{% endif %}"
+)
+# Costs are columns, everything else is lines. Both show the family group's range in grey.
+PANEL_CHART = (
+    f'{{% set lines = [("value", row.council, "{PURPLE}"), '
+    f'("family_median", "Family group median", "{GREEN}")] %}}'
+    '{% set size = dict(x="year", low=last.axis_min, high=last.axis_max, '
+    "format=last.number_format, dashed=last.dashed_years, legend=false, ends=true, "
+    'band="family_low;family_high", width=74, height=(row.panel_height|float) - 21) %}'
+    '{% if row.is_cost == "yes" %}{{ chart(rows, lines, kind="columns", **size) }}'
+    '{% else %}{{ chart(rows, lines, kind="line", **size) }}{% endif %}'
+)
+PANEL_TABLE = f"""th, td {{ height: 3.55mm; padding: 0 .25em; white-space: nowrap; \
+border-bottom: .15mm solid #e6e6e6; }}
+thead tr th {{ background: none; color: {MUTED}; font-weight: 600; border-color: #999; }}
+tbody tr:last-child td {{ font-weight: 700; background: #f1ebf6; }}"""
+
+
+def indicator_panel(trends: str) -> dict:
+    columns = [
+        {"text": "{{ row.year }}", "label": "Period"},
+        {"text": "{{ row.value|number(row.number_format) }}", "label": "Value"},
+        {"text": "{% if row.family_rank %}{{ row.family_rank }} of {{ row.family_count }}"
+                 "{% endif %}", "label": "Family"},
+        {"text": "{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}",
+         "label": "Scotland"},
+    ]  # fmt: skip
+    width, height = PANEL
+    return body(
+        box("text", 0, 0, width, height, text="", background="#ffffff", border="#dcdcdc",
+            border_width=0.25, radius=1.2),
+        box("html", 4.5, 1.6, 114, 7.6, size=7.8, weight=700, valign="middle",
+            css=f"line-height: 1.12; text-wrap: balance; b {{ color: {PURPLE}; }}",
+            text="<b>{{ row.sort_code }}</b>&ensp;{{ row.title }}"),
+        box("html", 4.5, 9, 37, 9, size=16, weight=600, valign="middle",
+            css=f"line-height: 1; white-space: nowrap; small {{ font-size: .42em; "
+            f"font-weight: 400; color: {MUTED}; }}",
+            text="{{ last.value|number(last.number_format) }} <small>{{ last.year_note }}</small>"),
+        box("html", 40, 9, 30, 9, size=6.4, valign="middle", text=CHANGE,
+            css="line-height: 1.2; padding-left: 5mm; .y { white-space: nowrap; }\n"
+            ".arrow { width: 4mm; height: 2.6mm; margin-left: -5mm; }"),
+        box("html", 69, 9.2, 9.5, 9, text="{{ badge(last.family_rank) }}"),
+        box("html", 3, 19.5, 74, 33.5, css="svg { overflow: visible; }", text=PANEL_CHART),
+        box("table", 77, 9.6, 43.5, 43.5, columns=columns, size=6.4, stripes=False,
+            css=PANEL_TABLE),
+        sample=read(trends, sort_code="CHN 02"),
+    )  # fmt: skip
+
+
+THEME_KEY = (
+    f'<p><i style="background: {PURPLE}"></i>{{{{ vars.council }}}} '
+    f'<i style="background: {GREEN}"></i>Family group median '
+    '<i class="range"></i>Family group range, lowest to highest '
+    "<span>Rank is in the family group · 1 is best</span></p>"
+)
+THEME_BLOCKS = """{% for shelf in rows|groups("shelf") %}<div class="shelf">\
+{% for part in shelf|groups("section") %}\
+{% set wide, high, tall = part[0].block_columns|int, part[0].block_rows|int, \
+part[0].panel_height|float %}
+<section style="grid-column: span {{ wide }}"><h2>{{ part[0].report_subgroup }}\
+{% if part[0].theme_note %} <small>{{ part[0].theme_note }}</small>{% endif %}</h2>
+{{ repeat(PANEL, part, by="sort_code", columns=wide, gap=10, lines=high, \
+width=123.33 * wide + 10 * (wide - 1), height=high * tall + (high - 1) * 4) }}</section>\
+{% endfor %}</div>{% endfor %}"""
+THEME_CSS = f""".shelf {{ display: grid; grid-template-columns: repeat(3, 129.33mm); \
+column-gap: 4mm; align-items: start; margin-bottom: 4mm; }}
+section {{ padding: 0 3mm 3mm; background: #edf1f6; border-radius: 1.2mm; }}
+h2 {{ display: flex; align-items: center; gap: 3mm; height: 7.5mm; margin: 0 -3mm 3mm; \
+padding: 0 3mm; border-radius: 1.2mm 1.2mm 0 0; background: {BLUE}; color: #fff; \
+font-size: 11.5pt; font-weight: 600; white-space: nowrap; overflow: hidden; }}
+h2 small {{ color: #d5deea; font-size: 7.5pt; font-weight: 400; overflow: hidden; \
+text-overflow: ellipsis; }}
+.repeat {{ justify-content: start !important; row-gap: 4mm !important; }}"""
+
+
+def condensed_theme_page(latest: str, trends: str, panel: str) -> dict:
+    blocks = THEME_BLOCKS.replace("PANEL", json.dumps(panel))
+    key_css = "i { display: inline-block; width: 6mm; height: 1.2mm; margin: 0 1.5mm 0 4mm; "
+    key_css += "vertical-align: middle; }\ni.range { height: 3mm; background: #e4e4e4; }\n"
+    key_css += f"span {{ margin-left: 5mm; color: {MUTED}; }}"
+    return body(
+        box("html", 190, 6.5, 218, 10, text=THEME_KEY, size=8.5, align="right", valign="middle",
+            css=key_css),
+        box("html", 12, 20, 396, 268, read(trends, condensed_page="{{ each }}"), text=blocks,
+            css=THEME_CSS),
+        repeat={"data": read(latest), "column": "condensed_page"},
+        heading="{{ row.report_group }}",
+        title="{{ row.report_group }}",
+    )  # fmt: skip
+
+
+OVERVIEW_ROW = """{% for row in ROWS %}<tr><td><b>{{ row.sort_code }}</b> {{ row.title }}</td>\
+<td>{{ row.year }}</td>
+<td class="v">{{ row.value|number(row.number_format) }} \
+{{ trend(row.value_change, row.value_better, caption=false) }}</td>\
+<td class="p">{{ row.previous_value|number(row.number_format) }}</td>
+<td class="v">{{ row.family_rank }}{{ row.family_mark }} \
+{{ trend(row.family_rank_gain, row.family_rank_gain, caption=false) }}</td>\
+<td class="p">{{ row.previous_family_rank }}{{ row.previous_family_mark }}</td>
+<td class="v">{{ row.scot_rank }}{{ row.scot_mark }} \
+{{ trend(row.scot_rank_gain, row.scot_rank_gain, caption=false) }}</td>\
+<td class="p">{{ row.previous_scot_rank }}{{ row.previous_scot_mark }}</td></tr>
+{% endfor %}"""
+OVERVIEW_HEAD = """<thead><tr><th>NAME</th><th>Period</th><th>Value</th>\
+<th>Previous value</th><th>Family rank</th><th>Previous family rank</th>\
+<th>Scotland rank</th><th>Previous Scotland rank</th></tr></thead>"""
+OVERVIEW_COLUMNS = (
+    '<colgroup><col><col style="width: 14.5mm"><col style="width: 20mm">'
+    '<col style="width: 16mm"><col style="width: 13mm"><col style="width: 15mm">'
+    '<col style="width: 14mm"><col style="width: 16mm"></colgroup>'
+)
+OVERVIEW_TABLES = (
+    '<div class="two">{% for side in rows|groups("overview_side") %}<div class="column">\n'
+    '{% for part in side|groups("section") %}{% if part[0].overview_heading != "no" %}'
+    "<h2>{{ icon(part[0].report_group) }}{{ part[0].report_group }}"
+    '{% if part[0].overview_heading == "continued" %} <small>continued</small>{% endif %}</h2>'
+    '{% endif %}\n<table style="--pad: {{ part[0].overview_padding }}mm">\n'
+    + OVERVIEW_COLUMNS
+    + OVERVIEW_HEAD.replace("NAME", "{{ part[0].report_subgroup }}")
+    + "<tbody>\n"
+    + OVERVIEW_ROW.replace("ROWS", "part")
+    + "</tbody></table>{% endfor %}</div>{% endfor %}</div>"
+)
+OVERVIEW_CSS = f""".two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; \
+height: 100%; }}
+.column {{ display: flex; flex-direction: column; gap: 3.2mm; }}
+h2 {{ flex: none; margin: 1.5mm 0 -1.4mm; color: {PURPLE}; font-size: 15pt; \
+font-weight: 300; }}
+h2:first-child {{ margin-top: 0; }}
+h2 small {{ font-size: .6em; color: {MUTED}; }}
+h2 .icon {{ width: 6.5mm; height: 6.5mm; vertical-align: -1.3mm; margin-right: 2mm; }}
+table {{ table-layout: fixed; line-height: 1.12; border: .25mm solid {BLUE}; \
+border-radius: 1mm; border-collapse: separate; border-spacing: 0; overflow: hidden; }}
+th, td {{ padding: .5mm 1.2mm; text-align: center; }}
+td {{ padding-top: var(--pad); padding-bottom: var(--pad); white-space: nowrap; \
+border-top: .15mm solid #e2e2e2; }}
+td:first-child, th:first-child {{ text-align: left; white-space: normal; padding-left: 2.5mm; \
+padding-right: 2mm; }}
+td:last-child, th:last-child {{ padding-right: 2mm; }}
+thead tr {{ height: 9mm; }}
+thead th {{ background: {BLUE}; color: #fff; font-weight: 400; font-size: .86em; \
+line-height: 1.05; vertical-align: middle; }}
+thead th:first-child {{ font-size: 1.12em; font-weight: 600; }}
+tbody tr:first-child td {{ border-top: 0; }}
+.v {{ font-weight: 700; }}
+.p {{ color: {MUTED}; }}
+td b {{ color: {BLUE}; }}
+.arrow {{ width: 3.2mm; height: 2.2mm; }}"""
+
+
+def condensed_overview(latest: str) -> dict:
+    each = read(latest, overview_page="{{ each }}")
+    return body(
+        box("html", 12, 20, 396, 262.5, each, text=OVERVIEW_TABLES, size=7.6, css=OVERVIEW_CSS),
+        missing_note(each),
+        repeat={"data": read(latest), "column": "overview_page"},
+        heading="Opening",
+    )
+
+
+def condensed_every_page() -> dict:
+    design = every_page()
+    design["elements"][0] |= {
+        "type": "html",
+        "text": "{% if icon(page_title) %}<i>{{ icon(page_title) }}</i>{% endif %}{{ page_title }}",
+        "css": "display: flex; align-items: center; gap: 3mm;\n"
+        f"i {{ display: flex; width: 11mm; height: 11mm; border-radius: 50%; "
+        f"background: {PURPLE}; color: #fff; padding: 2mm; }}\ni .icon {{ width: 100%; "
+        "height: 100%; }",
+    }
+    return design
+
+
+def contents_icons() -> str:
+    """Icons before the group headings in the contents, in the usual order of the groups."""
+    rules = []
+    for number, name in enumerate(THEMES, 1):
+        picture = urllib.parse.quote(theme_icon_svg(name, "#ffffff", 2, standalone=True))
+        rules.append(
+            f'h2:nth-of-type({number})::before {{ content: ""; display: inline-block; '
+            "width: 1.15em; height: 1.15em; margin-right: 2mm; vertical-align: -.22em; "
+            f'background: url("data:image/svg+xml,{picture}") center / contain no-repeat; }}'
+        )
+    return "\n".join(rules)
+
+
+def condensed_introduction() -> dict:
+    words, councils = introduction()["elements"]
+    words |= {"x": 150, "y": 26, "w": 150, "h": 258}
+    words["style"]["size"] = 12
+    councils |= {"x": 306, "y": 24, "w": 104, "h": 170}
+    spacing = "h2 { margin: 4.5mm 0 .6mm; padding: .5mm 2.5mm; font-size: 1.1em; }\n"
+    spacing += "h2:first-child { margin-top: 0; }\np { padding: 1.5mm 0; }"
+    listing = box("contents", 12, 24, 126, 262, size=13.5, header=PURPLE, columns=1,
+                  stacked=False, css=contents_icons() + "\n" + spacing)  # fmt: skip
+    return body(listing, words, councils, title="Contents and introduction")
+
+
+PANEL_NOTE = """<p>Each indicator has a panel like this, all the same size.</p>
+<p><b>Top:</b> the latest result, its change since the previous one and the family group
+rank.</p>
+<p><b>Chart:</b> columns for costs and lines for everything else, with the family group median
+in green and its range in grey.</p>
+<p><b>Table:</b> the recent results, with the ranks in the family group and in Scotland.</p>"""
+
+
+def condensed_about(latest: str, trends: str, panel_id: int) -> dict:
+    design = about(latest, 0, overview_table())
+    kept = []
+    for item in design["elements"]:
+        if item["type"] == "snippet":
+            item |= {"snippet": panel_id, "x": 170, "y": 47, "w": PANEL[0], "h": PANEL[1]}
+            item["data"] = read(trends, sort_code="CHN 10")
+        elif item["type"] == "html" and "Explanation" in item["text"]:
+            item |= {"y": 108, "h": 176}
+            item["style"]["size"] = 11.5
+            item["css"] = item["css"].replace("height: 19mm", "height: 15mm")
+        elif item["type"] == "table":
+            continue
+        kept.append(item)
+    example = (
+        "<table>"
+        + OVERVIEW_HEAD.replace("NAME", "Indicator")
+        + "<tbody>\n"
+        + OVERVIEW_ROW.replace("ROWS", "rows")
+        + "</tbody></table>"
+    )
+    example_css = OVERVIEW_CSS.replace("var(--pad)", "1.4mm") + (
+        "\ntable { table-layout: auto; }\nth, td { padding-left: .8mm; padding-right: .8mm; }"
+    )
+    kept += [
+        box("html", 305, 49, 103, 52, size=10.5, text=PANEL_NOTE,
+            css=f"line-height: 1.4; p {{ margin-bottom: 2mm; }} b {{ color: {PURPLE}; }}"),
+        box("text", 12, 196, 146, 8, text="How each indicator appears in the overview tables:",
+            size=12),
+        box("html", 12, 206, 146, 24, read(latest, sort_code="CHN 10"), text=example, size=7,
+            css=example_css),
+    ]  # fmt: skip
+    return clean_body(design | {"elements": kept})
+
+
 def free_name(taken, name: str) -> str:
     """The name, with a number if it's already used."""
     taken, wanted, number = set(taken), name, 1
@@ -1000,6 +1383,7 @@ def add_snippets(owner, notebook: Notebook) -> dict[str, Design]:
         ("What is behind it", (195, 66), behind_it(trends)),
         ("Theme at a glance", (112, 63), at_a_glance(latest)),
         ("Distance from the median", (195, 130), median_distance(latest)),
+        ("Indicator panel", PANEL, indicator_panel(trends)),
     ):
         # Use the same snippet again if it hasn't been changed.
         snippet = next(
@@ -1037,7 +1421,8 @@ def ready_snippets(owner, council: str) -> None:
 
 
 @transaction.atomic
-def create_report(owner, name: str, council: str) -> Report:
+def create_report(owner, name: str, council: str, layout: str = "standard") -> Report:
+    """A ready-made report. The condensed layout fits the same figures in fewer pages."""
     update_notebooks(owner)
     mark_missing(owner)
     notebook = data_notebook(owner, council)
@@ -1057,11 +1442,26 @@ def create_report(owner, name: str, council: str) -> Report:
             "date": "",
         },
     )
+    opening = {"heading": "Opening"}
+    if layout == "condensed":
+        panel = snippets["Indicator panel"]
+        pages = [
+            ("base", "Every page", condensed_every_page()),
+            ("page", "Cover", cover(council)),
+            ("page", "Contents and introduction", condensed_introduction() | opening),
+            ("page", "About this report", condensed_about(latest, trends, panel.pk) | opening),
+            ("page", "Family groups", families(groups, latest) | opening),
+            ("page", "Overview", condensed_overview(latest)),
+            ("page", "{{ row.condensed_title }}", condensed_theme_page(latest, trends, panel.name)),
+        ]
+        for position, (kind, title, design) in enumerate(pages):
+            report.designs.create(owner=owner, kind=kind, name=title, position=position,
+                                  body=clean_body(design))  # fmt: skip
+        return report
     table = overview_table()
     overview = box("table", 12, 22, 396, 264, read(latest, overview="{{ each }}"), size=9,
                    weight=600, split=True, heading="report_group", group="report_subgroup",
                    across=2, gap=20, **table)  # fmt: skip
-    opening = {"heading": "Opening"}
     pages = [
         ("base", "Every page", every_page()),
         ("page", "Cover", cover(council)),

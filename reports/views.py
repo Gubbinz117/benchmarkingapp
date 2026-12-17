@@ -54,8 +54,10 @@ def snippet_name(request, text: str, design=None) -> str:
 def report_list(request):
     if request.method == "POST":
         name = clean_name(request.POST.get("name", "")) or "Untitled report"
-        if request.POST.get("start") == "ready":
-            report = starter.create_report(request.user, name, request.POST.get("council", ""))
+        if request.POST.get("start") in ("ready", "condensed"):
+            layout = "condensed" if request.POST["start"] == "condensed" else "standard"
+            council = request.POST.get("council", "")
+            report = starter.create_report(request.user, name, council, layout)
         else:
             with transaction.atomic():
                 report = Report.objects.create(owner=request.user, name=name)
