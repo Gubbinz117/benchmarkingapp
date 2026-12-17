@@ -1,14 +1,27 @@
-#!/bin/sh
-# Back up, migrate, then serve. `set -e` stops the start if the backup fails.
-set -eu
+#!/bin/bash
+# Back up, migrate, then run the web server and the scheduler together.
+# If either stops, stop the other and exit, so Docker restarts the container.
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python deploy/sqlite-backup.py
 python manage.py migrate --noinput
-exec gunicorn config.wsgi:application \
+
+stopping=
+trap 'stopping=1' TERM INT
+
+gunicorn config.wsgi:application \
   --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_WORKERS:-2}" \
   --threads "${WEB_THREADS:-4}" \
   --no-control-socket \
   --access-logfile - \
-  --error-logfile -
+  --error-logfile - &
+web=$!
+python manage.py run_scheduler &
+scheduler=$!
+
+[ -n "$stopping" ] || wait -n || true
+kill -TERM "$web" "$scheduler" 2>/dev/null || true
+wait "$web" "$scheduler" || true
+[ -n "$stopping" ] || { echo "A process stopped unexpectedly" >&2; exit 1; }

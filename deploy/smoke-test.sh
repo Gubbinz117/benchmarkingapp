@@ -1,9 +1,11 @@
 #!/bin/sh
 # Runs inside the image (see the `smoke` stage in the Dockerfile): starts the
-# real entrypoint twice on the same data and checks health, page, static files
-# and the pre-migration backup.
+# real entrypoint twice on the same data and checks health, page, static files,
+# the pre-migration backup, and that a dead scheduler stops the container.
 set -eu
 export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test
+pid=
+trap '[ -z "$pid" ] || kill -TERM "$pid" 2>/dev/null || true' EXIT
 [ "$(id -u)" != 0 ] || { echo "image runs as root"; exit 1; }
 
 for run in first second; do
@@ -26,8 +28,17 @@ page = get("/")
 assert f"Version {version}" in page
 assert "color-scheme" in get(re.search(r'href="(/static/[^"]+\.css)"', page)[1])
 PY
-  kill -TERM "$pid"
-  wait "$pid" || { echo "unclean shutdown"; exit 1; }
+  if [ "$run" = first ]; then
+    kill -TERM "$pid"
+    wait "$pid" || { echo "unclean shutdown"; exit 1; }
+  else
+    # A dead scheduler must stop the container, so that Docker restarts it.
+    scheduler=$(grep -lz run_scheduler /proc/[0-9]*/cmdline 2>/dev/null | cut -d/ -f3 | head -n1)
+    [ -n "$scheduler" ] || { echo "scheduler is not running"; exit 1; }
+    kill -KILL "$scheduler"
+    if wait "$pid"; then echo "kept quiet about a dead scheduler"; exit 1; fi
+  fi
+  pid=
 done
 ls /data/backups/app-*.sqlite3
 echo "smoke test passed"

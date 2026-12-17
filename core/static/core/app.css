@@ -1,8 +1,13 @@
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; width: min(40rem, 100% - 2rem); margin: 3rem auto; }
+main { flex: 1; width: min(70rem, 100% - 2rem); margin: 3rem auto; }
 h1 { line-height: 1.2; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
 dt { font-weight: 600; }
 dd { margin: 0; }
-footer { padding: 1rem; text-align: center; font-size: .875rem; opacity: .75; }
+footer { padding: 1rem; text-align: center; font-size: .875rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { padding: .5rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid #8886; }
+td { max-width: 24rem; overflow-wrap: break-word; }
+nav { margin-top: 1rem; }

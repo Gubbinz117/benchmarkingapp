@@ -1,0 +1,133 @@
+import gzip
+import io
+from datetime import UTC, datetime, time, timedelta
+from unittest.mock import patch
+
+import openpyxl
+from django.db import DatabaseError, transaction
+from django.test import TestCase
+
+from . import ingest as ingest_module
+from .ingest import fetch, ingest, parse
+from .models import Check, OriginalFile, Row, Snapshot
+from .schedule import is_due
+from .sources import HOST, SOURCES
+
+SOURCE = SOURCES[0]
+V1 = b"\xef\xbb\xbfCode,LGBF Year,Value\r\nC&L01,2010-11, 1.50 \r\n,,\r\n"
+
+
+def run(content, source=SOURCE):
+    """Ingest one source with Spatial Hub replaced by `content` (or an error)."""
+    resources = {source.resource_id: {"url": f"https://{HOST}/f.csv", "last_modified": "then"}}
+    behaviour = (
+        {"side_effect": content} if isinstance(content, Exception) else {"return_value": content}
+    )
+    with (
+        patch.object(ingest_module, "fetch_resources", return_value=resources),
+        patch.object(ingest_module, "fetch", **behaviour),
+        patch.object(ingest_module, "logger"),
+    ):
+        return ingest([source])[0]
+
+
+class IngestTests(TestCase):
+    def test_saves_rows_and_file_exactly_as_published(self):
+        check = run(V1)
+        self.assertEqual(check.outcome, Check.Outcome.SAVED)
+        self.assertEqual(check.snapshot.columns, ["Code", "LGBF Year", "Value"])
+        rows = check.snapshot.rows.all()
+        self.assertEqual([r.values for r in rows], [["C&L01", "2010-11", " 1.50 "], ["", "", ""]])
+        self.assertEqual({r.ingested_at for r in rows}, {check.checked_at})
+        self.assertEqual(gzip.decompress(check.snapshot.original.content), V1)
+
+    def test_unchanged_file_is_logged_but_not_saved_again(self):
+        run(V1)
+        self.assertEqual(run(V1).outcome, Check.Outcome.UNCHANGED)
+        self.assertEqual((Snapshot.objects.count(), Row.objects.count()), (1, 2))
+        self.assertEqual(Check.objects.count(), 2)
+
+    def test_any_change_saves_every_row_again(self):
+        run(V1)
+        run(V1.replace(b"1.50", b"1.51"))
+        self.assertEqual((Snapshot.objects.count(), Row.objects.count()), (2, 4))
+
+    def test_going_back_to_an_earlier_version_is_a_change(self):
+        for content in (V1, V1.replace(b"1.50", b"1.51"), V1):
+            self.assertEqual(run(content).outcome, Check.Outcome.SAVED)
+
+    def test_changed_columns_are_saved_as_they_are(self):
+        run(V1)
+        check = run(b"Indicator,New\nC&L01,x\n")
+        self.assertEqual(check.snapshot.columns, ["Indicator", "New"])
+        self.assertEqual(check.detail, "The columns changed")
+
+    def test_failures_are_recorded_and_save_nothing(self):
+        for content in (OSError("offline"), b"<html>Sorry</html>", b"Code,Value\n"):
+            self.assertEqual(run(content).outcome, Check.Outcome.FAILED)
+        self.assertEqual(Snapshot.objects.count(), 0)
+
+    def test_dataset_lookup_failure_is_recorded_for_every_source(self):
+        with (
+            patch.object(ingest_module, "fetch_resources", side_effect=OSError("offline")),
+            patch.object(ingest_module, "logger"),
+        ):
+            checks = ingest()
+        self.assertEqual([c.outcome for c in checks], [Check.Outcome.FAILED] * len(SOURCES))
+
+    def test_database_refuses_changes(self):
+        run(V1)
+        for model in (Snapshot, OriginalFile, Row, Check):
+            table = model.objects.all()
+            for action in (
+                lambda t=table: t._raw_delete("default"),
+                lambda t=table: t.update(id=9),
+            ):
+                with (
+                    self.assertRaisesMessage(DatabaseError, "append-only"),
+                    transaction.atomic(),
+                ):
+                    action()
+
+    def test_only_spatial_hub_is_contacted(self):
+        for url in ("http://data.spatialhub.scot/f.csv", "https://example.com/f.csv"):
+            with self.assertRaises(ValueError):
+                fetch(url)
+
+
+class ParseTests(TestCase):
+    def test_windows_encoding(self):
+        encoding, _, rows = parse("Title\n£000\n".encode("cp1252"), "csv")
+        self.assertEqual((encoding, rows), ("cp1252", [["£000"]]))
+
+    def test_spreadsheet(self):
+        book = openpyxl.Workbook()
+        for row in (["Code", "Old"], ["C&L01", 3.42], ["C&L02", None]):
+            book.active.append(row)
+        file = io.BytesIO()
+        book.save(file)
+        _, columns, rows = parse(file.getvalue(), "xlsx")
+        self.assertEqual((columns, rows), (["Code", "Old"], [["C&L01", "3.42"], ["C&L02", ""]]))
+
+
+class ScheduleTests(TestCase):
+    def test_due(self):
+        now = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+        ok, failed = Check.Outcome.UNCHANGED, Check.Outcome.FAILED
+        for hours_ago, outcome, expected in (
+            (1, ok, False),  # after 06:00 today
+            (7, ok, True),  # before 06:00 today
+            (0.5, failed, False),
+            (1, failed, True),
+        ):
+            last = Check(checked_at=now - timedelta(hours=hours_ago), outcome=outcome)
+            self.assertIs(is_due(last, now, time(6)), expected, (hours_ago, outcome))
+        self.assertTrue(is_due(None, now, time(6)))
+
+
+class SnapshotPageTests(TestCase):
+    def test_rows_and_original_file(self):
+        pk = run(V1).snapshot.pk
+        self.assertContains(self.client.get(f"/raw/{pk}/"), "C&amp;L01")
+        self.assertEqual(self.client.get(f"/raw/{pk}/file").content, V1)
+        self.assertEqual(self.client.get("/raw/999/").status_code, 404)

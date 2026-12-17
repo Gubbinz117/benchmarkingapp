@@ -16,6 +16,7 @@ services:
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       DEBUG: ${DEBUG:-false}
       TZ: ${TZ:-Europe/London}
+      INGEST_TIME: "${INGEST_TIME:-06:00}"
       WEB_WORKERS: ${WEB_WORKERS:-2}
       WEB_THREADS: ${WEB_THREADS:-4}
       BACKUP_ON_START: ${BACKUP_ON_START:-true}

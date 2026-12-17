@@ -1,6 +1,7 @@
 """Django settings. Everything environment-specific comes from env vars (see README)."""
 
 import os
+from datetime import time
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -35,10 +36,13 @@ if env_bool("TRUST_PROXY_HEADERS"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
+    "django.contrib.humanize",
     "django.contrib.sessions",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
     "core",
+    "bronze",
+    "silver",
 ]
 
 MIDDLEWARE = [
@@ -52,6 +56,8 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 TEMPLATES = [
     {
@@ -86,6 +92,12 @@ if not DEBUG:
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = os.environ.get("TZ") or "Europe/London"
 USE_TZ = True
+
+# When the daily Spatial Hub check runs, in TIME_ZONE.
+try:
+    INGEST_TIME = time.fromisoformat(os.environ.get("INGEST_TIME") or "06:00")
+except ValueError as error:
+    raise ImproperlyConfigured("INGEST_TIME must look like 06:00.") from error
 
 LOGGING = {
     "version": 1,

@@ -16,6 +16,7 @@ The app serves plain HTTP on port 8000. `/healthz` reports status and version.
 | `TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-Proto`. Enable only behind a proxy that sets it |
 | `DEBUG` | `false` | Development only |
 | `TZ` | `Europe/London` | Time zone |
+| `INGEST_TIME` | `06:00` | When to check Spatial Hub each day, in `TZ` |
 | `WEB_WORKERS`, `WEB_THREADS` | `2`, `4` | Web server processes, and threads in each |
 | `BACKUP_ON_START` | `true` | Back up the database before migrations on every start |
 | `BACKUP_KEEP` | `10` | Number of backups to keep in `/data/backups` |
