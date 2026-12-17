@@ -3,7 +3,7 @@
 ## Current state (2026-12-17)
 - 0.2.0 was live before that (first download confirmed on the server): bronze and silver layers, column
   mapping, amendments, and the indicator list, results and properties pages.
-- 0.3.0 is released and waiting for **Pull and redeploy** to be confirmed: accounts, a personal silver layer for each user, properties
+- 0.3.0 is live (version confirmed on the server): accounts, a personal silver layer for each user, properties
   prefilled from the LGBF repo, the gold layer (notebooks and the datasets they save), and
   the report designer with PDF export.
 - 0.1.0 was a starter app, confirmed live in Portainer.
@@ -102,5 +102,5 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. After 0.3.0 is redeployed, have the user create the first account at once.
+2. Confirm the first account was created on the server (`/login/` stops redirecting to `/setup/`).
 3. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
