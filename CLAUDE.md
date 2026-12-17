@@ -9,6 +9,16 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - Test the real image: `docker buildx build --builder devenv --target smoke --build-arg APP_VERSION=X.Y.Z .`
   (`deploy/smoke-test.sh` runs during the build, because `docker run` isn't available)
 
+## Data layers
+- `bronze/`: source files exactly as published, append-only (database triggers enforce it).
+  Never clean or rename here. Files are listed in `bronze/sources.py`.
+- `silver/`: latest version, uniform names, typed. `mappings.py` holds the known names,
+  `automap.py` picks columns (user's choice, then known name, then best guess), and
+  `build.py` rebuilds the tables. Choices made on the mapping page live in the database.
+- A migration that alters a bronze table must recreate its triggers (see bronze 0002).
+- `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
+- By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.
+
 The repo is **public**: no secrets, LAN addresses or personal emails, including in commits.
 
 ## Releasing X.Y.Z
@@ -21,3 +31,5 @@ The repo is **public**: no secrets, LAN addresses or personal emails, including 
 4. Promote only when the user has asked in chat for that exact version to go live:
    `gh workflow run promote-release.yml -f version=X.Y.Z`, then `gh run watch`.
    "Make a release" means steps 1-3 only. Never push to `release` directly.
+5. The user says automatic redeploy isn't available in their Portainer edition. Tell them
+   to open the release stack and tap **Pull and redeploy**, then check `$APP_URL/healthz`.

@@ -38,23 +38,25 @@
   the previous clean data stays in use until the mapping is updated.</p>
 <div class="scroll">
 <table>
-  <thead><tr><th>Dataset</th><th>Status</th><th>Built from</th><th>Rows</th><th>Column changes to review</th></tr></thead>
+  <thead><tr><th>Dataset</th><th>Status</th><th>Built from</th><th>Rows</th><th>Column changes to review</th><th>Mapping</th></tr></thead>
   <tbody>
   {% for dataset in datasets %}
     <tr>
       <th scope="row">{{ dataset.title }}</th>
       <td>{% if not dataset.last %}Not built yet
-        {% elif not dataset.last.ok %}Needs a mapping change<br><small>{{ dataset.last.error }}</small>
-        {% elif dataset.last.new_columns or dataset.last.missing_columns or dataset.last.unreadable_values %}Working, with changes to review
+        {% elif not dataset.last.ok %}Needs your choice<br><small>{{ dataset.last.error }}</small>
+        {% elif dataset.last.guessed_columns or dataset.last.new_columns or dataset.last.missing_columns or dataset.last.unreadable_values %}Working, with changes to review
         {% else %}Up to date{% endif %}</td>
       <td>{% if dataset.current %}{{ dataset.current.snapshot.ingested_at|date:"j M Y, H:i" }}{% endif %}</td>
       <td>{{ dataset.current.row_count|intcomma }}</td>
       <td>
+        {% if dataset.last.guessed_columns %}<div>Guessed: {{ dataset.last.guessed_columns|join:", " }}</div>{% endif %}
         {% if dataset.last.new_columns %}<div>New: {{ dataset.last.new_columns|join:", " }}</div>{% endif %}
         {% if dataset.last.missing_columns %}<div>Missing: {{ dataset.last.missing_columns|join:", " }}</div>{% endif %}
         {% for column, problem in dataset.last.unreadable_values.items %}<div>{{ column }}: {{ problem.count|intcomma }} value{{ problem.count|pluralize }} not a number, e.g. “{{ problem.example }}”</div>{% endfor %}
-        {% if dataset.last and not dataset.last.new_columns and not dataset.last.missing_columns and not dataset.last.unreadable_values and dataset.last.ok %}None{% endif %}
+        {% if dataset.last and not dataset.last.guessed_columns and not dataset.last.new_columns and not dataset.last.missing_columns and not dataset.last.unreadable_values and dataset.last.ok %}None{% endif %}
       </td>
+      <td>{% if dataset.last %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

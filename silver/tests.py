@@ -8,9 +8,10 @@ from django.test import TestCase
 from bronze.tests import run
 from silver import build as build_module
 
-from .build import build_stale, normalise
+from .automap import normalise
+from .build import build_stale
 from .mappings import IGNORE, MAPPINGS
-from .models import Build, IndicatorValue
+from .models import Build, IndicatorValue, MappingChoice
 
 REAL = MAPPINGS[0]
 COLUMNS = [column.names[0] for column in REAL.columns]
@@ -37,7 +38,7 @@ class MappingTests(TestCase):
             names = [normalise(n) for c in mapping.columns for n in {*map(normalise, c.names)}]
             names += [normalise(name) for name in mapping.drop]
             self.assertEqual(len(names), len(set(names)), mapping.source)
-            fields = {f.name for f in mapping.model._meta.fields} - {"id", "source_row"}
+            fields = {f.name for f in mapping.model._meta.fields} - {"id", "source_row", "extra"}
             targets = {c.target for c in mapping.columns} | mapping.constants.keys()
             self.assertEqual(fields, targets, mapping.source)
 
@@ -75,7 +76,7 @@ class BuildTests(TestCase):
         self.assertIn("local_authority", build.error)
         self.assertIn("Council", build.error)
         self.assertEqual(IndicatorValue.objects.count(), 1)
-        self.assertContains(self.client.get("/"), "Needs a mapping change")
+        self.assertContains(self.client.get("/"), "Needs your choice")
         self.assertEqual(build_stale(), [])  # not retried until something changes
 
     def test_mapping_change_rebuilds_without_a_new_download(self):
@@ -120,3 +121,110 @@ class BuildTests(TestCase):
         publish()
         self.assertEqual(publish(), [])
         self.assertEqual(Build.objects.count(), 1)
+
+
+MANY = [
+    [f"C&L{n:02}", council, "2010-11", "Rural", str(n), *[str(n * k) for k in range(2, 10)]]
+    for n in range(1, 11)
+    for council in ("Angus", "Fife", "Moray", "Stirling")
+]
+
+
+def renamed(old, new):
+    return [new if c == old else c for c in COLUMNS]
+
+
+class AutomaticMappingTests(TestCase):
+    def test_renamed_column_is_recognised_by_its_values(self):
+        publish(COLUMNS, *MANY)
+        (build,) = publish(renamed("LocalAuthority", "Council"), *MANY)
+        self.assertTrue(build.ok)
+        self.assertEqual(build.guessed_columns, ["Council as local_authority"])
+        self.assertContains(self.client.get("/"), "Guessed: Council as local_authority")
+        # The guess still holds for the next version, whose values have moved on.
+        (build,) = publish(renamed("LocalAuthority", "Council"), *MANY, ["C&L99", *ROW[1:]])
+        self.assertTrue(build.ok)
+
+    def test_similar_name_is_recognised_without_matching_values(self):
+        (build,) = publish(renamed("LA_IndicatorReal", "LA_Indicator_Real_Terms"), *MANY)
+        self.assertEqual(build.guessed_columns, ["LA_Indicator_Real_Terms as value"])
+
+    def test_unrelated_or_unsuitable_column_is_not_guessed(self):
+        publish(COLUMNS, *MANY)
+        columns, _ = without("LA_Den_Real")
+        rows = [[*without_cell(row, "LA_Den_Real"), "text"] for row in MANY]
+        (build,) = publish([*columns, "LA_Den_Reals"], *rows)
+        self.assertEqual((build.guessed_columns, build.missing_columns), ([], ["denominator"]))
+
+    def test_two_equally_good_candidates_are_not_guessed(self):
+        publish(COLUMNS, *MANY)
+        columns = [*renamed("LocalAuthority", "Council"), "Area"]
+        (build,) = publish(columns, *[[*row, row[1]] for row in MANY])
+        self.assertFalse(build.ok)
+
+
+def without_cell(row, name):
+    position = COLUMNS.index(name)
+    return row[:position] + row[position + 1 :]
+
+
+class MappingPageTests(TestCase):
+    url = "/mapping/lgbf_real/"
+
+    def post(self, **data):
+        page = self.client.get(self.url)
+        with patch.object(build_module, "logger"):
+            return self.client.post(self.url, {"snapshot": page.context["snapshot"].pk, **data})
+
+    def test_choose_a_column_then_go_back_to_automatic(self):
+        publish(renamed("LocalAuthority", "Place"))
+        self.assertContains(self.client.get(self.url), "Needs your choice")
+        self.assertRedirects(self.post(**{"target:local_authority": "place"}), self.url)
+        self.assertEqual(IndicatorValue.objects.get().local_authority, "Angus")
+        # The choice carries over to later versions.
+        (build,) = publish(renamed("LocalAuthority", "Place"), [ROW[0], "Fife", *ROW[2:]])
+        self.assertTrue(build.ok)
+        self.post(reset="1")
+        self.assertFalse(MappingChoice.objects.exists())
+
+    def test_override_beats_automatic(self):
+        publish()
+        self.post(**{"target:numerator": "ladenreal", "target:denominator": "lanumeratorreal"})
+        item = IndicatorValue.objects.get()
+        self.assertEqual((item.numerator, item.denominator), (3.0, 2.0))
+
+    def test_keep_a_new_column(self):
+        publish([*COLUMNS, "Data Quality", "Other"], [*ROW, "high", "x"])
+        self.post(**{"extra:dataquality": "Data Quality"})
+        self.assertEqual(IndicatorValue.objects.get().extra, {"data_quality": "high"})
+        self.assertEqual(Build.objects.first().new_columns, [])  # "Other" was left out knowingly
+
+    def test_accept_a_removed_column(self):
+        columns, row = without("FG_Avg_Num_Real")
+        publish(columns, row)
+        self.post(**{"target:family_numerator": "none"})
+        self.assertEqual(Build.objects.first().missing_columns, [])
+
+    def test_saving_the_page_confirms_a_guess(self):
+        publish(renamed("LA_IndicatorReal", "LA_Indicator_Real_Terms"))
+        page = self.client.get(self.url)
+        chosen = {f"target:{c['target']}": c["selected"] for c in page.context["columns"]}
+        self.post(**chosen)
+        self.assertEqual(Build.objects.first().guessed_columns, [])
+        self.assertTrue(Build.objects.first().ok)
+
+    def test_bad_choices_are_refused(self):
+        publish([*COLUMNS, "New"], [*ROW, "x"])
+        for data in (
+            {"target:code": "year", "target:year": "year"},
+            {"target:code": "none"},
+            {"target:code": "nonsense"},
+            {"extra:new": "code"},
+            {"extra:new": "£"},
+            {"snapshot": "0"},
+        ):
+            self.assertEqual(self.post(**data).status_code, 400, data)
+        self.assertFalse(MappingChoice.objects.exists())
+
+    def test_unknown_source(self):
+        self.assertEqual(self.client.get("/mapping/nope/").status_code, 404)

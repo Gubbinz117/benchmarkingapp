@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+{% block title %}Mapping: {{ mapping.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">All data</a></p>
+<h1>Mapping: {{ mapping.title }}</h1>
+<p>Columns are matched automatically. Change any of them here, and your choice is kept
+  for future versions for as long as that source column exists.</p>
+{% if last %}
+<p role="status">{% if last.ok %}Working: {{ last.row_count|intcomma }} rows, built {{ last.built_at|date:"j M Y, H:i" }}.
+  {% else %}<strong>Needs your choice:</strong> {{ last.error }} The previous clean data is still in use.{% endif %}</p>
+{% endif %}
+{% if errors %}<div role="alert" class="alert"><strong>Not saved.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="snapshot" value="{{ snapshot.pk }}">
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Uniform column</th><th>Comes from</th><th>How</th><th>Examples</th></tr></thead>
+    <tbody>
+    {% for column in columns %}
+      <tr{% if column.check %} class="check"{% endif %}>
+        <th scope="row"><label for="t-{{ column.target }}">{{ column.target }}</label>{% if column.required %} <small>(required)</small>{% endif %}</th>
+        <td><select id="t-{{ column.target }}" name="target:{{ column.target }}">
+          <option value="auto">Automatic: {{ column.automatic }}</option>
+          {% if not column.required %}<option value="none"{% if column.selected == "none" %} selected{% endif %}>Not available any more</option>{% endif %}
+          {% for key, name in options %}<option value="{{ key }}"{% if column.selected == key %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select></td>
+        <td>{{ column.status }}</td>
+        <td>{{ column.examples }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if unused %}
+  <h2>Source columns not used</h2>
+  <p>To keep one as an extra column, type a name for it. Leave the name empty to leave it out.
+    Raw data always keeps everything.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Source column</th><th>Keep as</th><th>Examples</th></tr></thead>
+    <tbody>
+    {% for column in unused %}
+      <tr{% if column.new and not column.extra %} class="check"{% endif %}>
+        <th scope="row"><label for="e-{{ forloop.counter }}">{{ column.name }}</label>{% if column.new %} <small>(new)</small>{% endif %}</th>
+        <td><input id="e-{{ forloop.counter }}" name="extra:{{ column.key }}" value="{{ column.extra }}" maxlength="100"></td>
+        <td>{{ column.examples }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  <p class="actions"><button type="submit">Save and rebuild</button>
+  {% if has_choice %}<button type="submit" name="reset" value="1">Go back to automatic</button>{% endif %}</p>
+</form>
+{% endblock %}

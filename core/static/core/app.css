@@ -11,3 +11,15 @@ table { border-collapse: collapse; }
 th, td { padding: .5rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid #8886; }
 td { max-width: 24rem; overflow-wrap: break-word; }
 nav { margin-top: 1rem; }
+.check { background: #f5c54233; }
+.alert { border-left: 4px solid #c0392b; padding: .5rem 1rem; }
+select, input, button { font: inherit; max-width: 100%; padding: .25rem .5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 45rem) {
+  .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; border: 0; }
+  .stack thead { display: none; }
+  .stack tr { padding: .5rem 0; border-bottom: 1px solid #8886; }
+  .stack th, .stack td { padding: .125rem .5rem; max-width: none; }
+  .stack select, .stack input { width: 100%; box-sizing: border-box; }
+}

@@ -1,15 +1,17 @@
 """Rebuild silver tables from the latest bronze snapshots."""
 
+import hashlib
+import json
 import logging
-import math
 
 from django.db import transaction
 from django.utils import timezone
 
 from bronze.models import Snapshot
 
-from .mappings import FAIL, MAPPINGS, WARN, Mapping
-from .models import Build
+from .automap import GUESSED, MISSING, Resolution, column_keys, resolve, to_number
+from .mappings import FAIL, MAPPINGS, Mapping
+from .models import Build, MappingChoice
 
 logger = logging.getLogger(__name__)
 
@@ -18,46 +20,9 @@ class MappingError(Exception):
     """The snapshot can't be turned into silver rows without a mapping change."""
 
 
-def normalise(name: str) -> str:
-    return "".join(character for character in name.casefold() if character.isalnum())
-
-
-def match_columns(mapping: Mapping, source_columns: list[str]):
-    """Return ({target: position}, new source columns, missing expected targets)."""
-    wanted = {normalise(name): column for column in mapping.columns for name in column.names}
-    dropped = {normalise(name) for name in mapping.drop}
-    positions, new = {}, []
-    for position, name in enumerate(source_columns):
-        key = normalise(name)
-        if column := wanted.get(key):
-            if column.target in positions:
-                first = source_columns[positions[column.target]]
-                raise MappingError(f'Both "{first}" and "{name}" map to {column.target}')
-            positions[column.target] = position
-        elif key not in dropped:
-            new.append(name)
-    absent = [column for column in mapping.columns if column.target not in positions]
-    if fatal := [column.target for column in absent if column.if_missing == FAIL]:
-        raise MappingError(
-            f"No source column found for: {', '.join(fatal)}. "
-            f"Unrecognised source columns: {', '.join(new) or 'none'}"
-        )
-    return positions, new, [column.target for column in absent if column.if_missing == WARN]
-
-
-def to_number(value: str) -> float | None:
-    """Raise ValueError for anything that isn't a finite number."""
-    if not value:
-        return None
-    result = float(value.replace(",", ""))
-    if not math.isfinite(result):
-        raise ValueError(value)
-    return result
-
-
-def convert(mapping: Mapping, positions: dict[str, int], width: int, rows, unreadable: dict):
+def convert(mapping: Mapping, resolution: Resolution, width: int, rows, unreadable: dict):
     """Yield a model instance per row, skipping rows with nothing in any mapped column."""
-    seen = set()
+    seen, positions = set(), resolution.positions
     for source_row, values in rows:
         if values and len(values) != width:
             raise MappingError(f"Row {source_row} has {len(values)} cells, expected {width}")
@@ -82,26 +47,46 @@ def convert(mapping: Mapping, positions: dict[str, int], width: int, rows, unrea
             if key in seen:
                 raise MappingError(f"Row {source_row} repeats {' / '.join(key)}")
             seen.add(key)
-        yield mapping.model(source_row=source_row, **mapping.constants, **fields)
+        extra = {name: values[position].strip() for name, position in resolution.extras.items()}
+        yield mapping.model(source_row=source_row, extra=extra, **mapping.constants, **fields)
+
+
+def mapping_hash(mapping: Mapping, choice: MappingChoice | None) -> str:
+    chosen = [choice.targets, choice.extras, choice.ignored] if choice else []
+    return hashlib.sha256(
+        f"{mapping.hash}{json.dumps(chosen, sort_keys=True)}".encode()
+    ).hexdigest()
 
 
 def build(mapping: Mapping, snapshot: Snapshot) -> Build:
     """Replace one source's silver rows, or keep the current ones if it can't be mapped."""
+    choice = MappingChoice.objects.filter(source=mapping.source).first()
+    resolution = resolve(mapping, snapshot, choice)
+    keys = column_keys(snapshot.columns)
     record = Build(
         source=mapping.source,
         snapshot=snapshot,
-        mapping_hash=mapping.hash,
+        mapping_hash=mapping_hash(mapping, choice),
         built_at=timezone.now(),
         ok=True,
+        columns={
+            target: {"key": keys[position], "how": resolution.how[target]}
+            for target, position in resolution.positions.items()
+        },
+        new_columns=[snapshot.columns[position] for position in resolution.new],
+        guessed_columns=[
+            f"{snapshot.columns[resolution.positions[target]]} as {target}"
+            for target in resolution.targets(GUESSED)
+        ],
+        missing_columns=resolution.targets(MISSING),
     )
     try:
         with transaction.atomic():
-            positions, record.new_columns, record.missing_columns = match_columns(
-                mapping, snapshot.columns
-            )
+            if resolution.error:
+                raise MappingError(resolution.error)
             rows = snapshot.rows.values_list("row_number", "values").iterator(chunk_size=5000)
             items = list(
-                convert(mapping, positions, len(snapshot.columns), rows, record.unreadable_values)
+                convert(mapping, resolution, len(snapshot.columns), rows, record.unreadable_values)
             )
             if not items:
                 raise MappingError("The file has no data rows")
@@ -115,9 +100,10 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
     level = logging.INFO if record.ok else logging.ERROR
     logger.log(
         level,
-        "Silver %s: %s rows, new columns %s, missing columns %s, unreadable values %s %s",
+        "Silver %s: %s rows, guessed %s, new %s, missing %s, unreadable %s %s",
         mapping.source,
         record.row_count,
+        record.guessed_columns,
         record.new_columns,
         record.missing_columns,
         record.unreadable_values,
@@ -134,7 +120,9 @@ def build_stale() -> list[Build]:
         last = Build.objects.filter(source=mapping.source).first()
         if snapshot is None:
             continue
-        if last and last.snapshot_id == snapshot.pk and last.mapping_hash == mapping.hash:
+        choice = MappingChoice.objects.filter(source=mapping.source).first()
+        current = (snapshot.pk, mapping_hash(mapping, choice))
+        if last and (last.snapshot_id, last.mapping_hash) == current:
             continue
         builds.append(build(mapping, snapshot))
     return builds

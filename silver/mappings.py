@@ -1,13 +1,13 @@
-"""How source columns map to silver columns. Edit this file when the source changes.
+"""The uniform silver columns, and the source names already known for each.
 
-- Renamed at source: add the new name to that column's names. Keep the old
-  ones, so earlier versions still map. Case, spaces and punctuation are ignored
-  when matching, so "LGBF Year" already matches "lgbf_year".
-- New at source, wanted: add a field to the model, make a migration, and add a
-  `text` or `number` line here.
-- New at source, not wanted: add the name to `drop`.
-- Removed at source: the silver column is left empty and the app shows a
-  warning. Set `if_missing=IGNORE` to accept that.
+Day-to-day changes are made on the app's mapping page, which takes priority over
+this file. Edit this file to make something permanent for everyone:
+
+- Renamed at source: add the new name to that column's names and keep the old
+  ones. Case, spaces and punctuation are ignored when matching.
+- A new column that deserves its own typed field: add it to the model, make a
+  migration, and add a `text` or `number` line here.
+- Never wanted: add the name to `drop`.
 
 Columns marked `if_missing=FAIL` identify a row. Without them the new version is
 refused and the previous silver data stays in place.

@@ -7,6 +7,22 @@ any time. `source_row` is the row number in the bronze snapshot of the build.
 from django.db import models
 
 
+class MappingChoice(models.Model):
+    """What someone decided on the mapping page. Takes priority over automatic mapping.
+
+    Source columns are identified by the keys from `automap.column_keys`.
+    """
+
+    source = models.CharField(max_length=50, unique=True)
+    targets = models.JSONField(default=dict)  # silver column -> source key, "" if unavailable
+    extras = models.JSONField(default=dict)  # source key -> name to keep it under
+    ignored = models.JSONField(default=list)  # source keys to leave out without a warning
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.source
+
+
 class Build(models.Model):
     """One attempt to turn a bronze snapshot into silver rows."""
 
@@ -17,7 +33,9 @@ class Build(models.Model):
     ok = models.BooleanField()
     error = models.TextField(blank=True)
     row_count = models.PositiveIntegerField(default=0)
+    columns = models.JSONField(default=dict)  # silver column -> {"key", "how"}
     new_columns = models.JSONField(default=list)
+    guessed_columns = models.JSONField(default=list)
     missing_columns = models.JSONField(default=list)
     unreadable_values = models.JSONField(default=dict)
 
@@ -29,10 +47,18 @@ class Build(models.Model):
         return f"{self.source} {self.built_at:%Y-%m-%d %H:%M}"
 
 
-class IndicatorValue(models.Model):
+class SilverRow(models.Model):
+    source_row = models.PositiveIntegerField()
+    # Source columns kept through the mapping page that have no field of their own.
+    extra = models.JSONField(default=dict)
+
+    class Meta:
+        abstract = True
+
+
+class IndicatorValue(SilverRow):
     """One council's figure for one indicator and year, in real or cash terms."""
 
-    source_row = models.PositiveIntegerField()
     price_basis = models.CharField(max_length=4)
     code = models.CharField(max_length=20)
     local_authority = models.CharField(max_length=50)
@@ -60,8 +86,7 @@ class IndicatorValue(models.Model):
         return f"{self.code} {self.local_authority} {self.year} {self.price_basis}"
 
 
-class Expenditure(models.Model):
-    source_row = models.PositiveIntegerField()
+class Expenditure(SilverRow):
     local_authority = models.CharField(max_length=50)
     year = models.CharField(max_length=20)
     service_area = models.CharField(max_length=100)
@@ -81,10 +106,9 @@ class Expenditure(models.Model):
         return f"{self.service} {self.local_authority} {self.year}"
 
 
-class IndicatorInfo(models.Model):
+class IndicatorInfo(SilverRow):
     """What each indicator is and how it's ranked."""
 
-    source_row = models.PositiveIntegerField()
     code = models.CharField(max_length=20, unique=True)
     title = models.TextField()
     service_area = models.TextField()
@@ -108,10 +132,9 @@ class IndicatorInfo(models.Model):
         return self.code
 
 
-class IndicatorMetadata(models.Model):
+class IndicatorMetadata(SilverRow):
     """The publisher's notes on each indicator."""
 
-    source_row = models.PositiveIntegerField()
     code = models.CharField(max_length=20, unique=True)
     title = models.TextField()
     data_source = models.TextField()
@@ -134,10 +157,9 @@ class IndicatorMetadata(models.Model):
         return self.code
 
 
-class Correction(models.Model):
+class Correction(SilverRow):
     """A figure the publisher says it has corrected."""
 
-    source_row = models.PositiveIntegerField()
     code = models.CharField(max_length=20)
     local_authority = models.CharField(max_length=50)
     year = models.CharField(max_length=20)

@@ -40,6 +40,7 @@ def home(request):
         ]
         context["datasets"] = [
             {
+                "source": mapping.source,
                 "title": mapping.title,
                 "last": builds.first(),
                 "current": builds.filter(ok=True).first(),

@@ -1,0 +1,147 @@
+import re
+
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+from bronze.models import Snapshot
+
+from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
+from .build import build
+from .mappings import FAIL, MAPPINGS, Mapping
+from .models import Build, MappingChoice
+
+AUTO, NONE = "auto", "none"
+
+
+def examples(snapshot: Snapshot) -> list[str]:
+    """A few different values from each source column."""
+    found = [[] for _ in snapshot.columns]
+    for values in snapshot.rows.values_list("values", flat=True)[:200]:
+        for seen, value in zip(found, values, strict=False):
+            value = value.strip()
+            if value and len(seen) < 3 and value[:40] not in seen:
+                seen.append(value[:40])
+    return [", ".join(seen) for seen in found]
+
+
+def read_choices(post, mapping: Mapping, keys: list[str], unused: list[int]):
+    """Turn the submitted form into (targets, extras, ignored, errors)."""
+    targets, extras, ignored, errors = {}, {}, [], []
+    for column in mapping.columns:
+        value = post.get(f"target:{column.target}", AUTO)
+        if value == NONE and column.if_missing != FAIL:
+            targets[column.target] = ""
+        elif value in keys:
+            if value in targets.values():
+                errors.append(f"{column.target}: that source column is already used.")
+            targets[column.target] = value
+        elif value != AUTO:
+            errors.append(f"{column.target}: choose a source column.")
+    reserved = {column.target for column in mapping.columns} | mapping.constants.keys()
+    dropped = {normalise(name) for name in mapping.drop}
+    for key in (keys[position] for position in unused):
+        if key in targets.values():
+            continue
+        typed = post.get(f"extra:{key}", "").strip()
+        name = re.sub(r"[^a-z0-9]+", "_", typed.lower()).strip("_")[:100]
+        if typed and not name:
+            errors.append(f'"{typed}" needs at least one letter or number.')
+        elif name in reserved or name in extras.values():
+            errors.append(f'The name "{name}" is already used.')
+        elif name:
+            extras[key] = name
+        elif key not in dropped:
+            ignored.append(key)
+    return targets, extras, ignored, errors
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def mapping_page(request, source):
+    mapping = next((m for m in MAPPINGS if m.source == source), None)
+    snapshot = Snapshot.objects.filter(source=source).first()
+    if mapping is None or snapshot is None:
+        raise Http404
+    keys = column_keys(snapshot.columns)
+    choice = MappingChoice.objects.filter(source=source).first()
+    result = resolve(mapping, snapshot, choice)
+    used = set(result.positions.values())
+    unused = [position for position in range(len(keys)) if position not in used]
+
+    errors = []
+    if request.method == "POST":
+        if "reset" in request.POST:
+            MappingChoice.objects.filter(source=source).delete()
+        elif request.POST.get("snapshot") != str(snapshot.pk):
+            errors = ["A newer version arrived while this page was open. Check it and save again."]
+        else:
+            targets, extras, ignored, errors = read_choices(request.POST, mapping, keys, unused)
+            if not errors:
+                MappingChoice.objects.update_or_create(
+                    source=source,
+                    defaults={"targets": targets, "extras": extras, "ignored": ignored},
+                )
+        if not errors:
+            build(mapping, snapshot)
+            return redirect("mapping", source=source)
+
+    automatic = resolve(mapping, snapshot, None) if choice else result
+    posted = request.POST if errors else {}
+    shown = examples(snapshot)
+    labels = {
+        CHOSEN: "Chosen by you",
+        MATCHED: "Matched by name",
+        GUESSED: "Best guess. Saving confirms it",
+        UNAVAILABLE: "Not available",
+    }
+    columns = []
+    for column in mapping.columns:
+        how, position = result.how[column.target], result.positions.get(column.target)
+        selected = AUTO
+        if how in (CHOSEN, GUESSED):
+            selected = keys[position]
+        elif choice and choice.targets.get(column.target) == "":
+            selected = NONE
+        auto_position = automatic.positions.get(column.target)
+        columns.append(
+            {
+                "target": column.target,
+                "required": column.if_missing == FAIL,
+                "status": labels.get(how, "Nothing found"),
+                "check": how not in (CHOSEN, MATCHED, UNAVAILABLE),
+                "examples": "" if position is None else shown[position],
+                "selected": posted.get(f"target:{column.target}", selected),
+                "automatic": "nothing found"
+                if auto_position is None
+                else snapshot.columns[auto_position] or "(no name)",
+            }
+        )
+    extra_names = {position: name for name, position in result.extras.items()}
+    return render(
+        request,
+        "silver/mapping.html",
+        {
+            "mapping": mapping,
+            "snapshot": snapshot,
+            "columns": columns,
+            "options": [
+                (key, name or "(no name)") for key, name in zip(keys, snapshot.columns, strict=True)
+            ],
+            "unused": [
+                {
+                    "key": keys[position],
+                    "name": snapshot.columns[position] or "(no name)",
+                    "examples": shown[position],
+                    "new": position in result.new,
+                    "extra": posted.get(f"extra:{keys[position]}", extra_names.get(position, "")),
+                }
+                for position in unused
+            ],
+            "last": Build.objects.filter(source=source).first(),
+            "has_choice": choice is not None,
+            "errors": errors,
+        },
+        status=400 if errors else 200,
+    )

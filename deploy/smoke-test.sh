@@ -4,6 +4,9 @@
 # the pre-migration backup, and that a dead scheduler stops the container.
 set -eu
 export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test
+# Builds can share a network, so don't assume port 8000 is free.
+PORT=$(python -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
+export PORT
 pid=
 trap '[ -z "$pid" ] || kill -TERM "$pid" 2>/dev/null || true' EXIT
 [ "$(id -u)" != 0 ] || { echo "image runs as root"; exit 1; }
@@ -20,7 +23,7 @@ for run in first second; do
   python - <<'PY'
 import json, os, re, urllib.request
 def get(path):
-    request = urllib.request.Request("http://127.0.0.1:8000" + path, headers={"Host": "smoke.test"})
+    request = urllib.request.Request(f"http://127.0.0.1:{os.environ['PORT']}{path}", headers={"Host": "smoke.test"})
     return urllib.request.urlopen(request, timeout=5).read().decode()
 version = os.environ["APP_VERSION"]
 assert json.loads(get("/healthz"))["version"] == version
