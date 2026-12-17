@@ -1,5 +1,18 @@
 # Changelog
 
+## Next version
+
+- **New:** seven more ready-made snippets for your pages: Chart and ranks card, Scorecard, Family
+  group ranking, Rank over time, What is behind it, Theme at a glance and Distance from the median.
+- **New:** charts can show ranks with 1 at the top, bars across, one bar split by count, or a
+  small line without an axis. They can also label the latest values. Tables can have small lines.
+- **Changed:** the Data card shows the size of the change and how many councils are ranked.
+- **Changed:** missing results are taken into account. Rankings say how many councils have a
+  result and list those that don't, and old results say if you have none since.
+- **Try:** open Reports and press **Add ready-made snippets**. It also updates the data notebook and
+  the data card of a ready-made report you already have, unless you've changed them yourself.
+  Then open a page, add a Snippet and choose one.
+
 ## 0.3.0 (2026-12-17)
 
 - **New:** signing in. The first person to open the app creates the administrator account,

@@ -12,7 +12,7 @@
   <thead><tr><th>Report</th><th>Pages</th><th>Changed</th></tr></thead>
   <tbody>{% for report in reports %}
     <tr><th scope="row"><a href="{% url 'report' report.pk %}">{{ report.name }}</a></th>
-      <td data-label="Pages">{% for item in report.designs.all %}{% if item.kind == "page" %}<div><a href="{% url 'design' item.pk %}">{{ item.name }}</a></div>{% endif %}{% endfor %}</td>
+      <td data-label="Pages">{% for item in report.designs.all %}{% if item.kind == "page" %}<div><a href="{% url 'design' item.pk %}">{{ item.label }}</a></div>{% endif %}{% endfor %}</td>
       <td data-label="Changed">{{ report.updated_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}
   </tbody>
 </table>
@@ -39,6 +39,12 @@
 <form method="post" action="{% url 'snippet-add' %}" class="actions">{% csrf_token %}
   <label class="hidden" for="snippet">Snippet name</label><input id="snippet" name="name" maxlength="100" placeholder="Snippet name" class="short" required>
   <button type="submit">New snippet</button></form>
+{% if added %}<div class="message" role="status">The ready-made snippets are here. Their data takes a few seconds to appear the first time.</div>{% endif %}
+{% if has_data or councils %}<form method="post" action="{% url 'snippet-ready' %}" class="actions">{% csrf_token %}
+  {% if not has_data %}<label class="hidden" for="snippet-council">Council</label>
+  <select id="snippet-council" name="council" class="short">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select>{% endif %}
+  <button type="submit">Add ready-made snippets</button>
+  <small>Cards, a scorecard, rankings and theme summaries. Yours aren't changed, except a data card you haven't edited, which becomes the new one.</small></form>{% endif %}
 
 <h2>Images</h2>
 {% if image_error %}<div class="message danger" role="alert">Use a PNG, JPEG, SVG, GIF or WebP image of up to 2 MB.</div>{% endif %}

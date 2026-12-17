@@ -122,6 +122,9 @@ def clean_element(item: dict, number_: int) -> dict:
         case "chart":
             result["kind"] = item.get("kind") if item.get("kind") in KINDS else "area"
             result |= {name: text(item.get(name)) for name in ("across", "format", "dashed")}
+            result |= {name: text(item.get(name)) for name in ("mark", "line", "rank")}
+            result |= {name: item.get(name) is True for name in ("ends", "signs")}
+            result["mark_color"] = colour(item.get("mark_color")) or "#5d2381"
             result |= {name: text(str(item.get(name) or "")) for name in ("low", "high")}
             result["legend"] = item.get("legend") is not False
             result["series"] = [
@@ -142,7 +145,10 @@ def clean_element(item: dict, number_: int) -> dict:
             result["stripes"] = item.get("stripes") is not False
             result["header"] = colour(item.get("header")) or "#2b4563"
             result["columns"] = [
-                {name: text(column.get(name)) for name in ("text", "label", "better", "change")}
+                {
+                    name: text(column.get(name))
+                    for name in ("text", "label", "better", "change", "spark")
+                }
                 | {"width": number(column.get("width"), 0, 100)}
                 | {"align": column.get("align") if column.get("align") in ALIGN else "center"}
                 for column in items(item.get("columns"), 40)
@@ -150,7 +156,8 @@ def clean_element(item: dict, number_: int) -> dict:
     return result
 
 
-KINDS = ("area", "line", "bar")
+KINDS = ("area", "line", "bar", "small", "rank", "across", "share")
+NO_AXIS = ("small", "share")  # these need no column along the bottom
 
 
 def clean_body(body) -> dict:
@@ -298,7 +305,7 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
                 f"gap={item['gap']:g}{rows}, {size_arguments}) }}}}"
             )
         case "chart":
-            if not item["across"] or not item["series"]:
+            if not item["series"] or not (item["across"] or item["kind"] in NO_AXIS):
                 return ""
             series = ",\n    ".join(
                 f"({literal(line['column'])}, {expression(line['label'] or line['column'])}, "
@@ -306,11 +313,23 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
                 for line in item["series"]
             )
             options = [f"kind={literal(item['kind'])}", f"x={literal(item['across'])}"]
-            options += [f"{n}={setting(item[n])}" for n in ("low", "high") if item[n]]
+            if item["kind"] == "rank" and item["high"].startswith("@"):
+                options.append(f"count={literal(item['high'][1:])}")  # can differ each time
+            else:
+                options += [f"{n}={setting(item[n])}" for n in ("low", "high") if item[n]]
             if item["format"]:
                 options.append(f"format={pattern(item['format'])}")
             if item["dashed"]:
                 options.append(f"dashed={pattern(item['dashed'])}")
+            if item["ends"]:
+                options.append("ends=true")
+            if item["kind"] == "across":
+                if item["mark"]:
+                    options.append(f"mark={expression(item['mark'])}")
+                    options.append(f"mark_color={literal(item['mark_color'])}")
+                options += [f"{n}={literal(item[n])}" for n in ("line", "rank") if item[n]]
+                if item["signs"]:
+                    options.append("signs=true")
             if not item["legend"]:
                 options.append("legend=false")
             options.append(size_arguments)
@@ -330,12 +349,13 @@ def table(item: dict) -> str:
         if column["change"]:
             better = field(column["better"]) if column["better"] else "none"
             trend = f" {{{{ trend({field(column['change'])}, {better}, caption=false) }}}}"
+        spark = f"{{{{ spark({field(column['spark'])}) }}}}" if column["spark"] else ""
         mark = ""
         if item["mark"]:
             same = f"({expression(column['text'])})|string == ({expression(item['mark'])})|string"
             mark = f'{{% if {same} %}} class="marked"{{% endif %}}'
         style = f'style="text-align: {column["align"]}"'
-        return f"    <td {style}{mark}>{escape(column['text'])}{trend}</td>"
+        return f"    <td {style}{mark}>{spark}{escape(column['text'])}{trend}</td>"
 
     heads = "".join(f"<th{attributes(c)}>{escape(c['label'])}</th>" for c in item["columns"])
     cells = "\n".join(cell(column) for column in item["columns"])
@@ -456,7 +476,8 @@ def compile_body(body: dict, kind: str, size, snippets: dict[int, str]) -> tuple
 def code(design, snippets: dict[int, str]) -> tuple[str, str]:
     if design.use_code:
         return design.html, design.css
-    return compile_body(design.body, design.kind, design.size, snippets)
+    # Designs saved by an older version don't have the newest settings.
+    return compile_body(clean_body(design.body), design.kind, design.size, snippets)
 
 
 def source_name(dataset) -> str:

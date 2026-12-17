@@ -17,7 +17,7 @@ import sysconfig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "gold"), os.path.join(HERE, "..", "silver")]
-from charts import chart_svg  # noqa: E402
+from charts import across_svg, chart_svg, rank_svg, share_svg, small_svg  # noqa: E402
 from formats import format_number, format_ticks  # noqa: E402
 from pictures import badge_svg, picture_svg, trend_svg  # noqa: E402
 from sandbox import SandboxError, lock_down  # noqa: E402
@@ -98,6 +98,7 @@ class Renderer:
             "repeat": self.repeat,
             "chart": self.chart,
             "trend": self.trend,
+            "spark": self.spark,
             "image": self.image,
             "picture": self.picture,
             "badge": self.badge,
@@ -192,10 +193,19 @@ class Renderer:
 
     def chart(
         self, rows, series, x, width, height, kind="area", low=None, high=None, format="",
-        dashed="", legend=True,
+        dashed="", legend=True, ends=False, mark="", mark_color="#5d2381", line="", rank="",
+        signs=False, count="",
     ):  # fmt: skip
-        rows = list(rows)
+        rows, series = list(rows), list(series)
         pattern = str(format or "#,##0.##")
+        width, height = float(width), float(height)
+        if kind in ("small", "rank", "across", "share"):
+            return self.Markup(
+                self.other_chart(
+                    rows, series, x, width, height, kind, as_number(low), as_number(high),
+                    pattern, str(mark), str(self.escape(mark_color)), line, rank, signs, count,
+                )
+            )  # fmt: skip
         return self.Markup(
             chart_svg(
                 [str(row[x]) for row in rows],
@@ -203,15 +213,57 @@ class Renderer:
                     ([as_number(row[column]) for row in rows], str(label), str(self.escape(color)))
                     for column, label, color in series
                 ],
-                float(width),
-                float(height),
+                width,
+                height,
                 kind=kind,
                 low=as_number(low),
                 high=as_number(high),
                 show=lambda marks: format_ticks(marks, pattern),
                 dashed=set(str(dashed or "").replace(" ", "").split(";")),
                 legend=legend,
+                ends=(lambda value: format_number(value, pattern)) if ends else None,
             )
+        )
+
+    def other_chart(
+        self, rows, series, x, width, height, kind, low, high, pattern, mark, mark_color, line,
+        rank, signs, count,
+    ) -> str:  # fmt: skip
+        """The kinds that draw one thing, so they use only the first series."""
+        if kind == "share":
+            # Each series is one of the values in a column.
+            counts = [
+                (str(name), sum(str(row[column]) == str(name) for row in rows),
+                 str(self.escape(color)))
+                for column, name, color in series
+            ]  # fmt: skip
+            return share_svg(counts, width, height)
+        if not rows or not series:
+            return ""
+        column, label, color = series[0]
+        color = str(self.escape(color))
+        values = [as_number(row[column]) for row in rows]
+        labels = [str(row[x]) if x else "" for row in rows]
+        if kind == "small":
+            return small_svg(labels, values, color, width, height, low, high)
+        if kind == "rank":
+            counts = [as_number(row[count]) if count else high for row in rows]
+            return rank_svg(labels, values, color, width, height, counts)
+        ranks = [as_number(row[rank]) if rank else None for row in rows]
+        items = list(zip(labels, values, ranks, strict=True))
+        if signs:
+            items.sort(key=lambda item: (item[1] is None, -(item[1] or 0)))
+        return across_svg(
+            items, width, height, color, lambda value: format_number(value, pattern), mark,
+            mark_color, as_number(rows[0][line]) if line else None, "Median", signs,
+        )  # fmt: skip
+
+    def spark(self, history, color="#5d2381", width=28, height=7):
+        """A small line in a table, from numbers separated by semicolons."""
+        values = [as_number(number(part.strip())) for part in str(history or "").split(";")]
+        color = str(self.escape(color))
+        return self.Markup(
+            small_svg([], values, color, float(width), float(height), line="#9a9a9a")
         )
 
     def image(self, number_):

@@ -197,6 +197,7 @@ function newElement(type) {
     const value = likely(numbers, "value");
     Object.assign(item, {
       kind: "line", across: likely(words, "year"), legend: true, low: "", high: "", format: "#,##0.##", dashed: "",
+      ends: false, mark: "", mark_color: COLOURS[0], line: "", rank: "", signs: false,
       series: value ? [{ column: value, label: value, color: COLOURS[0] }] : [],
     });
   } else if (type === "table") {
@@ -207,7 +208,7 @@ function newElement(type) {
 
 function newColumn(entry) {
   const text = entry.number ? `{{ ${column(entry.name)}|number("#,##0.##") }}` : `{{ ${column(entry.name)} }}`;
-  return { text, label: entry.name, align: entry.number ? "right" : "left", width: 0, change: "", better: "" };
+  return { text, label: entry.name, align: entry.number ? "right" : "left", width: 0, change: "", better: "", spark: "" };
 }
 
 function add(item) {
@@ -349,26 +350,46 @@ const PANELS = {
     return [heading("Snippet"), grid(...parts)];
   },
   chart(item) {
-    const source = sourceFor(item);
-    const lines = item.series.map((line, index) => make("div", { className: "part" },
-      make("div", { className: "line" }, make("span", {}, `Series ${index + 1}`), button("Remove", () => { item.series.splice(index, 1); changed(); panel(); }, "subtle")),
-      field("Column", select(line, "column", columnOptions(source, { numbers: true }))),
-      field("Name", input(line, "label")), field("Colour", input(line, "color", { type: "color" }))));
-    const more = button("Add series", () => {
-      const name = columnOptions(source, { numbers: true })[0];
+    const source = sourceFor(item), kind = item.kind, share = kind === "share", one = ["small", "rank", "across"].includes(kind);
+    const lines = item.series.slice(0, one ? 1 : undefined).map((line, index) => make("div", { className: "part" },
+      make("div", { className: "line" }, make("span", {}, share ? `Part ${index + 1}` : one ? "Shown" : `Series ${index + 1}`), button("Remove", () => { item.series.splice(index, 1); changed(); panel(); }, "subtle")),
+      field(share ? "Count rows where" : "Column", select(line, "column", columnOptions(source, { numbers: !share }))),
+      one ? null : field(share ? "says" : "Name", input(line, "label")),
+      kind === "across" && item.signs ? null : field("Colour", input(line, "color", { type: "color" }))));
+    const more = button(share ? "Add part" : "Add series", () => {
+      const name = columnOptions(source, { numbers: !share })[0];
       if (!name) return;
-      item.series.push({ column: name, label: name, color: COLOURS[item.series.length % COLOURS.length] });
+      item.series.push({ column: name, label: share ? "" : name, color: COLOURS[item.series.length % COLOURS.length] });
       changed();
       panel();
     });
-    return [heading("Chart"), grid(
-      field("Kind", select(item, "kind", [["line", "Lines"], ["area", "Lines, first one filled"], ["bar", "Bars"]])),
-      field("Along the bottom", select(item, "across", columnOptions(source)))),
-    heading("Series"), ...lines, make("div", { className: "actions" }, more),
-    heading("Axis"), grid(settingBox(item, "low", source, "From"), settingBox(item, "high", source, "To"),
-      settingBox(item, "format", source, "Number format"), settingBox(item, "dashed", source, "Dashed years"),
-      make("small", { className: "all" }, "Leave From and To empty to go from 0 to the highest value. Type @ to take any of these from a column."),
-      tick(item, "legend", "Show the legend"))];
+    const numbers = { numbers: true, none: "None" };
+    const kinds = [["line", "Lines"], ["area", "Lines, first one filled"], ["bar", "Bars"], ["across", "Bars across, one for each row"],
+      ["rank", "Ranks, with 1 at the top"], ["small", "Small line, no axis"], ["share", "One bar, split by count"]];
+    const basics = [field("Kind", select(item, "kind", kinds, { after: panel }))];
+    if (kind === "across") basics.push(field("Names from", select(item, "across", columnOptions(source))));
+    else if (kind === "small") basics.push(field("First and last label from", select(item, "across", columnOptions(source, { none: "No labels" }))));
+    else if (!share) basics.push(field("Along the bottom", select(item, "across", columnOptions(source))));
+    const parts = [heading("Chart"), grid(...basics), heading(share ? "Parts" : "Series"), ...lines];
+    if (!one || !item.series.length) parts.push(make("div", { className: "actions" }, more));
+    const low = settingBox(item, "low", source, "From"), high = settingBox(item, "high", source, kind === "rank" ? "Lowest rank" : "To");
+    const format = settingBox(item, "format", source, "Number format");
+    const hint = (text) => make("small", { className: "all" }, text);
+    if (kind === "across") {
+      parts.push(heading("Bars"), grid(format, tick(item, "signs", "Better to the right, worse to the left", panel),
+        field("Rank beside the name", select(item, "rank", columnOptions(source, numbers))),
+        field("Median line at", select(item, "line", columnOptions(source, numbers))),
+        field("Pick out the one called", input(item, "mark", { placeholder: "{{ vars.council }}" })), colour(item, "mark_color", "Picked out in")));
+    } else if (kind === "rank") {
+      parts.push(heading("Axis"), grid(high, hint("How many were ranked. Type @ to take it from a column, because some can be missing.")));
+    } else if (kind === "small") {
+      parts.push(heading("Axis"), grid(low, high, hint("Leave From empty to fill the height, or use 0 to show the true size of changes.")));
+    } else if (!share) {
+      parts.push(heading("Axis"), grid(low, high, format, settingBox(item, "dashed", source, "Dashed years"),
+        hint("Leave From and To empty to go from 0 to the highest value. Type @ to take any of these from a column."),
+        tick(item, "legend", "Show the legend"), kind === "bar" ? null : tick(item, "ends", "Show the latest values")));
+    }
+    return parts;
   },
   table(item) {
     const source = sourceFor(item), numbers = { numbers: true, none: "No arrow" };
@@ -376,9 +397,10 @@ const PANELS = {
       const cell = make("input", { value: entry.text, className: "code", oninput: (event) => { entry.text = event.target.value; changed("cell"); } });
       const move = button("Up", () => { item.columns.splice(index - 1, 0, ...item.columns.splice(index, 1)); changed(); panel(); }, "subtle");
       move.disabled = !index;
-      const more = make("details", { open: Boolean(entry.change) }, make("summary", {}, "Arrow, width and alignment"), grid(
+      const more = make("details", { open: Boolean(entry.change || entry.spark) }, make("summary", {}, "Arrow, small line, width and alignment"), grid(
         field("Arrow points by", select(entry, "change", columnOptions(source, numbers))),
         field("Green or red by", select(entry, "better", columnOptions(source, { numbers: true, none: "Always grey" }))),
+        field("Small line from (1;2;3)", select(entry, "spark", columnOptions(source, { none: "No line" }))),
         field("Width % (0: auto)", input(entry, "width", { type: "number", min: 0, max: 100 }), false),
         field("Align", select(entry, "align", [["left", "Left"], ["center", "Centre"], ["right", "Right"]]), false)));
       return make("div", { className: "part" },
@@ -387,7 +409,7 @@ const PANELS = {
     });
     const more = button("Add column", () => {
       const entry = columnsOf(source)[item.columns.length] ?? columnsOf(source)[0];
-      item.columns.push(entry ? newColumn(entry) : { text: "", label: "Heading", align: "left", width: 0, change: "", better: "" });
+      item.columns.push(entry ? newColumn(entry) : { text: "", label: "Heading", align: "left", width: 0, change: "", better: "", spark: "" });
       changed();
       panel();
     });

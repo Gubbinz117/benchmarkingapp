@@ -38,7 +38,8 @@
         <dt>{% for group in rows|groups("column") %}</dt><dd>Rows split by a column</dd>
         <dt>{{ snippet("Name", rows, width=100, height=50) }}</dt><dd>A snippet, with sizes in mm</dd>
         <dt>{{ repeat("Name", rows, by="column", columns="auto", gap=5, width=400, height=200) }}</dt><dd>A snippet for each value. columns is "auto", "one row" or a number</dd>
-        <dt>{{ chart(rows, [("column", "Label", "#5d2381")], kind="area", x="year", format="0%", width=100, height=60) }}</dt><dd>kind is area, line or bar. Also low, high, dashed="2020-21;2021-22", legend=false</dd>
+        <dt>{{ chart(rows, [("column", "Label", "#5d2381")], kind="area", x="year", format="0%", width=100, height=60) }}</dt><dd>kind is area, line, bar, small, rank, across or share. Also low, high, dashed="2020-21;2021-22", legend=false, ends=true. For across: mark="Fife", line="median column", rank="rank column", signs=true. For rank: count="column with how many were ranked"</dd>
+        <dt>{{ spark("1;3;2", width=28, height=7) }}</dt><dd>A small line from numbers in text</dd>
         <dt>{{ trend(row.change, row.better) }}</dt><dd>An arrow: up or down from the first number, green or red from the second</dd>
         <dt>{{ badge(row.rank, color="#2f5b8f") }}</dt><dd>A rank on a ribbon</dd>
         <dt>{{ image(1) }}</dt><dd>One of your images</dd>

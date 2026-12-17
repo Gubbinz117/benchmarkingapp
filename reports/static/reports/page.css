@@ -37,3 +37,4 @@ td .trend-mark { vertical-align: middle; }
 .contents b { font-weight: 400; }
 .contents.stacked p { display: block; border: 0; }
 .contents.stacked b { display: block; font-size: 1.3em; line-height: 1.1; }
+td .chart.small { margin: 0 auto; }

@@ -34,6 +34,7 @@ urlpatterns = [
     path("reports/<int:pk>/status", reports.report_status, name="report-status"),
     path("reports/files/<int:pk>", reports.export_file, name="export-file"),
     path("reports/snippets/add", reports.snippet_add, name="snippet-add"),
+    path("reports/snippets/ready", reports.snippet_ready, name="snippet-ready"),
     path("reports/snippets/<int:pk>/delete", reports.snippet_delete, name="snippet-delete"),
     path("reports/images/add", reports.image_add, name="image-add"),
     path("reports/images/<int:pk>", reports.image_file, name="image"),

@@ -74,6 +74,16 @@
 - **Fluent UI look in plain CSS** (user's request, with a sidebar): Fluent 2 values and icons
   in `core/static/core/app.css`, so there's no JavaScript build step.
 
+- **Ready-made snippets** (user's request, each approved from a sample on 2026-12-17). The user turned down
+  "Where you stand" (all councils on a line), "About this indicator" and "Biggest movers". The
+  chart and table card stays as it was, next to the new chart and ranks card, which keeps the
+  filled area. The report's pages use only the two original cards so far.
+- **Missing results** (user's request): councils don't all supply every indicator, and results
+  aren't always a year apart. In the December 2026 data, family groups had 3 to 8 results and
+  Scotland 19 to 32. So places are in quarters of those ranked, rank charts grey out places that
+  didn't exist, and family rankings list councils with no result.
+- Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
+
 ## Things to know
 - Real-terms figures for every year change when prices are rebased, so expect a large batch
   of real-terms amendments then. Cash figures show the true corrections.
@@ -102,5 +112,5 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. Confirm the first account was created on the server (`/login/` stops redirecting to `/setup/`).
+2. The ready-made snippets are built but not released. Offer to put some on the report's pages.
 3. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

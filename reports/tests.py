@@ -1,4 +1,5 @@
 import base64
+import contextlib
 import csv
 import gzip
 import io
@@ -6,6 +7,7 @@ import json
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import patch
@@ -20,7 +22,19 @@ from gold.models import Dataset, Notebook
 from silver.formats import format_ticks
 
 from . import export, render, starter
-from .charts import chart_svg, curve, ticks
+from .charts import (
+    BAD,
+    GOOD,
+    across_svg,
+    apart,
+    chart_svg,
+    curve,
+    rank_svg,
+    share_svg,
+    shorten,
+    small_svg,
+    ticks,
+)
 from .designs import DesignError, clean_body, compile_body
 from .models import Design, Export, Image, Report
 from .pictures import FILES, badge_svg, picture_svg, plain_name
@@ -144,6 +158,62 @@ class ChartTests(SimpleTestCase):
         heights = [float(pair.split(",")[1]) for pair in path[1:].replace("C", " ").split()]
         self.assertTrue(all(0 <= height <= 10 for height in heights))
 
+    def test_latest_values_stay_apart(self):
+        lines = [([1, 5], "a", "#111"), ([1, 5.01], "b", "#222")]
+        svg = chart_svg(["x", "y"], lines, 100, 50, "line", ends=lambda value: f"{value:g}")
+        heights = [float(y) for y in re.findall(r'y="([\d.]+)"[^>]*>5(?:\.01)?</text>', svg)]
+        self.assertGreater(abs(heights[-1] - heights[-2]), 2.9)
+        self.assertEqual(svg.count("<circle"), 2)
+        self.assertEqual(apart([1, 1, 1], 2, 0, 3), [0, 2, 4])
+
+    def test_small_line(self):
+        svg = small_svg([], [3, None, 5, 4], "#111", 28, 7)
+        self.assertEqual((svg.count("<path"), svg.count("<circle")), (1, 2))
+        self.assertNotIn("<text", svg)
+        self.assertEqual(small_svg([], [None], "#111", 28, 7), "")
+        svg = small_svg(["2012-16", "2021-25"], [2, 2], "#111", 50, 20, low=0)
+        self.assertIn("2012-16", svg)
+        self.assertIn("2021-25", svg)
+
+    def test_rank_one_is_at_the_top(self):
+        svg = rank_svg(["a", "b"], [1, 8], "#111", 90, 45, [8, 8])
+        heights = [float(y) for y in re.findall(r'cy="([\d.]+)"', svg)]
+        self.assertLess(heights[0], heights[1])
+        self.assertIn("<rect", svg)  # the best quarter
+        self.assertNotIn("#ededed", svg)
+        self.assertTrue(rank_svg(["a"], [1], "#111", 90, 45, [1]))
+        self.assertTrue(rank_svg(["a", "b"], [None, 40], "#111", 90, 45, [None, 32]))
+
+    def test_ranks_when_results_are_missing(self):
+        svg = rank_svg(["a", "b", "c"], [8, 5, 3], "#111", 90, 45, [8, 5, 3])
+        self.assertEqual(svg.count("#ededed"), 2)  # fewer councils in b and c
+        self.assertEqual(svg.count("#e6f2e8"), 2)  # 3 councils have no best quarter
+        self.assertIn(">8</text>", svg)
+
+    def test_bars_across(self):
+        items = [("A <1>", 5, 1), ("B", 3, 2), ("C", None, None)]
+        svg = across_svg(items, 100, 40, "#111", str, mark="B", mark_color="#222", line=4)
+        self.assertEqual((svg.count('fill="#111"'), svg.count('fill="#222"')), (1, 1))
+        self.assertNotIn("<1>", svg)
+        self.assertEqual(svg.count("No result"), 1)
+        self.assertIn("stroke-dasharray", svg)
+        svg = across_svg([("A", 0.5, None), ("B", -0.1, None)], 100, 40, "#111", str, signs=True)
+        self.assertEqual((svg.count(GOOD), svg.count(BAD)), (1, 1))
+        self.assertNotIn("-0.1<", svg)
+        for figures in ([0], [-1, -2], [1]):  # one side only
+            rows = [("A", value, None) for value in figures]
+            self.assertTrue(across_svg(rows, 100, 40, "#111", str, signs=True))
+
+    def test_shortening_names(self):
+        self.assertEqual(shorten("Short", 10), "Short")
+        self.assertEqual(shorten("Emissions per head (t CO2e)", 13), "Emissions per head…")
+
+    def test_bar_split_by_count(self):
+        svg = share_svg([("Good", 3, "#111"), ("None", 0, "#222"), ("Bad", 1, "#eee")], 100, 20)
+        self.assertEqual(svg.count("<rect"), 2)
+        self.assertNotIn("None", svg)
+        self.assertEqual(share_svg([("None", 0, "#222")], 100, 20), "")
+
 
 class RenderTests(SignedIn, TestCase):
     def setUp(self):
@@ -156,7 +226,7 @@ class RenderTests(SignedIn, TestCase):
     def page(self, html="", css="", name="P", **more):
         return Design.objects.create(
             owner=self.user, report=self.report, kind="page", name=name,
-            use_code=True, html=html, css=css, **more,
+            html=html, css=css, **({"use_code": True} | more),
         )  # fmt: skip
 
     def render(self, *pages, **more):
@@ -242,6 +312,30 @@ class RenderTests(SignedIn, TestCase):
         found = self.render(roads, show="")
         self.assertEqual(found["pages"], 1)
         self.assertIn("4 of 4 T C", found["html"])
+
+    def test_other_charts_and_old_designs(self):
+        line = {"column": "value", "label": "Value", "color": "#123456"}
+        source = {"source": "Figures / Latest"}
+
+        def chart(kind, **more):
+            item = element("chart", source, across="year", series=[line], **more) | {"kind": kind}
+            return clean_body({"elements": [item]})
+
+        for kind in ("small", "rank", "across", "area"):
+            found = self.render(self.page(body=chart(kind, ends=True), use_code=False))
+            self.assertIn("<svg", found["html"], kind)
+            self.assertEqual(found["warnings"], [])
+        parts = [{"column": "group", "label": name, "color": "#123456"} for name in ("Care", "X")]
+        body = chart("share") | {}
+        body["elements"][0]["series"] = parts
+        self.assertIn(">2</text>", self.render(self.page(body=body, use_code=False))["html"])
+        # Version 0.3.0 saved charts without these.
+        old = chart("area")
+        for name in ("ends", "signs", "mark", "mark_color", "line", "rank"):
+            del old["elements"][0][name]
+        self.assertIn("<svg", self.render(self.page(body=old, use_code=False))["html"])
+        html = '{{ spark("1;2; ;x;3") }}'
+        self.assertIn("chart small", self.render(self.page(html))["html"])
 
     def test_tables_in_columns(self):
         columns = [{"text": "{{ row.code }}", "label": "Code"}]
@@ -435,10 +529,10 @@ class PageTests(SignedIn, TestCase):
         self.assertIn("COUNCIL = 'Angus'", notebook.cells[1]["source"])
         starter.create_report(self.user, "Again", "Angus")  # shares the notebook and snippets
         self.assertEqual(Notebook.objects.count(), 2)
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 2)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
         starter.create_report(self.user, "Other", "Fife")
         self.assertEqual(Notebook.objects.count(), 3)
-        self.assertEqual(Design.objects.filter(kind="snippet").count(), 2)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
         base = report.designs.get(kind="base")
         self.assertEqual(self.save(base)["error"], "")
 
@@ -452,6 +546,42 @@ class PageTests(SignedIn, TestCase):
             self.assertEqual("globally viral" in sources[1], bool(notes))
             for source in sources:
                 compile(source, council, "exec")
+
+    def test_updating_what_an_older_version_made(self):
+        old_data, old_card = "old = 1", [["text", 0, 0, 72, 30, "Old"]]
+        hashes = {
+            "OLD_DATA": {starter.fingerprint(old_data)},
+            "OLD_DATA_CARD": starter.fingerprint(json.dumps(old_card)),
+        }
+        cells = [{"kind": "code", "source": "YEARS = 5"}, {"kind": "code", "source": old_data}]
+        notebook = Notebook.objects.create(owner=self.user, name="Report data", cells=cells)
+        text = dict(zip(("type", "x", "y", "w", "h", "text"), old_card[0], strict=True))
+        add = {"owner": self.user, "kind": "snippet", "width": 72, "height": 30}
+        add["body"] = {"elements": [text]}
+        card = Design.objects.create(name="Data card", **add)
+        mine = Design.objects.create(name="Data card 2", **add)
+        mine.body = {"elements": [text | {"text": "Mine"}]}
+        mine.save()
+        with patch.multiple(starter, **hashes):
+            self.assertNotContains(self.client.get(reverse("reports")), "snippet-council")
+            self.client.post(reverse("snippet-ready"))
+            self.client.post(reverse("snippet-ready"))  # nothing more to do
+        notebook.refresh_from_db()
+        sources = [cell["source"] for cell in notebook.cells]
+        self.assertEqual(sources, ["YEARS = 5", starter.DATA])  # their own settings are kept
+        self.assertEqual(notebook.runs.count(), 1)
+        card.refresh_from_db()
+        mine.refresh_from_db()
+        self.assertEqual((card.version, mine.version), (2, 1))
+        self.assertGreater(len(card.body["elements"]), 1)
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
+
+    def test_ready_made_snippets_alone(self):
+        self.client.post(reverse("snippet-ready"), {"council": "Fife"})
+        notebook = Notebook.objects.get(name="Report data")
+        self.assertIn("COUNCIL = 'Fife'", notebook.cells[1]["source"])
+        self.assertEqual(Design.objects.filter(kind="snippet").count(), 9)
+        self.assertContains(self.client.get("/reports/?added=snippets"), "are here")
 
 
 @skipUnless(os.path.exists("/usr/bin/chromedriver"), "needs Chrome")
@@ -502,10 +632,15 @@ class ExportTests(SignedIn, TestCase):
     def test_nothing_is_left_running(self):
         with patch.object(export, "TIME_LIMIT", 0.6), self.assertRaises(RenderError):
             export.print_pdf("<p>slow</p>")
-        running = []
-        for process in Path("/proc").glob("[0-9]*/cmdline"):
-            try:
-                running.append(process.read_bytes())
-            except OSError:
-                continue
-        self.assertFalse([line for line in running if line.startswith(b"/usr/lib/chrom")])
+
+        def running():
+            for process in Path("/proc").glob("[0-9]*/cmdline"):
+                with contextlib.suppress(OSError):
+                    if (line := process.read_bytes()).startswith(b"/usr/lib/chrom"):
+                        yield line
+
+        for _ in range(30):  # a process that was just killed takes a moment to go
+            if not (left := list(running())):
+                break
+            time.sleep(0.1)
+        self.assertEqual(left, [])

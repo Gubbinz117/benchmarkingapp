@@ -76,6 +76,8 @@ def report_list(request):
             .values_list("local_authority", flat=True)
             .distinct(),
             "image_error": request.GET.get("image") == "refused",
+            "added": request.GET.get("added") == "snippets",
+            "has_data": starter.has_notebook(request.user),
         },
     )
 
@@ -191,6 +193,13 @@ def snippet_add(request):
 
 
 @require_POST
+def snippet_ready(request):
+    """Add the ready-made snippets, such as to a report made before there were this many."""
+    starter.ready_snippets(request.user, request.POST.get("council", ""))
+    return redirect("/reports/?added=snippets")
+
+
+@require_POST
 def snippet_delete(request, pk):
     get_object_or_404(own(request, Design), pk=pk, kind=Design.Kind.SNIPPET).delete()
     return redirect("reports")
@@ -275,7 +284,7 @@ def design_page(request, pk):
         "name": design.name,
         "version": design.version,
         "size": [width, height],
-        "body": design.body or clean_body({}),
+        "body": clean_body(design.body),
         "use_code": design.use_code,
         "html": design.html,
         "css": design.css,

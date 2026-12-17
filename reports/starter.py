@@ -1,8 +1,11 @@
-"""The ready-made report: a notebook for its data, two snippets and the pages.
+"""The ready-made report: a notebook for its data, snippets and the pages.
 
 The layout, colours, pictures and wording follow the report in https://github.com/SC-TPP/LGBF
 (see silver/starting/LICENSE-LGBF.txt).
 """
+
+import hashlib
+import json
 
 from django.db import transaction
 
@@ -13,6 +16,7 @@ from .designs import clean_body
 from .models import Design, Report
 
 PURPLE, BLUE, GREEN, GREY = "#5d2381", "#2b4563", "#23815d", "#808080"
+MUTED = "#5f5f5f"
 NOTEBOOK = "Report data"
 
 SETTINGS = """COUNCIL = {council!r}
@@ -78,7 +82,8 @@ DATA = """medians = averages[["code", "year", "group", "value_median"]].rename(
 )
 about = indicators[[
     "code", "sort_code", "title", "report_group", "report_subgroup", "family_grouping",
-    "number_format", "axis_min", "axis_max", "dashed_years",
+    "number_format", "axis_min", "axis_max", "dashed_years", "aim",
+    "numerator_title", "numerator_format", "denominator_title", "denominator_format",
 ]].copy()
 for column in ("report_group", "report_subgroup"):
     about[column] = about[column].fillna("").replace("", "Other")
@@ -103,6 +108,58 @@ for rank in ("family_rank", "scot_rank"):
     data[f"{rank}_gain"] = data[f"previous_{rank}_change"]
     data[f"previous_{rank}"] = data[rank] + data[f"{rank}_gain"]
 data = data[data["value"].notna()]
+data["label"] = data["sort_code"] + ": " + data["title"]
+data["council"] = COUNCIL
+
+# The change in words. Percentages change by points.
+percentage = data["number_format"].fillna("").str.contains("%")
+data["change_size"] = data["value_change"].abs() * percentage.map({True: 100, False: 1})
+data["change_format"] = data["number_format"].where(~percentage, '0.0 "pts"')
+data["change_way"] = data["value_change"].map(
+    lambda change: "" if change != change else
+    "higher than" if change > 0 else "lower than" if change < 0 else "same as"
+)
+data["direction"] = data["value_better"].map(
+    lambda better: "" if better != better else
+    "Improved" if better > 0 else "Deteriorated" if better < 0 else "No change"
+)
+data["direction_group"] = data["direction"].replace("", "Nothing to compare")
+data["aim_text"] = data["aim"].map({
+    "higher": "Higher is better", "lower": "Lower is better",
+    "target": "Closer to the target is better",
+}).fillna("")
+
+# How far from the family group median, as a part of it. Above 0 is better.
+way = data["aim"].map({"higher": 1, "lower": -1})
+median = data["family_median"].where(data["family_median"] != 0)
+data["median_gap"] = (data["value"] - median) / median.abs() * way
+data["median_side"] = data["median_gap"].map(
+    lambda gap: "" if gap != gap else "Better" if gap > 0 else "Worse" if gap < 0 else "Same"
+)
+
+# Quarters of however many councils had a result, because some don't supply every indicator
+BANDS = ["Best quarter", "Second quarter", "Third quarter", "Lowest quarter"]
+def band(rank, count):
+    if rank != rank or count != count or count < 4:
+        return "Not ranked"
+    return BANDS[-int(-rank * 4 // count) - 1]
+data["family_band"] = [
+    band(*pair) for pair in zip(data["family_rank"], data["family_count"], strict=True)
+]
+
+# What each figure is worked out from, where that's published
+for part in ("numerator", "denominator"):
+    data[part] = data[f"scaled_{part}"]
+    data[f"{part}_title"] = (
+        data[f"{part}_title"].fillna("").str.replace(r"\\s*\\(£000s?\\)\\s*$", "", regex=True)
+    )
+data["has_parts"] = (data["numerator"].notna() & data["denominator"].notna()).map(
+    {True: "yes", False: "no"}
+)
+ratio = data["numerator"] / data["denominator"].where(data["denominator"] != 0)
+data["is_ratio"] = ((ratio - data["value"]).abs() <= data["value"].abs() * 0.01).map(
+    {True: "yes", False: "no"}
+)
 
 # Which page each theme is on. Any that aren't in PAGES get a page of their own at the end.
 places = {}
@@ -138,6 +195,62 @@ for column in (
     data[column] = data["section"].map({name: place[column] for name, place in places.items()})
 
 data = data.sort_values(["position", "sort_code", "year"])
+
+# The last few results of each indicator. They aren't always a year apart.
+recent = data.groupby("sort_code").tail(YEARS).groupby("sort_code")
+data["history"] = data["sort_code"].map(
+    recent["value"].agg(lambda numbers: ";".join(f"{number:.6g}" for number in numbers))
+)
+first, last = data["sort_code"].map(recent["year"].first()), data["sort_code"].map(
+    recent["year"].last()
+)
+data["history_span"] = (first + " to " + last).where(first != last, last)
+
+def since(name):
+    # Such as: Up 18% since 2016-17
+    start = data["sort_code"].map(recent[name].first())
+    change = (data[name] - start) / start.abs().where(start != 0)
+    words = change.map(
+        lambda part: "" if part != part else
+        "About the same as in" if abs(part) < 0.005 else
+        f"{'Up' if part > 0 else 'Down'} {abs(part):.0%} since"
+    )
+    return (words + " " + first).where((words != "") & (data["year"] != first), "")
+
+for name in ("value", "numerator", "denominator"):
+    data[f"{name}_since"] = since(name)
+
+everyone = load("indicator_values", price_basis=BASIS)
+everyone = everyone.merge(indicators[["code", "family_grouping"]], on="code")
+
+# Say so if other councils have newer results than yours.
+newest = data["code"].map(everyone.groupby("code")["year"].max())
+late = (data["is_latest"] == 1) & (data["year"] < newest)
+data["year_note"] = data["year"] + late.map({True: ", none since", False: ""})
+data["history_span"] += late.map({True: ", none since", False: ""})
+
+# Indicators that you have no results for at all
+every = about.groupby("report_group")["code"].nunique()
+yours = data.groupby("report_group")["code"].nunique()
+data["group_missing"] = data["report_group"].map(every - yours).fillna(0).astype(int)
+
+# Your family group in the same year as your latest, with the councils that have no result
+members = everyone.sort_values("year").drop_duplicates(
+    ["family_grouping", "local_authority"], keep="last"
+)[["family_grouping", "family_group", "local_authority"]]
+mine = data.loc[data["is_latest"] == 1, [
+    "code", "year", "family_group", "theme", "section", "report_group", "position", "sort_code",
+    "title", "label", "aim_text", "number_format", "family_median", "council", "year_note",
+    "family_grouping", "family_count",
+]]
+family = mine.merge(members, on=["family_grouping", "family_group"]).merge(
+    everyone[["code", "year", "local_authority", "value", "family_rank"]],
+    on=["code", "year", "local_authority"], how="left",
+)
+family["family_total"] = family.groupby("code")["local_authority"].transform("count")
+family = family.sort_values(["position", "sort_code", "family_rank", "local_authority"])
+save(family.drop(columns=["code", "position"]), "Family comparison")
+
 data = data[[
     "overview", "theme", "theme_name", "page_title", "note", "layout", "side",
     "section", "report_group", "report_subgroup", "sort_code", "title", "year", "value",
@@ -145,6 +258,13 @@ data = data[[
     "family_rank", "previous_family_rank", "family_rank_gain",
     "scot_rank", "previous_scot_rank", "scot_rank_gain",
     "number_format", "axis_min", "axis_max", "dashed_years", "other_grouping", "is_latest",
+    "council", "label", "aim_text", "previous_year", "change_size", "change_format",
+    "change_way", "direction", "direction_group", "year_note", "group_missing",
+    "median_gap", "median_side", "family_band", "family_count", "scot_count",
+    "history", "history_span", "value_since",
+    "has_parts", "is_ratio", "numerator", "numerator_title", "numerator_format",
+    "numerator_since", "denominator", "denominator_title", "denominator_format",
+    "denominator_since",
 ]]
 latest = data[data["is_latest"]].drop(columns="is_latest")
 trends = data.groupby("sort_code").tail(YEARS).drop(columns="is_latest")
@@ -225,23 +345,33 @@ def body(*elements, **more) -> dict:
     return clean_body({"elements": list(elements), **more})
 
 
-def card() -> dict:
+def card(width: float = 72, height: float = 30) -> dict:
     border = {"border": "#d3d3d3", "border_width": 0.3, "radius": 1.3, "shadow": True}
-    return box("text", 0, 0, 72, 30, text="", background="#ffffff", **border)
+    return box("text", 0, 0, width, height, text="", background="#ffffff", **border)
 
 
 def data_card(latest: str) -> dict:
     value = "{{ row.value|number(row.number_format) }}"
-    middle = {"align": "center", "valign": "middle"}
+    change = (
+        "{% if row.change_way %}{{ trend(row.value_change, row.value_better, caption=false) }}\n"
+        "{% if row.direction %}<b>{{ row.direction }}</b> · {% endif %}"
+        "{% if row.value_change %}{{ row.change_size|number(row.change_format) }} {% endif %}"
+        "{{ row.change_way }} <span>{{ row.previous_year }}</span>{% endif %}"
+    )
     return body(
         card(),
-        box("text", 2, 1, 68, 14.5, text="{{ row.sort_code }}: {{ row.title }}",
-            size=7, weight=700, css="text-wrap: balance;", **middle),
-        box("text", 2, 17, 22, 5, text=value, size=9, weight=600, **middle),
-        box("text", 2, 22, 22, 5, text="{{ row.year }}", size=8, **middle),
-        box("trend", 23, 16, 26, 13, change="value_change", better="value_better",
-            size=9, align="center"),
-        box("badge", 53, 16, 14, 13, value="family_rank"),
+        box("text", 2.5, 1.4, 67, 12.2, text="{{ row.label }}", size=7, weight=700,
+            css="line-height: 1.2; text-wrap: balance;"),
+        box("html", 2.5, 13.5, 52, 7.8, size=17, weight=600, valign="middle",
+            text=f"{value} <small>{{{{ row.year_note }}}}</small>",
+            css="line-height: 1; white-space: nowrap;\n"
+            f"small {{ font-size: .42em; font-weight: 400; color: {MUTED}; }}"),
+        box("html", 2.5, 21.6, 54, 7, size=6.8, valign="middle", text=change,
+            css="line-height: 1.15;\nspan { white-space: nowrap; }\n"
+            ".arrow { width: 1.5em; height: 1em; }"),
+        box("badge", 56, 13.2, 13, 11.2, value="family_rank"),
+        box("text", 56, 24.9, 13, 4, size=6.5, color=MUTED, align="center", valign="middle",
+            text="{% if row.family_rank %}of {{ row.family_count }}{% endif %}"),
         sample=read(latest) | {"limit": 1},
     )  # fmt: skip
 
@@ -269,6 +399,185 @@ def chart_card(trends: str) -> dict:
             css="table { height: 100% } th, td { padding: .2em; white-space: nowrap }",
             border=BLUE, border_width=0.25, radius=1),
         sample=read(trends) | {"limit": 10},
+    )  # fmt: skip
+
+
+def title(width: float, text: str = "{{ row.label }}", under: str = "") -> list[dict]:
+    """The name at the top of a snippet, with a quieter line below it."""
+    return [
+        card(width, 0),  # its height is set below
+        box("text", 4, 3, width - 8, 9.5, text=text, size=9.5, weight=700, valign="middle",
+            css="line-height: 1.15;"),
+        *([box("text", 4, 12.5, width - 8, 5, text=under, size=8, color=MUTED)] if under else []),
+    ]  # fmt: skip
+
+
+def snippet(height: float, parts: list[dict], *elements, sample: dict) -> dict:
+    parts[0]["h"] = height
+    return body(*parts, *elements, sample=sample)
+
+
+PLAIN = f"""th, td {{ border-bottom: .2mm solid #e2e2e2; }}
+thead tr th {{ background: none; color: {MUTED}; font-weight: 600; border-color: #999; \
+vertical-align: bottom; }}"""
+
+
+def ranks_card(trends: str) -> dict:
+    """Like the chart and table card, with both ranks and the latest year picked out."""
+    series = [
+        {"column": "value", "label": "{{ row.council }}", "color": PURPLE},
+        {"column": "family_median", "label": "Family group median", "color": GREEN},
+    ]
+    columns = [
+        {"text": "{{ row.year }}", "label": "Period"},
+        {"text": "{{ row.value|number(row.number_format) }}", "label": "Value",
+         "change": "value_change", "better": "value_better"},
+        {"text": "{{ row.family_rank }}", "label": "Family rank"},
+        {"text": "{{ row.scot_rank }}", "label": "Scotland rank"},
+    ]  # fmt: skip
+    return snippet(
+        125,
+        title(195, under="{{ row.aim_text }}"),
+        box("chart", 3, 19, 122, 103, kind="area", across="year", series=series, ends=True,
+            low="@axis_min", high="@axis_max", format="@number_format", dashed="@dashed_years"),
+        box("table", 128, 19, 63, 103, columns=columns, size=7, stripes=False,
+            css=PLAIN + "\ntable { height: 100%; }\nth, td { padding: .2em; }\n"
+            "td { white-space: nowrap; }\n"
+            "tbody tr:last-child { background: #f3eef7; font-weight: 700; }"),
+        sample=read(trends) | {"limit": 10},
+    )  # fmt: skip
+
+
+def scorecard(latest: str) -> dict:
+    columns = [
+        {"text": "{{ row.sort_code }}", "label": "", "align": "left", "width": 8},
+        {"text": "{{ row.title }}", "label": "Indicator", "align": "left", "width": 28},
+        {"text": "{{ row.history_span }}", "label": "Recent results", "spark": "history",
+         "width": 16},
+        {"text": "{{ row.value|number(row.number_format) }}", "label": "Latest", "width": 11},
+        {"text": "{{ row.change_size|number(row.change_format) }}", "label": "Since previous",
+         "change": "value_change", "better": "value_better", "width": 11},
+        {"text": "{{ row.family_median|number(row.number_format) }}", "label": "Family median"},
+        {"text": "{{ row.median_side }}", "label": "Than median"},
+        {"text": "{% if row.family_rank %}{{ row.family_rank }} of {{ row.family_count }}"
+         "{% endif %}", "label": "Family rank"},
+        {"text": "{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}",
+         "label": "Scotland rank"},
+    ]  # fmt: skip
+    return body(
+        card(250, 130),
+        box("table", 4, 3, 242, 124, columns=columns, size=8, stripes=False,
+            css=PLAIN + "\ntd { line-height: 1.2; }\ntd:first-child { font-weight: 700; "
+            "white-space: nowrap; }\n"
+            f"td:nth-child(3) {{ font-size: .75em; color: {MUTED}; }}\n"
+            "td:nth-child(4) { font-size: 1.2em; font-weight: 700; }\n"
+            "td:nth-child(n + 4) { white-space: nowrap; }"),
+        sample=read(latest, report_group="Environment") | {"limit": 10},
+    )  # fmt: skip
+
+
+def family_ranking(family: str) -> dict:
+    return snippet(
+        95,
+        title(112, under="Family group, best first · {{ row.year }} · "
+              "{{ row.family_count }} of {{ row.family_total }} have a result"),
+        box("chart", 4, 19, 104, 73, kind="across", across="local_authority",
+            series=[{"column": "value", "label": "Value", "color": "#bdb7c4"}],
+            rank="family_rank", line="family_median", format="@number_format",
+            mark="{{ row.council }}", mark_color=PURPLE),
+        sample=read(family, sort_code="ENV 06"),
+    )  # fmt: skip
+
+
+def rank_history(trends: str) -> dict:
+    parts = []
+    for left, name, words in ((4, "family", "In the family group"), (101, "scot", "In Scotland")):
+        rank, count = f"{name}_rank", f"{name}_count"
+        parts += [
+            box("text", left, 18.5, 90, 5, size=8, weight=600,
+                text=f"{words} (latest: {{{{ last.{rank} }}}} of {{{{ last.{count} }}}})"),
+            box("chart", left, 24.5, 90, 45, kind="rank", across="year", high=f"@{count}",
+                series=[{"column": rank, "label": "Rank", "color": PURPLE}]),
+        ]  # fmt: skip
+    return snippet(
+        72,
+        title(
+            195,
+            under="Rank over time, 1 is best. Green: the best quarter. "
+            "Grey: fewer councils had a result.",
+        ),
+        *parts,
+        sample=read(trends, sort_code="ENV 06"),
+    )
+
+
+def behind_it(trends: str) -> dict:
+    parts = []
+    for left, name, words in (
+        (4, "value", "Result"),
+        (71, "numerator", "{{ last.numerator_title }}"),
+        (138, "denominator", "{{ last.denominator_title }}"),
+    ):
+        pattern = "number_format" if name == "value" else f"{name}_format"
+        parts += [
+            box("text", left, 18.5, 53, 8, text=words, size=7.5, valign="bottom",
+                css="line-height: 1.1;"),
+            box("text", left, 27, 53, 7, text=f"{{{{ last.{name}|number(last.{pattern}) }}}}",
+                size=14, weight=600, valign="middle", css="line-height: 1;"),
+            box("text", left, 34.5, 53, 4.5, text=f"{{{{ last.{name}_since }}}}", size=7,
+                color=MUTED),
+            box("chart", left, 40, 53, 23, kind="small", across="year", low="0",
+                series=[{"column": name, "label": name, "color": PURPLE}]),
+        ]  # fmt: skip
+    for left, sign in ((59, "="), (126, "÷")):
+        text = f"{{% if last.is_ratio == 'yes' %}}{sign}{{% endif %}}"
+        parts.append(box("text", left, 27, 10, 7, text=text, size=16, color=MUTED, align="center",
+                         valign="middle", css="line-height: 1;"))  # fmt: skip
+    return snippet(
+        66,
+        title(195, under="What is behind the change"),
+        *parts,
+        sample=read(trends, sort_code="CHN 01"),
+    )
+
+
+def at_a_glance(latest: str) -> dict:
+    changes = [
+        ("Improved", "#2f8f2f"),
+        ("No change", "#bdbdbd"),
+        ("Deteriorated", "#d02a2a"),
+        ("Nothing to compare", "#e6e6e6"),
+    ]
+    bands = [("Best quarter", "#4a1b68"), ("Second quarter", "#8456a5"),
+             ("Third quarter", "#bfa3d1"), ("Lowest quarter", "#e4d8ec"),
+             ("Not ranked", "#e6e6e6")]  # fmt: skip
+
+    def split(top, words, column, parts):
+        series = [{"column": column, "label": name, "color": color} for name, color in parts]
+        return [
+            box("text", 4, top, 104, 5, text=words, size=8, weight=600),
+            box("chart", 4, top + 5.5, 104, 14.5, kind="share", series=series),
+        ]
+
+    return snippet(
+        63,
+        title(112, "{{ row.report_group }} at a glance",
+              "{{ rows|length }} indicators, latest result of each"
+              "{% if row.group_missing %} ({{ row.group_missing }} more have none){% endif %}"),
+        *split(19, "Since the previous result", "direction_group", changes),
+        *split(41, "Place in the family group", "family_band", bands),
+        sample=read(latest, report_group="Environment"),
+    )  # fmt: skip
+
+
+def median_distance(latest: str) -> dict:
+    return snippet(
+        130,
+        title(195, "{{ row.report_group }}: distance from the family group median",
+              "Difference between the latest result and the median, as a % of the median"),
+        box("chart", 4, 19, 187, 108, kind="across", across="label", signs=True, format="0%",
+            series=[{"column": "median_gap", "label": "Gap", "color": PURPLE}]),
+        sample=read(latest, report_group="Environment"),
     )  # fmt: skip
 
 
@@ -543,46 +852,126 @@ def free_name(taken, name: str) -> str:
     return name
 
 
-@transaction.atomic
-def create_report(owner, name: str, council: str) -> Report:
-    notebook = Notebook.objects.filter(
-        owner=owner, name__startswith=NOTEBOOK, cells=cells(council)
-    ).first()
+# What 0.3.0 made, to replace it only if nobody has changed it
+OLD_DATA = {"58a86b1bc0474f6af561c52ae7986042e157c33a24d18c60d0ea8f8d688432ac"}
+OLD_DATA_CARD = "abac3fb1b2cf31c9bcfe09444517cc12757025b3b353267973d34522bdac344e"
+
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def is_old_data_card(design: Design) -> bool:
+    shape = [
+        [*(item.get(name) for name in ("type", "x", "y", "w", "h")), item.get("text", "")]
+        for item in design.body.get("elements", [])
+    ]
+    unchanged = not design.use_code and design.size == (72, 30)
+    return unchanged and fingerprint(json.dumps(shape)) == OLD_DATA_CARD
+
+
+def update_notebooks(owner) -> None:
+    """Give unchanged data cells the new columns, and keep everything else in the notebook."""
+    for notebook in Notebook.objects.filter(owner=owner):
+        found = [
+            cell | {"source": DATA} if fingerprint(cell.get("source", "")) in OLD_DATA else cell
+            for cell in notebook.cells
+        ]
+        if found != notebook.cells:
+            notebook.cells = found
+            notebook.save()
+            queue_notebook(notebook)
+
+
+def has_data(notebook: Notebook) -> bool:
+    return any(cell.get("source") == DATA for cell in notebook.cells)
+
+
+def has_notebook(owner) -> bool:
+    """Whether there's a notebook the ready-made snippets can use, now or once it's updated."""
+    return any(
+        cell.get("source") == DATA or fingerprint(cell.get("source", "")) in OLD_DATA
+        for notebook in Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK)
+        for cell in notebook.cells
+    )
+
+
+def data_notebook(owner, council: str) -> Notebook:
+    wanted = cells(council)
+    notebook = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK, cells=wanted).first()
     if notebook is None:
         taken = Notebook.objects.filter(owner=owner).values_list("name", flat=True)
         notebook = Notebook.objects.create(
-            owner=owner, name=free_name(taken, NOTEBOOK), cells=cells(council)
+            owner=owner, name=free_name(taken, NOTEBOOK), cells=wanted
         )
         queue_notebook(notebook)
-    latest, trends = f"{notebook.name} / Latest", f"{notebook.name} / Trends"
-    groups = f"{notebook.name} / Family groups"
+    return notebook
 
+
+def add_snippets(owner, notebook: Notebook) -> dict[str, Design]:
+    """Every ready-made snippet by name, making those that aren't there yet."""
+    latest, trends, family = (
+        f"{notebook.name} / {name}" for name in ("Latest", "Trends", "Family comparison")
+    )
     used = Design.objects.filter(owner=owner, kind=Design.Kind.SNIPPET)
-    snippets = []
-    for title, size, design in (
+    # Other notebooks like this one, if changed by hand, don't have what the new card needs.
+    others = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK)
+    can_replace = all(has_data(item) for item in others)
+    result = {}
+    for name, size, design in (
         ("Data card", (72, 30), data_card(latest)),
         ("Chart and table card", (195, 125), chart_card(trends)),
+        ("Chart and ranks card", (195, 125), ranks_card(trends)),
+        ("Scorecard", (250, 130), scorecard(latest)),
+        ("Family group ranking", (112, 95), family_ranking(family)),
+        ("Rank over time", (195, 72), rank_history(trends)),
+        ("What is behind it", (195, 66), behind_it(trends)),
+        ("Theme at a glance", (112, 63), at_a_glance(latest)),
+        ("Distance from the median", (195, 130), median_distance(latest)),
     ):
         # Use the same snippet again if it hasn't been changed.
         snippet = next(
             (
                 item
-                for item in used.filter(name__startswith=title, use_code=False)
-                if item.body.get("elements") == design["elements"] and item.size == size
+                for item in used.filter(name__startswith=name, use_code=False)
+                if clean_body(item.body)["elements"] == design["elements"] and item.size == size
             ),
             None,
         )
-        snippets.append(
-            snippet
-            or Design.objects.create(
-                owner=owner,
-                kind=Design.Kind.SNIPPET,
-                name=free_name(used.values_list("name", flat=True), title),
-                width=size[0],
-                height=size[1],
-                body=design,
-            )
+        if snippet is None and name == "Data card" and can_replace:
+            snippet = next(filter(is_old_data_card, used.filter(name__startswith=name)), None)
+            if snippet:
+                snippet.body, snippet.version = design, snippet.version + 1
+                snippet.save()
+        result[name] = snippet or Design.objects.create(
+            owner=owner,
+            kind=Design.Kind.SNIPPET,
+            name=free_name(used.values_list("name", flat=True), name),
+            width=size[0],
+            height=size[1],
+            body=design,
         )
+    return result
+
+
+@transaction.atomic
+def ready_snippets(owner, council: str) -> None:
+    """Add the ready-made snippets on their own, or the ones missing from an older report."""
+    update_notebooks(owner)
+    notebooks = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK)
+    notebook = next(filter(has_data, notebooks), None) or data_notebook(owner, council)
+    add_snippets(owner, notebook)
+
+
+@transaction.atomic
+def create_report(owner, name: str, council: str) -> Report:
+    update_notebooks(owner)
+    notebook = data_notebook(owner, council)
+    latest, trends = f"{notebook.name} / Latest", f"{notebook.name} / Trends"
+    groups = f"{notebook.name} / Family groups"
+    snippets = add_snippets(owner, notebook)
+    data_card_id = snippets["Data card"].pk
+    chart_card_id = snippets["Chart and table card"].pk
 
     report = Report.objects.create(
         owner=owner,
@@ -604,11 +993,11 @@ def create_report(owner, name: str, council: str) -> Report:
         ("page", "Cover", cover(council)),
         ("page", "Table of contents", contents()),
         ("page", "Introduction", introduction() | opening),
-        ("page", "About this report", about(latest, snippets[0].pk, table) | opening),
+        ("page", "About this report", about(latest, data_card_id, table) | opening),
         ("page", "Family groups", families(groups, latest) | opening),
         ("page", "Overview", body(overview, repeat={"data": read(latest), "column": "overview"},
                                   **opening)),
-        *theme_pages(latest, trends, snippets[0].pk, snippets[1].pk),
+        *theme_pages(latest, trends, data_card_id, chart_card_id),
     ]  # fmt: skip
     for position, (kind, title, design) in enumerate(pages):
         report.designs.create(owner=owner, kind=kind, name=title, position=position, body=design)
