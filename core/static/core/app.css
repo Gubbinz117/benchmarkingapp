@@ -135,3 +135,30 @@ button.subtle { border-color: transparent; background: transparent; padding: .37
   select, input { font-size: 1rem; }
 }
 .data td { min-width: 5.5rem; }
+
+/* Indicators */
+.message.brand { margin: 0 0 .75rem; font-size: inherit; font-weight: 400; background: var(--brand-bg); border-color: var(--brand-line); color: var(--fg); }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 0 0 1rem; }
+.filters label { display: grid; gap: .25rem; font-weight: 600; }
+.tabs { display: flex; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.tabs a { padding: .625rem .75rem; color: var(--fg-2); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a:hover { border-color: var(--line-control); }
+.tabs a[aria-current] { color: var(--fg); font-weight: 600; border-color: var(--brand); }
+fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; margin: 0 0 1rem; border: 0; min-width: 0; }
+legend { float: left; grid-column: 1 / -1; padding: 0; font-size: 1rem; font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.field label { font-weight: 600; }
+.field small { display: block; overflow-wrap: anywhere; white-space: pre-line; }
+.field .error { color: var(--bad-fg); font-weight: 600; }
+.field input, .field select { min-width: 0; }
+.wide { grid-column: 1 / -1; }
+textarea { width: 100%; padding: .375rem .625rem; font: inherit; color: var(--fg); background: var(--bg-card); border: 1px solid var(--line-control); border-bottom-color: var(--line-strong); border-radius: 4px; field-sizing: content; min-height: 4.5rem; max-height: 20rem; }
+button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--link); font-size: .75rem; font-weight: 400; text-decoration: underline; }
+.sticky { max-width: none; position: sticky; bottom: 0; margin: 0; padding: .75rem 0; background: var(--bg-page); }
+@media (max-width: 50rem) {
+  .filters label { flex: 1 1 100%; }
+  textarea { font-size: 1rem; }
+  button.link { min-height: 2rem; }
+}
+.filters input, .filters select { font-weight: 400; }
+.nowrap { white-space: nowrap; }

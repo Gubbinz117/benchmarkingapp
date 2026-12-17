@@ -1,0 +1,8 @@
+<p><a href="{% url 'indicators' %}">Indicators</a></p>
+<h1>{{ indicator.title }}</h1>
+<p>{{ indicator.sort_code }}{% if indicator.service_area %} | {{ indicator.service_area }}{% endif %}</p>
+{% if indicator.problem %}<div class="message danger"><strong>Not ranked yet.</strong> {{ indicator.problem }}</div>{% endif %}
+<nav class="tabs" aria-label="Indicator">
+  <a href="{% url 'indicator' indicator.code %}"{% if tab == "results" %} aria-current="page"{% endif %}>Results</a>
+  <a href="{% url 'indicator-properties' indicator.code %}"{% if tab == "properties" %} aria-current="page"{% endif %}>Properties</a>
+</nav>

@@ -22,7 +22,10 @@
         {% if last.new_columns %}<div>New: {{ last.new_columns|join:", " }}</div>{% endif %}
         {% if last.missing_columns %}<div>Missing: {{ last.missing_columns|join:", " }}</div>{% endif %}
         {% for column, problem in last.unreadable_values.items %}<div>{{ column }}: {{ problem.count|intcomma }} value{{ problem.count|pluralize }} not a number, e.g. “{{ problem.example }}”</div>{% endfor %}
-        {% if not last.error and not last.to_review %}None{% endif %}
+        {% if last.duplicates.dropped %}<div>{{ last.duplicates.dropped|intcomma }} duplicate row{{ last.duplicates.dropped|pluralize }} dropped{% if last.duplicates.conflicting %}; {{ last.duplicates.conflicting|intcomma }} disagreed, so the last one was kept, e.g. {{ last.duplicates.example }}{% endif %}</div>{% endif %}
+        {% if last.amended_rows %}<div>{{ last.amended_rows|intcomma }} row{{ last.amended_rows|pluralize }} amended in this version</div>{% endif %}
+        {% if last.withdrawn_rows %}<div>{{ last.withdrawn_rows|intcomma }} row{{ last.withdrawn_rows|pluralize }} no longer published</div>{% endif %}
+        {% if not last.error and not last.duplicates.dropped and not last.amended_rows and not last.withdrawn_rows and not last.to_review %}None{% endif %}
         {% endwith %}
       </td>
       <td data-label="Mapping">{% if dataset.last %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>

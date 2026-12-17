@@ -1,0 +1,2 @@
+{% load indicators %}<div><small>{{ note|capfirst }}</small>
+{% for name, change in item.changes.items %}<div>{{ name }}: {% if name == "value" %}{{ change.from|as_format:indicator.number_format }} to {{ change.to|as_format:indicator.number_format|default:"nothing" }}{% else %}{% if name == "family_group" %}{{ change.from }} to {{ change.to|default:"nothing" }}{% else %}{{ change.from|floatformat:"-2g" }} to {% if change.to is None %}nothing{% else %}{{ change.to|floatformat:"-2g" }}{% endif %}{% endif %}{% endif %}</div>{% endfor %}</div>

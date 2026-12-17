@@ -13,7 +13,10 @@
   {% if dataset.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}
   <a href="{% url 'mapping' dataset.source %}">Open mapping</a></div>
 {% endfor %}
-{% if last_check and not failed_files and not attention %}
+{% for item in unranked %}
+<div class="message warning"><strong>{{ item.title }}:</strong> {{ item.problem }} <a href="{% url 'indicator-properties' item.code %}">Open properties</a></div>
+{% endfor %}
+{% if last_check and not failed_files and not attention and not unranked %}
 <div class="message success">All data is up to date.</div>
 {% elif not last_check %}
 <div class="message">The first download is about to start. Reload this page in a minute.</div>

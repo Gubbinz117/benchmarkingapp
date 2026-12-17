@@ -1,17 +1,20 @@
 import csv
 import io
 from dataclasses import replace
+from datetime import UTC, datetime
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from bronze.sources import SOURCES
 from bronze.tests import run
 from silver import build as build_module
 
+from .amendments import check_corrections, same
 from .automap import normalise
 from .build import build_stale
 from .mappings import IGNORE, MAPPINGS
-from .models import Build, IndicatorValue, MappingChoice
+from .models import Build, CalculatedColumns, IndicatorValue, MappingChoice
 
 REAL = MAPPINGS[0]
 COLUMNS = [column.names[0] for column in REAL.columns]
@@ -38,7 +41,9 @@ class MappingTests(TestCase):
             names = [normalise(n) for c in mapping.columns for n in {*map(normalise, c.names)}]
             names += [normalise(name) for name in mapping.drop]
             self.assertEqual(len(names), len(set(names)), mapping.source)
-            fields = {f.name for f in mapping.model._meta.fields} - {"id", "source_row", "extra"}
+            fields = {f.name for f in mapping.model._meta.fields}
+            fields -= {"id", "source_row", "extra", "amendments"}
+            fields -= {f.name for f in CalculatedColumns._meta.get_fields()}
             targets = {c.target for c in mapping.columns} | mapping.constants.keys()
             self.assertEqual(fields, targets, mapping.source)
 
@@ -106,7 +111,7 @@ class BuildTests(TestCase):
 
     def test_bad_rows(self):
         blank = [""] * len(ROW)
-        for rows, ok in (([ROW, blank], True), ([ROW, ROW], False), ([ROW, ["x"]], False)):
+        for rows, ok in (([ROW, blank], True), ([ROW, ["x"]], False)):
             self.assertIs(publish(COLUMNS, *rows)[0].ok, ok)
         (build,) = publish(COLUMNS, [*ROW[:4], "n/a", *ROW[5:]])
         self.assertEqual(build.unreadable_values, {"value": {"count": 1, "example": "n/a"}})
@@ -116,6 +121,17 @@ class BuildTests(TestCase):
         (build,) = publish(["Column1", *COLUMNS], ["0", *ROW], ["1", *[""] * len(ROW)])
         self.assertTrue(build.ok)
         self.assertEqual(build.row_count, 1)
+
+    def test_duplicates_keep_the_last_row(self):
+        (build,) = publish(COLUMNS, ROW, ROW)
+        self.assertEqual(build.duplicates, {"dropped": 1, "conflicting": 0, "example": ""})
+        self.assertFalse(build.to_review)
+        (build,) = publish(COLUMNS, ROW, [*ROW[:4], "7", *ROW[5:]])
+        self.assertEqual(build.duplicates["conflicting"], 1)
+        self.assertEqual(build.duplicates["example"], "C&L01 / Angus / 2010-11")
+        self.assertTrue(build.to_review)
+        self.assertEqual(IndicatorValue.objects.get().value, 7)
+        self.assertContains(self.client.get("/clean/"), "1 disagreed")
 
     def test_unchanged_source_is_not_rebuilt(self):
         publish()
@@ -228,3 +244,107 @@ class MappingPageTests(TestCase):
 
     def test_unknown_source(self):
         self.assertEqual(self.client.get("/mapping/nope/").status_code, 404)
+
+
+def with_value(value, row=ROW):
+    return [*row[:4], value, *row[5:]]
+
+
+class AmendmentTests(TestCase):
+    def changes(self):
+        return [a["changes"] for a in IndicatorValue.objects.get(year="2010-11").amendments or []]
+
+    def test_latest_figures_are_the_row_and_earlier_ones_the_history(self):
+        publish(COLUMNS, ROW)
+        self.assertIsNone(IndicatorValue.objects.get().amendments)
+        (build,) = publish(COLUMNS, with_value("1.5"))
+        self.assertEqual(build.amended_rows, 1)
+        publish(COLUMNS, with_value("1.50000001"), [*ROW[:2], "2011-12", *ROW[3:]])  # rounding
+        publish(COLUMNS, with_value(""))
+        self.assertIsNone(IndicatorValue.objects.get().value)
+        self.assertEqual(
+            self.changes(),
+            [{"value": {"from": 1.0, "to": 1.5}}, {"value": {"from": 1.50000001, "to": None}}],
+        )
+        self.assertEqual(Build.objects.first().withdrawn_rows, 1)
+
+    def test_figure_published_late_is_not_an_amendment(self):
+        publish(COLUMNS, with_value(""))
+        publish(COLUMNS, ROW)
+        self.assertEqual(self.changes(), [])
+
+    def test_mapping_change_reads_the_history_again(self):
+        publish(COLUMNS, ROW)
+        publish(COLUMNS, with_value("1.5"))
+        publish(renamed("LA_IndicatorReal", "Figure"), with_value("1.7"))
+        self.assertFalse(Build.objects.first().ok)
+        with patch.object(build_module, "logger"):
+            page = self.client.get("/mapping/lgbf_real/")
+            data = {"snapshot": page.context["snapshot"].pk, "target:value": "figure"}
+            self.client.post("/mapping/lgbf_real/", data)
+        self.assertEqual(
+            self.changes(),
+            [{"value": {"from": 1.0, "to": 1.5}}, {"value": {"from": 1.5, "to": 1.7}}],
+        )
+
+    def correct(self, *claims):
+        """Publish a list of corrections with (council, new, old) values."""
+        names = ["Indicator Code", "LocalAuthority", "Year"]
+        names += [
+            f"{figure} {when} value"
+            for figure in ("Indicator", "Numerator", "Denominator")
+            for when in ("new", "old")
+        ]
+        rows = [["C&L01", who, "2010-11", new, old, "", "", "", ""] for who, new, old in claims]
+        out = io.StringIO()
+        csv.writer(out).writerows([names, *rows])
+        with patch.object(build_module, "logger"):
+            run(out.getvalue().encode(), replace(SOURCES[5], format="csv"))
+            build_stale()
+
+    def outcomes(self):
+        claims = IndicatorValue.objects.get(local_authority="Angus").reported_corrections or []
+        return [claim["outcome"] for claim in claims]
+
+    def test_published_corrections_are_checked_and_never_become_amendments(self):
+        publish(COLUMNS, with_value("3.394"))
+        self.correct(("Angus", "3.39", "3.07"), ("Fife", "5", "4"))
+        self.assertEqual(self.changes(), [])
+        self.assertEqual(self.outcomes(), ["not checked"])
+
+        # A change we saw for ourselves confirms a claim about it.
+        publish(COLUMNS, with_value("3.5"))
+        self.correct(("Angus", "3.5", "3.39"), ("Angus", "3.39", "3.07"))
+        self.assertEqual(self.changes(), [{"value": {"from": 3.394, "to": 3.5}}])
+        self.assertEqual(self.outcomes(), ["not checked", "confirmed"])
+        self.assertContains(self.client.get("/indicators/C&L01/"), "Reported by publisher")
+
+
+class CorrectionTests(SimpleTestCase):
+    def test_rounding_is_not_a_change(self):
+        for before, now, expected in (
+            (0.33, 0.332315211, True),
+            (0.5, 0.4973, True),
+            (0.94, 0.934817214, False),
+            (0.4, 0.42, False),
+            (96.0, 96.4, False),
+            (0.945, 1.0, False),
+            (189477.0, 189478.0, False),
+            (3.0, None, False),
+            ("Urban", "Rural", False),
+        ):
+            self.assertEqual(same(before, now), expected, (before, now))
+
+    def test_outcomes(self):
+        found = datetime(2026, 12, 17, tzinfo=UTC)
+        for old, new, basis, expected in (
+            (3.07, 9.0, "cash", "disagrees"),
+            (3.07, 9.0, "real", None),  # the list may mean cash
+            (None, 3.4, "cash", None),  # published late, not corrected
+            (1.0, 3.4, "cash", "not checked"),
+        ):
+            blank = {"numerator": None, "denominator": None}
+            claim = (found, {"value": old, **blank}, {"value": new, **blank})
+            result = check_corrections(3.4, None, [claim, claim], basis)
+            outcomes = [item["outcome"] for item in result] if result else None
+            self.assertEqual(outcomes, [expected] if expected else None, (old, new, basis))

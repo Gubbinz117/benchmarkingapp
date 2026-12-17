@@ -1,0 +1,55 @@
+{% extends "core/base.html" %}
+{% load indicators %}
+{% block title %}{{ indicator.sort_code }}{% endblock %}
+{% block content %}
+{% include "silver/tabs.html" with tab="results" %}
+{% if indicator.description %}<p>{{ indicator.description }}</p>{% endif %}
+<form class="filters">
+  <label>Year <select name="year">{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Prices <select name="basis">{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button type="submit">Show</button>
+</form>
+<h2>Councils</h2>
+<p>{{ indicator.get_aim_display|default:"No aim set" }}{% if indicator.aim == "target" and indicator.target is not None %} ({{ indicator.target|as_format:indicator.number_format }}){% endif %}. “Better” and “Worse” follow that aim.
+  “Amended” counts changes this app has found between published versions.</p>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Rank</th><th>Council</th><th>Value</th><th>Percentile</th><th>Family group</th><th>Since previous</th><th>Since first</th><th>Amended</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}</td>
+      <th scope="row">{{ row.local_authority }}</th>
+      <td data-label="Value">{{ row.value|as_format:indicator.number_format }}</td>
+      <td data-label="Percentile">{{ row.scot_pct|as_format:"0%" }}</td>
+      <td data-label="Family group">{{ row.family_group }}{% if row.family_rank %}<br><small>{{ row.family_rank }} of {{ row.family_count }}</small>{% endif %}</td>
+      <td data-label="Since previous">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}{% if row.previous_year %}<br><small>{{ row.previous_year }}</small>{% endif %}</td>
+      <td data-label="Since first">{% change indicator row "first" %} {% include "silver/direction.html" with since="first" %}{% if row.first_year %}<br><small>{{ row.first_year }}</small>{% endif %}</td>
+      <td data-label="Amended">{% if row.amendments %}<details><summary>{{ row.amendments|length }} time{{ row.amendments|length|pluralize }}</summary>
+        {% for item in row.amendments %}{% include "silver/changes.html" with note=item.found|slice:":10" %}{% endfor %}</details>{% else %}No{% endif %}
+        {% if row.reported_corrections %}<details><summary>Reported by publisher</summary>
+        {% for item in row.reported_corrections %}{% include "silver/changes.html" with note=item.outcome %}{% endfor %}</details>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="8">No results.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<h2>Averages</h2>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Group</th><th>Councils</th><th>Published average</th><th>Mean</th><th>Median</th></tr></thead>
+  <tbody>
+  {% for row in averages %}
+    <tr>
+      <th scope="row">{{ row.group }}</th>
+      <td data-label="Councils">{{ row.councils }}</td>
+      <td data-label="Published average">{{ row.published|as_format:indicator.number_format }}</td>
+      <td data-label="Mean">{{ row.value_mean|as_format:indicator.number_format }}</td>
+      <td data-label="Median">{{ row.value_median|as_format:indicator.number_format }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

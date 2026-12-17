@@ -1,9 +1,9 @@
 # Handover
 
 ## Current state (2026-12-17)
-- 0.1.0 (released) is a starter app: home page, `/healthz`, SQLite, backup before migrations.
-- On `main`, not released: bronze and silver layers for LGBF data, and the mapping page.
-- 0.1.0 is live in Portainer. Its health check was confirmed from the dev container.
+- 0.2.0 is prepared: bronze and silver layers, column mapping, amendments, and the
+  indicator list, results and properties pages. Check the `release` branch to see what is live.
+- 0.1.0 was a starter app, confirmed live in Portainer.
 - Purpose: an app for LGBF data, which compares Scotland's 32 councils. Reference (read-only, don't
   copy code without asking): https://github.com/SC-TPP/LGBF, cloned to `/workspace/_ref/LGBF`.
 
@@ -19,7 +19,19 @@
 - **Medallion layers:** bronze keeps each published file whole (original bytes and every row
   as text) whenever its content changes, compared per file by SHA-256. The user expects the
   source to rename, add and remove columns, and it does: three layouts were seen in 2026.
-- **Silver holds only the latest version**, because it can be rebuilt from bronze.
+- **Silver holds only the latest version**, because it can be rebuilt from bronze. Two tables
+  are the user's own and can't be: `MappingChoice` and `IndicatorEdit`.
+- **Ranks, changes, averages and indicator properties are in silver** (user's decision).
+- **One silver row per indicator, council and year.** If a file repeats a key, the last row
+  wins, and repeats that disagree are flagged.
+- **Amendments come from comparing our own versions** (user's decision: don't trust the
+  publisher's list). Claims on that list are checked and kept apart in `reported_corrections`
+  as confirmed, not checked or disagrees. A May 2026 copy against the December 2026 file had
+  7,276 amended cash values, of which the list mentions 33.
+- **Rounding isn't an amendment:** the source moves between two decimals and full precision.
+- **Indicator properties** replace the LGBF repo's SharePoint list. They start from the
+  indicator information and metadata files. Committee, council service, report groups, axis
+  limits and dashed years aren't published there, so they start blank.
 - **Guessed mappings are used at once but flagged.** Files missing a key column are refused,
   and the previous silver data stays.
 - **Extra columns** kept on the mapping page go in each silver row's `extra` JSON as text.
@@ -29,10 +41,17 @@
   in `core/static/core/app.css`, so there's no JavaScript build step.
 
 ## Things to know
-- Real-terms figures for every year change when prices are rebased.
-- Numerators and denominators are as published, often in thousands. The LGBF repo applies
-  multipliers; silver doesn't yet.
-- There's no login, so anyone who can open the app can change the mapping.
+- Real-terms figures for every year change when prices are rebased, so expect a large batch
+  of real-terms amendments then. Cash figures show the true corrections.
+- `numerator` and `denominator` are as published, often in thousands. `scaled_*` apply the
+  multipliers, which are worked out from the data and can be edited.
+- Results were compared with the LGBF repo's output. Values and averages match. Known
+  differences: 20 tied ranks on target indicators; missing numerators stay blank, not 0;
+  improvement from a negative or zero start; ratios use only councils with both figures.
+- Stirling's SharePoint aims differ from Spatial Hub's for CORP03b (target 0.5), CORP11 and
+  CORP12 (target 1), ECON06 (lower) and FINSUS05 (lower). Not changed here.
+- A full rebuild takes 10-20 seconds and about 260 MB. The database starts near 60 MB.
+- There's no login, so anyone who can open the app can change the mapping and indicator properties.
 - Every database backup is a full copy, so `/data/backups` grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs
   **Pull and redeploy** on the stack.
@@ -46,5 +65,6 @@
 - Portainer Repository stack on `refs/heads/release`
 
 ## Next steps
-1. Release 0.2.0 when the user asks, and confirm the first ingest on the server.
-2. Gold layer: ranks, averages and trends, then the council and indicator pages.
+1. Promote 0.2.0 when the user asks, and confirm the first ingest on the server.
+2. Ask whether to prefill the blank properties from the LGBF repo's indicator file.
+3. Council pages and charts.

@@ -9,46 +9,42 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
-from .automap import GUESSED, MISSING, Resolution, column_keys, resolve, to_number
-from .mappings import FAIL, MAPPINGS, Mapping
+from .amendments import History
+from .automap import GUESSED, MISSING, column_keys, resolve
+from .enrich import enrich_stale
+from .mappings import MAPPINGS, Mapping
 from .models import Build, MappingChoice
+from .read import MappingError, read_rows
 
 logger = logging.getLogger(__name__)
 
 
-class MappingError(Exception):
-    """The snapshot can't be turned into silver rows without a mapping change."""
+def read_history(mapping: Mapping, choice, snapshot: Snapshot, hash_now: str) -> History:
+    """Everything known about amendments before this version.
 
-
-def convert(mapping: Mapping, resolution: Resolution, width: int, rows, unreadable: dict):
-    """Yield a model instance per row, skipping rows with nothing in any mapped column."""
-    seen, positions = set(), resolution.positions
-    for source_row, values in rows:
-        if values and len(values) != width:
-            raise MappingError(f"Row {source_row} has {len(values)} cells, expected {width}")
-        if not any(values[position].strip() for position in positions.values() if values):
+    Normally the current silver rows already hold it. After a mapping change the
+    saved versions are read again, because the old rows may have been mapped wrongly.
+    """
+    history = History(mapping.track)
+    older = Snapshot.objects.filter(source=mapping.source, pk__lt=snapshot.pk).order_by("pk")
+    last = Build.objects.filter(source=mapping.source, ok=True).first()
+    if last and last.mapping_hash == hash_now and last.snapshot_id <= snapshot.pk:
+        stored = mapping.model.objects.filter(**mapping.constants)
+        history.start_from({tuple(getattr(i, n) for n in mapping.unique): i for i in stored})
+        older = older.filter(pk__gt=last.snapshot_id)
+    for version in older:
+        resolution = resolve(mapping, version, choice)
+        try:
+            if resolution.error:
+                raise MappingError(resolution.error)
+            items, _, _ = read_rows(mapping, resolution, version)
+        except MappingError as error:
+            logger.warning(
+                "Silver %s: skipped %s in the history: %s", mapping.source, version, error
+            )
             continue
-        fields = {}
-        for column in mapping.columns:
-            position = positions.get(column.target)
-            value = "" if position is None else values[position].strip()
-            if column.type == "number":
-                try:
-                    value = to_number(value)
-                except ValueError:
-                    problem = unreadable.setdefault(column.target, {"count": 0, "example": value})
-                    problem["count"] += 1
-                    value = None
-            elif not value and column.if_missing == FAIL:
-                raise MappingError(f"Row {source_row} has no {column.target}")
-            fields[column.target] = value
-        if mapping.unique:
-            key = tuple(fields[name] for name in mapping.unique)
-            if key in seen:
-                raise MappingError(f"Row {source_row} repeats {' / '.join(key)}")
-            seen.add(key)
-        extra = {name: values[position].strip() for name, position in resolution.extras.items()}
-        yield mapping.model(source_row=source_row, extra=extra, **mapping.constants, **fields)
+        history.add_version(items, version.ingested_at)
+    return history
 
 
 def mapping_hash(mapping: Mapping, choice: MappingChoice | None) -> str:
@@ -84,14 +80,17 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
         with transaction.atomic():
             if resolution.error:
                 raise MappingError(resolution.error)
-            rows = snapshot.rows.values_list("row_number", "values").iterator(chunk_size=5000)
-            items = list(
-                convert(mapping, resolution, len(snapshot.columns), rows, record.unreadable_values)
+            items, record.unreadable_values, record.duplicates = read_rows(
+                mapping, resolution, snapshot
             )
-            if not items:
-                raise MappingError("The file has no data rows")
+            if mapping.track:
+                history = read_history(mapping, choice, snapshot, record.mapping_hash)
+                record.withdrawn_rows = len(history.figures.keys() - items.keys())
+                record.amended_rows = history.add_version(items, snapshot.ingested_at)
+                for key, item in items.items():
+                    item.amendments = history.amendments.get(key)
             mapping.model.objects.filter(**mapping.constants).delete()
-            mapping.model.objects.bulk_create(items, batch_size=5000)
+            mapping.model.objects.bulk_create(items.values(), batch_size=5000)
             record.row_count = len(items)
             record.save()
     except MappingError as error:
@@ -100,29 +99,44 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
     level = logging.INFO if record.ok else logging.ERROR
     logger.log(
         level,
-        "Silver %s: %s rows, guessed %s, new %s, missing %s, unreadable %s %s",
+        "Silver %s: %s rows, guessed %s, new %s, missing %s, unreadable %s, "
+        "duplicates %s, amended %s, withdrawn %s %s",
         mapping.source,
         record.row_count,
         record.guessed_columns,
         record.new_columns,
         record.missing_columns,
         record.unreadable_values,
+        record.duplicates,
+        record.amended_rows,
+        record.withdrawn_rows,
         record.error,
     )
     return record
 
 
 def build_stale() -> list[Build]:
-    """Build every source whose snapshot or mapping changed since its last build."""
+    """Build every source whose snapshot or mapping changed, then recalculate."""
     builds = []
-    for mapping in MAPPINGS:
-        snapshot = Snapshot.objects.filter(source=mapping.source).first()
-        last = Build.objects.filter(source=mapping.source).first()
-        if snapshot is None:
-            continue
-        choice = MappingChoice.objects.filter(source=mapping.source).first()
-        current = (snapshot.pk, mapping_hash(mapping, choice))
-        if last and (last.snapshot_id, last.mapping_hash) == current:
-            continue
-        builds.append(build(mapping, snapshot))
+    # One transaction, so nobody sees new figures without their ranks.
+    with transaction.atomic():
+        for mapping in MAPPINGS:
+            snapshot = Snapshot.objects.filter(source=mapping.source).first()
+            last = Build.objects.filter(source=mapping.source).first()
+            if snapshot is None:
+                continue
+            choice = MappingChoice.objects.filter(source=mapping.source).first()
+            current = (snapshot.pk, mapping_hash(mapping, choice))
+            if last and (last.snapshot_id, last.mapping_hash) == current:
+                continue
+            builds.append(build(mapping, snapshot))
+        enrich_stale()
     return builds
+
+
+def rebuild(mapping: Mapping, snapshot: Snapshot) -> Build:
+    """Build one source now, then recalculate."""
+    with transaction.atomic():
+        result = build(mapping, snapshot)
+        enrich_stale()
+    return result

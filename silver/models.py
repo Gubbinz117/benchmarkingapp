@@ -1,7 +1,8 @@
 """Silver layer: the latest source data with uniform names and proper types.
 
-These tables are rebuilt from bronze, so they can be emptied and recreated at
-any time. `source_row` is the row number in the bronze snapshot of the build.
+Everything is rebuilt from bronze, except what people decide in the app:
+`MappingChoice` and `IndicatorEdit`. `source_row` is the row number in the bronze
+snapshot of the build.
 """
 
 from django.db import models
@@ -38,6 +39,9 @@ class Build(models.Model):
     guessed_columns = models.JSONField(default=list)
     missing_columns = models.JSONField(default=list)
     unreadable_values = models.JSONField(default=dict)
+    duplicates = models.JSONField(default=dict)  # {"dropped", "conflicting", "example"}
+    amended_rows = models.PositiveIntegerField(default=0)  # changed by this version
+    withdrawn_rows = models.PositiveIntegerField(default=0)  # in the last version, not in this one
 
     class Meta:
         ordering = ["-id"]
@@ -53,6 +57,7 @@ class Build(models.Model):
             or self.new_columns
             or self.missing_columns
             or self.unreadable_values
+            or self.duplicates.get("conflicting")
         )
 
 
@@ -65,7 +70,73 @@ class SilverRow(models.Model):
         abstract = True
 
 
-class IndicatorValue(SilverRow):
+class AmendedRow(SilverRow):
+    """A row that holds the latest figures, with a history of what they replaced.
+
+    `amendments` is empty (NULL) unless a figure changed after it was first published.
+    Otherwise it lists the changes we found ourselves, oldest first. See amendments.py:
+    [{"found": "2026-12-17T06:00:00+00:00",
+      "changes": {"value": {"from": 3.07, "to": 3.39}}}]
+    """
+
+    amendments = models.JSONField(null=True)
+
+    class Meta:
+        abstract = True
+
+
+class CalculatedColumns(models.Model):
+    """Added to each figure by enrich.py, using the indicator's properties.
+
+    Ranks start at 1 for the best. Percentiles are rank divided by the number of
+    councils. Rank and percentile changes are positive when the position improved.
+    `aim_change` is positive when the figure improved: as a share of the earlier
+    value, or as a plain difference for percentages. Changes to the numerator and
+    denominator are in scaled units.
+    """
+
+    # The publisher's own corrections for this row, each with the outcome of our check.
+    # NULL if there are none. Not evidence of an amendment by itself.
+    reported_corrections = models.JSONField(null=True)
+
+    scaled_numerator = models.FloatField(null=True)
+    scaled_denominator = models.FloatField(null=True)
+    is_latest = models.BooleanField(default=False)
+
+    scot_rank = models.PositiveSmallIntegerField(null=True)
+    scot_pct = models.FloatField(null=True)
+    scot_count = models.PositiveSmallIntegerField(null=True)
+    family_rank = models.PositiveSmallIntegerField(null=True)
+    family_pct = models.FloatField(null=True)
+    family_count = models.PositiveSmallIntegerField(null=True)
+
+    previous_year = models.CharField(max_length=20, default="")
+    previous_value = models.FloatField(null=True)
+    previous_value_change = models.FloatField(null=True)
+    previous_aim_change = models.FloatField(null=True)
+    previous_numerator_change = models.FloatField(null=True)
+    previous_denominator_change = models.FloatField(null=True)
+    previous_scot_rank_change = models.SmallIntegerField(null=True)
+    previous_scot_pct_change = models.FloatField(null=True)
+    previous_family_rank_change = models.SmallIntegerField(null=True)
+    previous_family_pct_change = models.FloatField(null=True)
+
+    first_year = models.CharField(max_length=20, default="")
+    first_value = models.FloatField(null=True)
+    first_value_change = models.FloatField(null=True)
+    first_aim_change = models.FloatField(null=True)
+    first_numerator_change = models.FloatField(null=True)
+    first_denominator_change = models.FloatField(null=True)
+    first_scot_rank_change = models.SmallIntegerField(null=True)
+    first_scot_pct_change = models.FloatField(null=True)
+    first_family_rank_change = models.SmallIntegerField(null=True)
+    first_family_pct_change = models.FloatField(null=True)
+
+    class Meta:
+        abstract = True
+
+
+class IndicatorValue(CalculatedColumns, AmendedRow):
     """One council's figure for one indicator and year, in real or cash terms."""
 
     price_basis = models.CharField(max_length=4)
@@ -95,7 +166,7 @@ class IndicatorValue(SilverRow):
         return f"{self.code} {self.local_authority} {self.year} {self.price_basis}"
 
 
-class Expenditure(SilverRow):
+class Expenditure(AmendedRow):
     local_authority = models.CharField(max_length=50)
     year = models.CharField(max_length=20)
     service_area = models.CharField(max_length=100)
@@ -181,3 +252,129 @@ class Correction(SilverRow):
 
     def __str__(self):
         return f"{self.code} {self.local_authority} {self.year}"
+
+
+class IndicatorEdit(models.Model):
+    """Properties someone set on the indicator page, in place of Spatial Hub's."""
+
+    code = models.CharField(max_length=20, unique=True)
+    values = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.code
+
+
+class Indicator(models.Model):
+    """An indicator's properties in use: the source's, with any edits made in the app.
+
+    Each field is described in properties.py.
+    """
+
+    AIMS = {
+        "lower": "Lower is better",
+        "higher": "Higher is better",
+        "target": "Closer to a target is better",
+        "none": "Not ranked",
+    }
+
+    code = models.CharField(max_length=20, unique=True)
+    edited = models.JSONField(default=list)  # names of properties that differ from the source
+
+    title = models.TextField()
+    description = models.TextField()
+    service_area = models.TextField()
+    category = models.TextField()
+    measure_type = models.TextField()
+    unit = models.TextField()
+    aim = models.CharField(max_length=10, choices=AIMS)
+    target = models.FloatField(null=True)
+    family_grouping = models.TextField()
+    numerator_title = models.TextField()
+    numerator_multiplier = models.FloatField(null=True)
+    denominator_title = models.TextField()
+    denominator_multiplier = models.FloatField(null=True)
+    committee = models.TextField()
+    council_service = models.TextField()
+    report_group = models.TextField()
+    report_subgroup = models.TextField()
+    sort_code = models.TextField()
+    number_format = models.TextField()
+    change_format = models.TextField()
+    numerator_format = models.TextField()
+    denominator_format = models.TextField()
+    axis_min = models.FloatField(null=True)
+    axis_max = models.FloatField(null=True)
+    dashed_years = models.TextField()
+    data_source = models.TextField()
+    reporting_period = models.TextField()
+    reporting_basis = models.TextField()
+    publication_frequency = models.TextField()
+    base_year = models.TextField()
+    most_recent_year = models.TextField()
+    source_updated = models.TextField()
+    continuity = models.TextField()
+    series_break = models.TextField()
+    series_break_text = models.TextField()
+    notes = models.TextField()
+    numerator_link = models.TextField()
+    denominator_link = models.TextField()
+    family_group_type = models.TextField()
+
+    class Meta:
+        ordering = ["sort_code"]
+
+    def __str__(self):
+        return self.code
+
+    @property
+    def problem(self) -> str:
+        if not self.aim:
+            return "Choose whether higher or lower is better."
+        if self.aim == "target" and self.target is None:
+            return "Enter the target value."
+        return ""
+
+
+class IndicatorAverage(models.Model):
+    """Averages across all councils (`group` is "Scotland") or one family group."""
+
+    price_basis = models.CharField(max_length=4)
+    code = models.CharField(max_length=20)
+    year = models.CharField(max_length=20)
+    group = models.CharField(max_length=50)
+    councils = models.PositiveSmallIntegerField()
+    published = models.FloatField(null=True)  # the source's own figure for the group
+    value_mean = models.FloatField()
+    value_median = models.FloatField()
+    numerator_mean = models.FloatField(null=True)
+    numerator_median = models.FloatField(null=True)
+    denominator_mean = models.FloatField(null=True)
+    denominator_median = models.FloatField(null=True)
+    ratio = models.FloatField(null=True)  # total numerator / total denominator
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code", "price_basis", "year", "group"],
+                name="silver_indicatoraverage_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.code} {self.group} {self.year} {self.price_basis}"
+
+
+class Enrichment(models.Model):
+    """One run of enrich.py. The keys show what it was based on."""
+
+    data_key = models.CharField(max_length=64)
+    edits_key = models.CharField(max_length=64)
+    built_at = models.DateTimeField()
+    row_count = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.built_at:%Y-%m-%d %H:%M}"

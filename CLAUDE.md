@@ -12,9 +12,16 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 ## Data layers
 - `bronze/`: source files exactly as published, append-only (database triggers enforce it).
   Never clean or rename here. Files are listed in `bronze/sources.py`.
-- `silver/`: latest version, uniform names, typed. `mappings.py` holds the known names,
+- `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,
   `automap.py` picks columns (user's choice, then known name, then best guess), and
   `build.py` rebuilds the tables. Choices made on the mapping page live in the database.
+  - `amendments.py`: compares saved versions to find amended figures. The publisher's
+    corrections list is only checked against these; never treat it as evidence.
+  - `properties.py`: every indicator property, its source and default. Edits are stored in
+    `IndicatorEdit` as differences from the source.
+  - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
+    (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
+  - The user wants all of this in silver, not in a gold layer.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.

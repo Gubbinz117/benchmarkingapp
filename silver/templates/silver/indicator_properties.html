@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{{ indicator.sort_code }} properties{% endblock %}
+{% block scripts %}<script src="{% static 'silver/properties.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% include "silver/tabs.html" with tab="properties" %}
+<p>Anything you change here is used instead of Spatial Hub's version. Everything else keeps
+  following the source. Ranks and changes are recalculated when you save.</p>
+{% if errors %}<div class="message danger" role="alert"><strong>Not saved.</strong> {{ general_error|default:"Fix the marked properties." }}</div>{% endif %}
+{% if edit %}<div class="message brand">Edited on {{ edit.updated_at|date:"j M Y, H:i" }}: {{ indicator.edited|length }} propert{{ indicator.edited|length|pluralize:"y,ies" }}.</div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="form_version" value="{{ form_version }}">
+  {% for section in sections %}
+  <fieldset class="card">
+    <legend>{{ section.title }}</legend>
+    {% for field in section.fields %}{% with name=field.item.name %}
+    <div class="field{% if field.long %} wide{% endif %}">
+      <label for="p-{{ name }}">{{ field.item.label }}{% if field.edited %} <span class="badge brand">Edited</span>{% endif %}</label>
+      {% if field.long %}<textarea id="p-{{ name }}" name="{{ name }}" rows="3" aria-describedby="h-{{ name }}">
+{{ field.value }}</textarea>
+      {% elif field.aim %}<select id="p-{{ name }}" name="{{ name }}" aria-describedby="h-{{ name }}">
+        {% if not field.value %}<option value="">Choose…</option>{% endif %}
+        {% for key, label in aims %}<option value="{{ key }}"{% if key == field.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      {% else %}<input id="p-{{ name }}" name="{{ name }}" value="{{ field.value }}" aria-describedby="h-{{ name }}"{% if field.number %} inputmode="decimal"{% endif %}{% if field.suggestions is not None %} list="l-{{ name }}"{% endif %}>
+      {% if field.suggestions is not None %}<datalist id="l-{{ name }}">{% for option in field.suggestions %}<option value="{{ option }}">{% endfor %}</datalist>{% endif %}{% endif %}
+      <div id="h-{{ name }}">
+        {% if field.error %}<small class="error">{{ field.item.label }}: {{ field.error }}</small>{% endif %}
+        {% if field.item.help %}<small>{{ field.item.help }}</small>{% endif %}
+        {% if field.edited and field.origin %}<small>{{ field.origin }}: {{ field.default_label|default:"(empty)" }}</small>
+        <button type="button" class="link" data-restore="p-{{ name }}" data-value="{{ field.default }}">Use this</button>{% endif %}
+      </div>
+    </div>
+    {% endwith %}{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <p class="actions sticky"><button type="submit" class="primary">Save and recalculate</button>
+  {% if edit %}<button type="submit" name="reset" value="1" formnovalidate data-confirm="Remove all {{ indicator.edited|length }} of your changes to this indicator?">Undo all changes</button>{% endif %}</p>
+</form>
+{% endblock %}

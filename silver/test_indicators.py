@@ -1,0 +1,244 @@
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from django.conf import settings
+from django.test import SimpleTestCase, TestCase
+
+from . import enrich as enrich_module
+from .calculate import aim_change, calculate, ranks
+from .enrich import enrich_stale
+from .formats import format_number, is_valid
+from .models import (
+    Enrichment,
+    Indicator,
+    IndicatorAverage,
+    IndicatorEdit,
+    IndicatorInfo,
+    IndicatorMetadata,
+    IndicatorValue,
+)
+from .properties import PROPERTIES, default_aim
+
+
+def rows(*figures):
+    return [{"value": value} for value in figures]
+
+
+class CalculateTests(SimpleTestCase):
+    def test_ranks(self):
+        for aim, target, expected in (
+            ("lower", None, [1, 2, 2, 4]),
+            ("higher", None, [4, 2, 2, 1]),
+            ("target", 2.5, [4, 1, 1, 1]),
+            ("target", None, [None] * 4),
+            ("none", None, [None] * 4),
+        ):
+            self.assertEqual(ranks(rows(1, 2, 2, 3), aim, target), expected, aim)
+        # 0.9 and 1.1 are equally far from 1, whatever floating point thinks.
+        self.assertEqual(ranks(rows(0.9, 1.1), "target", 1), [1, 1])
+
+    def test_aim_change(self):
+        for before, now, aim, target, percentage, expected in (
+            (10, 8, "lower", None, False, 0.2),
+            (10, 8, "higher", None, False, -0.2),
+            (-10, -8, "higher", None, False, 0.2),
+            (0.5, 0.6, "higher", None, True, 0.1),
+            (0, 0.6, "higher", None, True, 0.6),
+            (0, 5, "higher", None, False, None),
+            (0, 0, "higher", None, False, 0),
+            (0.8, 1.1, "target", 1, True, 0.1),
+            (1, 2, "none", None, False, None),
+        ):
+            result = aim_change(before, now, aim, target, percentage)
+            case = (before, now, aim)
+            if expected is None:
+                self.assertIsNone(result, case)
+            else:
+                self.assertAlmostEqual(result, expected, msg=case)
+
+    def test_history_and_averages(self):
+        indicator = SimpleNamespace(
+            aim="lower",
+            target=None,
+            measure_type="Cost",
+            numerator_multiplier=1000,
+            denominator_multiplier=None,
+        )
+        source = [
+            {
+                "local_authority": council,
+                "year": year,
+                "family_group": "Urban",
+                "value": value,
+                "numerator": value,
+                "denominator": 1000,
+                "scotland_value": 5,
+                "family_value": 6,
+            }
+            for council, year, value in (
+                ("Angus", "2012-13", 2.0),
+                ("Angus", "2010-11", 8.0),
+                ("Angus", "2011-12", None),
+                ("Fife", "2010-11", 4.0),
+                ("Fife", "2012-13", 4.0),
+            )
+        ]
+        results, averages = calculate(source, indicator)
+        row = next(r for r in results if r["local_authority"] == "Angus" and r["is_latest"])
+        self.assertEqual((row["year"], row["previous_year"]), ("2012-13", "2010-11"))
+        self.assertEqual((row["scot_rank"], row["previous_scot_rank_change"]), (1, 1))
+        self.assertEqual((row["scaled_numerator"], row["first_value_change"]), (2000, -6))
+        self.assertEqual(row["first_aim_change"], 0.75)
+        average = next(a for a in averages if a["year"] == "2010-11" and a["group"] == "Scotland")
+        self.assertEqual((average["value_mean"], average["published"]), (6, 5))
+        self.assertEqual(average["ratio"], 6)
+
+
+class FormatTests(SimpleTestCase):
+    def test_formats(self):
+        for value, pattern, expected in (
+            (0.1234, "0.0%", "12.3%"),
+            (0.63, "##%", "63%"),
+            (1234.5, "£#,###", "£1,234"),
+            (63.785, "£#,###.##", "£63.78"),
+            (64, "£#,###.##", "£64"),
+            (98.28, "#.0", "98.3"),
+            (-21.48, '0.0 "pp"', "-21.5 pp"),
+            (-0.01, "0", "0"),
+            (5, "'£ '0", "£ 5"),
+            (None, "0", ""),
+            (2.5, "", "2.50"),
+        ):
+            self.assertEqual(format_number(value, pattern), expected, pattern)
+        self.assertFalse(is_valid('"0"'))
+
+    def test_aims(self):
+        for ranking, metadata, percentage, expected in (
+            ("Ascending", "", False, ("lower", None)),
+            ("Descending ", "", False, ("higher", None)),
+            ("Absolute close 0", "Close to zero", True, ("target", 0)),
+            ("Absolute", "Close to 100%", True, ("target", 1)),
+            ("Absolute", "", True, ("target", None)),
+            ("Something new", "", False, ("", None)),
+        ):
+            self.assertEqual(default_aim(ranking, metadata, percentage), expected)
+
+
+class IndicatorTests(TestCase):
+    code = "C&L01"
+    url = "/indicators/C&L01/properties/"
+
+    @classmethod
+    def setUpTestData(cls):
+        IndicatorInfo.objects.create(
+            source_row=1,
+            code=cls.code,
+            title="Cost per visit",
+            ranking_type="Ascending",
+            measure_type="Cost",
+            number_format="£0.00",
+            series_break_text="One\r\nTwo",
+            numerator_title="Net expenditure (£000)",
+        )
+        IndicatorMetadata.objects.create(source_row=1, code=cls.code, description="About visits")
+        for basis in ("real", "cash"):
+            for council, value in (("Angus", 2.0), ("Fife", 4.0)):
+                for year, factor in (("2010-11", 1), ("2011-12", 2)):
+                    IndicatorValue.objects.create(
+                        source_row=1,
+                        price_basis=basis,
+                        code=cls.code,
+                        local_authority=council,
+                        year=year,
+                        family_group="Urban",
+                        value=value * factor,
+                        numerator=value * factor,
+                        denominator=1000,
+                    )
+
+    def setUp(self):
+        with patch.object(enrich_module, "logger"):
+            enrich_stale()
+
+    def save(self, **changes):
+        fields = self.client.get(self.url).context["sections"]
+        data = {f["item"].name: f["value"] for section in fields for f in section["fields"]}
+        version = self.client.get(self.url).context["form_version"]
+        return self.client.post(self.url, {"form_version": version, **data, **changes})
+
+    def test_every_property_has_a_column(self):
+        fields = {f.name for f in Indicator._meta.fields} - {"id", "code", "edited"}
+        self.assertEqual(fields, {item.name for item in PROPERTIES})
+
+    def test_starts_from_both_spatial_hub_files(self):
+        item = Indicator.objects.get()
+        self.assertEqual((item.title, item.description), ("Cost per visit", "About visits"))
+        self.assertEqual((item.aim, item.sort_code), ("lower", "C&L 01"))
+        self.assertEqual((item.numerator_multiplier, item.denominator_multiplier), (1000, 1))
+        self.assertEqual((IndicatorValue.objects.count(), IndicatorAverage.objects.count()), (8, 8))
+
+    def test_saving_without_changes_keeps_following_the_source(self):
+        self.assertRedirects(self.save(), self.url)
+        # Browsers send text boxes back with CRLF line breaks.
+        self.assertRedirects(self.save(series_break_text="One\r\nTwo"), self.url)
+        self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_edit_recalculates_and_survives_new_source_data(self):
+        self.save(aim="higher", committee="Finance", axis_min="1.5")
+        best = IndicatorValue.objects.filter(scot_rank=1).values_list("local_authority", flat=True)
+        self.assertEqual(set(best), {"Fife"})
+        self.assertIsNone(enrich_stale())  # the save already brought everything up to date
+
+        IndicatorInfo.objects.update(title="New title")
+        with patch.object(enrich_module, "ENRICH_VERSION", 99):
+            with patch.object(enrich_module, "logger"):
+                enrich_stale()
+        item = Indicator.objects.get()
+        self.assertEqual((item.title, item.aim, item.committee), ("New title", "higher", "Finance"))
+        self.assertEqual(item.edited, ["aim", "axis_min", "committee"])
+        page = self.client.get(self.url)
+        self.assertContains(page, "Lower is better")
+        self.assertContains(page, "Use this")
+        self.assertContains(page, f"Version {settings.APP_VERSION}")
+
+        self.client.post(self.url, {"reset": "1"})
+        self.assertEqual(Indicator.objects.get().aim, "lower")
+        self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_source_text_can_be_blanked(self):
+        self.save(description="")
+        self.assertEqual(Indicator.objects.get().description, "")
+        self.assertEqual(IndicatorEdit.objects.get().values, {"description": ""})
+
+    def test_bad_values_are_refused_and_kept_on_the_page(self):
+        for changes in (
+            {"aim": "sideways"},
+            {"aim": "target"},
+            {"axis_max": "lots"},
+            {"axis_max": "nan"},
+            {"numerator_multiplier": "0"},
+            {"number_format": "pounds"},
+            {"title": " "},
+            {"form_version": "old"},
+        ):
+            response = self.save(**changes, committee="Typed in")
+            self.assertEqual(response.status_code, 400, changes)
+            self.assertContains(response, "Typed in", status_code=400)
+        self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_edit_while_out_of_date_leaves_the_full_recalculation_due(self):
+        with patch.object(enrich_module, "ENRICH_VERSION", 99):
+            self.save(committee="Finance")
+            with patch.object(enrich_module, "logger"):
+                self.assertIsNotNone(enrich_stale())
+        self.assertEqual(Enrichment.objects.first().row_count, 8)
+
+    def test_pages(self):
+        self.assertContains(self.client.get("/indicators/?q=visit"), "C&amp;L 01")
+        self.assertContains(self.client.get("/indicators/?show=edited"), "Nothing matches")
+        page = self.client.get("/indicators/C&L01/?basis=cash")
+        self.assertContains(page, "£4.00")
+        self.assertContains(page, "+100.0%")
+        self.assertContains(page, "Worse")
+        for url in ("/indicators/nope/", "/indicators/nope/properties/"):
+            self.assertEqual(self.client.get(url).status_code, 404)

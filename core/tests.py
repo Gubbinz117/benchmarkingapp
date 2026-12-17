@@ -21,6 +21,6 @@ class PageTests(TestCase):
             self.assertEqual(self.client.get("/healthz").status_code, 503)
 
     def test_every_page_opens_before_any_data_arrives(self):
-        for url in ("/", "/raw/", "/clean/", "/mapping/lgbf_real/"):
+        for url in ("/", "/indicators/", "/raw/", "/clean/", "/mapping/lgbf_real/"):
             page = self.client.get(url)
             self.assertContains(page, f'href="{url}" aria-current="page"')

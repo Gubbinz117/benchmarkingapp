@@ -1,0 +1,1 @@
+{% load indicators %}{% direction row since as word %}{% if word %}<span class="badge {% if word == 'Better' %}success{% elif word == 'Worse' %}danger{% endif %}">{{ word }}</span>{% endif %}

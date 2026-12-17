@@ -23,7 +23,7 @@ from . import models
 FAIL, WARN, IGNORE = "fail", "warn", "ignore"
 
 # Raise this when build.py changes in a way that should rebuild every table.
-BUILD_VERSION = 1
+BUILD_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -49,7 +49,8 @@ class Mapping:
     model: type[Model]
     columns: tuple[Column, ...]
     drop: tuple[str, ...] = ()
-    unique: tuple[str, ...] = ()
+    unique: tuple[str, ...] = ()  # one row is kept per combination of these
+    track: tuple[str, ...] = ()  # columns whose later changes are recorded as amendments
     constants: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -65,6 +66,8 @@ def indicator_values(source: str, title: str, basis: str, numerator: str, drop=(
         model=models.IndicatorValue,
         constants={"price_basis": basis.lower()},
         unique=("code", "local_authority", "year"),
+        # Not the Scotland and family figures: those move whenever any council's does.
+        track=("value", "numerator", "denominator", "family_group"),
         columns=(
             text("code", "Code", "Indicators_Information_Code", if_missing=FAIL),
             text(
@@ -129,6 +132,7 @@ MAPPINGS = (
         title="Expenditure",
         model=models.Expenditure,
         unique=("local_authority", "year", "service_area", "service"),
+        track=("cash", "real"),
         columns=(
             text("local_authority", "Expenditure_Data_Local_Authority", if_missing=FAIL),
             text("year", "Expenditure_Data_Year", if_missing=FAIL),
@@ -207,3 +211,5 @@ MAPPINGS = (
         ),
     ),
 )
+
+BY_SOURCE = {mapping.source: mapping for mapping in MAPPINGS}

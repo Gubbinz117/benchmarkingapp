@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from silver.mappings import MAPPINGS
-from silver.models import Build
+from silver.models import Build, Indicator
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +80,7 @@ def home(request):
             "failed_files": [
                 f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
             ],
+            "unranked": [item for item in Indicator.objects.all() if item.problem],
             "attention": [d for d in datasets if d["state"] in ("danger", "warning")],
         },
     )

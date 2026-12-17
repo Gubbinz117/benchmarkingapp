@@ -1,16 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-17)
 
 - **New:** the six LGBF files on Spatial Hub are downloaded when the app first starts,
   then checked once a day. When a file changes, all of it is saved with a date stamp.
   Earlier versions are never altered.
-- **New:** clean data with the same column names whatever the source calls them.
-  Renamed columns are recognised automatically, and guesses are flagged for checking.
+- **New:** clean data with the same column names whatever the source calls them, and one
+  row per indicator, council and year. Renamed columns are recognised automatically, and
+  guesses are flagged. A mapping page for each dataset lets you override them.
+- **New:** each clean row holds the latest figures. If a figure changes after it was first
+  saved, the row also lists what changed and when. The app finds these changes itself.
+  The publisher's corrections list is only checked against them.
+- **New:** an Indicators page with ranks, family group ranks, percentiles, changes since
+  the previous and first year, and averages.
+- **New:** a properties page for each indicator, filled in from Spatial Hub's indicator
+  information and metadata. Your edits are kept when the source changes.
 - **New:** a sidebar and a Fluent UI look, in light and dark, on computer and phone.
-- **New:** a mapping page for each dataset, to override the automatic choices, keep new
-  columns, or accept that one has gone.
-- **Try:** open a saved version to see its rows, then "Edit" next to a clean dataset.
+- **Try:** open Indicators, pick one, then change its aim under Properties and see the
+  ranks move. "Undo all changes" puts it back.
+- **Good to know:** data appears a minute or two after the first start. Amendments can
+  only be found from the first saved version onwards.
 - **Optional in Portainer:** `INGEST_TIME` sets the daily check time (default `06:00`).
 
 ## 0.1.0 (2026-12-17)

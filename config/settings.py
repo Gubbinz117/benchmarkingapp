@@ -80,7 +80,7 @@ DATABASES = {
         "NAME": DATA_DIR / "app.sqlite3",
         "OPTIONS": {
             "transaction_mode": "IMMEDIATE",
-            "timeout": 10,
+            "timeout": 60,  # a full rebuild holds the write lock for a while
             "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
         },
     }

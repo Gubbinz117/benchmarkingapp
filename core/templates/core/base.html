@@ -6,6 +6,7 @@
   <title>{% block title %}Overview{% endblock %} | Benchmarking App</title>
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
   <script src="{% static 'core/nav.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -18,6 +19,7 @@
     {% with here=request.resolver_match.url_name %}
     <nav aria-label="Main">
       <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
+      <a href="{% url 'indicators' %}"{% if here == "indicators" %} aria-current="page"{% elif here == "indicator" or here == "indicator-properties" %} aria-current="true"{% endif %}>{% include "core/icons/chart.svg" %}Indicators</a>
       <a href="{% url 'raw' %}"{% if here == "raw" or here == "snapshot" %} aria-current="{% if here == 'raw' %}page{% else %}true{% endif %}"{% endif %}>{% include "core/icons/database.svg" %}Raw data</a>
       <a href="{% url 'clean' %}"{% if here == "clean" %} aria-current="page"{% endif %}>{% include "core/icons/table.svg" %}Clean data</a>
       <p class="group" id="nav-mapping">Column mapping</p>

@@ -1,8 +1,8 @@
 # benchmarkingapp
 
 Collects Scotland's Local Government Benchmarking Framework (LGBF) data from the
-Improvement Service's Spatial Hub, keeps every published version, and gives it uniform
-column names. Built with Django and SQLite. The data is published under the
+Improvement Service's Spatial Hub, keeps every published version, gives it uniform
+column names, records amended figures, and ranks councils on each indicator. Built with Django and SQLite. The data is published under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 It ships as one image, `ghcr.io/gubbinz117/benchmarkingapp`, run by
 [`deploy/portainer-stack.yml`](deploy/portainer-stack.yml).

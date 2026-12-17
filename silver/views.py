@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods
 from bronze.models import Snapshot
 
 from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
-from .build import build
+from .build import rebuild
 from .mappings import FAIL, MAPPINGS, Mapping
 from .models import Build, MappingChoice
 
@@ -86,7 +86,7 @@ def mapping_page(request, source):
                     defaults={"targets": targets, "extras": extras, "ignored": ignored},
                 )
         if not errors:
-            build(mapping, snapshot)
+            rebuild(mapping, snapshot)
             return redirect("mapping", source=source)
 
     automatic = resolve(mapping, snapshot, None) if choice else result
