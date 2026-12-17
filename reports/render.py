@@ -39,8 +39,10 @@ def describe(design: Design, names: dict[int, str]) -> tuple[dict, str]:
     item = {"id": design.pk, "name": design.name, "html": html, "size": design.size}
     if kind == Design.Kind.PAGE:
         item["plain"] = bool(body.get("plain"))
+        item |= {name: body.get(name, "") for name in ("title", "heading")}
         if repeat := body.get("repeat"):
             item["repeat"] = {"data": data_call(repeat["data"]), "column": repeat["column"]}
+            item["repeat"]["mix"] = repeat.get("mix", False)
     elif kind == Design.Kind.SNIPPET and body.get("sample"):
         item["sample"] = data_call(body["sample"])
     scope = {"page": f".design-{design.pk}", "base": f".base, .design-{design.pk}"}
@@ -64,6 +66,15 @@ def prepare(owner, report: Report | None, pages: list[Design]) -> tuple[dict, li
             item["name"] = "Page title"
         job["pages"].append(item)
         css.append(style)
+    if len(pages) == 1 and pages[0].kind == Design.Kind.PAGE and report:
+        # In the designer, the rest of the report decides the page numbers and contents.
+        others = list(report.designs.filter(kind=Design.Kind.PAGE))
+        job["pages"] = [
+            job["pages"][0]
+            if page.pk == pages[0].pk
+            else describe(page, names)[0] | {"html": "", "drawn": False}
+            for page in others
+        ]
     base = report and report.designs.filter(kind=Design.Kind.BASE).first()
     if base and base not in pages:
         job["base"], style = describe(base, names)

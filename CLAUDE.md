@@ -38,7 +38,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `export.py` starts `print_kernel.py`, which runs Selenium and Chrome limited by Landlock.
     Reports are people's own HTML: **never render or print them outside those processes**, let
     the preview iframe run scripts, or loosen `POLICY`.
-  - `charts.py` draws SVG. `starter.py` is the ready-made report. `static/reports/designer.js`
+  - `charts.py` draws SVG and `pictures.py` has the built-in SVG map, logo and icons.
+    `starter.py` is the ready-made report; compare changes to it with `_ref/LGBF/FinalReport.pdf`. `static/reports/designer.js`
     is the designer: plain JavaScript, no build step.
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.

@@ -17,8 +17,9 @@ import sysconfig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "gold"), os.path.join(HERE, "..", "silver")]
-from charts import chart_svg, trend_svg  # noqa: E402
-from formats import format_number  # noqa: E402
+from charts import chart_svg  # noqa: E402
+from formats import format_number, format_ticks  # noqa: E402
+from pictures import badge_svg, picture_svg, trend_svg  # noqa: E402
 from sandbox import SandboxError, lock_down  # noqa: E402
 
 MAX_PAGES, MAX_REPEATS, MAX_DEPTH = 300, 100, 3
@@ -31,10 +32,10 @@ class Problem(Exception):
 class Row:
     """One row of a dataset: row.column or row["Any column"]."""
 
-    __slots__ = ("_names", "_values", "_missing")
+    __slots__ = ("_names", "_values", "_missing", "_place")
 
-    def __init__(self, names, values, missing):
-        self._names, self._values, self._missing = names, values, missing
+    def __init__(self, names, values, missing, place=0):
+        self._names, self._values, self._missing, self._place = names, values, missing, place
 
     def __getitem__(self, name):
         position = self._names.get(name)
@@ -98,6 +99,8 @@ class Renderer:
             "chart": self.chart,
             "trend": self.trend,
             "image": self.image,
+            "picture": self.picture,
+            "badge": self.badge,
             "vars": job["values"],
             "report": {"name": job["name"]},
         }
@@ -128,8 +131,8 @@ class Renderer:
                 reader = csv.reader(file)
                 next(reader)
                 self.tables[name] = [
-                    Row(names, [kind(v) for kind, v in zip(kinds, row, strict=False)], missing)
-                    for row in reader
+                    Row(names, [k(v) for k, v in zip(kinds, row, strict=False)], missing, place)
+                    for place, row in enumerate(reader)
                 ]
         return self.tables[name]
 
@@ -205,7 +208,7 @@ class Renderer:
                 kind=kind,
                 low=as_number(low),
                 high=as_number(high),
-                show=lambda value: format_number(value, pattern),
+                show=lambda marks: format_ticks(marks, pattern),
                 dashed=set(str(dashed or "").replace(" ", "").split(";")),
                 legend=legend,
             )
@@ -220,6 +223,16 @@ class Renderer:
             content = base64.b64encode(file.read()).decode()
         return self.Markup(f'<img alt="" src="data:{kind};base64,{content}">')
 
+    def picture(self, name, color="", highlight="", highlight_color=""):
+        svg = picture_svg(str(name), str(color), str(highlight), str(highlight_color))
+        if not svg:
+            self.warn(f"There is no picture called “{name}”.")
+        return self.Markup(svg)
+
+    def badge(self, rank, color=""):
+        text = self.show(rank, "0") if as_number(rank) is not None else str(rank or "")
+        return self.Markup(badge_svg(f"#{text}", str(color))) if text else ""
+
     def snippet(self, name, rows, width, height):
         design = self.job["snippets"].get(name)
         if design is None:
@@ -233,7 +246,7 @@ class Renderer:
         self.depth -= 1
         return self.Markup(f'<div class="snippet snippet-{design["id"]}">{html}</div>')
 
-    def repeat(self, name, rows, by, width, height, columns="auto", gap=5):
+    def repeat(self, name, rows, by, width, height, columns="auto", gap=5, lines=0):
         groups = self.groups(rows, by)
         if len(groups) > MAX_REPEATS:
             raise Problem(
@@ -250,7 +263,7 @@ class Renderer:
         elif columns == "auto":
             columns = math.ceil(math.sqrt(len(groups)))
         columns = max(1, int(columns))
-        lines = math.ceil(len(groups) / columns)
+        lines = max(math.ceil(len(groups) / columns), int(lines))
         cell = (
             min(widest, max(1, (width - gap * (columns - 1)) / columns)),
             max(1, (height - gap * (lines - 1)) / lines),
@@ -291,49 +304,89 @@ class Renderer:
     def text(self, template: str, **context) -> str:
         return self.environment.from_string(template).render({**self.context, **context})
 
-    def render(self) -> dict:
+    def pages_of(self, design: dict) -> list[dict]:
+        """The pages a design makes, with their names but not yet their contents."""
         from jinja2 import TemplateError
 
+        self.where, found = design["name"], {"": []}
+        drawn = design.get("drawn", True)
+        if repeat := design.get("repeat"):
+            rows = self.environment.compile_expression(repeat["data"])(**self.context)
+            found = {}
+            for row in rows or []:
+                found.setdefault(row[repeat["column"]], []).append(row)
+            found.pop("", None)
+            if drawn and "show" in self.job:  # the designer shows one of them
+                self.choices = [str(value) for value in list(found)[:MAX_PAGES]]
+                found = found or {"": []}
+            elif drawn and not found:
+                self.warn("There is nothing to repeat this page for, so it was left out.")
+        shown = None
+        if drawn and "show" in self.job:
+            shown = next((v for v in found if str(v) == self.job["show"]), next(iter(found)))
         pages = []
-        self.context = {"each": "", "page_number": 1, "page_count": 1, "pages": []}
-        for page in self.job["pages"]:
-            self.where, values = page["name"], [""]
-            if page.get("repeat"):
-                rows = self.environment.compile_expression(page["repeat"]["data"])(**self.context)
-                column = page["repeat"]["column"]
-                values = list(dict.fromkeys(row[column] for row in rows or [] if row[column] != ""))
-                if "show" in self.job:  # the designer shows one of them
-                    self.choices = [str(value) for value in values[:MAX_PAGES]]
-                    shown = [value for value in values if str(value) == self.job["show"]]
-                    values = (shown or values or [""])[:1]
-                elif not values:
-                    self.warn("There is nothing to repeat this page for, so it was left out.")
-            for value in values:
+        for value, rows in found.items():
+            context = {"each": value, "row": rows[0] if rows else self.no_row}
+            page = {"design": design, "each": value, "rows": rows}
+            page["place"] = min((row._place for row in rows), default=0)
+            page["drawn"] = drawn and (shown is None or value == shown)
+            for key in ("name", "title", "heading"):
                 try:
-                    name = str(self.Markup(self.text(page["name"], each=value)).unescape())
+                    words = self.text(design.get(key) or "", **context)
+                    page[key] = str(self.Markup(words).unescape())
                 except TemplateError as error:
-                    raise Problem(f"The name of page “{page['name']}”: {error}") from error
-                pages.append({"design": page, "each": value, "name": name})
+                    if drawn:
+                        raise Problem(f"The {key} of page “{design['name']}”: {error}") from error
+                    page[key] = design.get(key) or ""
+            page["title"] = page["title"] or page["name"]
+            pages.append(page)
+        return pages
+
+    def contents(self, pages: list[dict], after: int) -> list[dict]:
+        """Later pages under their headings. Pages with the same name share a line."""
+        parts = []
+        for number_, page in enumerate(pages[after:], after + 1):
+            if not parts or parts[-1]["heading"] != page["heading"]:
+                parts.append({"heading": page["heading"], "pages": []})
+            listed = parts[-1]["pages"]
+            if listed and listed[-1]["name"] == page["name"]:
+                listed[-1]["numbers"] = f"{listed[-1]['number']}–{number_}"
+            else:
+                listed.append({"name": page["name"], "number": number_, "numbers": str(number_)})
+        return parts
+
+    def render(self) -> dict:
+        self.context = {"each": "", "page_number": 1, "page_count": 1, "contents": []}
+        runs = []
+        for design in self.job["pages"]:
+            found = self.pages_of(design)
+            if runs and (design.get("repeat") or {}).get("mix"):
+                runs[-1] = sorted(runs[-1] + found, key=lambda page: page["place"])
+            else:
+                runs.append(found)
+        pages = [page for run in runs for page in run]
         if len(pages) > MAX_PAGES:
             raise Problem(f"This would make {len(pages)} pages. The limit is {MAX_PAGES}.")
-        listed = [{"name": p["name"], "number": n} for n, p in enumerate(pages, 1)]
         html = []
         for number_, page in enumerate(pages, 1):
+            if not page["drawn"]:
+                continue
             design = page["design"]
             self.context = {
                 "each": page["each"],
                 "page_number": number_,
                 "page_count": len(pages),
                 "page_name": page["name"],
-                "pages": listed,
+                "page_title": page["title"],
+                "contents": self.contents(pages, number_),
             }
-            rows = []
+            rows = page["rows"]
             if design.get("sample"):
                 rows = self.environment.compile_expression(design["sample"])(**self.context) or []
             width, height = design["size"]
             box = {"width": width, "height": height}
             base = self.job.get("base")
-            under = self.fill(base, box=box) if base and not design.get("plain") else ""
+            under = self.fill(base, rows=rows, box=box) if base and not design.get("plain") else ""
             content = self.fill(design, rows=rows, box=box)
             classes = f"page design-{design['id']}"
             style = f"width: {width}mm; height: {height}mm"
@@ -343,7 +396,7 @@ class Renderer:
             )
         return {
             "html": "\n".join(html),
-            "pages": len(pages),
+            "pages": len(html),
             "warnings": list(self.warnings),
             "choices": self.choices,
         }

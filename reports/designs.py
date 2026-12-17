@@ -2,14 +2,17 @@
 
 A design's body is {"elements": [...], "repeat": {...}, "sample": {...}, "plain": bool}.
 `repeat` (pages) makes one page for each value of a column, `sample` (snippets) is the data
-shown while designing, and `plain` leaves out what appears on every page.
+shown while designing, and `plain` leaves out what appears on every page. Pages also have a
+`title`, if it isn't their name, and a `heading` to go under in the contents.
 """
 
 import json
 import keyword
 import re
 
-TYPES = ("text", "image", "chart", "table", "trend", "snippet", "contents", "html")
+from .pictures import NAMES as PICTURES
+
+TYPES = ("text", "image", "chart", "table", "trend", "badge", "snippet", "contents", "html")
 MAX_ELEMENTS, MAX_TEXT = 200, 50_000
 COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}")
 TOKEN = re.compile(r"(\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\})", re.S)
@@ -98,6 +101,15 @@ def clean_element(item: dict, number_: int) -> dict:
         case "image":
             result["image"] = int(number(item.get("image"), 0, 1e12))
             result["fill"] = item.get("fill") is True
+            result["picture"] = item.get("picture") if item.get("picture") in PICTURES else ""
+            result["highlight"] = text(item.get("highlight"))
+            result["highlight_color"] = colour(item.get("highlight_color"))
+        case "badge":
+            result["value"] = text(item.get("value"))
+        case "contents":
+            result["columns"] = int(number(item.get("columns"), 1, 6, 1))
+            result["stacked"] = item.get("stacked") is True
+            result["header"] = colour(item.get("header")) or "#2b4563"
         case "trend":
             result |= {name: text(item.get(name)) for name in ("change", "better")}
             result["caption"] = item.get("caption") is not False
@@ -105,6 +117,7 @@ def clean_element(item: dict, number_: int) -> dict:
             result["snippet"] = int(number(item.get("snippet"), 0, 1e12))
             result["by"] = text(item.get("by"))
             result["columns"] = int(number(item.get("columns"), -1, 20))  # 0 auto, -1 one row
+            result["rows"] = int(number(item.get("rows"), 0, 20))  # leave room for this many
             result["gap"] = number(item.get("gap"), 0, 100, 5)
         case "chart":
             result["kind"] = item.get("kind") if item.get("kind") in KINDS else "area"
@@ -121,7 +134,11 @@ def clean_element(item: dict, number_: int) -> dict:
                 if text(line.get("column"))
             ]
         case "table":
-            result["group"] = text(item.get("group"))
+            result |= {name: text(item.get(name)) for name in ("heading", "group", "mark")}
+            result |= {name: item.get(name) is True for name in ("split", "below")}
+            result["mark_color"] = colour(item.get("mark_color")) or "#5d2381"
+            result["across"] = int(number(item.get("across"), 1, 6, 1))
+            result["gap"] = number(item.get("gap"), 0, 100, 8)
             result["stripes"] = item.get("stripes") is not False
             result["header"] = colour(item.get("header")) or "#2b4563"
             result["columns"] = [
@@ -153,7 +170,11 @@ def clean_body(body) -> dict:
         result["repeat"] = {
             "data": clean_data(repeat["data"]),
             "column": text(repeat["column"]),
+            "mix": repeat.get("mix") is True,
         }
+    for name in ("title", "heading"):
+        if text(body.get(name)):
+            result[name] = text(body[name])
     if sample := clean_data(body.get("sample")):
         result["sample"] = sample
     return result
@@ -234,7 +255,21 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
         case "html":
             return item["text"]
         case "image":
+            if item["picture"]:
+                options = [literal(item["picture"])]
+                if item["style"]["color"]:
+                    options.append(f"color={literal(item['style']['color'])}")
+                if item["picture"] == "councils" and item["highlight"]:
+                    options.append(f"highlight={expression(item['highlight'])}")
+                    if item["highlight_color"]:
+                        options.append(f"highlight_color={literal(item['highlight_color'])}")
+                return f"{{{{ picture({', '.join(options)}) }}}}"
             return f"{{{{ image({item['image']}) }}}}" if item["image"] else ""
+        case "badge":
+            if not item["value"]:
+                return ""
+            color = f", color={literal(item['style']['color'])}" if item["style"]["color"] else ""
+            return f"{{{{ badge({field(item['value'])}{color}) }}}}"
         case "trend":
             if not item["change"]:
                 return ""
@@ -243,9 +278,12 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
             return f"{{{{ trend({field(item['change'])}, {better}{caption}) }}}}"
         case "contents":
             return (
-                '<ol class="contents">{% for page in pages if page.number > page_number %}\n'
-                "  <li><span>{{ page.name }}</span><span>{{ page.number }}</span></li>\n"
-                "{% endfor %}</ol>"
+                f'<div class="contents{" stacked" if item["stacked"] else ""}">\n'
+                "  {% for part in contents %}\n"
+                "  {% if part.heading %}<h2>{{ part.heading }}</h2>{% endif %}\n"
+                "  {% for page in part.pages %}"
+                "<p><b>{{ page.numbers }}</b> <span>{{ page.name }}</span></p>{% endfor %}\n"
+                "  {% endfor %}\n</div>"
             )
         case "snippet":
             if item["snippet"] not in snippets:
@@ -253,10 +291,11 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
             name = literal(snippets[item["snippet"]])
             if not item["by"]:
                 return f"{{{{ snippet({name}, rows, {size_arguments}) }}}}"
+            rows = f", lines={item['rows']}" if item["rows"] else ""
             columns = {0: '"auto"', -1: '"one row"'}.get(item["columns"], item["columns"])
             return (
                 f"{{{{ repeat({name}, rows, by={literal(item['by'])}, columns={columns}, "
-                f"gap={item['gap']:g}, {size_arguments}) }}}}"
+                f"gap={item['gap']:g}{rows}, {size_arguments}) }}}}"
             )
         case "chart":
             if not item["across"] or not item["series"]:
@@ -291,19 +330,44 @@ def table(item: dict) -> str:
         if column["change"]:
             better = field(column["better"]) if column["better"] else "none"
             trend = f" {{{{ trend({field(column['change'])}, {better}, caption=false) }}}}"
-        return f'    <td style="text-align: {column["align"]}">{escape(column["text"])}{trend}</td>'
+        mark = ""
+        if item["mark"]:
+            same = f"({expression(column['text'])})|string == ({expression(item['mark'])})|string"
+            mark = f'{{% if {same} %}} class="marked"{{% endif %}}'
+        style = f'style="text-align: {column["align"]}"'
+        return f"    <td {style}{mark}>{escape(column['text'])}{trend}</td>"
 
     heads = "".join(f"<th{attributes(c)}>{escape(c['label'])}</th>" for c in item["columns"])
     cells = "\n".join(cell(column) for column in item["columns"])
+    group, title = literal(item["group"]), f"{{{{ {field(item['group'], 'group[0]')} }}}}"
     body = f"  {{% for row in rows %}}<tr>\n{cells}\n  </tr>{{% endfor %}}"
+    split = item["split"] and item["group"]
     if item["group"]:
+        body = body.replace("in rows", "in group")
+    if item["group"] and not split:
         body = (
-            f"  {{% for group in rows|groups({literal(item['group'])}) %}}\n"
-            f'  <tr class="group"><th colspan="{len(item["columns"])}">'
-            f"{{{{ {field(item['group'], 'group[0]')} }}}}</th></tr>\n"
-            f"{body.replace('in rows', 'in group')}\n  {{% endfor %}}"
+            f"  {{% for group in rows|groups({group}) %}}\n"
+            f'  <tr class="group"><th colspan="{len(item["columns"])}">{title}</th></tr>\n'
+            f"{body}\n  {{% endfor %}}"
         )
-    return f"<table>\n  <thead><tr>{heads}</tr></thead>\n  <tbody>\n{body}\n  </tbody>\n</table>"
+    start = '<table class="below">' if item["below"] else "<table>"
+    result = f"{start}\n  <thead><tr>{heads}</tr></thead>\n  <tbody>\n{body}\n  </tbody>\n</table>"
+    if split:
+        # A table for each group, so that a page can have many of them, in columns.
+        result = (
+            f"{{% for group in part|groups({group}) %}}\n"
+            f"<section>\n<h3>{title}</h3>\n{result}\n</section>\n{{% endfor %}}"
+        )
+        if item["heading"]:
+            result = (
+                f"{{% for part in rows|groups({literal(item['heading'])}) %}}\n"
+                f"<h2>{{{{ {field(item['heading'], 'part[0]')} }}}}</h2>\n{result}\n{{% endfor %}}"
+            )
+        else:
+            result = result.replace("in part|", "in rows|")
+    if split or item["across"] > 1:
+        result = f'<div class="flow">\n{result}\n</div>'
+    return result
 
 
 def element_css(name: str, item: dict, size, percent: bool) -> str:
@@ -341,9 +405,24 @@ def element_css(name: str, item: dict, size, percent: bool) -> str:
         result += f".{name} thead th {{ background: {item['header']}; color: #fff; }}\n"
         if item["stripes"]:
             result += f".{name} tbody tr:nth-child(even) {{ background: #eee; }}\n"
+        if item["mark"]:
+            color = item["mark_color"]
+            result += f".{name} .marked {{ outline-color: {color}; color: {color}; }}\n"
+        if item["split"] and item["group"]:
+            result += f".{name} .flow table {{ border-color: {item['header']}; }}\n"
+            result += f".{name} h2 {{ color: {item['header']}; }}\n"
+        result += columns_css(f".{name} .flow", item["across"], item["gap"])
+    if item["type"] == "contents":
+        result += f".{name} h2 {{ background: {item['header']}; }}\n"
+        result += f".{name} b {{ color: {item['header']}; }}\n"
+        result += columns_css(f".{name} .contents", item["columns"], 10)
     if item["type"] == "image":
         result += f".{name} img {{ object-fit: {'cover' if item['fill'] else 'contain'}; }}\n"
     return result
+
+
+def columns_css(name: str, columns: int, gap: float) -> str:
+    return f"{name} {{ columns: {columns}; column-gap: {gap:g}mm; }}\n" if columns > 1 else ""
 
 
 def compile_body(body: dict, kind: str, size, snippets: dict[int, str]) -> tuple[str, str]:

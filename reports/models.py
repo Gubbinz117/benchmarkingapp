@@ -1,5 +1,7 @@
 """Reports: pages and reusable snippets, designed in the app, filled from gold datasets."""
 
+import re
+
 from django.conf import settings
 from django.db import models
 
@@ -64,6 +66,15 @@ class Design(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def label(self) -> str:
+        """The name, or what it stands for if it's only something like {{ each }}."""
+        repeat = self.body.get("repeat")
+        if not repeat or not re.fullmatch(r"\s*\{\{[^}]*\}\}\s*", self.name):
+            return self.name
+        only = [item["value"] for item in repeat["data"]["filters"] if item["is"]]
+        return f"A page for each {repeat['column']}" + (f" ({', '.join(only)})" if only else "")
 
     @property
     def size(self) -> tuple[float, float]:

@@ -15,11 +15,25 @@ svg.chart { display: block; max-width: 100%; max-height: 100%; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .25em .4em; vertical-align: middle; }
 thead th { line-height: 1.2; }
+thead, tr { break-inside: avoid; }
+tr.group { break-after: avoid; }
 tr.group th { padding-top: .6em; text-align: left; font-size: 1.15em; background: #fff; }
+.marked { outline: .4mm dashed; outline-offset: -.4mm; font-weight: 600; }
+.flow { max-height: 100%; }
+.flow section { break-inside: avoid; padding-bottom: 1em; }
+.flow h2 { font-size: 1.6em; font-weight: 400; break-after: avoid; }
+.flow h3 { font-size: 1.2em; font-weight: 400; break-after: avoid; }
+.flow section table { border-collapse: separate; border-spacing: 0; border: .25mm solid; border-radius: 1mm; overflow: hidden; }
 .trend-mark { display: inline-flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; }
 .trend-mark small { font-size: .7em; }
-.arrow { width: 1.6em; height: 1.6em; vertical-align: middle; }
-td .arrow { width: 1.2em; height: 1.2em; }
+.arrow { width: 2.4em; height: 1.6em; vertical-align: middle; }
+td .arrow { width: 1.5em; height: 1em; }
 td .trend-mark { vertical-align: middle; }
-.contents { list-style: none; }
-.contents li { display: flex; justify-content: space-between; gap: 1em; padding: .3em 0; border-bottom: .2mm solid #ddd; }
+.below .trend-mark { display: flex; }
+.picture, .badge { display: block; width: 100%; height: 100%; }
+.contents { height: 100%; column-rule: .2mm solid #999; }
+.contents h2 { margin-bottom: .5em; padding: .15em .4em; border-radius: 0 .6em 0 .6em; color: #fff; font-size: 1.3em; font-weight: 400; break-after: avoid; }
+.contents p { display: flex; flex-flow: row-reverse; justify-content: space-between; gap: 1em; padding: .3em 0; border-bottom: .2mm solid #ddd; break-inside: avoid; }
+.contents b { font-weight: 400; }
+.contents.stacked p { display: block; border: 0; }
+.contents.stacked b { display: block; font-size: 1.3em; line-height: 1.1; }

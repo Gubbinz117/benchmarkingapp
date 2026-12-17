@@ -18,13 +18,13 @@
 <div class="card rows">
   {% if base %}<div><a href="{% url 'design' base.pk %}">Shown on every page</a> <small>Title, footer and page number</small></div>{% endif %}
   {% for page in pages %}
-  <div><a href="{% url 'design' page.pk %}">{{ page.name }}</a>
-    {% if page.body.repeat %}<small>One page for each {{ page.body.repeat.column }}</small>{% endif %}
+  <div><a href="{% url 'design' page.pk %}">{{ page.label }}</a>
+    {% if page.body.repeat and page.label == page.name %}<small>One page for each {{ page.body.repeat.column }}</small>{% endif %}
     <form method="post" action="{% url 'report-change' report.pk %}">{% csrf_token %}<input type="hidden" name="page" value="{{ page.pk }}">
-      <button type="submit" name="action" value="up" class="subtle" aria-label="Move {{ page.name }} up"{% if forloop.first %} disabled{% endif %}>Up</button>
-      <button type="submit" name="action" value="down" class="subtle" aria-label="Move {{ page.name }} down"{% if forloop.last %} disabled{% endif %}>Down</button>
-      <button type="submit" name="action" value="copy" class="subtle" aria-label="Copy {{ page.name }}">Copy</button>
-      <button type="submit" name="action" value="delete" class="subtle" aria-label="Delete {{ page.name }}" data-confirm="Delete the page {{ page.name }}?">Delete</button></form></div>
+      <button type="submit" name="action" value="up" class="subtle" aria-label="Move {{ page.label }} up"{% if forloop.first %} disabled{% endif %}>Up</button>
+      <button type="submit" name="action" value="down" class="subtle" aria-label="Move {{ page.label }} down"{% if forloop.last %} disabled{% endif %}>Down</button>
+      <button type="submit" name="action" value="copy" class="subtle" aria-label="Copy {{ page.label }}">Copy</button>
+      <button type="submit" name="action" value="delete" class="subtle" aria-label="Delete {{ page.label }}" data-confirm="Delete the page {{ page.label }}?">Delete</button></form></div>
   {% endfor %}
 </div>
 <form method="post" action="{% url 'report-change' report.pk %}" class="actions">{% csrf_token %}<button type="submit" name="action" value="add">Add page</button></form>

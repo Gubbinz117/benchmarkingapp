@@ -14,7 +14,9 @@
 - **New:** Reports. Design pages by dragging text, charts, tables, images and your own snippets
   into place, fill them from your datasets and make a PDF. A page can repeat for each value,
   such as one for each service area. You can see the code and take it over when you need to.
-- **New:** a ready-made benchmarking report for any council, laid out like the LGBF one.
+- **New:** a ready-made benchmarking report for any council, with the same pages, layout and
+  pictures as the LGBF one: cover, contents, introduction, about this report, family groups,
+  two-column overviews and a page for each theme or pair of themes.
 - **Changed:** only administrators can change column mappings, because everyone shares them.
 - **Try:** add a second person, change an indicator's aim, and compare what each of you sees.
 - **Try:** open My datasets, create a notebook and press Save and run. The example works as is.

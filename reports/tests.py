@@ -4,6 +4,7 @@ import gzip
 import io
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from unittest import skipUnless
@@ -16,11 +17,13 @@ from django.utils import timezone
 from accounts.models import User
 from accounts.testing import SignedIn
 from gold.models import Dataset, Notebook
+from silver.formats import format_ticks
 
 from . import export, render, starter
 from .charts import chart_svg, curve, ticks
 from .designs import DesignError, clean_body, compile_body
 from .models import Design, Export, Image, Report
+from .pictures import FILES, badge_svg, picture_svg, plain_name
 from .render import RenderError, document
 
 ROWS = [
@@ -107,8 +110,37 @@ class ChartTests(SimpleTestCase):
         self.assertLess(second, third)
         self.assertLess(heights(5000)[2], third)
 
+    def test_every_year_is_shown_if_there_is_room(self):
+        years = [f"20{n}-{n + 1}" for n in range(14, 24)]
+        svg = chart_svg(years, [(list(range(90, 100)), "x", "#000")], 125, 90)
+        for year in years:
+            self.assertIn(f">{year}</text>", svg)
+        self.assertIn(">0</text>", svg)  # small changes shouldn't look big
+        narrow = chart_svg(years, [(list(range(90, 100)), "x", "#000")], 50, 50)
+        self.assertIn(f">{years[0]}</text>", narrow)
+        self.assertIn(f">{years[-1]}</text>", narrow)
+        self.assertNotIn(f">{years[-2]}</text>", narrow)
+
+    def test_axis_labels_have_only_the_decimals_they_need(self):
+        self.assertEqual(format_ticks([0.9, 0.95, 1], "0.0%"), ["90%", "95%", "100%"])
+        self.assertEqual(format_ticks([0, 0.002], "0%"), ["0.0%", "0.2%"])
+        self.assertEqual(format_ticks([-5000, 0], "£#,###.##"), ["-£5,000", "£0"])
+        self.assertEqual(format_ticks([0, 10], '0.0 "pp"'), ["0 pp", "10 pp"])
+
+    def test_pictures(self):
+        names = set(re.findall(r'data-name="([^"]+)"', FILES["councils"]))
+        self.assertEqual(len(names), 32)
+        self.assertEqual(len({plain_name(name) for name in names}), 32)
+        for name in ("Stirling", "Edinburgh City", "Argyll & Bute", "Eilean Siar", "Aberdeen City"):
+            with self.subTest(name):
+                svg = picture_svg("councils", highlight=name, highlight_color="#123456")
+                self.assertEqual(svg.count('fill="#123456"'), 1)
+        self.assertNotIn("<script", picture_svg("councils", '"><script>', "<script>", "<script>"))
+        self.assertEqual(picture_svg("../charts"), "")
+        self.assertIn(">#&lt;b&gt;</text>", badge_svg("#<b>"))
+
     def test_curve_stays_between_its_points(self):
-        path = curve([(0, 0), (1, 10), (2, 10), (3, 0)])
+        path = curve([(0, 0), (1, 10), (2, 10), (3, 0)], 0, 10)
         heights = [float(pair.split(",")[1]) for pair in path[1:].replace("C", " ").split()]
         self.assertTrue(all(0 <= height <= 10 for height in heights))
 
@@ -172,15 +204,66 @@ class RenderTests(SignedIn, TestCase):
         page = self.report.designs.create(
             owner=self.user, kind="page", name="On {{ each }}", body=clean_body(body)
         )
-        contents = self.page("{% for p in pages %}{{ p.number }}:{{ p.name }};{% endfor %}")
+        contents = self.page(
+            "{% for part in contents %}{{ part.heading }}/"
+            "{% for p in part.pages %}{{ p.numbers }}:{{ p.name }};{% endfor %}{% endfor %}"
+        )
         found = self.render(contents, page)
         self.assertEqual(found["pages"], 3)
-        self.assertIn("1:P;2:On Care;3:On Roads &amp; paths;", found["html"])
+        self.assertIn("/2:On Care;3:On Roads &amp; paths;", found["html"])
         self.assertEqual(found["html"].count("&lt;A &lt;1&gt;&gt;"), 1)
         self.assertEqual(found["html"].count('class="snippet '), 3)
         one = self.render(page, show="Roads & paths")
         self.assertEqual((one["pages"], one["choices"]), (1, ["Care", "Roads & paths"]))
         self.assertIn("&lt;C&gt;", one["html"])
+
+    def test_mixed_pages_follow_the_data(self):
+        def repeated(name, group, mix):
+            data = {"source": "Figures / Latest"}
+            if group:
+                data["filters"] = [{"column": "group", "value": group}]
+            body = {"repeat": {"data": data, "column": "code", "mix": mix}, "title": "T {{ each }}"}
+            body |= {"heading": "{{ row.group }}", "elements": [element("text", text=name)]}
+            return self.report.designs.create(
+                owner=self.user, kind="page", name=name, body=clean_body(body)
+            )
+
+        contents = self.page(
+            "{% for part in contents %}{{ part.heading }}/"
+            "{% for p in part.pages %}{{ p.numbers }}:{{ p.name }};{% endfor %}{% endfor %}"
+        )
+        # Roads comes last in the data, so its page does too, though its design is first.
+        roads, care = repeated("R", "Roads & paths", False), repeated("C", "Care", True)
+        found = self.render(contents, roads, care)
+        self.assertEqual(found["pages"], 4)
+        self.assertIn("Care/2–3:C;Roads &amp; paths/4:R;", found["html"])
+        # One page on its own, in the designer, still has its place in the report.
+        roads.body["elements"][0]["text"] = "{{ page_number }} of {{ page_count }} {{ page_title }}"
+        found = self.render(roads, show="")
+        self.assertEqual(found["pages"], 1)
+        self.assertIn("4 of 4 T C", found["html"])
+
+    def test_tables_in_columns(self):
+        columns = [{"text": "{{ row.code }}", "label": "Code"}]
+        table = {"columns": columns, "heading": "group", "group": "code", "split": True}
+        body = {
+            "elements": [
+                element("table", {"source": "Figures / Latest"}, across=2, mark="B", **table),
+                element("badge", {"source": "Figures / Latest"}, value="rank"),
+                element("image", picture="councils", highlight="Fife", highlight_color="#123456"),
+            ]
+        }
+        page = self.report.designs.create(
+            owner=self.user, kind="page", name="P", body=clean_body(body)
+        )
+        found = self.render(page)
+        self.assertEqual(found["warnings"], [])
+        self.assertEqual(found["html"].count("<table"), 3)
+        self.assertEqual(found["html"].count("<h2>"), 2)
+        self.assertEqual(found["html"].count('class="marked"'), 1)
+        self.assertEqual(found["html"].count('fill="#123456"'), 1)
+        self.assertIn('class="badge"', found["html"])
+        self.assertIn("columns: 2", "".join(found["css"]))
 
     def test_templates_cannot_get_out(self):
         for html in (
@@ -358,6 +441,17 @@ class PageTests(SignedIn, TestCase):
         self.assertEqual(Design.objects.filter(kind="snippet").count(), 2)
         base = report.designs.get(kind="base")
         self.assertEqual(self.save(base)["error"], "")
+
+    def test_ready_made_report_for_stirling(self):
+        for council, logos, notes in (("Stirling", 1, 1), ("Na'vi", 0, 0)):
+            report = starter.create_report(self.user, council, council)
+            cover = report.designs.get(name="Cover")
+            pictures = [item.get("picture") for item in cover.body["elements"]]
+            self.assertEqual(pictures.count("stirling"), logos)
+            sources = [c["source"] for c in starter.cells(council) if c["kind"] == "code"]
+            self.assertEqual("globally viral" in sources[1], bool(notes))
+            for source in sources:
+                compile(source, council, "exec")
 
 
 @skipUnless(os.path.exists("/usr/bin/chromedriver"), "needs Chrome")

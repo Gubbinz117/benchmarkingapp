@@ -16,6 +16,7 @@ from . import starter
 from .designs import DesignError, clean_body, code, number, rename_snippet, source_name
 from .export import queue
 from .models import Design, Export, Image, Report
+from .pictures import NAMES as PICTURES
 from .render import RenderError, document
 from .render import render as render_designs
 
@@ -286,6 +287,7 @@ def design_page(request, pk):
             {"id": key, "name": name} for key, name in names(request).items() if key != design.pk
         ],
         "images": list(own(request, Image).values("id", "name")),
+        "pictures": PICTURES,
         "values": sorted(design.report.values) if design.report else [],
     }
     pages = design.report.designs.filter(kind=Design.Kind.PAGE) if design.report else []

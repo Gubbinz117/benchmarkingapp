@@ -4,7 +4,15 @@ import math
 from html import escape
 
 GRID, INK, FONT = "#e6e6e6", "#333", 2.9  # font size in mm
+SMALLEST = 2.1  # for the labels along the bottom, before any are left out
+LETTERS = {"%": 0.9, "£": 0.6, "m": 0.95, "w": 0.85} | dict.fromkeys(".,-’' il()", 0.33)
 MAX_POINTS = 500
+SMOOTHING = 0.7
+
+
+def width_of(text: str) -> float:
+    """Roughly how wide text is, for its size."""
+    return sum(LETTERS.get(letter, 0.6) for letter in text)
 
 
 def ticks(low: float, high: float, wanted: int = 6) -> list[float]:
@@ -13,34 +21,40 @@ def ticks(low: float, high: float, wanted: int = 6) -> list[float]:
         high = low + (abs(low) or 1)
     rough = (high - low) / wanted
     size = 10 ** math.floor(math.log10(rough))
-    step = next(size * n for n in (1, 2, 2.5, 5, 10) if size * n >= rough * 0.999)
+    step = next(size * n for n in (1, 2, 5, 10) if size * n >= rough * 0.999)
     first = math.floor(low / step + 1e-9)
     last = math.ceil(high / step - 1e-9)
     return [round(step * n, 10) for n in range(first, last + 1)]
 
 
-def curve(points: list[tuple[float, float]]) -> str:
-    """A smooth line that never goes past the points it joins (monotone cubic)."""
-    start = f"M{points[0][0]:.2f},{points[0][1]:.2f}"
+def curve(points: list[tuple[float, float]], top: float, bottom: float) -> str:
+    """A gently smoothed line through every point, kept between top and bottom.
+
+    A centripetal Catmull-Rom spline, which follows sudden jumps without loops.
+    """
+    path = f"M{points[0][0]:.2f},{points[0][1]:.2f}"
     if len(points) < 3:
-        return start + "".join(f"L{x:.2f},{y:.2f}" for x, y in points[1:])
-    slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(points, points[1:], strict=False)]
-    tangents = [slopes[0]]
-    for before, after in zip(slopes, slopes[1:], strict=False):
-        flat = before * after <= 0
-        tangents.append(0 if flat else 2 * before * after / (before + after))
-    tangents.append(slopes[-1])
-    path = start
-    for (a, b), (m, n) in zip(
-        zip(points, points[1:], strict=False),
-        zip(tangents, tangents[1:], strict=False),
-        strict=True,
-    ):
-        third = (b[0] - a[0]) / 3
-        path += (
-            f"C{a[0] + third:.2f},{a[1] + m * third:.2f} "
-            f"{b[0] - third:.2f},{b[1] - n * third:.2f} {b[0]:.2f},{b[1]:.2f}"
-        )
+        return path + "".join(f"L{x:.2f},{y:.2f}" for x, y in points[1:])
+    gaps = [math.dist(a, b) ** 0.5 for a, b in zip(points, points[1:], strict=False)]
+    before, after = [points[0]], []  # the handles on either side of each point
+    for n in range(1, len(points) - 1):
+        one, two = gaps[n - 1], gaps[n]
+        handles = []
+        for near, far, way in ((one, two, 1), (two, one, -1)):
+            handle = []
+            for axis in (0, 1):
+                here = points[n][axis]
+                pull = two**2 * (points[n - 1][axis] - here) - one**2 * (points[n + 1][axis] - here)
+                handle.append(here + way * SMOOTHING * pull / (3 * far * (near + far)))
+            handles.append((handle[0], min(max(handle[1], top), bottom)))
+        before.append(handles[0])
+        after.append(handles[1])
+    # The first and last stretch have one handle each, so use it at both ends.
+    after.insert(0, before[1])
+    before.append(after[-1])
+    for n in range(1, len(points)):
+        (a, b), (c, d), (x, y) = after[n - 1], before[n], points[n]
+        path += f"C{a:.2f},{b:.2f} {c:.2f},{d:.2f} {x:.2f},{y:.2f}"
     return path
 
 
@@ -65,11 +79,11 @@ def chart_svg(
     kind="area",
     low=None,
     high=None,
-    show=str,
+    show=lambda marks: [f"{mark:g}" for mark in marks],
     dashed=(),
     legend=True,
 ) -> str:
-    """`series` is [(values, label, colour)]. Sizes are in mm."""
+    """`series` is [(values, label, colour)]. Sizes are in mm. `show` writes the axis labels."""
     labels, width, height = labels[:MAX_POINTS], max(width, 10), max(height, 10)
     series = [(list(values[:MAX_POINTS]), label, color) for values, label, color in series]
     numbers = [v for values, _, _ in series for v in values if v is not None]
@@ -77,15 +91,18 @@ def chart_svg(
         return ""
     least, most = min(numbers), max(numbers)
     if low is None:
-        low = min(0, least) if kind == "bar" or least < 0 or least < most * 0.5 else least
+        # Start at 0, so that small changes don't look big.
+        low = 0
     # A fixed axis still stretches to fit, because a flattened line would mislead.
-    marks = ticks(min(low, least), most if high is None else max(high, most))
+    wanted = min(max(height / 8, 5), 10)
+    marks = ticks(min(low, least), max(0 if high is None else high, most), wanted)
     low, high = marks[0], marks[-1]
 
-    names = [show(mark) for mark in marks]
+    names = show(marks)
     top = FONT * 2.2 if legend else FONT
-    longest = max(len(label) for label in labels) * FONT * 0.6
-    left = max(max(len(name) for name in names) * FONT * 0.6 + 2, longest / 2)
+    letters = max(width_of(label) for label in labels)
+    longest = letters * FONT
+    left = max(max(width_of(name) for name in names) * FONT + 2, longest / 2)
     right, bottom = width - max(longest / 2, FONT * 0.5), height - FONT * 2
     if kind == "bar":
         slot = (right - left) / len(labels)
@@ -108,11 +125,17 @@ def chart_svg(
             f'<text x="{left - 1.5:.2f}" y="{y + FONT * 0.35:.2f}" text-anchor="end">'
             f"{escape(name)}</text>"
         )
-    every = max(1, math.ceil((longest + 1) * len(labels) / (right - left)))
-    for position in range(len(labels) - 1, -1, -every):
+    # Make the labels smaller if that fits them all in. Otherwise leave some out.
+    room = (right - left) / max(1, len(labels) - (kind != "bar")) - 0.8
+    small = min(FONT, max(SMALLEST, room / letters)) if letters else FONT
+    every = max(1, math.ceil(letters * small / max(room, 0.1) - 0.001))
+    shown = list(range(len(labels) - 1, -1, -every))
+    if len(shown) > 1:
+        shown[-1] = 0  # always show where it starts
+    for position in shown:
         out.append(
             f'<text x="{places[position]:.2f}" y="{height - FONT * 0.5:.2f}" '
-            f'text-anchor="middle">{escape(labels[position])}</text>'
+            f'font-size="{small:.2f}" text-anchor="middle">{escape(labels[position])}</text>'
         )
 
     base = level(0) if low < 0 < high else level(low)
@@ -134,7 +157,7 @@ def chart_svg(
                 x, y = points[0]
                 out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".8" fill="{color}"/>')
                 continue
-            path = curve(points)
+            path = curve(points, top, bottom)
             if kind == "area" and order == 0:
                 out.append(
                     f'<path d="{path}L{points[-1][0]:.2f},{base:.2f}H{points[0][0]:.2f}Z" '
@@ -154,7 +177,7 @@ def chart_svg(
                 f'<rect x="{x:.2f}" y="{FONT * 0.35:.2f}" width="4" height="1" fill="{color}"/>'
                 f'<text x="{x + 5:.2f}" y="{FONT * 1.05:.2f}">{escape(label)}</text>'
             )
-            x += 9 + len(label) * FONT * 0.58
+            x += 9 + width_of(label) * FONT
     return "".join(out) + "</svg>"
 
 
@@ -171,12 +194,3 @@ def stretches(pieces: list[str], points, dashed: list[bool]):
             segments = "".join(f"C{piece}" for piece in pieces[start + 1 : position + 1])
             yield dashed[position], f"M{x:.2f},{y:.2f}{segments}"
             start = position
-
-
-def trend_svg(change: float, better: float | None) -> str:
-    color = "#7a7a7a" if not better else "#23815d" if better > 0 else "#d40000"
-    path = "M2,5H10" if not change else "M2,8L6,4L10,8" if change > 0 else "M2,4L6,8L10,4"
-    return (
-        f'<svg class="arrow" viewBox="0 0 12 12" fill="none" stroke="{color}" '
-        f'stroke-width="1.8"><path d="{path}"/></svg>'
-    )

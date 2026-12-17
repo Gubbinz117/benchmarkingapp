@@ -4,7 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const start = JSON.parse($("design-data").textContent);
 const root = $("designer");
-const { kind, datasets, snippets, images, values } = start;
+const { kind, datasets, snippets, images, pictures, values } = start;
 const state = {
   name: start.name, size: start.size, body: start.body,
   use_code: start.use_code, html: start.html, css: start.css,
@@ -13,7 +13,7 @@ let version = start.version, selected = null, made = { html: "", css: "" }, choi
 const isSnippet = kind === "snippet";
 const COLOURS = ["#5d2381", "#23815d", "#2b4563", "#c25700", "#0f6cbd", "#a4262c", "#7a7a7a", "#8a6d00"];
 const LABELS = {
-  text: "Text", shape: "Shape", image: "Image", chart: "Chart", table: "Table", trend: "Trend arrow",
+  text: "Text", shape: "Shape", image: "Image", chart: "Chart", table: "Table", trend: "Trend arrow", badge: "Rank badge",
   snippet: "Snippet", contents: "Contents list", html: "Code",
 };
 
@@ -172,12 +172,12 @@ function newElement(type) {
   const item = { type, data: null, css: "", style };
   const shape = {
     text: [0.4, 0.1], shape: [0.3, 0.2], image: [0.2, 0.2], chart: [0.6, 0.5], table: [0.6, 0.5],
-    trend: [0.1, 0.1], snippet: [0.6, 0.4], contents: [0.5, 0.7], html: [0.4, 0.3],
+    trend: [0.1, 0.1], badge: [0.1, 0.15], snippet: [0.6, 0.4], contents: [0.5, 0.7], html: [0.4, 0.3],
   }[type];
   [item.w, item.h] = [Math.max(5, Math.round(width * shape[0])), Math.max(5, Math.round(height * shape[1]))];
   item.x = Math.round((width - item.w) / 2);
   item.y = Math.round((height - item.h) / 2);
-  if (["chart", "table", "trend", "snippet"].includes(type)) item.data = newData();
+  if (["chart", "table", "trend", "badge", "snippet"].includes(type)) item.data = newData();
   const columns = columnsOf(sourceFor(item));
   const numbers = columns.filter((entry) => entry.number).map((entry) => entry.name);
   const words = columns.filter((entry) => !entry.number).map((entry) => entry.name);
@@ -188,9 +188,11 @@ function newElement(type) {
     style.background = COLOURS[0];
   } else if (type === "text") item.text = "Write here";
   else if (type === "html") item.text = "<p>Your own HTML and {{ vars.name }}</p>";
-  else if (type === "image") Object.assign(item, { image: images[0]?.id ?? 0, fill: false });
+  else if (type === "image") Object.assign(item, { image: images[0]?.id ?? 0, fill: false, picture: images.length ? "" : "scotland", highlight: values.includes("council") ? "{{ vars.council }}" : "", highlight_color: COLOURS[0] });
+  else if (type === "badge") Object.assign(item, { value: likely(numbers, "family_rank") });
+  else if (type === "contents") Object.assign(item, { columns: 1, stacked: false, header: "#2b4563" });
   else if (type === "trend") Object.assign(item, { change: likely(numbers, "value_change"), better: likely(numbers, "value_better"), caption: true });
-  else if (type === "snippet") Object.assign(item, { snippet: snippets[0]?.id ?? 0, by: "", columns: 0, gap: 5 });
+  else if (type === "snippet") Object.assign(item, { snippet: snippets[0]?.id ?? 0, by: "", columns: 0, rows: 0, gap: 5 });
   else if (type === "chart") {
     const value = likely(numbers, "value");
     Object.assign(item, {
@@ -198,7 +200,7 @@ function newElement(type) {
       series: value ? [{ column: value, label: value, color: COLOURS[0] }] : [],
     });
   } else if (type === "table") {
-    Object.assign(item, { group: "", stripes: true, header: "#2b4563", columns: columns.slice(0, 4).map(newColumn) });
+    Object.assign(item, { heading: "", group: "", split: false, across: 1, gap: 8, below: false, mark: "", mark_color: COLOURS[0], stripes: true, header: "#2b4563", columns: columns.slice(0, 4).map(newColumn) });
   }
   return item;
 }
@@ -248,7 +250,7 @@ function insertPicker(box, source) {
   const others = [
     ...values.map((name) => [`{{ vars.${name} }}`, `Report value: ${name}`]),
     ...(isSnippet ? [] : [["{{ each }}", "What this page is for"]]),
-    ["{{ page_name }}", "Page title"], ["{{ page_number }}", "Page number"], ["{{ page_count }}", "Number of pages"],
+    ["{{ page_title }}", "Page title"], ["{{ page_number }}", "Page number"], ["{{ page_count }}", "Number of pages"],
     ["{{ report.name }}", "Report name"],
   ];
   const picker = make("select", {
@@ -294,14 +296,26 @@ const PANELS = {
         const result = await answer.json().catch(() => ({ error: "That didn't work. Try again." }));
         if (result.error) { window.alert(result.error); return; }
         images.push(result);
-        item.image = result.id;
+        Object.assign(item, { image: result.id, picture: "" });
         changed();
         panel();
       },
     });
-    return [heading("Image"), grid(
-      field("Image", select(item, "image", [[0, "None"], ...images.map((entry) => [entry.id, entry.name])], { number: true })),
-      field("Add from this device", upload), tick(item, "fill", "Fill the box, cropping if needed"))];
+    // One list for both: your own images by number, and the app's pictures by name.
+    const choice = { which: item.picture || item.image };
+    const parts = [
+      field("Image", select(choice, "which", [[0, "None"], ...Object.entries(pictures), ...images.map((entry) => [entry.id, entry.name])], {
+        after: () => {
+          item.picture = choice.which in pictures ? choice.which : "";
+          item.image = Number(choice.which) || 0;
+          panel();
+        },
+      })),
+      field("Add from this device", upload)];
+    if (!item.picture) parts.push(tick(item, "fill", "Fill the box, cropping if needed"));
+    else parts.push(colour(item.style, "color", "Colour"));
+    if (item.picture === "councils") parts.push(colour(item, "highlight_color", "Picked out in"), field("Council to pick out", input(item, "highlight")));
+    return [heading("Image"), grid(...parts)];
   },
   trend(item) {
     const source = sourceFor(item), numbers = { numbers: true, none: "None" };
@@ -310,7 +324,17 @@ const PANELS = {
       field("Green or red by", select(item, "better", columnOptions(source, numbers))),
       tick(item, "caption", "Describe it in words"))];
   },
-  contents: () => [],
+  badge(item) {
+    return [heading("Rank badge"), grid(
+      field("Rank", select(item, "value", columnOptions(sourceFor(item), { numbers: true, none: "None" }))),
+      colour(item.style, "color", "Colour"))];
+  },
+  contents(item) {
+    return [heading("Contents list"), grid(
+      field("Columns", select(item, "columns", [1, 2, 3, 4, 5, 6], { number: true }), false),
+      colour(item, "header", "Colour"), tick(item, "stacked", "Page numbers above the names"),
+      make("small", { className: "all" }, "Lists the pages after this one. Each page's own settings have the heading it goes under."))];
+  },
   snippet(item) {
     const source = sourceFor(item), parts = [
       field("Snippet", select(item, "snippet", [[0, "Choose a snippet"], ...snippets.map((entry) => [entry.id, entry.name])], { number: true })),
@@ -318,6 +342,7 @@ const PANELS = {
     ];
     if (item.by) {
       parts.push(field("Across", select(item, "columns", [[0, "Automatic"], [-1, "One row"], ...[1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])], { number: true }), false));
+      parts.push(field("Leave room for rows", input(item, "rows", { type: "number", min: 0, max: 20, step: 1 }), false));
       parts.push(field("Gap (mm)", input(item, "gap", { type: "number", min: 0, step: 0.5 }), false));
     }
     if (!snippets.length) parts.push(make("small", { className: "all" }, "Make a snippet on the Reports page first."));
@@ -342,7 +367,7 @@ const PANELS = {
     heading("Series"), ...lines, make("div", { className: "actions" }, more),
     heading("Axis"), grid(settingBox(item, "low", source, "From"), settingBox(item, "high", source, "To"),
       settingBox(item, "format", source, "Number format"), settingBox(item, "dashed", source, "Dashed years"),
-      make("small", { className: "all" }, "Leave From and To empty to fit the data. Type @ to take any of these from a column."),
+      make("small", { className: "all" }, "Leave From and To empty to go from 0 to the highest value. Type @ to take any of these from a column."),
       tick(item, "legend", "Show the legend"))];
   },
   table(item) {
@@ -366,9 +391,14 @@ const PANELS = {
       changed();
       panel();
     });
-    return [heading("Table"), grid(
-      field("Group rows by", select(item, "group", columnOptions(source, { none: "Don't group" }))),
-      colour(item, "header", "Heading colour"), tick(item, "stripes", "Stripes")),
+    const groups = [field("Group rows by", select(item, "group", columnOptions(source, { none: "Don't group" }), { after: panel }))];
+    if (item.group) groups.push(tick(item, "split", "A separate table for each group", panel));
+    if (item.group && item.split) groups.push(field("Bigger headings by", select(item, "heading", columnOptions(source, { none: "None" }))));
+    groups.push(field("Columns across the page", select(item, "across", [1, 2, 3, 4, 5, 6], { number: true, after: panel })));
+    if (item.across > 1) groups.push(field("Gap (mm)", input(item, "gap", { type: "number", min: 0, step: 0.5 }), false));
+    const marks = [field("Pick out cells that say", input(item, "mark", { placeholder: "{{ vars.council }}" })), colour(item, "mark_color", "Picked out in")];
+    return [heading("Table"), grid(...groups,
+      colour(item, "header", "Heading colour"), tick(item, "stripes", "Stripes"), tick(item, "below", "Arrows below the numbers"), ...marks),
     heading("Columns"), ...lines, make("div", { className: "actions" }, more)];
   },
 };
@@ -408,7 +438,11 @@ function designPanel() {
   const basics = [];
   if (kind !== "base") {
     const box = input(state, "name", { maxLength: 100 });
-    basics.push(field(isSnippet ? "Name" : "Title", box));
+    basics.push(field("Name", box));
+    if (kind === "page") {
+      basics.push(field("Title, if it isn't the name", input(state.body, "title", { maxLength: 500 })));
+      basics.push(field("Heading in the contents", input(state.body, "heading", { maxLength: 500 })));
+    }
     box.addEventListener("change", () => {
       const here = document.querySelector("#jump option:checked");
       if (here) here.textContent = here.textContent.replace(/^(\d+\. ).*/s, (_, number) => number + state.name);
@@ -432,12 +466,13 @@ function designPanel() {
     const repeat = { data: state.body.repeat?.data ?? null };
     const after = () => {
       const first = columnsOf(repeat.data?.source).find((item) => !item.number)?.name ?? "";
-      state.body.repeat = repeat.data ? { data: repeat.data, column: state.body.repeat?.column || first } : null;
+      state.body.repeat = repeat.data ? { ...state.body.repeat, data: repeat.data, column: state.body.repeat?.column || first } : null;
     };
     parts.push(dataEditor(repeat, "data", { optional: "Just one page", after }));
     if (state.body.repeat) {
       parts.push(grid(field("A page for each", select(state.body.repeat, "column", columnOptions(repeat.data.source)))));
-      parts.push(make("small", {}, "Write {{ each }} in the title, texts and filters to use the value."));
+      parts.push(tick(state.body.repeat, "mix", "Mix with the pages before, in the data's order"));
+      parts.push(make("small", {}, "Write {{ each }} in the name, texts and filters to use the value, or {{ row.column }} for anything else about it."));
       if (choices.length) {
         const now = { show: show || choices[0] };
         parts.push(grid(field(`Showing (${choices.length} pages)`, select(now, "show", choices, { after: () => { show = now.show; } }))));
@@ -742,7 +777,14 @@ function draw(result) {
     choices = result.choices;
     if (!current() && !$("right").contains(document.activeElement)) panel();
   }
-  const notes = [...result.warnings];
+  check(result);
+  if (!state.use_code) codeView();
+  // Text can change size when its font arrives.
+  if (page.fonts.status !== "loaded") page.fonts.ready.then(() => check(result));
+}
+
+function check(result) {
+  const page = frame.contentDocument, notes = [...result.warnings];
   for (const item of page.querySelectorAll(".page > .item")) {
     const big = [item, ...item.querySelectorAll(".item")].some(
       (node) => node.scrollHeight > node.clientHeight + 3 || node.scrollWidth > node.clientWidth + 3);
@@ -752,7 +794,6 @@ function draw(result) {
   $("notes").replaceChildren(
     ...(result.error ? [make("div", { className: "message danger" }, result.error)] : []),
     ...(notes.length ? [make("div", { className: "message warning" }, ...(notes.length === 1 ? notes : [make("ul", {}, ...notes.slice(0, 8).map((note) => make("li", {}, note)))]))] : []));
-  if (!state.use_code) codeView();
 }
 
 // The code

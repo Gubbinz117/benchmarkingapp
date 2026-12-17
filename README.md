@@ -51,6 +51,8 @@ who adds everyone else under **People**. If the only administrator forgets their
 run `python manage.py changepassword <username>` in the container.
 
 `silver/starting/lgbf_repo.csv` was copied from [SC-TPP/LGBF](https://github.com/SC-TPP/LGBF)
-under the MIT licence in [`LICENSE-LGBF.txt`](silver/starting/LICENSE-LGBF.txt).
+under the MIT licence in [`LICENSE-LGBF.txt`](silver/starting/LICENSE-LGBF.txt). So were the
+map, icons and Stirling Council logo in `reports/pictures` and `reports/pictures.py`, and the
+wording and layout of the ready-made report. The logo belongs to Stirling Council.
 
 `APP_VERSION` is set when the image is built.

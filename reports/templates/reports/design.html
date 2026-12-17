@@ -12,7 +12,7 @@
     <a href="{% if report %}{% url 'report' report.pk %}{% else %}{% url 'reports' %}{% endif %}">{% if report %}{{ report.name }}{% else %}Reports{% endif %}</a>
     {% if pages %}<label class="hidden" for="jump">Go to page</label><select id="jump">
       <option value="{% url 'design' design.pk %}"{% if design.kind == "base" %} selected{% endif %} hidden>Every page</option>
-      {% for page in pages %}<option value="{% url 'design' page.pk %}"{% if page.pk == design.pk %} selected{% endif %}>{{ forloop.counter }}. {{ page.name }}</option>{% endfor %}</select>
+      {% for page in pages %}<option value="{% url 'design' page.pk %}"{% if page.pk == design.pk %} selected{% endif %}>{{ forloop.counter }}. {{ page.label }}</option>{% endfor %}</select>
     {% else %}<h1>{{ design.name }}</h1>{% endif %}
     <span id="saved" role="status">Saved</span>
     <button type="button" id="undo" aria-keyshortcuts="Control+Z">Undo</button>
@@ -40,8 +40,11 @@
         <dt>{{ repeat("Name", rows, by="column", columns="auto", gap=5, width=400, height=200) }}</dt><dd>A snippet for each value. columns is "auto", "one row" or a number</dd>
         <dt>{{ chart(rows, [("column", "Label", "#5d2381")], kind="area", x="year", format="0%", width=100, height=60) }}</dt><dd>kind is area, line or bar. Also low, high, dashed="2020-21;2021-22", legend=false</dd>
         <dt>{{ trend(row.change, row.better) }}</dt><dd>An arrow: up or down from the first number, green or red from the second</dd>
+        <dt>{{ badge(row.rank, color="#2f5b8f") }}</dt><dd>A rank on a ribbon</dd>
         <dt>{{ image(1) }}</dt><dd>One of your images</dd>
-        <dt>{{ vars.name }}, {{ each }}, {{ page_name }}, {{ page_number }}, {{ page_count }}, {{ report.name }}</dt><dd>Report values, what this page is for, and page details</dd>{% endverbatim %}</dl></details>
+        <dt>{{ picture("councils", color="#dedede", highlight="Fife", highlight_color="#5d2381") }}</dt><dd>A picture from the app: "councils", "scotland" or "stirling"</dd>
+        <dt>{% for part in contents %}</dt><dd>The pages after this one, by heading: part.heading, and part.pages with name and numbers</dd>
+        <dt>{{ vars.name }}, {{ each }}, {{ page_title }}, {{ page_name }}, {{ page_number }}, {{ page_count }}, {{ report.name }}</dt><dd>Report values, what this page is for, and page details</dd>{% endverbatim %}</dl></details>
     </div>
   </div>
   <aside class="pane" id="right" aria-label="Properties"></aside>

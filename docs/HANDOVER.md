@@ -49,10 +49,19 @@
   hand-editing possible, fed by gold datasets, PDFs through Selenium and Chrome. Three levels of
   code: an element's own CSS, a Code element, or the whole page. Hand-edited pages can't be
   turned back into a visual design, so the last visual version is kept to go back to.
-- **The ready-made report follows the LGBF repo's layout**, rebuilt rather than copied. Charts are
-  our own SVG instead of Plotly. The council logo and Scotland map aren't included: the repo is
-  public, so people upload their own images. Open Sans stands in for Segoe UI, which can't be
-  shipped. It's one file per weight, because Chrome turns a variable font into shapes in PDFs.
+- **The ready-made report has the same 32 pages as the LGBF repo's `FinalReport.pdf`** (user's
+  request: several columns and groupings on the overviews, SVG pictures as in the repo, nothing
+  dropped). The user allowed its pictures and wording to be copied. Which themes share a page,
+  their names, the overview breaks and the notes are lists in the report's notebook. Three page
+  designs cover the themes: cards on top, cards at the side (over 6 indicators) and two themes.
+  They are mixed in the data's order with `repeat.mix`. The Stirling logo and the note about
+  museums are only added for Stirling. Family groups and the list of indicators that use the
+  other grouping come from the data, which lists more than the repo's page does.
+- Reports use Open Sans, because Segoe UI can't be shipped. It's one file per weight, because
+  Chrome turns a variable font into shapes in PDFs.
+- **Charts** are our own SVG instead of Plotly. They start at 0 unless an indicator has an axis minimum, and stretch if a line wouldn't
+  fit. Dashed years come from the indicator's properties and stop at 2024-25, as in the repo, so
+  2025-26 is solid until someone adds it.
 - **Axis limits stretch to fit the data.** The repo's were tuned for Stirling and flattened others.
 - **The first visitor creates the administrator**, so no password is needed in Portainer. That
   account takes over the edits made in 0.2.0, when there was no login.
