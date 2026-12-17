@@ -2,6 +2,7 @@
 
 ## Current state (2026-12-17)
 - 0.1.0 is a starter app: home page, `/healthz`, SQLite in `/data`, backup before migrations.
+- 0.1.0 is live in Portainer. Its health check was confirmed from the dev container.
 - It has no benchmarking features. What the app should benchmark is undecided.
 
 ## Decisions
@@ -13,7 +14,7 @@
 - **`ALLOWED_HOSTS` is required in the stack**, so a missing value fails with a clear
   message rather than a "Bad Request" page.
 
-## One-time setup by the user (confirm before the first promotion)
+## One-time release setup (done; needed again only if the repo or server is rebuilt)
 - `production` environment limited to the `main` branch, holding the
   `RELEASE_DEPLOY_KEY` secret (required reviewer is an optional extra gate)
 - `GH_TOKEN` with Actions: Read and write, so Claude can start the promote workflow
@@ -22,6 +23,4 @@
 - Portainer Repository stack on `refs/heads/release`
 
 ## Next steps
-1. Finish the setup above and promote 0.1.0.
-2. Record the app's address in `.devenv/stack.env`.
-3. Decide what the app benchmarks, then build 0.2.0.
+1. Decide what the app benchmarks, then build 0.2.0.
