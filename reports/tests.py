@@ -576,6 +576,31 @@ class PageTests(SignedIn, TestCase):
         self.assertGreater(len(card.body["elements"]), 1)
         self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
 
+    def test_marks_for_missing_results_in_older_reports(self):
+        report = starter.create_report(self.user, "Ready", "Angus")
+        pages = report.designs.filter(kind="page")
+        wanted = {page.pk: json.loads(json.dumps(page.body)) for page in pages}
+        for page in pages:  # as 0.3.0 made them
+            elements = [e for e in page.body["elements"] if "'incomplete'" not in e.get("text", "")]
+            for item in elements:
+                if "text" in item:
+                    item["text"] = item["text"].replace(starter.MARK_ROW, "")
+                for column in item.get("columns") or [] if item["type"] == "table" else []:
+                    column["text"] = re.sub(r"\{\{ row\.\w+_mark \}\}", "", column["text"])
+            page.body["elements"] = elements
+            page.save()
+        self.client.post(reverse("snippet-ready"))
+        changed = set()
+        for page in report.designs.filter(kind="page"):
+            texts = [
+                [(e["type"], e.get("text"), e.get("columns")) for e in body["elements"]]
+                for body in (page.body, wanted[page.pk])
+            ]
+            self.assertCountEqual(*texts)
+            if page.version > 1:
+                changed.add(page.name)
+        self.assertEqual(changed, {"Overview", "About this report"})
+
     def test_ready_made_snippets_alone(self):
         self.client.post(reverse("snippet-ready"), {"council": "Fife"})
         notebook = Notebook.objects.get(name="Report data")

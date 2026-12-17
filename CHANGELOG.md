@@ -8,9 +8,11 @@
   small line without an axis. They can also label the latest values. Tables can have small lines.
 - **Changed:** the Data card shows the size of the change and how many councils are ranked.
 - **Changed:** missing results are taken into account. Rankings say how many councils have a
-  result and list those that don't, and old results say if you have none since.
-- **Try:** open Reports and press **Add ready-made snippets**. It also updates the data notebook and
-  the data card of a ready-made report you already have, unless you've changed them yourself.
+  result and list those that don't, and old results say if you have none since. In the overview
+  tables, a * marks ranks that leave out councils with no result, with a note below.
+- **Try:** open Reports and press **Add ready-made snippets**. It also updates the data notebook,
+  data card and overview tables of a ready-made report you already have, where you haven't
+  changed them yourself.
   Then open a page, add a Snippet and choose one.
 
 ## 0.3.0 (2026-12-17)

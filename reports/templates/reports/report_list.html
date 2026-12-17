@@ -44,7 +44,7 @@
   {% if not has_data %}<label class="hidden" for="snippet-council">Council</label>
   <select id="snippet-council" name="council" class="short">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select>{% endif %}
   <button type="submit">Add ready-made snippets</button>
-  <small>Cards, a scorecard, rankings and theme summaries. Yours aren't changed, except a data card you haven't edited, which becomes the new one.</small></form>{% endif %}
+  <small>Cards, a scorecard, rankings and theme summaries. This also updates ready-made reports, but not the parts you've edited.</small></form>{% endif %}
 
 <h2>Images</h2>
 {% if image_error %}<div class="message danger" role="alert">Use a PNG, JPEG, SVG, GIF or WebP image of up to 2 MB.</div>{% endif %}

@@ -238,6 +238,24 @@ data["group_missing"] = data["report_group"].map(every - yours).fillna(0).astype
 members = everyone.sort_values("year").drop_duplicates(
     ["family_grouping", "local_authority"], keep="last"
 )[["family_grouping", "family_group", "local_authority"]]
+
+# Mark ranks that leave out councils with no result, now or for the previous result.
+full = {
+    "family": data.merge(
+        members.groupby(["family_grouping", "family_group"]).size().rename("size").reset_index(),
+        on=["family_grouping", "family_group"], how="left",
+    )["size"].set_axis(data.index),
+    "scot": everyone["local_authority"].nunique(),
+}
+for name, size in full.items():
+    marked = (data[f"{name}_count"] < size) & data[f"{name}_rank"].notna()
+    data[f"{name}_mark"] = marked.map({True: "*", False: ""})
+    data[f"previous_{name}_mark"] = (
+        data.groupby("sort_code")[f"{name}_mark"].shift().fillna("")
+        .where(data[f"previous_{name}_rank"].notna(), "")
+    )
+marks = ["family_mark", "scot_mark", "previous_family_mark", "previous_scot_mark"]
+data["incomplete"] = (data[marks] == "*").any(axis=1).map({True: "yes", False: "no"})
 mine = data.loc[data["is_latest"] == 1, [
     "code", "year", "family_group", "theme", "section", "report_group", "position", "sort_code",
     "title", "label", "aim_text", "number_format", "family_median", "council", "year_note",
@@ -262,6 +280,7 @@ data = data[[
     "change_way", "direction", "direction_group", "year_note", "group_missing",
     "median_gap", "median_side", "family_band", "family_count", "scot_count",
     "history", "history_span", "value_since",
+    *marks, "incomplete",
     "has_parts", "is_ratio", "numerator", "numerator_title", "numerator_format",
     "numerator_since", "denominator", "denominator_title", "denominator_format",
     "denominator_since",
@@ -402,6 +421,9 @@ def chart_card(trends: str) -> dict:
     )  # fmt: skip
 
 
+SOME_MARKED = "'*' in rows|map(attribute='family_mark')|list + rows|map(attribute='scot_mark')|list"
+
+
 def title(width: float, text: str = "{{ row.label }}", under: str = "") -> list[dict]:
     """The name at the top of a snippet, with a quieter line below it."""
     return [
@@ -432,12 +454,13 @@ def ranks_card(trends: str) -> dict:
         {"text": "{{ row.year }}", "label": "Period"},
         {"text": "{{ row.value|number(row.number_format) }}", "label": "Value",
          "change": "value_change", "better": "value_better"},
-        {"text": "{{ row.family_rank }}", "label": "Family rank"},
-        {"text": "{{ row.scot_rank }}", "label": "Scotland rank"},
+        {"text": "{{ row.family_rank }}{{ row.family_mark }}", "label": "Family rank"},
+        {"text": "{{ row.scot_rank }}{{ row.scot_mark }}", "label": "Scotland rank"},
     ]  # fmt: skip
     return snippet(
         125,
-        title(195, under="{{ row.aim_text }}"),
+        title(195, under="{{ row.aim_text }}"
+              f"{{% if {SOME_MARKED} %}} · * some councils had no result{{% endif %}}"),
         box("chart", 3, 19, 122, 103, kind="area", across="year", series=series, ends=True,
             low="@axis_min", high="@axis_max", format="@number_format", dashed="@dashed_years"),
         box("table", 128, 19, 63, 103, columns=columns, size=7, stripes=False,
@@ -597,14 +620,24 @@ def overview_table() -> dict:
         {"text": "{{ row.value" + number, "label": "Value",
          "change": "value_change", "better": "value_better", "width": 10},
         {"text": "{{ row.previous_value" + number, "label": "Previous value", "width": 10},
-        {"text": "{{ row.family_rank }}", "label": "Rank (FG)",
+        {"text": "{{ row.family_rank }}{{ row.family_mark }}", "label": "Rank (FG)",
          "change": "family_rank_gain", "better": "family_rank_gain"},
-        {"text": "{{ row.previous_family_rank }}", "label": "Previous rank (FG)"},
-        {"text": "{{ row.scot_rank }}", "label": "Rank (Scotland)",
+        {"text": "{{ row.previous_family_rank }}{{ row.previous_family_mark }}",
+         "label": "Previous rank (FG)"},
+        {"text": "{{ row.scot_rank }}{{ row.scot_mark }}", "label": "Rank (Scotland)",
          "change": "scot_rank_gain", "better": "scot_rank_gain"},
-        {"text": "{{ row.previous_scot_rank }}", "label": "Previous rank (Scotland)"},
+        {"text": "{{ row.previous_scot_rank }}{{ row.previous_scot_mark }}",
+         "label": "Previous rank (Scotland)"},
     ]  # fmt: skip
     return {"columns": columns, "header": BLUE, "below": True, "css": CLOSE}
+
+
+def missing_note(data: dict) -> dict:
+    """Under the overview tables, if any of their ranks are marked."""
+    return box("html", 12, 285.2, 396, 4.2, data, size=8, color=MUTED, valign="middle", text=(
+        "{% if 'yes' in rows|map(attribute='incomplete')|list %}* Some councils had no result, so "
+        "this rank is out of fewer. A change in rank can be partly because of that.{% endif %}"
+    ))  # fmt: skip
 
 
 def cover(council: str) -> dict:
@@ -727,7 +760,13 @@ trend(-1, -1, caption=false) }}</td>
     all other local authorities in Scotland. Please note that this may not always provide useful
     insights, as certain outcomes may involve comparisons that are not strictly
     comparable.</td></tr>
-  </tbody>
+"""
+
+MARK_ROW = """  <tr><td>4*</td>
+    <td>Some councils had no result, so this rank is out of fewer councils than usual. An arrow
+    beside it can be partly because of that.</td></tr>
+"""
+SYMBOLS_END = """  </tbody>
 </table>"""
 
 
@@ -752,7 +791,8 @@ def about(latest: str, data_card_id: int, table: dict) -> dict:
         box("snippet", 176, 50, 72, 30, example, snippet=data_card_id),
         box("table", 266, 53, 140, 24, example, size=9.5, weight=600, border=BLUE,
             border_width=0.25, radius=1, **short),
-        box("html", 168, 90, 242, 192, example, text=SYMBOLS, size=13, css=cells),
+        box("html", 168, 90, 242, 192, example, size=13, css=cells,
+            text=SYMBOLS + MARK_ROW + SYMBOLS_END),
     )  # fmt: skip
 
 
@@ -887,6 +927,38 @@ def has_data(notebook: Notebook) -> bool:
     return any(cell.get("source") == DATA for cell in notebook.cells)
 
 
+def mark_missing(owner) -> None:
+    """Add the marks for missing results to ready-made reports from 0.3.0."""
+    marks = {
+        f"{{{{ row.{before}{name}_rank }}}}": f"{{{{ row.{before}{name}_mark }}}}"
+        for before in ("", "previous_")
+        for name in ("family", "scot")
+    }
+    ready = [
+        f"{notebook.name} / Latest"
+        for notebook in Notebook.objects.filter(owner=owner)
+        if has_data(notebook)
+    ]
+    for design in Design.objects.filter(owner=owner, kind=Design.Kind.PAGE):
+        body, changed = clean_body(design.body), False
+        for item in list(body["elements"]):
+            if not item["data"] or item["data"]["source"] not in ready:
+                continue
+            if item["type"] == "html" and item["text"] == SYMBOLS + SYMBOLS_END:
+                item["text"], changed = SYMBOLS + MARK_ROW + SYMBOLS_END, True
+            for column in item["columns"] if item["type"] == "table" else ():
+                if mark := marks.get(column["text"]):
+                    column["text"], changed = column["text"] + mark, True
+                    if item["split"] and not any(
+                        other["type"] == "html" and "'incomplete'" in other["text"]
+                        for other in body["elements"]
+                    ):
+                        body["elements"].append(missing_note(item["data"]))
+        if changed:
+            design.body, design.version = clean_body(body), design.version + 1
+            design.save()
+
+
 def has_notebook(owner) -> bool:
     """Whether there's a notebook the ready-made snippets can use, now or once it's updated."""
     return any(
@@ -958,6 +1030,7 @@ def add_snippets(owner, notebook: Notebook) -> dict[str, Design]:
 def ready_snippets(owner, council: str) -> None:
     """Add the ready-made snippets on their own, or the ones missing from an older report."""
     update_notebooks(owner)
+    mark_missing(owner)
     notebooks = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK)
     notebook = next(filter(has_data, notebooks), None) or data_notebook(owner, council)
     add_snippets(owner, notebook)
@@ -966,6 +1039,7 @@ def ready_snippets(owner, council: str) -> None:
 @transaction.atomic
 def create_report(owner, name: str, council: str) -> Report:
     update_notebooks(owner)
+    mark_missing(owner)
     notebook = data_notebook(owner, council)
     latest, trends = f"{notebook.name} / Latest", f"{notebook.name} / Trends"
     groups = f"{notebook.name} / Family groups"
@@ -995,7 +1069,8 @@ def create_report(owner, name: str, council: str) -> Report:
         ("page", "Introduction", introduction() | opening),
         ("page", "About this report", about(latest, data_card_id, table) | opening),
         ("page", "Family groups", families(groups, latest) | opening),
-        ("page", "Overview", body(overview, repeat={"data": read(latest), "column": "overview"},
+        ("page", "Overview", body(overview, missing_note(read(latest, overview="{{ each }}")),
+                                  repeat={"data": read(latest), "column": "overview"},
                                   **opening)),
         *theme_pages(latest, trends, data_card_id, chart_card_id),
     ]  # fmt: skip

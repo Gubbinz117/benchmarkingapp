@@ -81,7 +81,8 @@
 - **Missing results** (user's request): councils don't all supply every indicator, and results
   aren't always a year apart. In the December 2026 data, family groups had 3 to 8 results and
   Scotland 19 to 32. So places are in quarters of those ranked, rank charts grey out places that
-  didn't exist, and family rankings list councils with no result.
+  didn't exist, and family rankings list councils with no result. Rank arrows still compare plain
+  positions (user agreed), so ranks with councils missing get a * and a note below the tables.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
