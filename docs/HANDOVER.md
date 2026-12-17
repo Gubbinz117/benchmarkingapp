@@ -125,4 +125,5 @@
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
 2. The ready-made snippets and the condensed layout are built but not released.
-3. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
+3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator.
+4. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
