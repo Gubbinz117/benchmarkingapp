@@ -37,7 +37,8 @@ DENIED = (
     *(248, 249, 250, 298, 303, 304, 321, 323),  # keys, perf, file handles, bpf, userfaultfd
 )
 
-READ_FILE, READ_DIR = 1 << 2, 1 << 3
+EXECUTE, READ_FILE, READ_DIR = 1 << 0, 1 << 2, 1 << 3
+CONNECT = 1 << 1
 
 
 class SandboxError(Exception):
@@ -54,23 +55,39 @@ def call(function, *args) -> int:
     return result
 
 
-def restrict_files(readable: list[str]) -> None:
+def restrict_files(readable: list[str], writable=(), ports=()) -> None:
+    """Allow reading (and running) `readable`, anything in `writable`, and TCP to `ports`.
+
+    With no `writable` and `ports`, which is how notebooks use it, nothing can be changed,
+    run or connected to.
+    """
     version = call(libc.syscall, 444, None, ctypes.c_size_t(0), 1)
     if version < 3:
         raise SandboxError("Landlock is too old")
     every_file_right = (1 << (16 if version >= 5 else 15)) - 1
     tcp = 0b11 if version >= 4 else 0
+    run = EXECUTE if writable else 0
+    if ports:
+        if version < 4:
+            raise SandboxError("Landlock is too old to limit the network")
+        tcp = CONNECT
     sockets_and_signals = 0b11 if version >= 6 else 0
     attributes = struct.pack("QQQ", every_file_right, tcp, sockets_and_signals)
     size = 24 if version >= 6 else 16 if version >= 4 else 8
     ruleset = call(libc.syscall, 444, attributes, ctypes.c_size_t(size), 0)
-    for path in readable:
+    folder_rights = READ_FILE | READ_DIR | run
+    allowed = [(path, folder_rights) for path in readable]
+    allowed += [(path, every_file_right) for path in writable]
+    for path, rights in allowed:
         if not os.path.exists(path):
             continue
-        rights = READ_FILE | READ_DIR if os.path.isdir(path) else READ_FILE
+        if not os.path.isdir(path):
+            rights &= READ_FILE | run
         handle = os.open(path, os.O_PATH | os.O_CLOEXEC)
         call(libc.syscall, 445, ruleset, 1, struct.pack("=Qi", rights, handle), 0)
         os.close(handle)
+    for port in ports:
+        call(libc.syscall, 445, ruleset, 2, struct.pack("=QQ", CONNECT, port), 0)
     call(libc.syscall, 446, ruleset, 0)
     os.close(ruleset)
 

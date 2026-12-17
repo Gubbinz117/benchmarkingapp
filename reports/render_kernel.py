@@ -1,0 +1,385 @@
+"""Fill a report's templates with data. Started by render.py as a locked-down process.
+
+Usage: python -I render_kernel.py <folder with job.json and datasets> <memory MB> <CPU seconds>
+
+Templates are people's own code, so this uses the same sandbox as notebooks, and Jinja's
+sandboxed environment inside it. The result, as JSON, goes to standard output.
+"""
+
+import base64
+import contextlib
+import csv
+import json
+import math
+import os
+import sys
+import sysconfig
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "gold"), os.path.join(HERE, "..", "silver")]
+from charts import chart_svg, trend_svg  # noqa: E402
+from formats import format_number  # noqa: E402
+from sandbox import SandboxError, lock_down  # noqa: E402
+
+MAX_PAGES, MAX_REPEATS, MAX_DEPTH = 300, 100, 3
+
+
+class Problem(Exception):
+    """Shown to the report's owner."""
+
+
+class Row:
+    """One row of a dataset: row.column or row["Any column"]."""
+
+    __slots__ = ("_names", "_values", "_missing")
+
+    def __init__(self, names, values, missing):
+        self._names, self._values, self._missing = names, values, missing
+
+    def __getitem__(self, name):
+        position = self._names.get(name)
+        if position is None:
+            if isinstance(name, str):
+                self._missing(name)
+            return ""
+        value = self._values[position]
+        return "" if value is None else value
+
+
+def number(text: str):
+    """Whole numbers stay whole, so a rank of 5.0 shows as 5."""
+    if not text:
+        return None
+    try:
+        value = float(text)
+    except ValueError:
+        return text
+    if not math.isfinite(value):
+        return None
+    return int(value) if value.is_integer() else value
+
+
+def as_number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+class Renderer:
+    def __init__(self, folder: str, job: dict):
+        from jinja2 import ChainableUndefined
+        from jinja2.sandbox import ImmutableSandboxedEnvironment
+        from markupsafe import Markup, escape
+
+        self.folder, self.job, self.Markup, self.escape = folder, job, Markup, escape
+        self.warnings, self.tables, self.indexes = {}, {}, {}
+        self.where, self.depth, self.choices = "", 0, []
+        renderer = self
+
+        class Missing(ChainableUndefined):
+            def __str__(self):
+                if self._undefined_name:
+                    renderer.warn(f"There is nothing called “{self._undefined_name}”.")
+                return ""
+
+        class Environment(ImmutableSandboxedEnvironment):
+            def getattr(self, item, name):
+                return item[name] if isinstance(item, Row) else super().getattr(item, name)
+
+        self.environment = Environment(autoescape=True, undefined=Missing)
+        self.environment.filters |= {
+            "number": self.show,
+            "groups": self.groups,
+            "first_row": lambda rows: rows[0] if rows else self.no_row,
+            "last_row": lambda rows: rows[-1] if rows else self.no_row,
+        }
+        self.environment.globals |= {
+            "data": self.data,
+            "snippet": self.snippet,
+            "repeat": self.repeat,
+            "chart": self.chart,
+            "trend": self.trend,
+            "image": self.image,
+            "vars": job["values"],
+            "report": {"name": job["name"]},
+        }
+        self.no_row = Row({}, [], lambda name: None)
+        self.templates = {}
+
+    def warn(self, message: str) -> None:
+        if len(self.warnings) < 50:
+            self.warnings[f"{self.where}: {message}"] = True
+
+    # What templates can use
+
+    def table(self, name: str) -> list[Row]:
+        if name not in self.tables:
+            source = self.job["datasets"].get(name)
+            if source is None:
+                self.warn(f"There is no dataset called “{name}”.")
+                self.tables[name] = []
+                return []
+            names = {column["name"]: n for n, column in enumerate(source["columns"])}
+            kinds = [number if column["number"] else str for column in source["columns"]]
+
+            def missing(column):
+                self.warn(f"“{name}” has no column called “{column}”.")
+
+            path = f"{self.folder}/{int(source['file'])}.csv"
+            with open(path, encoding="utf-8", newline="") as file:
+                reader = csv.reader(file)
+                next(reader)
+                self.tables[name] = [
+                    Row(names, [kind(v) for kind, v in zip(kinds, row, strict=False)], missing)
+                    for row in reader
+                ]
+        return self.tables[name]
+
+    def index(self, name: str, column: str) -> dict[str, list[Row]]:
+        if (name, column) not in self.indexes:
+            found = {}
+            for row in self.table(name):
+                found.setdefault(str(row[column]), []).append(row)
+            self.indexes[name, column] = found
+        return self.indexes[name, column]
+
+    def data(self, name, where=None, where_not=None, sort="", descending=False, limit=0):
+        rows = None
+        for column, wanted in (where or {}).items():
+            wanted = wanted if isinstance(wanted, (list, tuple)) else [wanted]
+            wanted = {str(value) for value in wanted}
+            if rows is None:
+                index = self.index(name, column)
+                rows = [row for value in index if value in wanted for row in index[value]]
+            else:
+                rows = [row for row in rows if str(row[column]) in wanted]
+        rows = list(self.table(name)) if rows is None else rows
+        for column, unwanted in (where_not or {}).items():
+            unwanted = unwanted if isinstance(unwanted, (list, tuple)) else [unwanted]
+            unwanted = {str(value) for value in unwanted}
+            rows = [row for row in rows if str(row[column]) not in unwanted]
+        if sort:
+            # Numbers first, then text, then blanks, whichever way round.
+            filled = [row for row in rows if row[sort] != ""]
+            blank = [row for row in rows if row[sort] == ""]
+            filled.sort(
+                key=lambda row: (isinstance(row[sort], str), row[sort]), reverse=bool(descending)
+            )
+            rows = filled + blank
+        return rows[: int(limit)] if limit else rows
+
+    def groups(self, rows, column) -> list[list[Row]]:
+        found = {}
+        for row in rows:
+            found.setdefault(row[column], []).append(row)
+        return list(found.values())
+
+    def show(self, value, pattern="") -> str:
+        value = as_number(value)
+        return "" if value is None else format_number(value, str(pattern or "#,##0.##"))
+
+    def trend(self, change, better=None, caption=True):
+        change, better = as_number(change), as_number(better)
+        if change is None:
+            return ""
+        words = ""
+        if caption:
+            way = "Increasing" if change > 0 else "Decreasing" if change < 0 else "No change"
+            gain = ("Improving" if better > 0 else "Deteriorating") if better else ""
+            words = f"<small>{f'{gain} &amp; {way.lower()}' if gain else way}</small>"
+        return self.Markup(f'<span class="trend-mark">{trend_svg(change, better)}{words}</span>')
+
+    def chart(
+        self, rows, series, x, width, height, kind="area", low=None, high=None, format="",
+        dashed="", legend=True,
+    ):  # fmt: skip
+        rows = list(rows)
+        pattern = str(format or "#,##0.##")
+        return self.Markup(
+            chart_svg(
+                [str(row[x]) for row in rows],
+                [
+                    ([as_number(row[column]) for row in rows], str(label), str(self.escape(color)))
+                    for column, label, color in series
+                ],
+                float(width),
+                float(height),
+                kind=kind,
+                low=as_number(low),
+                high=as_number(high),
+                show=lambda value: format_number(value, pattern),
+                dashed=set(str(dashed or "").replace(" ", "").split(";")),
+                legend=legend,
+            )
+        )
+
+    def image(self, number_):
+        kind = self.job["images"].get(str(number_))
+        if kind is None:
+            self.warn("An image is missing.")
+            return ""
+        with open(f"{self.folder}/image-{int(number_)}", "rb") as file:
+            content = base64.b64encode(file.read()).decode()
+        return self.Markup(f'<img alt="" src="data:{kind};base64,{content}">')
+
+    def snippet(self, name, rows, width, height):
+        design = self.job["snippets"].get(name)
+        if design is None:
+            self.warn(f"There is no snippet called “{name}”.")
+            return ""
+        if self.depth >= MAX_DEPTH:
+            raise Problem(f"“{name}” is nested too deeply. Is it inside itself?")
+        rows = list(rows)
+        self.depth += 1
+        html = self.fill(design, rows=rows, box={"width": width, "height": height})
+        self.depth -= 1
+        return self.Markup(f'<div class="snippet snippet-{design["id"]}">{html}</div>')
+
+    def repeat(self, name, rows, by, width, height, columns="auto", gap=5):
+        groups = self.groups(rows, by)
+        if len(groups) > MAX_REPEATS:
+            raise Problem(
+                f"“{name}” would repeat {len(groups)} times. "
+                f"Filter the data to {MAX_REPEATS} or fewer."
+            )
+        if not groups:
+            return ""
+        widest = width
+        if columns == "one row":
+            # Like cards on a table: never wider than the snippet was designed.
+            columns = len(groups)
+            widest = self.job["snippets"].get(name, {}).get("size", [width])[0]
+        elif columns == "auto":
+            columns = math.ceil(math.sqrt(len(groups)))
+        columns = max(1, int(columns))
+        lines = math.ceil(len(groups) / columns)
+        cell = (
+            min(widest, max(1, (width - gap * (columns - 1)) / columns)),
+            max(1, (height - gap * (lines - 1)) / lines),
+        )
+        cells = "".join(f"<div>{self.snippet(name, group, *cell)}</div>" for group in groups)
+        return self.Markup(
+            f'<div class="repeat" style="gap: {gap}mm; '
+            f"grid-template-columns: repeat({columns}, {cell[0]:.3f}mm); "
+            f'grid-auto-rows: {cell[1]:.3f}mm">{cells}</div>'
+        )
+
+    # Putting pages together
+
+    def fill(self, design: dict, rows=(), **context) -> str:
+        from jinja2 import TemplateError, TemplateSyntaxError
+
+        before, self.where = self.where, design["name"]
+        key = design["id"]
+        try:
+            if key not in self.templates:
+                self.templates[key] = self.environment.from_string(design["html"])
+            rows = list(rows)
+            context = {**self.context, **context, "rows": rows}
+            context["row"] = rows[0] if rows else self.no_row
+            context["last"] = rows[-1] if rows else self.no_row
+            return self.templates[key].render(context)
+        except Problem:
+            raise
+        except TemplateSyntaxError as error:
+            raise Problem(f"{design['name']}, line {error.lineno}: {error.message}") from error
+        except (TemplateError, ArithmeticError, LookupError, TypeError, ValueError) as error:
+            line = line_in_template(error)
+            place = f"{design['name']}, line {line}" if line else design["name"]
+            raise Problem(f"{place}: {error}") from error
+        finally:
+            self.where = before
+
+    def text(self, template: str, **context) -> str:
+        return self.environment.from_string(template).render({**self.context, **context})
+
+    def render(self) -> dict:
+        from jinja2 import TemplateError
+
+        pages = []
+        self.context = {"each": "", "page_number": 1, "page_count": 1, "pages": []}
+        for page in self.job["pages"]:
+            self.where, values = page["name"], [""]
+            if page.get("repeat"):
+                rows = self.environment.compile_expression(page["repeat"]["data"])(**self.context)
+                column = page["repeat"]["column"]
+                values = list(dict.fromkeys(row[column] for row in rows or [] if row[column] != ""))
+                if "show" in self.job:  # the designer shows one of them
+                    self.choices = [str(value) for value in values[:MAX_PAGES]]
+                    shown = [value for value in values if str(value) == self.job["show"]]
+                    values = (shown or values or [""])[:1]
+                elif not values:
+                    self.warn("There is nothing to repeat this page for, so it was left out.")
+            for value in values:
+                try:
+                    name = str(self.Markup(self.text(page["name"], each=value)).unescape())
+                except TemplateError as error:
+                    raise Problem(f"The name of page “{page['name']}”: {error}") from error
+                pages.append({"design": page, "each": value, "name": name})
+        if len(pages) > MAX_PAGES:
+            raise Problem(f"This would make {len(pages)} pages. The limit is {MAX_PAGES}.")
+        listed = [{"name": p["name"], "number": n} for n, p in enumerate(pages, 1)]
+        html = []
+        for number_, page in enumerate(pages, 1):
+            design = page["design"]
+            self.context = {
+                "each": page["each"],
+                "page_number": number_,
+                "page_count": len(pages),
+                "page_name": page["name"],
+                "pages": listed,
+            }
+            rows = []
+            if design.get("sample"):
+                rows = self.environment.compile_expression(design["sample"])(**self.context) or []
+            width, height = design["size"]
+            box = {"width": width, "height": height}
+            base = self.job.get("base")
+            under = self.fill(base, box=box) if base and not design.get("plain") else ""
+            content = self.fill(design, rows=rows, box=box)
+            classes = f"page design-{design['id']}"
+            style = f"width: {width}mm; height: {height}mm"
+            html.append(
+                f'<section class="{classes}" style="{style}">'
+                f'<div class="base">{under}</div>{content}</section>'
+            )
+        return {
+            "html": "\n".join(html),
+            "pages": len(pages),
+            "warnings": list(self.warnings),
+            "choices": self.choices,
+        }
+
+
+def line_in_template(error: BaseException) -> int:
+    line, trace = 0, error.__traceback__
+    while trace:
+        if trace.tb_frame.f_code.co_filename == "<template>":
+            line = trace.tb_lineno
+        trace = trace.tb_next
+    return line
+
+
+def main():
+    folder, memory, seconds = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    out = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    os.dup2(2, 1)
+    with contextlib.suppress(OSError), open("/proc/self/oom_score_adj", "w") as file:
+        file.write("1000")  # if the container runs out of memory, stop this first
+    libraries = {sysconfig.get_path(name) for name in ("stdlib", "platstdlib", "purelib")}
+    try:
+        system = ["/usr/lib", "/lib", "/lib64", "/dev/null", "/dev/urandom", "/etc/ld.so.cache"]
+        lock_down([*libraries, *system, folder], memory, seconds)
+        with open(f"{folder}/job.json", encoding="utf-8") as file:
+            job = json.load(file)
+        result = Renderer(folder, job).render()
+    except SandboxError as error:
+        result = {"refused": str(error)}
+    except Problem as error:
+        result = {"error": str(error)}
+    except MemoryError, RecursionError:
+        result = {"error": "This needs too much memory. Filter the data to fewer rows."}
+    json.dump(result, out, ensure_ascii=False)
+    out.flush()
+
+
+if __name__ == "__main__":
+    main()

@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "bronze",
     "silver",
     "gold",
+    "reports",
 ]
 
 MIDDLEWARE = [

@@ -11,11 +11,18 @@
 - **New:** My datasets. Write Python notebooks that turn your own clean data into exactly the
   datasets you want, then view them or download them as CSV. They run again by themselves
   when your data changes. You can bring in and take out Jupyter `.ipynb` files.
+- **New:** Reports. Design pages by dragging text, charts, tables, images and your own snippets
+  into place, fill them from your datasets and make a PDF. A page can repeat for each value,
+  such as one for each service area. You can see the code and take it over when you need to.
+- **New:** a ready-made benchmarking report for any council, laid out like the LGBF one.
 - **Changed:** only administrators can change column mappings, because everyone shares them.
 - **Try:** add a second person, change an indicator's aim, and compare what each of you sees.
 - **Try:** open My datasets, create a notebook and press Save and run. The example works as is.
+- **Try:** open Reports, create the ready-made report for your council, wait a few seconds for its
+  data, then press Make PDF. Open a page to move things around.
+- **Good to know:** the download is larger than before, because it now includes Chrome.
 - **In Portainer:** if you set `APP_MEM_LIMIT` yourself, raise it to `2g`. It's now the
-  default, to leave room for notebooks. `NOTEBOOK_MEMORY_MB` (default `768`) is optional.
+  default, to leave room for notebooks and PDFs. `NOTEBOOK_MEMORY_MB` (default `768`) is optional.
 
 ## 0.2.0 (2026-12-17)
 

@@ -36,6 +36,14 @@ silver tables and nothing else: the Linux kernel (Landlock and seccomp) blocks t
 other files and starting programs. This needs an x86-64 server with Linux 6.2 or later.
 Without that, notebooks refuse to run and the rest of the app still works.
 
+## Reports
+
+Pages are Jinja2 templates with CSS, written by the visual designer or by hand. Templates are
+filled in under the same limits as notebooks. Selenium and headless Chrome, both in the image,
+then make the PDF. That process can only read system files and the finished page, scripts are
+off, and nothing can load from the network. The report font is
+[Open Sans](reports/static/reports/open-sans-OFL.txt), under the SIL Open Font License.
+
 ## Accounts
 
 Everything except `/healthz` needs an account. The first visitor creates the administrator,

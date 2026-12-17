@@ -1,5 +1,5 @@
 #!/bin/bash
-# Back up, migrate, then run the web server, scheduler and notebook runner together.
+# Back up, migrate, then run the web server, scheduler and background jobs together.
 # If one stops, stop the others and exit, so Docker restarts the container.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,10 +20,10 @@ gunicorn config.wsgi:application \
 web=$!
 python manage.py run_scheduler &
 scheduler=$!
-python manage.py run_notebooks &
-notebooks=$!
+python manage.py run_jobs &
+jobs=$!
 
 [ -n "$stopping" ] || wait -n || true
-kill -TERM "$web" "$scheduler" "$notebooks" 2>/dev/null || true
-wait "$web" "$scheduler" "$notebooks" || true
+kill -TERM "$web" "$scheduler" "$jobs" 2>/dev/null || true
+wait "$web" "$scheduler" "$jobs" || true
 [ -n "$stopping" ] || { echo "A process stopped unexpectedly" >&2; exit 1; }

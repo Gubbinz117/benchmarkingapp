@@ -17,7 +17,7 @@ for run in first second; do
   n=0
   until python deploy/healthcheck.py 2>/dev/null; do
     n=$((n + 1))
-    [ "$n" -lt 30 ] && kill -0 "$pid" || { echo "app did not become healthy ($run start)"; exit 1; }
+    [ "$n" -lt 45 ] && kill -0 "$pid" || { echo "app did not become healthy ($run start)"; exit 1; }
     sleep 1
   done
   RUN=$run python - <<'PY'
@@ -55,6 +55,22 @@ if "Create the first account" in page:
         print("NOTE: this builder has no notebook sandbox, so notebooks were refused")
     else:
         assert "pandas works" in page and "PermissionError" in page, status
+        # Design a page and print it with Chrome.
+        page = get("/reports/", {"csrfmiddlewaretoken": token(get("/reports/")), "name": "smoke", "start": "blank"})
+        place = re.search(r'data-url="(/reports/[0-9]+/)status"', page)[1]
+        css = ".page::after { content: 'Smoke test' }"
+        page = get(place, {"csrfmiddlewaretoken": token(page), "name": "smoke", "css": css})
+        get(place + "export", {"csrfmiddlewaretoken": token(page)})
+        for _ in range(120):
+            if not json.loads(get(place + "status"))["active"]:
+                break
+            time.sleep(0.5)
+        page = get(place)
+        link = re.search(r"/reports/files/[0-9]+", page)
+        assert link, re.findall(r"No PDF was made.*", page)
+        pdf = browser.open(base + link[0], timeout=20).read()
+        assert pdf.startswith(b"%PDF-") and b"/Count 1" in pdf and b"OpenSans" in pdf
+        print("made a PDF of", len(pdf), "bytes")
 else:
     assert "Sign in" in page and os.environ["RUN"] == "second"
 PY

@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{{ design.name }}{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'reports/designer.css' %}"><script src="{% static 'reports/designer.js' %}" type="module"></script>{% endblock %}
+{% block main %} class="designer-page"{% endblock %}
+{% block content %}
+{% csrf_token %}
+{{ data|json_script:"design-data" }}
+{{ shell|json_script:"design-shell" }}
+<div id="designer" data-save="{% url 'design-save' design.pk %}" data-values="{% url 'column-values' %}" data-images="{% url 'image-add' %}">
+  <header class="bar">
+    <a href="{% if report %}{% url 'report' report.pk %}{% else %}{% url 'reports' %}{% endif %}">{% if report %}{{ report.name }}{% else %}Reports{% endif %}</a>
+    {% if pages %}<label class="hidden" for="jump">Go to page</label><select id="jump">
+      <option value="{% url 'design' design.pk %}"{% if design.kind == "base" %} selected{% endif %} hidden>Every page</option>
+      {% for page in pages %}<option value="{% url 'design' page.pk %}"{% if page.pk == design.pk %} selected{% endif %}>{{ forloop.counter }}. {{ page.name }}</option>{% endfor %}</select>
+    {% else %}<h1>{{ design.name }}</h1>{% endif %}
+    <span id="saved" role="status">Saved</span>
+    <button type="button" id="undo" aria-keyshortcuts="Control+Z">Undo</button>
+    <button type="button" id="redo" aria-keyshortcuts="Control+Y">Redo</button>
+    <label class="hidden" for="zoom">Zoom</label><select id="zoom"><option value="0">Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+    <div class="switch" role="group" aria-label="View"><button type="button" id="view-design" aria-pressed="true">Design</button><button type="button" id="view-code" aria-pressed="false">Code</button></div>
+  </header>
+  <aside class="pane" id="left" aria-label="Elements">
+    <strong>Add</strong><div id="palette"></div>
+    <strong>On this {% if design.kind == "snippet" %}snippet{% else %}page{% endif %}</strong><ol id="layers"></ol>
+  </aside>
+  <div id="middle">
+    <div id="notes" role="status"></div>
+    <div id="stage"><div id="canvas"><iframe id="frame" sandbox="allow-same-origin" title="Preview" tabindex="-1"></iframe><div id="overlay"></div></div></div>
+    <div id="code" hidden>
+      <div id="code-help"></div>
+      <label for="code-html">Template (HTML and Jinja2)</label><textarea id="code-html" class="code" spellcheck="false"></textarea>
+      <label for="code-css">CSS</label><textarea id="code-css" class="code" spellcheck="false"></textarea>
+      <details><summary>What you can use in a template</summary><dl class="facts code">{% verbatim %}
+        <dt>data("Notebook / Dataset", where={"column": "value"}, where_not={…}, sort="column", descending=true, limit=10)</dt><dd>Rows of one of your datasets</dd>
+        <dt>{{ row.value }} or {{ row["Any column"] }}</dt><dd>A value from a row</dd>
+        <dt>{{ row.value|number("£#,##0.00") }}</dt><dd>A number in an Excel-style format</dd>
+        <dt>{% for group in rows|groups("column") %}</dt><dd>Rows split by a column</dd>
+        <dt>{{ snippet("Name", rows, width=100, height=50) }}</dt><dd>A snippet, with sizes in mm</dd>
+        <dt>{{ repeat("Name", rows, by="column", columns="auto", gap=5, width=400, height=200) }}</dt><dd>A snippet for each value. columns is "auto", "one row" or a number</dd>
+        <dt>{{ chart(rows, [("column", "Label", "#5d2381")], kind="area", x="year", format="0%", width=100, height=60) }}</dt><dd>kind is area, line or bar. Also low, high, dashed="2020-21;2021-22", legend=false</dd>
+        <dt>{{ trend(row.change, row.better) }}</dt><dd>An arrow: up or down from the first number, green or red from the second</dd>
+        <dt>{{ image(1) }}</dt><dd>One of your images</dd>
+        <dt>{{ vars.name }}, {{ each }}, {{ page_name }}, {{ page_number }}, {{ page_count }}, {{ report.name }}</dt><dd>Report values, what this page is for, and page details</dd>{% endverbatim %}</dl></details>
+    </div>
+  </div>
+  <aside class="pane" id="right" aria-label="Properties"></aside>
+</div>
+{% endblock %}

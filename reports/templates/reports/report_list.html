@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Reports{% endblock %}
+{% block scripts %}<script src="{% static 'reports/report.js' %}" defer></script>{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p>Design pages, fill them from your own datasets and download the result as a PDF. Only you can
+  see yours.</p>
+{% if reports %}
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Report</th><th>Pages</th><th>Changed</th></tr></thead>
+  <tbody>{% for report in reports %}
+    <tr><th scope="row"><a href="{% url 'report' report.pk %}">{{ report.name }}</a></th>
+      <td data-label="Pages">{% for item in report.designs.all %}{% if item.kind == "page" %}<div><a href="{% url 'design' item.pk %}">{{ item.name }}</a></div>{% endif %}{% endfor %}</td>
+      <td data-label="Changed">{{ report.updated_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+<form method="post" class="card narrow">
+  <h2>New report</h2>
+  {% csrf_token %}
+  <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100"></div>
+  <div class="field"><label for="start">Start with</label><select id="start" name="start">
+    {% if councils %}<option value="ready">A ready-made benchmarking report</option>{% endif %}
+    <option value="blank">A blank page</option></select>
+    {% if councils %}<small>The ready-made one has a cover, contents, overview tables and a page of cards and charts for each group of indicators. It also makes a notebook for its data.</small>{% endif %}</div>
+  {% if councils %}<div class="field"><label for="council">Council, for the ready-made report</label>
+    <select id="council" name="council">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select></div>{% endif %}
+  <p class="actions"><button type="submit" class="primary">Create</button></p>
+</form>
+
+<h2>Snippets</h2>
+<p>Pieces you design once and use on any page, such as a card for one indicator.</p>
+{% if snippets %}<div class="card rows">{% for item in snippets %}
+  <div><a href="{% url 'design' item.pk %}">{{ item.name }}</a>
+    <form method="post" action="{% url 'snippet-delete' item.pk %}">{% csrf_token %}<button type="submit" class="subtle" data-confirm="Delete {{ item.name }}? Pages that use it will show a gap.">Delete</button></form></div>{% endfor %}</div>{% endif %}
+<form method="post" action="{% url 'snippet-add' %}" class="actions">{% csrf_token %}
+  <label class="hidden" for="snippet">Snippet name</label><input id="snippet" name="name" maxlength="100" placeholder="Snippet name" class="short" required>
+  <button type="submit">New snippet</button></form>
+
+<h2>Images</h2>
+{% if image_error %}<div class="message danger" role="alert">Use a PNG, JPEG, SVG, GIF or WebP image of up to 2 MB.</div>{% endif %}
+{% if images %}<div class="card rows">{% for item in images %}
+  <div><img src="{% url 'image' item.pk %}" alt="" loading="lazy"><span>{{ item.name }}</span>
+    <form method="post" action="{% url 'image-delete' item.pk %}">{% csrf_token %}<button type="submit" class="subtle" data-confirm="Delete {{ item.name }}?">Delete</button></form></div>{% endfor %}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{% url 'image-add' %}" class="actions">{% csrf_token %}
+  <label class="hidden" for="file">Image file</label><input id="file" type="file" name="file" accept="image/*" class="short" required>
+  <button type="submit">Add image</button></form>
+{% endblock %}

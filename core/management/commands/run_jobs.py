@@ -3,28 +3,32 @@ import time
 
 from django.core.management.base import BaseCommand
 
-from gold.runner import queue_stale, recover, run_next
+from gold import runner
+from reports import export
 
 logger = logging.getLogger(__name__)
 CHECK_EVERY = 20  # seconds between looking for changed silver data
 
 
 class Command(BaseCommand):
-    help = "Run notebooks one at a time until stopped."
+    help = "Make PDFs and run notebooks, one at a time, until stopped."
 
     def handle(self, *args, **options):
-        recover()
-        logger.info("Notebook runner started")
+        runner.recover()
+        export.recover()
+        logger.info("Waiting for notebooks and reports")
         checked = 0.0
         while True:
             try:
-                if run_next():
+                # PDFs first: someone is waiting for them, and they're quicker.
+                if export.run_next() or runner.run_next():
                     continue
                 if time.monotonic() - checked > CHECK_EVERY:
                     checked = time.monotonic()
-                    if queue_stale():
+                    if runner.queue_stale():
                         continue
             except Exception:
-                logger.exception("Notebook run failed")
-                recover()
+                logger.exception("Background job failed")
+                runner.recover()
+                export.recover()
             time.sleep(1)

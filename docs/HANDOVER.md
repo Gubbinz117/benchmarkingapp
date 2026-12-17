@@ -4,7 +4,8 @@
 - 0.2.0 is live (first download confirmed on the server): bronze and silver layers, column
   mapping, amendments, and the indicator list, results and properties pages.
 - On `main`, not released: accounts, a personal silver layer for each user, properties
-  prefilled from the LGBF repo, and the gold layer (notebooks and the datasets they save).
+  prefilled from the LGBF repo, the gold layer (notebooks and the datasets they save), and
+  the report designer with PDF export.
 - 0.1.0 was a starter app, confirmed live in Portainer.
 - Purpose: an app for LGBF data, which compares Scotland's 32 councils. Reference (read-only, don't
   copy code without asking): https://github.com/SC-TPP/LGBF, cloned to `/workspace/_ref/LGBF`.
@@ -44,6 +45,15 @@
 - **A failed run keeps the last good datasets.** Notebooks rerun when their owner's silver layer
   changes, but only after the owner has run them once.
 - **Notebooks and datasets are private**, also from administrators. Sharing could come next.
+- **Report designer** (user's request): visual first, a wrapper around Jinja2, HTML and CSS, with
+  hand-editing possible, fed by gold datasets, PDFs through Selenium and Chrome. Three levels of
+  code: an element's own CSS, a Code element, or the whole page. Hand-edited pages can't be
+  turned back into a visual design, so the last visual version is kept to go back to.
+- **The ready-made report follows the LGBF repo's layout**, rebuilt rather than copied. Charts are
+  our own SVG instead of Plotly. The council logo and Scotland map aren't included: the repo is
+  public, so people upload their own images. Open Sans stands in for Segoe UI, which can't be
+  shipped. It's one file per weight, because Chrome turns a variable font into shapes in PDFs.
+- **Axis limits stretch to fit the data.** The repo's were tuned for Stirling and flattened others.
 - **The first visitor creates the administrator**, so no password is needed in Portainer. That
   account takes over the edits made in 0.2.0, when there was no login.
 - **Accounts are turned off, not deleted**, which keeps the person's edits.
@@ -66,6 +76,8 @@
 - Stirling's SharePoint aims differ from Spatial Hub's for CORP03b (target 0.5), CORP11 and
   CORP12 (target 1), ECON06 (lower) and FINSUS05 (lower). Not changed here.
 - A full rebuild takes 10-20 seconds and about 260 MB. The database starts near 60 MB.
+- A 36-page PDF takes about 3 seconds and 630 MB at its peak. Chrome makes the image bigger
+  (about 416 MB to download). Blurred CSS shadows become pictures and make PDFs much larger.
 - There's no limit on sign-in attempts yet. Add one before exposing the app to the internet.
 - Every database backup is a full copy, so `/data/backups` grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs
@@ -82,5 +94,4 @@
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
 2. Release accounts when the user asks, and have them create the first account at once.
-3. Council pages and charts, from silver or from people's gold datasets.
-4. Maybe: sharing notebooks and datasets, loading one dataset from another notebook, plotting.
+3. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

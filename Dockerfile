@@ -15,6 +15,10 @@ ARG APP_VERSION=dev
 LABEL org.opencontainers.image.title="benchmarkingapp" \
       org.opencontainers.image.source="https://github.com/Gubbinz117/benchmarkingapp" \
       org.opencontainers.image.version="${APP_VERSION}"
+# Chrome and its driver make the PDFs. The font is for symbols that Open Sans lacks.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium chromium-driver fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
  && install -d -o app -g app /data
 COPY --from=build /venv /venv
@@ -34,7 +38,7 @@ CMD ["/app/deploy/entrypoint.sh"]
 
 # Build with `--target smoke` to test the image from the inside. Not shipped.
 FROM runtime AS smoke
-RUN timeout 120 deploy/smoke-test.sh
+RUN timeout 180 deploy/smoke-test.sh
 
 # Default target: the release image.
 FROM runtime AS release

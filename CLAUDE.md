@@ -26,11 +26,20 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.
 - `gold/`: people's own datasets, made by Python notebooks from their own silver layer.
-  - `run_notebooks` (its own process) takes queued runs one at a time. `runner.py` copies the
+  - `run_jobs` (in `core`, its own process) makes PDFs and runs notebooks, one at a time. `runner.py` copies the
     owner's silver layer to a temporary database and starts `kernel.py` as a separate process.
   - `sandbox.py` locks that process down before any user code runs. **Never weaken it or let code
     run without it.** `gold/tests.py` tries to escape; add a case for anything you open up.
   - Treat everything the kernel sends back as untrusted.
+- `reports/`: pages and snippets designed in the app, filled from the owner's gold datasets.
+  - `designs.py` cleans a visual design and compiles it to Jinja2 and CSS. With `use_code`, the
+    person's own code is used instead. Designs name datasets as `Notebook / Dataset`.
+  - `render.py` starts `render_kernel.py`, which fills templates in the notebook sandbox.
+    `export.py` starts `print_kernel.py`, which runs Selenium and Chrome limited by Landlock.
+    Reports are people's own HTML: **never render or print them outside those processes**, let
+    the preview iframe run scripts, or loosen `POLICY`.
+  - `charts.py` draws SVG. `starter.py` is the ready-made report. `static/reports/designer.js`
+    is the designer: plain JavaScript, no build step.
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.

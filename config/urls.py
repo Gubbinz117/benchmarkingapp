@@ -5,6 +5,7 @@ from accounts import views as accounts
 from bronze.views import original, snapshot
 from core import views
 from gold import views as gold
+from reports import views as reports
 from silver.indicator_views import indicator_list, indicator_properties, indicator_results
 from silver.views import mapping_page
 
@@ -26,6 +27,20 @@ urlpatterns = [
     path("notebooks/<int:pk>/file", gold.notebook_file, name="notebook-file"),
     path("datasets/<int:pk>/", gold.dataset_page, name="dataset"),
     path("datasets/<int:pk>/file", gold.dataset_file, name="dataset-file"),
+    path("reports/", reports.report_list, name="reports"),
+    path("reports/<int:pk>/", reports.report_page, name="report"),
+    path("reports/<int:pk>/change", reports.report_change, name="report-change"),
+    path("reports/<int:pk>/export", reports.report_export, name="report-export"),
+    path("reports/<int:pk>/status", reports.report_status, name="report-status"),
+    path("reports/files/<int:pk>", reports.export_file, name="export-file"),
+    path("reports/snippets/add", reports.snippet_add, name="snippet-add"),
+    path("reports/snippets/<int:pk>/delete", reports.snippet_delete, name="snippet-delete"),
+    path("reports/images/add", reports.image_add, name="image-add"),
+    path("reports/images/<int:pk>", reports.image_file, name="image"),
+    path("reports/images/<int:pk>/delete", reports.image_delete, name="image-delete"),
+    path("reports/designs/<int:pk>/", reports.design_page, name="design"),
+    path("reports/designs/<int:pk>/save", reports.design_save, name="design-save"),
+    path("reports/values", reports.column_values, name="column-values"),
     path("people/", accounts.people, name="people"),
     path("people/<int:pk>/", accounts.person, name="person"),
     path("raw/", views.raw, name="raw"),

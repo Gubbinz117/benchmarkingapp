@@ -1,6 +1,7 @@
 import re
 from itertools import islice
 
+from django.db import transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,6 +9,8 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from reports.designs import rename_notebook
+from reports.models import Design
 from silver.models import Expenditure, Indicator, IndicatorAverage, IndicatorValue
 
 from . import starter
@@ -53,7 +56,7 @@ def notebook_list(request):
                 error = str(problem)
         if not error:
             notebook = Notebook.objects.create(
-                owner=request.user, name=name or "Untitled", cells=cells
+                owner=request.user, name=free_name(request, name or "Untitled"), cells=cells
             )
             return redirect("notebook", pk=notebook.pk)
     notebooks = own_notebooks(request).prefetch_related(
@@ -66,6 +69,16 @@ def notebook_list(request):
         {"notebooks": notebooks, "error": error},
         status=400 if error else 200,
     )
+
+
+def free_name(request, name: str, notebook=None) -> str:
+    """The name, with a number if another notebook has it: reports find datasets by name."""
+    others = own_notebooks(request).exclude(pk=notebook.pk if notebook else None)
+    taken, wanted, number = set(others.values_list("name", flat=True)), name, 1
+    while name in taken:
+        number += 1
+        name = f"{wanted[:94]} {number}"
+    return name
 
 
 def read_cells(post) -> list[dict]:
@@ -86,14 +99,20 @@ def notebook_page(request, pk):
     notebook = get_object_or_404(own_notebooks(request), pk=pk)
     cells, error = notebook.cells, ""
     if request.method == "POST":
-        notebook.name = clean_name(request.POST.get("name", "")) or notebook.name
+        before = notebook.name
+        name = clean_name(request.POST.get("name", "")) or before
+        notebook.name = free_name(request, name, notebook)
         notebook.keep_updated = "keep_updated" in request.POST
         try:
             notebook.cells = cells = read_cells(request.POST)
         except ValueError as problem:
             error = str(problem)
         else:
-            notebook.save()
+            with transaction.atomic():
+                notebook.save()
+                if notebook.name != before:
+                    designs = Design.objects.filter(owner=request.user)
+                    rename_notebook(designs, before, notebook.name)
             if "run" in request.POST:
                 queue(notebook)
             return redirect("notebook", pk=pk)
