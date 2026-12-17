@@ -1,0 +1,15 @@
+.git
+.github
+.devenv
+.venv
+.env
+.env.*
+**/__pycache__
+.ruff_cache
+data
+docs
+staticfiles
+deploy/portainer-stack.yml
+deploy/stack.env.example
+mise.toml
+*.md

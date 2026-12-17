@@ -1,0 +1,35 @@
+# The release's deployment unit: one service from one image. Portainer deploys
+# this file from the `release` branch, so moving that branch redeploys.
+# The image tag is pinned here and bumped on every release. Settings and
+# secrets come from the stack's environment variables in Portainer.
+
+services:
+  app:
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.1.0
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY to a long random string}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS to the address you open the app at, without http or port}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      DEBUG: ${DEBUG:-false}
+      TZ: ${TZ:-Europe/London}
+      WEB_WORKERS: ${WEB_WORKERS:-2}
+      WEB_THREADS: ${WEB_THREADS:-4}
+      BACKUP_ON_START: ${BACKUP_ON_START:-true}
+      BACKUP_KEEP: ${BACKUP_KEEP:-10}
+    volumes:
+      - data:/data
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    cpus: ${APP_CPUS:-2}
+    healthcheck:
+      test: ["CMD", "python", "deploy/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  data:

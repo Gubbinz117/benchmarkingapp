@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarking App</title>
+  <link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
+<body>
+  <main>
+    <h1>Benchmarking App</h1>
+    <p>The app is installed and running. Benchmarking features arrive in a later release.</p>
+    <dl>
+      <dt>Version</dt><dd>{{ version }}</dd>
+      <dt>Database</dt><dd>{% if database_ok %}Working{% else %}Not working: check the container log{% endif %}</dd>
+    </dl>
+  </main>
+  <footer>Version {{ version }}</footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# benchmarkingapp
+
+A starter web app (Django and SQLite). Benchmarking features are still to come.
+It ships as one image, `ghcr.io/gubbinz117/benchmarkingapp`, run by
+[`deploy/portainer-stack.yml`](deploy/portainer-stack.yml).
+
+The app serves plain HTTP on port 8000. `/healthz` reports status and version.
+
+## Settings
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | required | Long random string that signs sessions |
+| `ALLOWED_HOSTS` | required in the stack | Addresses the app is opened at, comma-separated, without `http://` or port |
+| `CSRF_TRUSTED_ORIGINS` | empty | Full HTTPS origins when behind a proxy, e.g. `https://bench.example.com` |
+| `TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-Proto`. Enable only behind a proxy that sets it |
+| `DEBUG` | `false` | Development only |
+| `TZ` | `Europe/London` | Time zone |
+| `WEB_WORKERS`, `WEB_THREADS` | `2`, `4` | Web server processes, and threads in each |
+| `BACKUP_ON_START` | `true` | Back up the database before migrations on every start |
+| `BACKUP_KEEP` | `10` | Number of backups to keep in `/data/backups` |
+| `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
+| `PORT` | `8000` | Port inside the container. Leave as is in the stack |
+| `APP_PORT` | `8000` | Stack only: port on the server |
+| `APP_MEM_LIMIT`, `APP_CPUS` | `1g`, `2` | Stack only: resource limits |
+
+`APP_VERSION` is set when the image is built.
