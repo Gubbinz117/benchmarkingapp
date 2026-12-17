@@ -8,6 +8,70 @@ the publisher's metadata (`IndicatorMetadata.data_source`), checked by web searc
 **Access:** API = can be queried directly. Bulk = CSV or Excel files with every council.
 Tables = a yearly publication with Excel tables. Dashboard = view only. None = not public.
 
+## Priority for adding to the app
+
+Each source goes through the same layers as the LGBF: bronze keeps the files as published,
+silver is typed and uniform, and gold is what people make. Order is by value (how many
+indicators it explains and how much detail), then ease (a stable API or one file for every
+council beats yearly Excel tables), then how cleanly it joins.
+
+### 0. Shared lookups first (not a source, but everything joins through them)
+- **Councils:** name, official `S12` code, older codes, the spellings each source uses, health
+  board and health and social care partnership (HSCP). Stirling and Clackmannanshire share one
+  HSCP, so HSCP figures can't be split between them.
+- **Periods:** each source's own period (financial, academic or calendar year, month or
+  snapshot date) with a rule for matching it to an LGBF year. Check how the LGBF itself matches
+  calendar-year sources such as SEPA before choosing.
+- **Indicator links:** which source tables and measures sit behind each LGBF indicator, as
+  numerator, denominator, breakdown or context.
+- **Population and deprivation:** NRS mid-year estimates and SIMD from statistics.gov.scot.
+  Nearly everything else is per person or split by SIMD.
+
+### Tier 1: most detail for the effort
+| # | Source | Indicators | Why here | Watch out for |
+|---|---|---|---|---|
+| 1 | PHS open data (CKAN API) | CHN17, SW08 | Same kind of API as the Spatial Hub, so the fetcher can be reused. Monthly. | Resource ids per table; council of residence vs of treatment |
+| 2 | LFR spending returns | 22 cost indicators | The most detail of any source: every service line by council | Excel workbooks whose layout changes between years; check totals against the LGBF expenditure file already in bronze |
+| 3 | Care Inspectorate datastore | CHN18, SW07 | One CSV a month listing every care service and its grades | Large monthly files grow bronze quickly; services open, close and change |
+| 4 | Scottish Housing Regulator | HSN01b-05a | Every Housing Charter indicator for every landlord, all years | Landlords are not councils: housing associations need mapping to an area |
+| 5 | SEPA household waste | ENV06, context for ENV01a and ENV02a | Waste by route and material for every council | Calendar years; files live in an interactive publication, so confirm the download format |
+
+### Tier 2: APIs and single files for context
+| # | Source | Indicators | Notes |
+|---|---|---|---|
+| 6 | statistics.gov.scot (SPARQL) | Context for many | Pupil numbers, council tax bands, housing, down to data zone. One query style for all |
+| 7 | Nomis (API) | ECON12a/b, ECON07 | Claimants by age and ward each month; new council boundary codes from 2026 |
+| 8 | DESNZ emissions (CSV) | CLIM01, CLIM02 | One file, sector and sub-sector, from 2005; replaced each year |
+| 9 | Ofcom Connected Nations (CSV) | ECON08 | Use the council file; the postcode files are very large |
+| 10 | DWP Stat-Xplore (API) | CHN24 | Needs a free API key, kept as a secret in Portainer |
+
+### Tier 3: yearly Excel tables (useful, but each needs its own reader)
+11. School leavers, CfE levels, attendance and exclusions, looked-after children's education
+    (CHN04-07, CHN11-14, CHN19-20). One family of Scottish Government tables, so they can
+    share a reader. Leavers by data zone are on data.gov.scot with an API.
+12. SDS participation (CHN21).
+13. Children's social work and child protection (CHN09, CHN22, CHN23).
+14. Free personal care (SW03a; the denominators of SW01 and SW05).
+15. PHS core suite of integration indicators (SW06). It's by HSCP, so it needs the partnership lookup.
+16. Scottish Welfare Fund and Discretionary Housing Payments (CORP09-12).
+17. Planning applications (ECON03) and Council Tax collection (CORP07).
+18. Household survey council tables (C&L05, CHN10, ENV07). Samples are small, so expect
+    pooled years.
+19. Councils' climate change reports (CLIM03-05): 32 spreadsheets a year, from SSN.
+
+### Not planned
+Road condition, street cleanliness (LEAMS) and the figures councils send only to the
+Improvement Service have no public file for all councils. Keep the LGBF figure for those.
+
+### Grains to plan the relationships for
+- **Council and year:** most sources.
+- **Finer than a council:** data zone (SIMD, school leavers), ward (Nomis, Stat-Xplore),
+  postcode (Ofcom).
+- **Different groupings:** health board and HSCP (PHS), landlord (Housing Regulator), care
+  service (Care Inspectorate).
+- **Periods:** month (PHS, Care Inspectorate, claimants), calendar year (SEPA, emissions),
+  academic year (schools), financial year (finance, housing, care).
+
 ## The best ones to query
 
 | Source | Access | Indicators | What it adds |
