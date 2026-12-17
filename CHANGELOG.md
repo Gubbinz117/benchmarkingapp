@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-17)
 
 - **New:** signing in. The first person to open the app creates the administrator account,
   so do that straight after updating. Administrators add everyone else under People.
