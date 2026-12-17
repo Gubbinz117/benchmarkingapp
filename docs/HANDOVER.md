@@ -1,8 +1,8 @@
 # Handover
 
 ## Current state (2026-12-17)
-- 0.2.0 is prepared: bronze and silver layers, column mapping, amendments, and the
-  indicator list, results and properties pages. Check the `release` branch to see what is live.
+- 0.2.0 is live (first download confirmed on the server): bronze and silver layers, column mapping, amendments, and the
+  indicator list, results and properties pages.
 - 0.1.0 was a starter app, confirmed live in Portainer.
 - Purpose: an app for LGBF data, which compares Scotland's 32 councils. Reference (read-only, don't
   copy code without asking): https://github.com/SC-TPP/LGBF, cloned to `/workspace/_ref/LGBF`.
@@ -65,6 +65,6 @@
 - Portainer Repository stack on `refs/heads/release`
 
 ## Next steps
-1. Promote 0.2.0 when the user asks, and confirm the first ingest on the server.
+1. Confirm the first daily check (06:00) ran on the server.
 2. Ask whether to prefill the blank properties from the LGBF repo's indicator file.
 3. Council pages and charts.
