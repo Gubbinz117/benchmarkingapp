@@ -12,6 +12,8 @@ trap '[ -z "$pid" ] || { kill -TERM "$pid" && wait "$pid"; } 2>/dev/null || true
 [ "$(id -u)" != 0 ] || { echo "image runs as root"; exit 1; }
 
 for run in first second; do
+  # Nobody approves the sign-in here, so this also checks that the app doesn't depend on it.
+  if [ "$run" = first ]; then export TAILSCALE=private; else export TAILSCALE=off; fi
   deploy/entrypoint.sh &
   pid=$!
   n=0
@@ -27,7 +29,8 @@ cookies = urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
 browser = urllib.request.build_opener(cookies)
 def get(path, data=None):
     data = urllib.parse.urlencode(data).encode() if data else None
-    return browser.open(base + path, data, timeout=20).read().decode()
+    # Signing in waits while a data build is writing.
+    return browser.open(base + path, data, timeout=90).read().decode()
 version = os.environ["APP_VERSION"]
 assert json.loads(get("/healthz"))["version"] == version
 page = get("/")
@@ -81,6 +84,7 @@ else:
     assert any("Too many failed attempts" in guess() for _ in range(6))
 PY
   if [ "$run" = first ]; then
+    tailscale --socket=/tmp/tailscaled.sock status --json | grep -q BackendState || { echo "tailscale is not running"; exit 1; }
     kill -TERM "$pid"
     wait "$pid" || { echo "unclean shutdown"; exit 1; }
   else

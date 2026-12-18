@@ -28,18 +28,29 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set the SECRET_KEY environment variable.")
     SECRET_KEY = "insecure-development-key"
 
+# The built-in HTTPS address (deploy/tailscale.sh): off, private or public.
+TAILSCALE = os.environ.get("TAILSCALE", "").strip().lower() or "off"
+if TAILSCALE not in {"off", "private", "public"}:
+    raise ImproperlyConfigured("TAILSCALE must be off, private or public.")
+
 # Loopback is always allowed so the container's own health check works.
 ALLOWED_HOSTS = [*env_list("ALLOWED_HOSTS"), "localhost", "127.0.0.1"]
+if TAILSCALE != "off":
+    ALLOWED_HOSTS.append(".ts.net")  # its name there isn't known yet
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 # For opening the app to the internet. The HTTPS itself comes from a reverse proxy in front,
 # so this also trusts the proxy's headers.
-HTTPS_ONLY = env_bool("HTTPS_ONLY")
+HTTPS_ONLY = env_bool("HTTPS_ONLY", TAILSCALE == "public")
+if TAILSCALE == "public" and not HTTPS_ONLY:
+    raise ImproperlyConfigured(
+        "TAILSCALE=public needs HTTPS_ONLY. Leave it empty or set it to true."
+    )
 REQUIRE_TWO_STEP = env_bool("REQUIRE_TWO_STEP", HTTPS_ONLY)
 SETUP_CODE = os.environ.get("SETUP_CODE", "").strip()
 
 # Only trust X-Forwarded-* when a reverse proxy that sets them is in front.
-TRUST_PROXY_HEADERS = HTTPS_ONLY or env_bool("TRUST_PROXY_HEADERS")
+TRUST_PROXY_HEADERS = HTTPS_ONLY or TAILSCALE != "off" or env_bool("TRUST_PROXY_HEADERS")
 if TRUST_PROXY_HEADERS:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     # How many proxies add to X-Forwarded-For, so the visitor's own address can't be faked.

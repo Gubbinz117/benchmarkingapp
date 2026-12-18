@@ -54,6 +54,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `HTTPS_ONLY` is the switch for the internet (`docs/HTTPS.md`). It must stay off by default,
     because the app is also used over plain HTTP at home. `/healthz` is exempt from its redirect.
   - The content policy (`SECURE_CSP`) allows only our own script files: no inline scripts.
+- `deploy/tailscale.sh` gives the optional HTTPS address (`TAILSCALE`). It must never stop the app,
+  and `public` must never work without `HTTPS_ONLY`.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.
@@ -61,6 +63,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 The repo is **public**: no secrets, LAN addresses or personal emails, including in commits.
 
 ## Releasing X.Y.Z
+0. Check for a newer stable `tailscale/tailscale` version and update the `Dockerfile`: it faces the internet.
 1. In one commit: set the tag in `deploy/portainer-stack.yml`, `version` in
    `pyproject.toml` (then `uv lock`), and update `CHANGELOG.md`, `docs/HANDOVER.md`
    and `deploy/stack.env.example`.

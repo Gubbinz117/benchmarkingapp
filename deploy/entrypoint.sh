@@ -23,8 +23,13 @@ python manage.py run_scheduler &
 scheduler=$!
 python manage.py run_jobs &
 jobs=$!
+processes=("$web" "$scheduler" "$jobs")
+if [ "${TAILSCALE:-off}" != off ]; then
+  deploy/tailscale.sh &
+  processes+=($!)
+fi
 
 [ -n "$stopping" ] || wait -n || true
-kill -TERM "$web" "$scheduler" "$jobs" 2>/dev/null || true
-wait "$web" "$scheduler" "$jobs" || true
+kill -TERM "${processes[@]}" 2>/dev/null || true
+wait "${processes[@]}" || true
 [ -n "$stopping" ] || { echo "A process stopped unexpectedly" >&2; exit 1; }

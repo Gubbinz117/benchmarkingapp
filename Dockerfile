@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
 FROM ghcr.io/astral-sh/uv:0.13.16 AS uv
 
+# Optional HTTPS address, see docs/HTTPS.md. Update with each release.
+FROM tailscale/tailscale:v1.106.6 AS tailscale
+
 FROM python:3.14.11-slim-trixie AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/venv
@@ -21,6 +24,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
  && install -d -o app -g app /data
+COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscaled /usr/local/bin/
 COPY --from=build /venv /venv
 COPY --from=build /app /app
 ENV PATH="/venv/bin:${PATH}" \
@@ -38,7 +42,7 @@ CMD ["/app/deploy/entrypoint.sh"]
 
 # Build with `--target smoke` to test the image from the inside. Not shipped.
 FROM runtime AS smoke
-RUN timeout 180 deploy/smoke-test.sh
+RUN timeout 300 deploy/smoke-test.sh
 
 # Default target: the release image.
 FROM runtime AS release

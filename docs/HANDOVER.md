@@ -99,11 +99,14 @@
   no password resets by email. Limits are counted in the database cache, shared by the web
   processes, and by username alone (allauth's own key includes the Host header, which can be varied).
   Two-step sign-in is required only with `HTTPS_ONLY`, unless `REQUIRE_TWO_STEP` says otherwise.
-- **HTTPS stays outside the app's stack**, in an optional second one. The user has no domain, proxy
-  or Cloudflare account, and wants it free or very cheap. So the guide uses Tailscale Funnel
-  (`deploy/tailscale-stack.yml`): free, no domain, no open ports. It starts private and opens to the
-  internet with `OPEN_TO_INTERNET`. The free plan is for non-commercial use. A domain with Cloudflare
-  Tunnel (`deploy/cloudflare-tunnel-stack.yml`) is the later upgrade. Neither is tested on the server yet.
+- **HTTPS through Tailscale, inside the app's container** (user's request: free or very cheap, and one
+  container). The image has `tailscale` and `tailscaled`, run by `deploy/tailscale.sh` without special
+  permissions. `TAILSCALE` is `off`, `private` (the owner's devices) or `public` (Funnel, anyone).
+  `public` turns on `HTTPS_ONLY` and refuses to run without it. It's approved by opening a link from
+  the log, so there's no key to keep. Its identity is in `/data/tailscale` and isn't backed up: if
+  lost, approve it again. If Tailscale fails, the app carries on. The free plan is for non-commercial
+  use. A domain with Cloudflare Tunnel (`deploy/cloudflare-tunnel-stack.yml`, a second stack) is a
+  possible upgrade. Neither has been connected to a real account yet.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
@@ -123,6 +126,7 @@
   matters. Cloudflare Access or a VPN in front is stronger than the app's sign-in alone.
 - With `HTTPS_ONLY`, signing in over the home network's plain HTTP address stops working, but
   `/healthz` still answers there. That address must stay in `ALLOWED_HOSTS` for checks.
+- Signing in can wait up to about 20 seconds while a data build is writing to the database.
 - Authenticator secrets are stored as they are in the database, and so in its backups.
 - Every database backup is a full copy, so `/data/backups` grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs

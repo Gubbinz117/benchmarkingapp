@@ -18,7 +18,9 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `ALLOWED_HOSTS` | required in the stack | Addresses the app is opened at, comma-separated, without `http://` or port |
 | `CSRF_TRUSTED_ORIGINS` | empty | Full HTTPS origins, e.g. `https://bench.example.com`. Only needed if the proxy changes the `Host` or uses an unusual port |
 | `TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-Proto` and `X-Forwarded-For`. Enable only behind a proxy that sets them |
-| `HTTPS_ONLY` | `false` | For the internet: redirect to HTTPS, secure cookies, HSTS, required two-step sign-in, and trust the proxy's headers |
+| `TAILSCALE` | `off` | Free HTTPS address through Tailscale, which runs in the same container: `private` for your own devices, `public` for anyone |
+| `TAILSCALE_NAME` | `benchmarking` | First part of that address |
+| `HTTPS_ONLY` | on if `TAILSCALE` is `public` | For the internet: redirect to HTTPS, secure cookies, HSTS, required two-step sign-in, and trust the proxy's headers |
 | `REQUIRE_TWO_STEP` | same as `HTTPS_ONLY` | Make everyone use two-step sign-in |
 | `PROXY_COUNT` | `1` | How many proxies a visit passes through, to find the visitor's own address |
 | `SETUP_CODE` | empty | Asked for when creating the first account. Required for that with `HTTPS_ONLY` |

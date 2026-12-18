@@ -255,6 +255,14 @@ class OnlineTests(TestCase):
     def test_one_switch_turns_everything_on(self):
         self.assertEqual(self.settings(HTTPS_ONLY="true"), ["True"] * 6)
         self.assertEqual(self.settings(), ["False"] * 6)
+        self.assertEqual(self.settings(TAILSCALE="public", HTTPS_ONLY=""), ["True"] * 6)
+        # Private: HTTPS and plain HTTP at home both work.
+        self.assertEqual(self.settings(TAILSCALE="private"), ["False"] * 5 + ["True"])
+
+    def test_public_without_protection_is_refused(self):
+        for env in ({"TAILSCALE": "public", "HTTPS_ONLY": "false"}, {"TAILSCALE": "yes"}):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.settings(**env)
 
     @override_settings(
         SECURE_SSL_REDIRECT=True, SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https")

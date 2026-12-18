@@ -2,8 +2,9 @@
 
 ## Next version
 
-- **New:** ready to open to the internet over HTTPS. `docs/HTTPS.md` has the steps for doing it
-  free, without a domain name. The new `HTTPS_ONLY` setting turns on everything the app needs. Nothing changes until you set it.
+- **New:** the app can have its own free HTTPS address through Tailscale, which runs in the same
+  container. `docs/HTTPS.md` has the steps. Set `TAILSCALE` to `private` for your own devices, or
+  `public` for anyone. Public also turns on `HTTPS_ONLY`. Nothing changes until you set it.
 - **New:** two-step sign-in with an authenticator app and recovery codes. Set it up by pressing
   your name in the sidebar. It's optional, unless `HTTPS_ONLY` is on. Administrators can reset it
   for someone who has lost their phone.
@@ -11,8 +12,8 @@
   address. Failed sign-ins are in the container's log.
 - **Changed:** new passwords need at least 12 characters, and you sign in again after a week
   instead of two. Existing passwords still work.
-- **Optional settings in Portainer:** `HTTPS_ONLY`, `REQUIRE_TWO_STEP`, `PROXY_COUNT` and
-  `SETUP_CODE`. You don't need to add any of them to update.
+- **Optional settings in Portainer:** `TAILSCALE`, `TAILSCALE_NAME`, `HTTPS_ONLY`,
+  `REQUIRE_TWO_STEP`, `PROXY_COUNT` and `SETUP_CODE`. You don't need to add any of them to update.
 - **New:** a condensed ready-made report. It has the same figures and groupings as the full one
   in about 20 pages instead of 32. Each theme is a box of panels that are all one size, laid out
   to leave as few gaps as possible. Each panel has the latest result, its change, the family
