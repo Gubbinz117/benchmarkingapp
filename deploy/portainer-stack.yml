@@ -14,6 +14,10 @@ services:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS to the address you open the app at, without http or port}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      HTTPS_ONLY: ${HTTPS_ONLY:-false}
+      REQUIRE_TWO_STEP: ${REQUIRE_TWO_STEP:-}
+      PROXY_COUNT: ${PROXY_COUNT:-1}
+      SETUP_CODE: ${SETUP_CODE:-}
       DEBUG: ${DEBUG:-false}
       TZ: ${TZ:-Europe/London}
       INGEST_TIME: "${INGEST_TIME:-06:00}"

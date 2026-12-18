@@ -1,0 +1,13 @@
+# Optional, and separate from the app's own stack: gives the app an HTTPS address through
+# Cloudflare Tunnel, without opening any ports on the router. See docs/HTTPS.md.
+
+services:
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN to the token Cloudflare shows for the tunnel}
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m

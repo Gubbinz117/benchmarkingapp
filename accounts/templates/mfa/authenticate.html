@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Enter your code{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Enter your code</h1>
+  <p>Open your authenticator app and enter the 6-digit code for Benchmarking App. You can also use one of your recovery codes.</p>
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Sign in</button>
+    <button type="submit" form="cancel">Cancel</button></p>
+  <p><small>Lost your phone and your recovery codes? Ask an administrator to reset your two-step sign-in.</small></p>
+</form>
+<form method="post" id="cancel" action="{% url 'account_logout' %}">{% csrf_token %}</form>
+{% endblock %}

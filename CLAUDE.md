@@ -48,6 +48,12 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.
+  - django-allauth does sign-in, limits and two-step sign-in. Only the pages in `config/urls.py`
+    are exposed; never include `allauth.urls`, which adds sign-up and email pages. Its templates
+    are replaced in `accounts/templates/{account,mfa}`.
+  - `HTTPS_ONLY` is the switch for the internet (`docs/HTTPS.md`). It must stay off by default,
+    because the app is also used over plain HTTP at home. `/healthz` is exempt from its redirect.
+  - The content policy (`SECURE_CSP`) allows only our own script files: no inline scripts.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.

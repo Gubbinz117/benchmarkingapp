@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Confirm it's you{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Confirm it's you</h1>
+  <p>Enter your password again before changing how you sign in.</p>
+  {% csrf_token %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+  {% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Continue</button></p>
+  {% for other in reauthentication_alternatives %}<p><a href="{{ other.url }}">{{ other.description }}</a></p>{% endfor %}
+</form>
+{% endblock %}

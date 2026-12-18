@@ -9,3 +9,4 @@ mise install
 mise exec -- uv sync --locked
 mkdir -p data
 DEBUG=true mise exec -- uv run python manage.py migrate --noinput
+DEBUG=true mise exec -- uv run python manage.py createcachetable

@@ -1,10 +1,14 @@
 {% extends "core/base.html" %}
 {% block title %}Create the first account{% endblock %}
 {% block content %}
-<form method="post" class="card narrow">
+{% if needs_code %}<h1>Set a setup code first</h1>
+<p>This app is open to the internet, so a stranger could create the first account. In Portainer, add
+  <code>SETUP_CODE</code> to the stack's environment variables with a long random value, update the stack, then come back here.</p>
+{% else %}<form method="post" class="card narrow">
   <h1>Create the first account</h1>
   <p>This account is the administrator. It can add everyone else.</p>
   {% csrf_token %}{% include "accounts/fields.html" %}
   <p class="actions"><button type="submit" class="primary">Create account</button></p>
 </form>
+{% endif %}
 {% endblock %}

@@ -5,13 +5,14 @@
 <p>Everyone has their own indicator properties, and their own ranks and changes based on them.</p>
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Username</th><th>Role</th><th>Last signed in</th><th>Account</th></tr></thead>
+  <thead><tr><th>Username</th><th>Role</th><th>Last signed in</th><th>Two-step sign-in</th><th>Account</th></tr></thead>
   <tbody>
   {% for item in people %}
     <tr>
       <th scope="row">{{ item.username }}{% if item == user %} (you){% endif %}{% if not item.is_active %} <span class="badge">Off</span>{% endif %}</th>
       <td data-label="Role">{% if item.is_staff %}Administrator{% else %}User{% endif %}</td>
       <td data-label="Last signed in">{{ item.last_login|date:"j M Y, H:i"|default:"Never" }}</td>
+      <td data-label="Two-step sign-in">{% if item.pk in protected %}On{% else %}Off{% endif %}</td>
       <td><a href="{% url 'person' item.pk %}">Manage<span class="hidden"> {{ item.username }}</span></a></td>
     </tr>
   {% endfor %}

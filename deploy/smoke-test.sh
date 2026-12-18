@@ -73,6 +73,12 @@ if "Create the first account" in page:
         print("made a PDF of", len(pdf), "bytes")
 else:
     assert "Sign in" in page and os.environ["RUN"] == "second"
+    # The limit on guessing is shared by the web processes.
+    def guess():
+        data = {"csrfmiddlewaretoken": re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', get("/login/"))[1]}
+        return get("/login/", {**data, "login": "smoke", "password": "wrong"})
+    assert "match an account" in guess()
+    assert any("Too many failed attempts" in guess() for _ in range(6))
 PY
   if [ "$run" = first ]; then
     kill -TERM "$pid"

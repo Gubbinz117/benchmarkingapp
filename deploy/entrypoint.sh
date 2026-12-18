@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 python deploy/sqlite-backup.py
 python manage.py migrate --noinput
+python manage.py createcachetable
 
 stopping=
 trap 'stopping=1' TERM INT

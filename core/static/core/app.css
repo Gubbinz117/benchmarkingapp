@@ -105,8 +105,8 @@ button, .button {
   font-weight: 600; text-decoration: none; cursor: pointer;
 }
 button:hover, .button:hover { background: var(--bg-hover); }
-button.primary { background: var(--brand); border-color: transparent; color: #fff; }
-button.primary:hover { background: var(--brand-hover); }
+button.primary, .button.primary { background: var(--brand); border-color: transparent; color: #fff; }
+button.primary:hover, .button.primary:hover { background: var(--brand-hover); }
 button.primary:active { background: var(--brand-pressed); }
 button.subtle { border-color: transparent; background: transparent; padding: .375rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0; }
@@ -170,6 +170,10 @@ button.link { min-height: 0; padding: 0; border: 0; background: none; color: var
 .account + .version { margin-top: 0; }
 .narrow { max-width: 26rem; display: grid; gap: 1rem; margin-top: 1.5rem; }
 .narrow > * { margin: 0; }
+.steps { display: grid; gap: .75rem; padding-left: 1.25rem; }
+.qr { display: block; margin: .5rem 0; background: #fff; border-radius: 4px; }
+.key { overflow-wrap: anywhere; }
+.codes { columns: 2; padding: 0; list-style: none; font-size: 1rem; line-height: 1.75; }
 .field ul { margin: 0; padding-left: 1rem; }
 .tick, .filters .tick { display: flex; align-items: center; gap: .5rem; }
 .tick input { width: 1.125rem; min-width: 0; min-height: 0; height: 1.125rem; accent-color: var(--brand); }

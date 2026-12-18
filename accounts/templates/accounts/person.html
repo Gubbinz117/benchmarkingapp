@@ -4,11 +4,13 @@
 <p><a href="{% url 'people' %}">People</a></p>
 <h1>{{ someone.username }}</h1>
 <p>{% if someone.is_staff %}Administrator{% else %}User{% endif %}{% if not someone.is_active %}. Turned off, so they can't sign in. Their edits are kept{% endif %}.</p>
+{% if two_step %}<p>Two-step sign-in is on. Reset it if they've lost their phone and recovery codes. Until they set it up again, their password alone gets in, so check it's really them asking.</p>{% endif %}
 <form method="post" class="actions">{% csrf_token %}
   {% if someone.is_staff %}<button name="action" value="remove-admin">Remove administrator role</button>
   {% else %}<button name="action" value="make-admin">Make administrator</button>{% endif %}
   {% if someone.is_active %}<button name="action" value="turn-off">Turn off account</button>
   {% else %}<button name="action" value="turn-on">Turn on account</button>{% endif %}
+  {% if two_step %}<button name="action" value="reset-two-step">Reset two-step sign-in</button>{% endif %}
 </form>
 <form method="post" class="card narrow">
   <h2>Set a new password</h2>

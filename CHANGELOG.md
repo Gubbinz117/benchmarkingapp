@@ -2,6 +2,17 @@
 
 ## Next version
 
+- **New:** ready to open to the internet over HTTPS. `docs/HTTPS.md` has the steps, and the new
+  `HTTPS_ONLY` setting turns on everything the app needs. Nothing changes until you set it.
+- **New:** two-step sign-in with an authenticator app and recovery codes. Set it up by pressing
+  your name in the sidebar. It's optional, unless `HTTPS_ONLY` is on. Administrators can reset it
+  for someone who has lost their phone.
+- **New:** wrong passwords are limited: 5 for an account in 5 minutes, and 10 a minute from one
+  address. Failed sign-ins are in the container's log.
+- **Changed:** new passwords need at least 12 characters, and you sign in again after a week
+  instead of two. Existing passwords still work.
+- **Optional settings in Portainer:** `HTTPS_ONLY`, `REQUIRE_TWO_STEP`, `PROXY_COUNT` and
+  `SETUP_CODE`. You don't need to add any of them to update.
 - **New:** a condensed ready-made report. It has the same figures and groupings as the full one
   in about 20 pages instead of 32. Each theme is a box of panels that are all one size, laid out
   to leave as few gaps as possible. Each panel has the latest result, its change, the family

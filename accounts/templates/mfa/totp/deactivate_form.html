@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Turn off two-step sign-in{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Turn off two-step sign-in</h1>
+  <p>Codes from your authenticator app and your recovery codes will stop working. You can set it up again on this or another phone.</p>
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Turn off</button> <a class="button" href="{% url 'password' %}">Cancel</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Make new recovery codes{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Make new recovery codes</h1>
+  <p>Your old codes will stop working.</p>
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Make new codes</button> <a class="button" href="{% url 'password' %}">Cancel</a></p>
+</form>
+{% endblock %}

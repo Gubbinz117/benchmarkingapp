@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Set up two-step sign-in{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Set up two-step sign-in</h1>
+  <p>You'll enter a code from your phone as well as your password, so a stolen password isn't enough to get in.</p>
+  {% csrf_token %}
+  <ol class="steps">
+    <li>Install an authenticator app, such as Google Authenticator, Microsoft Authenticator or a password manager.</li>
+    <li>Scan this with the app:<img class="qr" src="{{ totp_svg_data_uri }}" alt="QR code for your authenticator app" width="200" height="200">
+      On this phone? <a href="{{ totp_url }}">Open it in the app</a>, or type in this key:<br><code class="key">{{ form.secret }}</code></li>
+    <li>Enter the 6-digit code the app shows.</li>
+  </ol>
+  {% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Turn on</button></p>
+</form>
+{% endblock %}

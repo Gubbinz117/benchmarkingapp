@@ -7,7 +7,8 @@ column names, records amended figures, and ranks councils on each indicator. Bui
 It ships as one image, `ghcr.io/gubbinz117/benchmarkingapp`, run by
 [`deploy/portainer-stack.yml`](deploy/portainer-stack.yml).
 
-The app serves plain HTTP on port 8000. `/healthz` reports status and version.
+The app serves plain HTTP on port 8000. `/healthz` reports status and version. To open it to the
+internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 
 ## Settings
 
@@ -15,8 +16,12 @@ The app serves plain HTTP on port 8000. `/healthz` reports status and version.
 | --- | --- | --- |
 | `SECRET_KEY` | required | Long random string that signs sessions |
 | `ALLOWED_HOSTS` | required in the stack | Addresses the app is opened at, comma-separated, without `http://` or port |
-| `CSRF_TRUSTED_ORIGINS` | empty | Full HTTPS origins when behind a proxy, e.g. `https://bench.example.com` |
-| `TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-Proto`. Enable only behind a proxy that sets it |
+| `CSRF_TRUSTED_ORIGINS` | empty | Full HTTPS origins, e.g. `https://bench.example.com`. Only needed if the proxy changes the `Host` or uses an unusual port |
+| `TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-Proto` and `X-Forwarded-For`. Enable only behind a proxy that sets them |
+| `HTTPS_ONLY` | `false` | For the internet: redirect to HTTPS, secure cookies, HSTS, required two-step sign-in, and trust the proxy's headers |
+| `REQUIRE_TWO_STEP` | same as `HTTPS_ONLY` | Make everyone use two-step sign-in |
+| `PROXY_COUNT` | `1` | How many proxies a visit passes through, to find the visitor's own address |
+| `SETUP_CODE` | empty | Asked for when creating the first account. Required for that with `HTTPS_ONLY` |
 | `DEBUG` | `false` | Development only |
 | `TZ` | `Europe/London` | Time zone |
 | `INGEST_TIME` | `06:00` | When to check Spatial Hub each day, in `TZ` |
@@ -47,8 +52,15 @@ off, and nothing can load from the network. The report font is
 ## Accounts
 
 Everything except `/healthz` needs an account. The first visitor creates the administrator,
-who adds everyone else under **People**. If the only administrator forgets their password,
-run `python manage.py changepassword <username>` in the container.
+who adds everyone else under **People**. New passwords need at least 12 characters.
+
+[django-allauth](https://allauth.org) handles signing in. After 5 wrong passwords or codes an
+account is locked for 5 minutes, and an address gets 10 attempts a minute. Everyone can turn on
+two-step sign-in (an authenticator app, with recovery codes) on their account page, and an
+administrator can reset it. Sign-ins last a week. Failed ones are in the container's log.
+
+If the only administrator is locked out, run `python manage.py changepassword <username>` or
+`python manage.py reset_two_step <username>` in the container.
 
 `silver/starting/lgbf_repo.csv` was copied from [SC-TPP/LGBF](https://github.com/SC-TPP/LGBF)
 under the MIT licence in [`LICENSE-LGBF.txt`](silver/starting/LICENSE-LGBF.txt). So were the

@@ -34,7 +34,7 @@
     </nav>
     <div class="account">
       <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="subtle">Sign out</button></form>
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit" class="subtle">Sign out</button></form>
     </div>
     {% endwith %}{% endif %}
     <p class="version">Version {{ version }}</p>

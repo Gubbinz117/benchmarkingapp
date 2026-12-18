@@ -94,6 +94,13 @@
   pages of 2 columns where every row gets the most room, with the same row padding everywhere.
   The family range comes from every council's values. Contents icons use `nth-of-type`, so they
   assume the usual order of groups. `starter.create_report(..., layout="condensed")`.
+- **Sign-in security** (user's request before going online, "use standard existing tooling"):
+  django-allauth with its `mfa` part, rather than our own code. No email is set up, so there are
+  no password resets by email. Limits are counted in the database cache, shared by the web
+  processes, and by username alone (allauth's own key includes the Host header, which can be varied).
+  Two-step sign-in is required only with `HTTPS_ONLY`, unless `REQUIRE_TWO_STEP` says otherwise.
+- **HTTPS stays outside the app's stack:** a tunnel or proxy in front. `deploy/cloudflare-tunnel-stack.yml`
+  is an optional second stack. It isn't known yet which one the user will use.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
@@ -109,7 +116,11 @@
 - A full rebuild takes 10-20 seconds and about 260 MB. The database starts near 60 MB.
 - A 36-page PDF takes about 3 seconds and 630 MB at its peak. Chrome makes the image bigger
   (about 416 MB to download). Blurred CSS shadows become pictures and make PDFs much larger.
-- There's no limit on sign-in attempts yet. Add one before exposing the app to the internet.
+- Going online: `docs/HTTPS.md`. Signed-in people can run Python (sandboxed), so every account
+  matters. Cloudflare Access or a VPN in front is stronger than the app's sign-in alone.
+- With `HTTPS_ONLY`, signing in over the home network's plain HTTP address stops working, but
+  `/healthz` still answers there. That address must stay in `ALLOWED_HOSTS` for checks.
+- Authenticator secrets are stored as they are in the database, and so in its backups.
 - Every database backup is a full copy, so `/data/backups` grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs
   **Pull and redeploy** on the stack.
@@ -124,7 +135,8 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. The ready-made snippets and the condensed layout are built but not released.
+2. The ready-made snippets, the condensed layout and sign-in security are built but not released.
+   Then the user sets up HTTPS with `docs/HTTPS.md`.
 3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack

@@ -1,5 +1,8 @@
+from allauth.account.views import reauthenticate
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.urls import include, path
+from django.views.generic import RedirectView
 
 from accounts import views as accounts
 from bronze.views import original, snapshot
@@ -14,8 +17,12 @@ urlpatterns = [
     path("indicators/", indicator_list, name="indicators"),
     path("indicators/<str:code>/", indicator_results, name="indicator"),
     path("indicators/<str:code>/properties/", indicator_properties, name="indicator-properties"),
-    path("login/", accounts.SignIn.as_view(), name="login"),
-    path("logout/", LogoutView.as_view(), name="logout"),
+    # allauth looks these up by name.
+    path("login/", accounts.SignIn.as_view(), name="account_login"),
+    path("logout/", login_not_required(LogoutView.as_view()), name="account_logout"),
+    path("account/confirm/", reauthenticate, name="account_reauthenticate"),
+    path("account/two-step/", RedirectView.as_view(pattern_name="password"), name="mfa_index"),
+    path("account/two-step/", include("allauth.mfa.urls")),
     path("setup/", accounts.setup, name="setup"),
     path("account/", accounts.ChangePassword.as_view(), name="password"),
     path("account/changed/", accounts.password_changed, name="password-changed"),
