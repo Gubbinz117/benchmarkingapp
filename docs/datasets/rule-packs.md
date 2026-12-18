@@ -51,7 +51,7 @@ Asked for by the user on 2026-12-18. The daily check sends **one** notification 
 | A source's page can't be read for 7 days | "Can't check for new files." Otherwise silence looks like no news |
 
 - Always shown on the home page for administrators, with the exact words to send Claude. That needs no set-up.
-- **Phone: ntfy** (proposed, not yet agreed). Free app, no account, one web request from the app, so no extra container.
+- **Phone: ntfy** (agreed by the user on 2026-12-18). Free app, no account, one web request from the app, so no extra container.
   Set by the administrator in the app, with a "Send a test" button. Off until set.
 - The ntfy topic works like a password: make a long random one, store it as a secret, and never log it. Messages go through
   someone else's server, so they name only the source and year: no people, councils, figures or address.
