@@ -12,6 +12,7 @@ Added to as each source shows what it needs.
 - Five names differ from the official ones. LGBF: `Argyll & Bute`, `Dumfries & Galloway`,
   `Perth & Kinross`, `Edinburgh City`, `Eilean Siar`. PHS: `Argyll and Bute`, `Dumfries and Galloway`,
   `Perth and Kinross`, `City of Edinburgh`, `Na h-Eileanan Siar`.
+- LFR sheet names: `City of Edinburgh`, `Na h-Eileanan Siar`, the rest as in the LGBF, with `&`.
 - HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
 
 ## Periods
@@ -19,6 +20,7 @@ Added to as each source shows what it needs.
 |---|---|---|
 | PHS reviews | `2024/25` | `2024-25` |
 | PHS delayed discharges | month `202610` | financial year, April to March |
+| LFR | `2024-25` | same |
 
 ## Codes that aren't councils
 - `S92000003`: Scotland.
