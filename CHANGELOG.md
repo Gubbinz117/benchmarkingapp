@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 0.4.0 (2026-12-18)
 
 - **New look:** purple to match the ready-made reports, with a dark sidebar and tinted pages in
   place of white.
