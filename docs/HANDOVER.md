@@ -1,12 +1,12 @@
 # Handover
 
 ## Current state (2026-12-18)
-- 0.4.0 is tagged for release; whether it's live isn't confirmed yet. It adds the new look and
+- 0.4.0 is live (version confirmed on the server on 2026-12-18). It adds the new look and
   editable indicator table, the OData API, sign-in security, optional HTTPS through Tailscale, the
   condensed report and more snippets. Not tried yet: Power BI itself, and a real Tailscale account.
-- 0.2.0 was live before that (first download confirmed on the server): bronze and silver layers, column
+- 0.2.0 was the first with data (first download confirmed on the server): bronze and silver layers, column
   mapping, amendments, and the indicator list, results and properties pages.
-- 0.3.0 is live (version confirmed on the server): accounts, a personal silver layer for each user, properties
+- 0.3.0 was live before that: accounts, a personal silver layer for each user, properties
   prefilled from the LGBF repo, the gold layer (notebooks and the datasets they save), and
   the report designer with PDF export.
 - 0.1.0 was a starter app, confirmed live in Portainer.
@@ -156,7 +156,7 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. Once 0.4.0 is live, ask how connecting Power BI and the new table went.
+2. Ask how connecting Power BI and the new table went.
    Then the user sets up HTTPS with `docs/HTTPS.md`.
 3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
