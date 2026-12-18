@@ -34,7 +34,9 @@ services, gross, income, net, then "Additional information" (teachers, other sta
 All in £000.
 
 ## Proof: how the LGBF makes each numerator
-Found by trying combinations of lines and comparing all 32 councils for 2024-25.
+Found by trying combinations of lines and comparing all 32 councils for 2024-25, then **confirmed by the
+government's own formulas**: since 2023-24 the return has had an `LGBF` sheet naming the exact cells
+([blank return](https://www.gov.scot/publications/local-financial-return/), seen for 2025-26).
 
 **The usual rule: the line adjusted for LFR purposes, minus support services, plus revenue
 contributions to capital (RCC).** The adjustment removes money passed between councils.
@@ -53,14 +55,14 @@ contributions to capital (RCC).** The adjustment removes money passed between co
 | CORP01 | LFR 00, total general fund | Line "Support services" | 32 |
 | ENV03a | Street cleaning | Net, minus its support costs (both in "Additional information") | 32 |
 
-- **SW01 and SW05 (older people's home care and care homes) can't be rebuilt for 2024-25.** LFR 03 now has
-  one adult social care column, without the older people split that the LGBF uses. In 2019-20 and 2017-18
-  home care had its own line or column, and SW01 matches 31 of 32. SW05 wasn't found in any year tested.
+- **SW01 and SW05 (older people's home care and care homes) come from a form called LFR SC**, cells C19
+  and E18. Councils fill it in, but it isn't among the published workbooks for any year, so they can't be rebuilt
+  for 2024-25. Earlier workbooks held a home care line for older people, and SW01 matches 31 of 32 in 2019-20
+  and 2017-18. The statistics team (lgfstats@gov.scot) may share LFR SC if asked.
 - **2019-20:** the 14 figures found by the general search match in every council (SW01 31 of 32). The special
   rules (ECON02, ECON06, ENV04a, SW02, ENV03a) haven't been tested for older years.
-- **2017-18:** most match, but the sheet has no "adjusted for LFR purposes" line, so school and some
-  environment figures match only 19 to 30 councils. The adjustment has to be worked out from the
-  contributions line.
+- **2017-18:** schools, trading standards and environmental health match 31 or 32 of 32 with the usual rule. The
+  line is spelled `Adjusted` there, and an early test missed it by matching letter case.
 
 ## What it adds
 - **Why a cost is high:** staff or contracts, gross or income, teachers or other staff, and how much is
@@ -70,6 +72,50 @@ contributions to capital (RCC).** The adjustment removes money passed between co
 - **Support services are left out of nearly every cost,** and councils charge them differently, so
   comparing them is useful context.
 - Agrees with the LGBF expenditure file already in bronze, so it can be checked against that too.
+
+## When the files change
+The user's priority for this source. Compared LFR 00 to 09 in 2017-18 and each year from 2019-20 to 2024-25:
+
+- **Big redesigns:** between 2017-18 and 2019-20, then 2020-21 and 2021-22 (social work: 41 lines gone, 51 new).
+- **Quiet since:** 2022-23 to 2024-25 only added lines. But those still **moved** others: 93 in social work in 2023-24.
+- **Many changes are only spelling:** `Covid-19` to `COVID-19`, `and` to `&`, `Building Control` to `Building Standards`.
+- **Some are real:** five adult client groups became one `Adult Social Care` in 2019-20.
+
+### What the government publishes about changes
+| Document | Where | Use |
+|---|---|---|
+| Guidance, "What's new in LFR" | PDF beside the workbooks each year | Says what changed, by row, and which returns are unchanged |
+| `Changes` sheet | The blank return; also holds a hidden list for 2021-22 | The same in a spreadsheet, with reasons |
+| `LGBF` sheet | The blank return | Official cells for each indicator. Compare it every year |
+| [Time series notes](https://www.gov.scot/publications/scottish-local-government-finance-statistics-slgfs-2019-20-workbooks/) | PDF with the 2019-20 workbooks | Formulas to make 2011-12 to 2018-19 comparable with 2019-20, and how social work was regrouped |
+| `Notes` sheet | Every workbook | Councils that couldn't give a figure, and breaks in the series |
+
+**The guidance explains, but doesn't list everything.** It covers the form councils fill in, not the published
+workbooks. For 2023-24 it says only LFR 23 changed, yet most workbooks gained lines. So always compare the files,
+and use the guidance to explain what's found. Nothing for 2018-19 or 2020-21 was on their workbook pages.
+The blank return's page is replaced each year, so **save the blank return and guidance to bronze every year**.
+
+### How the app should cope
+1. **Give every line and service a lasting identity** (`education.teachers`), separate from its name and row. A table
+   records the name used in each year. Indicators and people's work use the identity.
+2. **Compare every new or reissued file with the last** and sort each difference:
+   - *Same:* only case, spacing, `and`/`&`, punctuation or year differ. Accept.
+   - *Likely rename:* similar wording in the same section, **and** the figures agree. Suggest.
+   - *Split or merged:* several lines add up to an old one. Suggest, with the total.
+   - *New* or *gone:* no match. Ask.
+3. **Use figures as evidence.** Each workbook repeats last year's gross, income and net in its validation block, so
+   a renamed service can be checked against the year before. A reissued year can be checked line by line.
+4. **Show an administrator one review page:** old name, new name, evidence, and the guidance's wording with its page.
+   Accept all the sure ones in one click. Record the reason, who decided and when.
+5. **Never guess silently.** Until a change is settled, that line stays out for the new year and the last good data stays.
+   An unrecognised layout loads to bronze, changes nothing in silver, and shows on the home page.
+6. **Mark breaks.** Where meaning changed, not just the name, keep separate identities, link them with the reason, and
+   show a break in charts. Never join them into one trend.
+7. **Prove it after every load:** rebuild the LGBF figures. If a rule that matched 32 councils stops matching,
+   flag it before anyone uses the data. This catches a wrong match that looked right.
+
+Extend the existing mapping page and `automap.py` (choice, known name, best guess), which already work this way for columns.
+Test by replaying history: load 2019-20, then each later year in turn, as if each had just been published.
 
 ## Bronze
 - Keep each workbook as published. It needs two new things: finding files from a page's links, and
@@ -103,5 +149,6 @@ About 14 MB a year of originals, 110 MB for all 8 years, plus revisions. Effort:
 05 and CR, which cover schools and roads, then reuse the reader for the rest.
 
 ## Open questions
-- Will the Improvement Service say how SW01 and SW05 are split for older people?
+- Ask lgfstats@gov.scot for LFR SC by council, and for workbooks before 2017-18. Their notes say those must be
+  requested.
 - Are the 2010-11 to 2016-17 annexes detailed enough to be worth reading?

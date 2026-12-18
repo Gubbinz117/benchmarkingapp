@@ -10,8 +10,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | # | Source | Indicators | Status | Result |
 |---|---|---|---|---|
 | 0 | [Shared lookups](00-lookups.md) | all | Growing as sources are studied | |
-| 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Build first |
-| 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. Most valuable, most work |
+| 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Small and easy |
+| 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first.** Official rules found; plan for yearly changes |
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
 | 4 | Scottish Housing Regulator | HSN01b-05a | Next | |
 | 5 | SEPA household waste | ENV06 | To do | |
@@ -29,6 +29,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 17 | Planning and Council Tax | ECON03, CORP07 | To do | |
 | 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
 | 19 | Councils' climate reports | CLIM03-05 | To do | |
+
+**Building starts after every source has a strategy, with the LFR first** (user's decision, 2026-12-18).
 
 ## How each is studied
 1. Find the real download addresses, the licence, how often it changes and whether history is reissued.
