@@ -55,4 +55,4 @@ demos are open, with "End all now". Turning it on says plainly that anyone with 
 - Any new page, API or source must decide whether demos may see it. The default is no.
 
 ## Effort
-Medium. Best after the LGBF checks, so visitors see checked figures. Review the security before release.
+Medium. **To be built after all the other datasets** (user's decision, 2026-12-18). Review the security before release.
