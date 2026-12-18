@@ -40,12 +40,16 @@ can't reach the app at all.
 
 ## 3. Open it to everyone
 
-1. Admin console: **Access controls**, expand the Funnel section and select **Add Funnel to policy**.
-2. Portainer: change `TAILSCALE` to `public` and redeploy the stack. This also turns on `HTTPS_ONLY`:
+1. Portainer: change `TAILSCALE` to `public` and redeploy the stack. This also turns on `HTTPS_ONLY`:
    - everyone must set up two-step sign-in before they can do anything else
    - the usual address at home stops working for signing in. Use the new one there too.
    - an app without any accounts refuses to create the first one, unless you set `SETUP_CODE` to a
      long random value and enter it.
+2. Open the app container's **Logs** and search for `Funnel`. If there's a link to turn it on, open it
+   and approve. With no link and no `Tailscale is ready (public)`, allow it by hand: admin console,
+   **Access controls**, **JSON editor**, and add this after the first `{`, unless there is already a
+   `nodeAttrs` section. Save, then restart the container.
+   `"nodeAttrs": [{"target": ["autogroup:member"], "attr": ["funnel"]}],`
 3. Wait up to 10 minutes. Then turn Tailscale and Wi-Fi off on your phone and open the address.
 4. Sign in with a wrong password once. In the container's log, `Failed sign-in` should show your
    phone's public address, not `127.0.0.1`. If it doesn't, go back to `private`: one person's failed
