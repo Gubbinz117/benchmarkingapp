@@ -114,6 +114,22 @@ The blank return's page is replaced each year, so **save the blank return and gu
 7. **Prove it after every load:** rebuild the LGBF figures. If a rule that matched 32 councils stops matching,
    flag it before anyone uses the data. This catches a wrong match that looked right.
 
+### Yearly prework, months ahead (agreed approach)
+The blank return comes out long before the figures: the 2025-26 form is dated July 2026, councils return it by
+23 October 2026, and the 2024-25 workbooks came out on 3 February 2026. **Tested: the blank 2025-26 form has the
+same wording in the same cells as the published 2024-25 workbooks** for 905 of 906 lines in 15 returns, and every
+service heading. (LFR 24, pensions, is a separate form and wasn't compared.)
+
+1. **Each summer:** the app notices a new blank return, saves it, and shows on the home page that the form is out.
+2. **Claude, when the user asks:** compare it with last year's, read "What's new" and `Changes`, check the `LGBF` sheet's
+   cells, and write the matches and any breaks into a mapping file for that year in the repo, with reasons.
+   Test it, summarise the changes for the user, and release when they say so.
+3. **When the workbooks are published:** the app checks them against that mapping. If they fit, it loads them by
+   itself and checks the figures, which the blank form can't do. If not, the review page takes over.
+
+So the review page is the safety net, not the yearly routine, and no language model is needed inside the app.
+The same mapping file format holds the past years.
+
 Extend the existing mapping page and `automap.py` (choice, known name, best guess), which already work this way for columns.
 Test by replaying history: load 2019-20, then each later year in turn, as if each had just been published.
 
