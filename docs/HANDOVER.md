@@ -157,6 +157,10 @@
 - Portainer Repository stack on `refs/heads/release`
 
 ## Next steps
+The user has a private checklist artifact, "Benchmarking app checklist", of everything below. When work is finished,
+agreed or added, update its tasks too (database collection `items`; change rows, don't republish the page).
+Never clear the user's ticks or their own tasks. These files stay the full record.
+
 1. Confirm the first daily check (06:00) ran on the server.
 2. Ask how the new table feels to use, and how connecting Power BI went.
 3. **In progress: an in-depth strategy for each public dataset** (user's request, done bit by bit).
