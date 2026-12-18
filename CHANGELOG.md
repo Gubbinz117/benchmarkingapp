@@ -2,8 +2,8 @@
 
 ## Next version
 
-- **New:** ready to open to the internet over HTTPS. `docs/HTTPS.md` has the steps, and the new
-  `HTTPS_ONLY` setting turns on everything the app needs. Nothing changes until you set it.
+- **New:** ready to open to the internet over HTTPS. `docs/HTTPS.md` has the steps for doing it
+  free, without a domain name. The new `HTTPS_ONLY` setting turns on everything the app needs. Nothing changes until you set it.
 - **New:** two-step sign-in with an authenticator app and recovery codes. Set it up by pressing
   your name in the sidebar. It's optional, unless `HTTPS_ONLY` is on. Administrators can reset it
   for someone who has lost their phone.

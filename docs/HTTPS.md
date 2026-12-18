@@ -1,44 +1,33 @@
 # Opening the app to the internet over HTTPS
 
-The app serves plain HTTP. Something in front of it holds the certificate and passes visits on.
-Set that up first (part 1), then switch the app to HTTPS only (part 2). Both ways need a domain
-name, such as `example.com`. The examples use `bench.example.com`, and `SERVER:PORT` for the
-address you open the app at now on your own network.
+This way is free: no domain name to buy, and nothing to open on your router. It uses Tailscale,
+which gives the app an address like `https://benchmarking.tail1234.ts.net` with a certificate.
+People open it in a normal browser and don't need Tailscale. Tailscale can't read the traffic.
+It calls this feature Funnel, says it is in beta, and limits how fast it goes.
 
-## 1. Put HTTPS in front
+The free plan is for personal, non-commercial use. If this becomes a work service, check with
+Tailscale or use your own domain ([below](#with-your-own-domain)).
 
-### Cloudflare Tunnel (suggested)
+The app must be version 0.4.0 or later. `SERVER:PORT` means the address you open the app at now,
+on your own network. Do the steps in order, so the app is never open before it's protected.
 
-Nothing is opened on your router, your home address stays hidden and Cloudflare looks after the
-certificate. Cloudflare can read the traffic as it passes through. The domain must be managed
-by Cloudflare, whose free plan is enough.
+## 1. Get the HTTPS address, for yourself only
 
-1. Cloudflare dashboard: **Networking** > **Tunnels** > **Create a tunnel**. Name it and select
-   **Create Tunnel**. It shows an install command. Don't run it: copy only the long token in it,
-   which starts with `eyJ`. Treat it like a password.
-2. Portainer: **Stacks** > **Add stack**, name it `tunnel`, choose **Web editor** and paste in
-   [`deploy/cloudflare-tunnel-stack.yml`](../deploy/cloudflare-tunnel-stack.yml). Add the
-   environment variable `TUNNEL_TOKEN` with the token, then **Deploy the stack**.
-3. Cloudflare: the tunnel should become **Healthy**. Open it, then **Routes** > **Add route** >
-   **Published application**. Enter the subdomain `bench`, choose your domain, and set the
-   service URL to `http://SERVER:PORT`. Select **Add route**.
-
-**Stronger still:** add a Cloudflare Access application for the same address, with a policy that
-allows only your people's email addresses. Strangers then never reach the app's sign-in page.
-
-### A reverse proxy you already run
-
-For example Nginx Proxy Manager, Caddy or Traefik, with ports 80 and 443 forwarded to it. In
-Nginx Proxy Manager:
-
-1. **Hosts** > **Proxy Hosts** > **Add Proxy Host**. Domain name `bench.example.com`, scheme
-   `http`, and the app's server address and port.
-2. **SSL** tab: **Request a new SSL Certificate**, and turn on **Force SSL**.
-
-The proxy must pass on the original `Host`, and set `X-Forwarded-Proto` and `X-Forwarded-For`.
-These three do by default, or in Traefik's case when visits reach it directly.
-
-Never forward the app's own port, or the proxy's admin port, on your router.
+1. Sign up at [tailscale.com](https://tailscale.com) and choose the **Personal** plan. Turn on
+   two-step sign-in for the Google, Microsoft, Apple or GitHub account you sign up with.
+2. In the [admin console](https://console.tailscale.com), open **DNS**. Turn on **MagicDNS** if it
+   isn't already, then under **HTTPS Certificates** select **Enable HTTPS**. The address will be
+   listed publicly, so it isn't a secret.
+3. Open **Settings** > **Keys** > **Generate auth key**. Keep the default options, generate it and
+   copy it. It works once.
+4. Portainer: **Stacks** > **Add stack**, name it `tailscale`, choose **Web editor** and paste in
+   [`deploy/tailscale-stack.yml`](../deploy/tailscale-stack.yml). Add two environment variables,
+   then **Deploy the stack**:
+   - `TS_AUTHKEY`: the key you copied
+   - `APP_ADDRESS`: `http://SERVER:PORT`
+5. Admin console: **Machines** now lists `benchmarking`. In its **...** menu select **Disable key
+   expiry**, or the address stops working after about six months. Select the machine to see its full
+   name, which ends in `.ts.net`. That is the app's new name.
 
 ## 2. Switch the app to HTTPS only
 
@@ -46,9 +35,9 @@ In Portainer, open the app's stack and change its environment variables:
 
 | Variable | Value |
 | --- | --- |
-| `ALLOWED_HOSTS` | add the new name, e.g. `bench.example.com,` before what is there already |
+| `ALLOWED_HOSTS` | add the new name and a comma before what is there already, e.g. `benchmarking.tail1234.ts.net,` |
 | `HTTPS_ONLY` | `true` |
-| `PROXY_COUNT` | leave out, unless visits pass through two proxies (a tunnel to Nginx Proxy Manager is `2`) |
+| `PROXY_COUNT` | leave out |
 | `SETUP_CODE` | only for a new installation without any accounts: a long random value |
 
 Then **Pull and redeploy**. `HTTPS_ONLY`:
@@ -61,15 +50,30 @@ Then **Pull and redeploy**. `HTTPS_ONLY`:
 The old `http://SERVER:PORT` address then no longer works for signing in, also at home.
 Only `/healthz` still answers there. To go back, set `HTTPS_ONLY` to `false` and redeploy.
 
-## 3. Check it
+## 3. Try it before opening it
 
-1. Open `https://bench.example.com`. The browser should show a secure connection.
-2. Sign in, set up two-step sign-in and save the recovery codes somewhere other than your phone.
-3. Under **People**, check that you know every account. Turn off any that aren't needed and set
+1. Install the Tailscale app on your phone or computer and sign in with the same account. For now
+   the address works only on devices signed in to your Tailscale.
+2. Open `https://` followed by the new name. The first visit can take a minute, while it gets the
+   certificate.
+3. Sign in, set up two-step sign-in and save the recovery codes somewhere other than your phone.
+4. Under **People**, check that you know every account. Turn off any that aren't needed and set
    new passwords for any that are short: the 12-character minimum only applies to new ones.
-4. Sign in with a wrong password once. In the container's log in Portainer, `Failed sign-in`
-   should show your own public address. If it shows the proxy's address, `PROXY_COUNT` is wrong,
-   and one person's failed attempts would block everybody.
+
+**If only you need the app away from home, stop here.** This is the safest setup, because strangers
+can't reach the app at all.
+
+## 4. Open it to everyone
+
+1. Admin console: **Access controls**, expand the Funnel section and select **Add Funnel to policy**.
+2. Portainer: open the `tailscale` stack, add the environment variable `OPEN_TO_INTERNET` with the
+   value `true`, and update the stack.
+3. Wait up to 10 minutes. Then turn Tailscale and Wi-Fi off on your phone and open the address.
+4. Sign in with a wrong password once. In the app container's log in Portainer, `Failed sign-in`
+   should show your phone's public address, not one starting with `172.` or `192.168.`. If it
+   doesn't, set `OPEN_TO_INTERNET` back to `false`: one person's failed attempts could block everybody.
+
+To close it again at any time, set `OPEN_TO_INTERNET` to `false` and update the stack.
 
 ## If someone is locked out
 
@@ -79,3 +83,24 @@ Only `/healthz` still answers there. To go back, set `HTTPS_ONLY` to `false` and
   and run `python manage.py reset_two_step USERNAME`. For a forgotten password, run
   `python manage.py changepassword USERNAME`.
 - "Too many failed attempts": wait 5 minutes.
+
+## With your own domain
+
+For a nicer address, such as `bench.example.com`, or to let only chosen email addresses as far as
+the sign-in page. Only the domain costs money, often about £5 to £10 a year. Check the renewal
+price, not just the first year.
+
+1. Buy the domain from Cloudflare, or add one you have to its free plan.
+2. Cloudflare dashboard: **Networking** > **Tunnels** > **Create a tunnel**, and name it. It shows an
+   install command. Don't run it: copy only the long token in it, which starts with `eyJ`.
+3. Portainer: add a stack from
+   [`deploy/cloudflare-tunnel-stack.yml`](../deploy/cloudflare-tunnel-stack.yml), with the token as
+   `TUNNEL_TOKEN`.
+4. Do part 2 above with the new name, before the next step opens it to everyone.
+5. Cloudflare: open the tunnel, then **Routes** > **Add route** > **Published application**. Enter the
+   subdomain, choose the domain and set the service URL to `http://SERVER:PORT`.
+6. Optional: add a Cloudflare Access application for the address, allowing only your people's emails.
+
+Cloudflare can read this traffic as it passes through. With another reverse proxy, it must pass on
+the original `Host` and set `X-Forwarded-Proto` and `X-Forwarded-For`. If visits pass through two
+proxies, set `PROXY_COUNT` to `2`. Never forward the app's own port on your router.

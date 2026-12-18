@@ -99,8 +99,11 @@
   no password resets by email. Limits are counted in the database cache, shared by the web
   processes, and by username alone (allauth's own key includes the Host header, which can be varied).
   Two-step sign-in is required only with `HTTPS_ONLY`, unless `REQUIRE_TWO_STEP` says otherwise.
-- **HTTPS stays outside the app's stack:** a tunnel or proxy in front. `deploy/cloudflare-tunnel-stack.yml`
-  is an optional second stack. It isn't known yet which one the user will use.
+- **HTTPS stays outside the app's stack**, in an optional second one. The user has no domain, proxy
+  or Cloudflare account, and wants it free or very cheap. So the guide uses Tailscale Funnel
+  (`deploy/tailscale-stack.yml`): free, no domain, no open ports. It starts private and opens to the
+  internet with `OPEN_TO_INTERNET`. The free plan is for non-commercial use. A domain with Cloudflare
+  Tunnel (`deploy/cloudflare-tunnel-stack.yml`) is the later upgrade. Neither is tested on the server yet.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
