@@ -2,6 +2,17 @@
 
 ## Next version
 
+- **New look:** purple to match the ready-made reports, with a dark sidebar and tinted pages in
+  place of white.
+- **New:** choose your council on the Overview and it lists that council's latest result, ranks and
+  change for every indicator. Buttons show just the top or bottom quarter, or what got better or worse.
+- **New:** change indicator properties in one table. Click a cell and type; it saves by itself. You
+  can use the same value for every indicator shown, paste a block from a spreadsheet, and undo.
+- **Changed:** fewer clicks. Filters apply as you choose them, Previous and Next move between
+  indicators, recent reports and notebooks are in the sidebar, and you can make or open a PDF, run a
+  notebook or download a dataset from its list. The designer has a Make PDF button.
+- **Changed:** raw data, clean data and column mapping are together under **Data**.
+- **Changed:** notebooks that follow your data wait for 2 minutes without edits before running again.
 - **New:** use your data in Power BI, Excel and other programs. On the new **Connect** page you make
   a token, copy the address and see how to ask for exactly the columns and rows you want. It gives
   your clean data and your own datasets as OData, in JSON, XML or CSV. Programs can only read.

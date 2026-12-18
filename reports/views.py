@@ -2,7 +2,7 @@ import json
 import re
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import content_disposition_header
@@ -67,11 +67,14 @@ def report_list(request):
                     )
         return redirect("report", pk=report.pk)
     values = layer.values(request.user)
+    finished = Export.objects.defer("pdf").filter(state=Export.State.DONE)
     return render(
         request,
         "reports/report_list.html",
         {
-            "reports": own(request, Report).prefetch_related("designs"),
+            "reports": own(request, Report).prefetch_related(
+                "designs", Prefetch("exports", finished, to_attr="ready")
+            ),
             "snippets": own(request, Design).filter(kind=Design.Kind.SNIPPET).order_by("name"),
             "images": own(request, Image).defer("content"),
             "councils": values.order_by("local_authority")

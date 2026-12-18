@@ -149,6 +149,12 @@ def notebook_status(request, pk):
 
 
 @require_POST
+def notebook_run(request, pk):
+    queue(get_object_or_404(own_notebooks(request), pk=pk))
+    return redirect("notebook", pk=pk)
+
+
+@require_POST
 def notebook_stop(request, pk):
     notebook = get_object_or_404(own_notebooks(request), pk=pk)
     notebook.runs.filter(state__in=[Run.State.QUEUED, Run.State.RUNNING]).update(

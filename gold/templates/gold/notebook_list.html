@@ -9,13 +9,14 @@
 {% if notebooks %}
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Notebook</th><th>Datasets</th><th>Last run</th></tr></thead>
+  <thead><tr><th>Notebook</th><th>Datasets</th><th>Last run</th><th>Run</th></tr></thead>
   <tbody>
   {% for notebook in notebooks %}{% with run=notebook.runs.all.0 %}
     <tr>
       <th scope="row"><a href="{% url 'notebook' notebook.pk %}">{{ notebook.name }}</a></th>
-      <td data-label="Datasets">{% for item in notebook.datasets.all %}<div><a href="{% url 'dataset' item.pk %}">{{ item.name }}</a> <small>{{ item.row_count|intcomma }} rows, {{ item.created_at|date:"j M Y, H:i" }}</small></div>{% empty %}None yet{% endfor %}</td>
+      <td data-label="Datasets">{% for item in notebook.datasets.all %}<div><a href="{% url 'dataset' item.pk %}">{{ item.name }}</a> <small>{{ item.row_count|intcomma }} rows, {{ item.created_at|date:"j M Y, H:i" }}</small> <a href="{% url 'dataset-file' item.pk %}">CSV<span class="hidden"> of {{ item.name }}</span></a></div>{% empty %}None yet{% endfor %}</td>
       <td data-label="Last run">{% if run %}<span class="badge {% if run.state == 'done' %}success{% elif run.state == 'failed' %}danger{% endif %}">{{ run.get_state_display }}</span>{% if run.state == "failed" and notebook.datasets.all %} <small>The datasets are from the last run that worked.</small>{% endif %}{% else %}Not run yet{% endif %}</td>
+      <td><form method="post" action="{% url 'notebook-run' notebook.pk %}" class="inline">{% csrf_token %}<button type="submit">Run<span class="hidden"> {{ notebook.name }}</span></button></form></td>
     </tr>
   {% endwith %}{% endfor %}
   </tbody>

@@ -8,7 +8,7 @@
   <script src="{% static 'core/nav.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
+<body{% if not user.is_authenticated %} class="out"{% endif %}>
   <a class="skip" href="#content">Skip to content</a>
   <header class="topbar">
     {% if user.is_authenticated %}<button type="button" class="subtle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% include "core/icons/navigation.svg" %}</button>{% endif %}
@@ -20,18 +20,15 @@
     <nav aria-label="Main">
       <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
       <a href="{% url 'indicators' %}"{% if here == "indicators" %} aria-current="page"{% elif here == "indicator" or here == "indicator-properties" %} aria-current="true"{% endif %}>{% include "core/icons/chart.svg" %}Indicators</a>
-      <a href="{% url 'notebooks' %}"{% if here == "notebooks" %} aria-current="page"{% elif here == "notebook" or here == "dataset" %} aria-current="true"{% endif %}>{% include "core/icons/notebook.svg" %}My datasets</a>
-      <a href="{% url 'reports' %}"{% if here == "reports" %} aria-current="page"{% elif here == "report" or here == "design" %} aria-current="true"{% endif %}>{% include "core/icons/report.svg" %}Reports</a>
+      <a href="{% url 'reports' %}"{% if here == "reports" %} aria-current="page"{% elif here == "design" and not report %} aria-current="true"{% endif %}>{% include "core/icons/report.svg" %}Reports</a>
+      {% if nav_reports %}<ul aria-label="Recent reports">{% for item in nav_reports %}
+        <li><a href="{% url 'report' item.pk %}"{% if item.pk == report.pk %} aria-current="page"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul>{% endif %}
+      <a href="{% url 'notebooks' %}"{% if here == "notebooks" %} aria-current="page"{% endif %}>{% include "core/icons/notebook.svg" %}My datasets</a>
+      {% if nav_notebooks %}<ul aria-label="Recent notebooks">{% for item in nav_notebooks %}
+        <li><a href="{% url 'notebook' item.pk %}"{% if item.pk == notebook.pk or item.pk == dataset.notebook_id %} aria-current="page"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul>{% endif %}
+      <a href="{% url 'data' %}"{% if here == "data" %} aria-current="page"{% elif here == "snapshot" or here == "mapping" %} aria-current="true"{% endif %}>{% include "core/icons/database.svg" %}Data</a>
       <a href="{% url 'api-tokens' %}"{% if here == "api-tokens" %} aria-current="page"{% endif %}>{% include "core/icons/plug.svg" %}Connect</a>
-      <a href="{% url 'raw' %}"{% if here == "raw" or here == "snapshot" %} aria-current="{% if here == 'raw' %}page{% else %}true{% endif %}"{% endif %}>{% include "core/icons/database.svg" %}Raw data</a>
-      <a href="{% url 'clean' %}"{% if here == "clean" %} aria-current="page"{% endif %}>{% include "core/icons/table.svg" %}Clean data</a>
-      {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People</a>
-      <p class="group" id="nav-mapping">Column mapping</p>
-      <ul aria-labelledby="nav-mapping">
-        {% for item in nav_datasets %}
-        <li><a href="{% url 'mapping' item.source %}"{% if mapping.source == item.source %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
-        {% endfor %}
-      </ul>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People</a>{% endif %}
     </nav>
     <div class="account">
       <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>

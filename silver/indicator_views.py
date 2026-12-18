@@ -1,56 +1,103 @@
-from django.shortcuts import get_object_or_404, redirect, render
+import json
+
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_POST
 
 from . import layer
 from .calculate import SCOTLAND
-from .enrich import digest, save_edit
+from .enrich import save_edits
 from .models import Indicator, IndicatorEdit
-from .properties import (
-    AIM,
-    INFO,
-    LONG,
-    METADATA,
-    NUMBER,
-    REPO,
-    SECTIONS,
-    SUGGEST,
-    defaults,
-    read_property,
-)
+from .properties import AIM, PROPERTIES, SECTIONS, SUGGEST, defaults, read_property
 
 BASES = {"real": "Real terms", "cash": "Cash"}
-ORIGINS = {INFO: "Spatial Hub", METADATA: "Spatial Hub", REPO: "LGBF repository"}
+BY_NAME = {item.name: item for item in PROPERTIES}
+VIEWS = {slugify(title): (title, items) for title, items in SECTIONS.items()}
+MAX_CHANGES = 5000
+
+
+def as_text(value) -> str:
+    if value is None:
+        return ""
+    return f"{value:.12g}" if isinstance(value, float) else str(value)
+
+
+def as_shown(item, value) -> str:
+    return Indicator.AIMS.get(value, "") if item.kind == AIM else as_text(value)
+
+
+def cell(item, indicator, source) -> dict:
+    """What the page needs to show and edit one property. `source` is the shared indicator."""
+    value = getattr(indicator, item.name)
+    edited = item.name in indicator.edited
+    return {
+        "name": item.name,
+        "label": item.label,
+        "value": as_text(value),
+        "text": as_shown(item, value),
+        "edited": edited,
+        "source": as_shown(item, getattr(source, item.name)) if edited and source else "",
+    }
+
+
+def shared(codes=None) -> dict[str, Indicator]:
+    found = Indicator.objects.filter(owner=None)
+    return {item.code: item for item in (found if codes is None else found.filter(code__in=codes))}
+
+
+def sheet(items, everything) -> dict:
+    """What sheet.js needs to know about each column."""
+    return {
+        item.name: {
+            "label": item.label,
+            "kind": item.kind,
+            "help": item.help,
+            "options": list(Indicator.AIMS.items())
+            if item.kind == AIM
+            else sorted({getattr(i, item.name) for i in everything} - {""})
+            if item.kind == SUGGEST
+            else [],
+        }
+        for item in items
+    }
 
 
 @never_cache
 def indicator_list(request):
     everything = list(layer.indicators(request.user))
-    query = request.GET.get("q", "").strip()
-    area = request.GET.get("area", "")
-    show = request.GET.get("show", "")
-    found = [
-        item
-        for item in everything
-        if (
-            not query or query.casefold() in f"{item.code} {item.sort_code} {item.title}".casefold()
-        )
-        and (not area or item.service_area == area)
-        and (show != "edited" or item.edited)
-        and (show != "problem" or item.problem)
-    ]
+    view = request.GET.get("columns")
+    view = view if view in VIEWS else next(iter(VIEWS))
+    items = VIEWS[view][1]
+    sources = shared()
     return render(
         request,
         "silver/indicator_list.html",
         {
-            "indicators": found,
-            "total": len(everything),
+            "rows": [
+                (row, [cell(item, row, sources.get(row.code)) for item in items])
+                for row in everything
+            ],
             "areas": sorted({item.service_area for item in everything if item.service_area}),
-            "query": query,
-            "area": area,
-            "show": show,
+            "views": [(key, title) for key, (title, _) in VIEWS.items()],
+            "view": view,
+            "items": items,
+            "sheet": sheet(items, everything),
         },
     )
+
+
+def neighbours(request, indicator) -> dict:
+    """The other indicators, to move between without going back to the list."""
+    everything = list(layer.indicators(request.user))
+    place = next(i for i, item in enumerate(everything) if item.code == indicator.code)
+    return {
+        "everything": everything,
+        "before": everything[place - 1] if place else None,
+        "after": everything[place + 1] if place + 1 < len(everything) else None,
+    }
 
 
 @never_cache
@@ -80,95 +127,96 @@ def indicator_results(request, code):
             "year": year,
             "rows": rows,
             "averages": averages,
+            **neighbours(request, indicator),
         },
     )
 
 
-def as_text(value) -> str:
-    if value is None:
-        return ""
-    return f"{value:.12g}" if isinstance(value, float) else str(value)
-
-
 @never_cache
-@require_http_methods(["GET", "POST"])
 def indicator_properties(request, code):
     indicator = get_object_or_404(layer.indicators(request.user), code=code)
-    start = defaults(code)
-    edit = IndicatorEdit.objects.filter(owner=request.user, code=code).first()
-    edited = edit.values if edit else {}
-    # Saving compares the form with the source, so both must be the same version.
-    version = digest([start, edited])
-    errors = {}
-
-    if request.method == "POST":
-        if "reset" in request.POST:
-            save_edit(request.user, code, {})
-            return redirect("indicator-properties", code=code)
-        if request.POST.get("form_version") != version:
-            errors[""] = "This indicator changed while the page was open. Reload it and try again."
-        else:
-            values = {}
-            for section in SECTIONS.values():
-                for item in section:
-                    text = request.POST.get(item.name)
-                    if text is None:
-                        errors[item.name] = "is missing from the form."
-                        continue
-                    if text == as_text(start[item.name]):
-                        continue  # same as the source, so keep following it
-                    try:
-                        value = read_property(item, text)
-                    except ValueError as error:
-                        errors[item.name] = str(error)
-                        continue
-                    if value != start[item.name]:
-                        values[item.name] = value
-            if not errors and values.get("aim", start["aim"]) == "target":
-                if values.get("target", start["target"]) is None:
-                    errors["target"] = "enter a target, or choose another aim."
-            if not errors:
-                save_edit(request.user, code, values)
-                return redirect("indicator-properties", code=code)
-
-    everything = list(layer.indicators(request.user))
-    sections = []
-    for title, items in SECTIONS.items():
-        fields = []
-        for item in items:
-            current = as_text({**start, **edited}[item.name])
-            default = as_text(start[item.name])
-            fields.append(
-                {
-                    "item": item,
-                    "value": request.POST.get(item.name, current) if errors else current,
-                    "default": default,
-                    "default_label": Indicator.AIMS.get(default, default)
-                    if item.kind == AIM
-                    else default,
-                    "edited": item.name in edited,
-                    "origin": ORIGINS.get(item.origin, "Worked out from the data"),
-                    "error": errors.get(item.name, ""),
-                    "long": item.kind == LONG,
-                    "aim": item.kind == AIM,
-                    "number": item.kind == NUMBER,
-                    "suggestions": sorted({getattr(i, item.name) for i in everything} - {""})
-                    if item.kind == SUGGEST
-                    else None,
-                }
-            )
-        sections.append({"title": title, "fields": fields})
+    around = neighbours(request, indicator)
+    source = shared([code]).get(code)
     return render(
         request,
         "silver/indicator_properties.html",
         {
             "indicator": indicator,
-            "sections": sections,
-            "aims": Indicator.AIMS.items(),
-            "form_version": version,
-            "edit": edit,
-            "errors": errors,
-            "general_error": errors.get("", ""),
+            "sections": [
+                (title, [(item, cell(item, indicator, source)) for item in items])
+                for title, items in SECTIONS.items()
+            ],
+            "sheet": sheet(PROPERTIES, around["everything"]),
+            **around,
         },
-        status=400 if errors else 200,
+    )
+
+
+def read_changes(body: bytes) -> list[tuple]:
+    """(code, property, text) for each change. No text means going back to the source."""
+    try:
+        changes = [(str(c["code"]), BY_NAME[c["name"]], c["value"]) for c in json.loads(body)]
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError("The page is out of date. Reload it and try again.") from error
+    if len(changes) > MAX_CHANGES:
+        raise ValueError(f"Change up to {MAX_CHANGES:,} cells at a time.")
+    if any(not isinstance(text, str | None) for _, _, text in changes):
+        raise ValueError("The page is out of date. Reload it and try again.")
+    return changes
+
+
+@require_POST
+def indicator_edit(request):
+    """Save changed cells, all or none, and return what those cells now show."""
+    try:
+        changes = read_changes(request.body)
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    codes = {code for code, _, _ in changes}
+    # One transaction holds the write lock, so changes sent together can't undo each other.
+    with transaction.atomic():
+        known = {item.code: item for item in layer.indicators(request.user).filter(code__in=codes)}
+        if codes - known.keys():
+            return JsonResponse({"error": "That indicator no longer exists."}, status=400)
+        saved = IndicatorEdit.objects.filter(owner=request.user, code__in=codes)
+        saved = {edit.code: edit.values for edit in saved}
+        edits = {code: dict(saved.get(code, {})) for code in codes}
+        start = {code: defaults(code) for code in codes}
+        undo, wrong = [], []
+        for code, item, text in changes:
+            before = edits[code].pop(item.name, None)
+            edited = item.name in saved.get(code, {})
+            undo.append(
+                {"code": code, "name": item.name, "value": as_text(before) if edited else None}
+            )
+            if text is None or text == as_text(start[code][item.name]):
+                continue  # same as the source, so keep following it
+            try:
+                value = read_property(item, text)
+            except ValueError as error:
+                wrong.append(f"{known[code].sort_code}, {item.label}: {error}")
+                continue
+            if value != start[code][item.name]:
+                edits[code][item.name] = value
+        if wrong:
+            more = f" And {len(wrong) - 3} more." if len(wrong) > 3 else ""
+            return JsonResponse({"error": " ".join(wrong[:3]) + more}, status=400)
+        save_edits(
+            request.user,
+            {code: values for code, values in edits.items() if values != saved.get(code, {})},
+        )
+    now = {item.code: item for item in layer.indicators(request.user).filter(code__in=codes)}
+    sources = shared(codes)
+    return JsonResponse(
+        {
+            "cells": [
+                {"code": code, **cell(item, now[code], sources.get(code))}
+                for code, item, _ in changes
+            ],
+            "rows": {
+                code: {"problem": item.problem, "edited": bool(item.edited)}
+                for code, item in now.items()
+            },
+            "undo": undo,
+        }
     )

@@ -5,12 +5,13 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.test import TestCase, TransactionTestCase
+from django.utils import timezone
 
 from accounts.models import User
 from accounts.testing import SignedIn
 from silver import enrich as enrich_module
-from silver.enrich import enrich_stale, save_edit
-from silver.models import IndicatorInfo, IndicatorValue
+from silver.enrich import enrich_stale, save_edits
+from silver.models import Enrichment, IndicatorInfo, IndicatorValue
 
 from . import runner
 from .ipynb import from_ipynb, to_ipynb
@@ -54,7 +55,9 @@ class RunTests(SignedIn, TransactionTestCase):
         return run
 
     def test_makes_datasets_from_the_owners_own_layer(self):
-        save_edit(self.user, "X1", {"aim": "higher"})
+        save_edits(self.user, {"X1": {"aim": "higher"}})
+        self.assertEqual(queue_stale(), 0)  # more edits may follow
+        self.settle()
         code = (
             'best = load("indicator_values", scot_rank=1)\n'
             'save(best[["local_authority", "value"]], "Best")\nprint("hi")\nbest[["value"]]'
@@ -139,13 +142,18 @@ class RunTests(SignedIn, TransactionTestCase):
         with patch.object(runner, "logger"), self.assertRaisesMessage(RunError, "turned off"):
             Results().feed(b'{"type": "refused", "reason": "old kernel"}\n')
 
+    def settle(self):
+        Enrichment.objects.update(built_at=timezone.now() - runner.SETTLE)
+
     def test_runs_again_when_the_owners_layer_changes(self):
         notebook = self.run_cells('save(load("indicators")[["aim"]], "Aim")').notebook
         Notebook.objects.create(owner=self.user, name="Never run")
         self.assertEqual(queue_stale(), 0)
-        save_edit(self.other, "X1", {"aim": "none"})
+        save_edits(self.other, {"X1": {"aim": "none"}})
         self.assertEqual(queue_stale(), 0)
-        save_edit(self.user, "X1", {"aim": "higher"})
+        save_edits(self.user, {"X1": {"aim": "higher"}})
+        self.assertEqual(queue_stale(), 0)  # more edits may follow
+        self.settle()
         self.assertEqual((queue_stale(), queue_stale()), (1, 0))
         with patch.object(runner, "logger"):
             self.assertTrue(run_next())

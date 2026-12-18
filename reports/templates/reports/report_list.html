@@ -9,10 +9,15 @@
 {% if reports %}
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Report</th><th>Pages</th><th>Changed</th></tr></thead>
+  <thead><tr><th>Report</th><th>PDF</th><th>Edit a page</th><th>Changed</th></tr></thead>
   <tbody>{% for report in reports %}
     <tr><th scope="row"><a href="{% url 'report' report.pk %}">{{ report.name }}</a></th>
-      <td data-label="Pages">{% for item in report.designs.all %}{% if item.kind == "page" %}<div><a href="{% url 'design' item.pk %}">{{ item.label }}</a></div>{% endif %}{% endfor %}</td>
+      <td data-label="PDF"><form method="post" action="{% url 'report-export' report.pk %}" class="inline">{% csrf_token %}
+        {% if report.ready %}<a class="button primary" href="{% url 'export-file' report.ready.0.pk %}" target="_blank">Open<span class="hidden"> {{ report.name }}</span></a>{% endif %}
+        <button type="submit">Make{% if report.ready %} again{% endif %}<span class="hidden"> {{ report.name }}</span></button>
+        {% if report.ready %}<small>{{ report.ready.0.finished_at|date:"j M Y, H:i" }}</small>{% endif %}</form></td>
+      <td data-label="Edit a page"><label class="hidden" for="pages-{{ report.pk }}">Edit a page of {{ report.name }}</label>
+        <select id="pages-{{ report.pk }}" class="short" data-go><option value="">Choose…</option>{% for item in report.designs.all %}{% if item.kind == "page" %}<option value="{% url 'design' item.pk %}">{{ item.label }}</option>{% endif %}{% endfor %}</select></td>
       <td data-label="Changed">{{ report.updated_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}
   </tbody>
 </table>
@@ -28,7 +33,7 @@
     <option value="blank">A blank page</option></select>
     {% if councils %}<small>The ready-made one has a cover, contents, overview tables and a page of cards and charts for each group of indicators. It also makes a notebook for its data. The condensed one fits the same figures in fewer pages: an overview, then each theme as a block of panels that are all one size.</small>{% endif %}</div>
   {% if councils %}<div class="field"><label for="council">Council, for a ready-made report</label>
-    <select id="council" name="council">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select></div>{% endif %}
+    <select id="council" name="council">{% for name in councils %}<option{% if name == user.council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>{% endif %}
   <p class="actions"><button type="submit" class="primary">Create</button></p>
 </form>
 
@@ -43,7 +48,7 @@
 {% if added %}<div class="message" role="status">The ready-made snippets are here. Their data takes a few seconds to appear the first time.</div>{% endif %}
 {% if has_data or councils %}<form method="post" action="{% url 'snippet-ready' %}" class="actions">{% csrf_token %}
   {% if not has_data %}<label class="hidden" for="snippet-council">Council</label>
-  <select id="snippet-council" name="council" class="short">{% for name in councils %}<option>{{ name }}</option>{% endfor %}</select>{% endif %}
+  <select id="snippet-council" name="council" class="short">{% for name in councils %}<option{% if name == user.council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
   <button type="submit">Add ready-made snippets</button>
   <small>Cards, a scorecard, rankings and theme summaries. This also updates ready-made reports, but not the parts you've edited.</small></form>{% endif %}
 

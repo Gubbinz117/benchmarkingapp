@@ -1,22 +1,29 @@
 {% extends "core/base.html" %}
 {% load humanize %}
-{% block title %}Clean data{% endblock %}
+{% block title %}Data{% endblock %}
 {% block content %}
-<h1>Clean data</h1>
-<p>The latest raw data with uniform column names. If a new version can't be mapped, the
-  previous clean data stays in use until you choose its columns.</p>
+<h1>Data</h1>
+<p>Each published file is saved exactly as it is, then given uniform column names to make your
+  clean data. If a new version can't be used, the last clean data stays in place.</p>
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Dataset</th><th>Status</th><th>Built from</th><th>Rows</th><th>Changes to check</th><th>Mapping</th></tr></thead>
+  <thead><tr><th>File</th><th>Last checked</th><th>Saved versions</th><th>Clean data</th><th>Changes to check</th></tr></thead>
   <tbody>
-  {% for dataset in datasets %}
+  {% for file in files %}
     <tr>
-      <th scope="row">{{ dataset.title }}</th>
-      <td data-label="Status"><span class="badge {{ dataset.state }}">{{ dataset.label }}</span></td>
-      <td data-label="Built from">{% if dataset.current %}{{ dataset.current.snapshot.ingested_at|date:"j M Y, H:i" }}{% else %}None{% endif %}</td>
-      <td data-label="Rows">{{ dataset.current.row_count|default:0|intcomma }}</td>
+      <th scope="row">{{ file.title }}</th>
+      <td data-label="Last checked">{% if file.check %}{{ file.check.checked_at|date:"j M Y, H:i" }}<br><span class="badge {% if file.check.outcome == 'failed' %}danger{% elif file.check.outcome == 'saved' %}brand{% endif %}">{{ file.check.get_outcome_display }}</span>{% if file.check.detail %} <small>{{ file.check.detail }}</small>{% endif %}{% else %}Waiting{% endif %}</td>
+      <td data-label="Saved versions">
+        {% for version in file.versions %}
+        <div><a href="{% url 'snapshot' version.pk %}">{{ version.ingested_at|date:"j M Y, H:i" }}</a>
+          <small>{{ version.row_count|intcomma }} rows</small></div>
+        {% empty %}None{% endfor %}
+      </td>
+      <td data-label="Clean data"><span class="badge {{ file.state }}">{{ file.label }}</span>
+        {% if file.current %}<br><small>{{ file.current.row_count|intcomma }} rows, from {{ file.current.snapshot.ingested_at|date:"j M Y, H:i" }}</small>{% endif %}
+        {% if file.last and user.is_staff %}<br><a href="{% url 'mapping' file.source %}">Column mapping<span class="hidden"> for {{ file.title }}</span></a>{% endif %}</td>
       <td data-label="Changes to check">
-        {% with last=dataset.last %}
+        {% with last=file.last %}
         {% if last.error %}<div>{{ last.error }}</div>{% endif %}
         {% if last.guessed_columns %}<div>Guessed: {{ last.guessed_columns|join:", " }}</div>{% endif %}
         {% if last.new_columns %}<div>New: {{ last.new_columns|join:", " }}</div>{% endif %}
@@ -28,7 +35,6 @@
         {% if not last.error and not last.duplicates.dropped and not last.amended_rows and not last.withdrawn_rows and not last.to_review %}None{% endif %}
         {% endwith %}
       </td>
-      <td data-label="Mapping">{% if dataset.last and user.is_staff %}<a href="{% url 'mapping' dataset.source %}">Edit<span class="hidden"> mapping for {{ dataset.title }}</span></a>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

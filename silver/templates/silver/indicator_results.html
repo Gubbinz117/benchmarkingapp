@@ -5,9 +5,9 @@
 {% include "silver/tabs.html" with tab="results" %}
 {% if indicator.description %}<p>{{ indicator.description }}</p>{% endif %}
 <form class="filters">
-  <label>Year <select name="year">{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
-  <label>Prices <select name="basis">{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-  <button type="submit">Show</button>
+  <label>Year <select name="year" data-submit>{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Prices <select name="basis" data-submit>{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Show</button></noscript>
 </form>
 <h2>Councils</h2>
 <p>{{ indicator.get_aim_display|default:"No aim set" }}{% if indicator.aim == "target" and indicator.target is not None %} ({{ indicator.target|as_format:indicator.number_format }}){% endif %}. “Better” and “Worse” follow that aim.
@@ -17,7 +17,7 @@
   <thead><tr><th>Rank</th><th>Council</th><th>Value</th><th>Percentile</th><th>Family group</th><th>Since previous</th><th>Since first</th><th>Amended</th></tr></thead>
   <tbody>
   {% for row in rows %}
-    <tr>
+    <tr{% if row.local_authority == user.council %} class="mine"{% endif %}>
       <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}</td>
       <th scope="row">{{ row.local_authority }}</th>
       <td data-label="Value">{{ row.value|as_format:indicator.number_format }}</td>

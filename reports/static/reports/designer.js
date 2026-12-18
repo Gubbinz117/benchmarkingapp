@@ -880,6 +880,12 @@ $("undo").addEventListener("click", () => travel(-1));
 $("redo").addEventListener("click", () => travel(1));
 $("zoom").addEventListener("change", place);
 $("jump")?.addEventListener("change", (event) => { location.href = event.target.value; });
+// Let the last change save first, so it's in the PDF.
+$("export")?.addEventListener("submit", (event) => {
+  if (!waiting && !sending) return;
+  event.preventDefault();
+  if (!blocked) setTimeout(() => event.target.requestSubmit(), 200);
+});
 window.addEventListener("beforeunload", (event) => { if (waiting || sending || blocked) event.preventDefault(); });
 new ResizeObserver(place).observe(stage);
 travelButtons();

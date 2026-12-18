@@ -1,42 +1,41 @@
 {% extends "core/base.html" %}
+{% load static %}
 {% block title %}Indicators{% endblock %}
+{% block scripts %}<script src="{% static 'core/filter.js' %}" defer></script><script src="{% static 'silver/sheet.js' %}" defer></script>{% endblock %}
+{% block main %} class="fill"{% endblock %}
 {% block content %}
 <h1>Indicators</h1>
-<p>What each measure means and how councils are ranked on it. Your changes
-  affect only what you see.</p>
-{% if not total %}
+{% if not rows %}
 <div class="message">No indicators yet. They appear a minute or so after the first download.</div>
 {% else %}
-<form class="filters">
-  <label>Search <input type="search" name="q" value="{{ query }}" placeholder="Code or title"></label>
-  <label>Service area <select name="area"><option value="">All</option>
-    {% for name in areas %}<option{% if name == area %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
-  <label>Show <select name="show"><option value="">All</option>
-    <option value="edited"{% if show == "edited" %} selected{% endif %}>Edited here</option>
-    <option value="problem"{% if show == "problem" %} selected{% endif %}>Needs attention</option></select></label>
-  <button type="submit">Filter</button>
-</form>
-<p>{{ indicators|length }} of {{ total }} indicators</p>
-<div class="card table">
-<table class="stack">
-  <thead><tr><th>Code</th><th>Title</th><th>Service area</th><th>Aim</th><th>Unit</th><th>Properties</th></tr></thead>
+<p>Click a cell to change it. Changes save by themselves, affect only what you see, and can be
+  pasted from a spreadsheet.</p>
+<div data-filter="sheet">
+  <nav class="tabs" aria-label="Columns">{% for key, title in views %}
+    <a href="?columns={{ key }}"{% if key == view %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+  </nav>
+  <div class="filters">
+    <label>Search <input type="search" data-find placeholder="Code or title"></label>
+    <label>Service area <select data-area><option value="">All</option>{% for name in areas %}<option>{{ name }}</option>{% endfor %}</select></label>
+    <label>Show <select data-show><option value="">All</option><option value="edited">Edited by you</option><option value="problem">Needs attention</option></select></label>
+    <span data-count role="status"></span>
+  </div>
+</div>
+{{ sheet|json_script:"sheet-columns" }}
+{% csrf_token %}
+<div class="card table sheet">
+<table class="stack" id="sheet" data-save="{% url 'indicator-edit' %}">
+  <thead><tr><th>Indicator</th>{% for item in items %}<th{% if item.kind == "long" %} class="roomy"{% endif %}{% if item.help %} title="{{ item.help }}"{% endif %}>{{ item.label }}</th>{% endfor %}</tr></thead>
   <tbody>
-  {% for item in indicators %}
-    <tr>
-      <th scope="row">{{ item.sort_code }}</th>
-      <td><a href="{% url 'indicator' item.code %}">{{ item.title }}</a>
-        {% if item.problem %} <span class="badge danger">Needs attention</span>{% endif %}
-        {% if item.edited %} <span class="badge brand">Edited</span>{% endif %}</td>
-      <td data-label="Service area">{{ item.service_area }}</td>
-      <td data-label="Aim">{{ item.get_aim_display|default:"Not set" }}</td>
-      <td data-label="Unit">{{ item.unit }}</td>
-      <td><a href="{% url 'indicator-properties' item.code %}">Edit<span class="hidden"> properties of {{ item.sort_code }}</span></a></td>
+  {% for row, cells in rows %}
+    <tr data-code="{{ row.code }}" data-text="{{ row.code }} {{ row.sort_code }} {{ row.title }}" data-area="{{ row.service_area }}" data-groups="{% if row.edited %}edited {% endif %}{% if row.problem %}problem{% endif %}">
+      <th scope="row"><a href="{% url 'indicator' row.code %}">{{ row.title }}</a> <small>{{ row.sort_code }}</small> <span class="badge danger" data-problem{% if not row.problem %} hidden{% endif %}>{{ row.problem }}</span></th>
+      {% for cell in cells %}<td data-label="{{ cell.label }}" {% include "silver/cell.html" %}</td>{% endfor %}
     </tr>
-  {% empty %}
-    <tr><td colspan="6">Nothing matches. <a href="{% url 'indicators' %}">Clear the filters</a></td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+<div id="bar" role="status"></div>
 {% endif %}
 {% endblock %}

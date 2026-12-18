@@ -16,3 +16,11 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.getElementById("content").addEventListener("click", () => setOpen(false));
+
+// Lists that show their choice straight away, without a button.
+for (const list of document.querySelectorAll("select[data-submit]")) {
+  list.addEventListener("change", () => { if (list.value) list.form.requestSubmit(); });
+}
+for (const list of document.querySelectorAll("select[data-go]")) {
+  list.addEventListener("change", () => { if (list.value) location.href = list.value; });
+}

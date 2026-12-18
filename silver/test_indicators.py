@@ -165,11 +165,14 @@ class IndicatorTests(SignedIn, TestCase):
         with patch.object(enrich_module, "logger"):
             enrich_stale()
 
+    def edit(self, *changes):
+        body = [{"code": self.code, "name": name, "value": value} for name, value in changes]
+        return self.client.post("/indicators/edit", body, content_type="application/json")
+
     def save(self, **changes):
-        fields = self.client.get(self.url).context["sections"]
-        data = {f["item"].name: f["value"] for section in fields for f in section["fields"]}
-        version = self.client.get(self.url).context["form_version"]
-        return self.client.post(self.url, {"form_version": version, **data, **changes})
+        response = self.edit(*changes.items())
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
 
     def test_every_property_has_a_column(self):
         fields = {f.name for f in Indicator._meta.fields} - {"id", "owner", "code"}
@@ -183,11 +186,27 @@ class IndicatorTests(SignedIn, TestCase):
         self.assertEqual((item.numerator_multiplier, item.denominator_multiplier), (1000, 1))
         self.assertEqual((IndicatorValue.objects.count(), IndicatorAverage.objects.count()), (8, 8))
 
-    def test_saving_without_changes_keeps_following_the_source(self):
-        self.assertRedirects(self.save(), self.url)
-        # Browsers send text boxes back with CRLF line breaks.
-        self.assertRedirects(self.save(series_break_text="One\r\nTwo"), self.url)
+    def test_the_sources_own_value_isnt_an_edit(self):
+        # Browsers may send line breaks as CRLF.
+        saved = self.save(title="Cost per visit", series_break_text="One\r\nTwo", aim="lower")
+        self.assertFalse(any(cell["edited"] for cell in saved["cells"]))
         self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_undo_and_going_back_to_the_source(self):
+        first = self.save(committee="Finance")
+        second = self.save(committee="Audit", aim="Higher is better")
+        self.assertEqual([c["text"] for c in second["cells"]], ["Audit", "Higher is better"])
+        self.assertEqual(second["cells"][1]["source"], "Lower is better")
+        self.assertEqual(second["rows"], {self.code: {"problem": "", "edited": True}})
+        self.save(**{change["name"]: change["value"] for change in second["undo"]})
+        self.assertEqual(IndicatorEdit.objects.get().values, {"committee": "Finance"})
+        self.save(**{change["name"]: change["value"] for change in first["undo"]})
+        self.assertFalse(IndicatorEdit.objects.exists())
+
+    def test_a_target_can_follow_the_aim(self):
+        saved = self.save(aim="target")
+        self.assertIn("target value", saved["rows"][self.code]["problem"])
+        self.assertEqual(self.save(target="3")["rows"][self.code]["problem"], "")
 
     def test_edit_recalculates_and_survives_new_source_data(self):
         self.save(aim="higher", committee="Finance", axis_min="1.5")
@@ -203,11 +222,10 @@ class IndicatorTests(SignedIn, TestCase):
         self.assertEqual((item.title, item.aim, item.committee), ("New title", "higher", "Finance"))
         self.assertEqual(item.edited, ["aim", "axis_min", "committee"])
         page = self.client.get(self.url)
-        self.assertContains(page, "Lower is better")
-        self.assertContains(page, "Use this")
+        self.assertContains(page, 'data-source="Lower is better" class="edited"')
         self.assertContains(page, f"Version {settings.APP_VERSION}")
 
-        self.client.post(self.url, {"reset": "1"})
+        self.save(aim=None, axis_min=None, committee=None)
         self.assertEqual(layer.indicators(self.user).get().aim, "lower")
         self.assertFalse(IndicatorEdit.objects.exists())
 
@@ -227,7 +245,7 @@ class IndicatorTests(SignedIn, TestCase):
         self.assertEqual(own_changes, {a.value_mean for a in layer.averages(other)})
 
         self.client.force_login(other)
-        self.assertNotContains(self.client.get(self.url), "Edited")
+        self.assertNotContains(self.client.get(self.url), 'class="edited"')
         self.save(committee="Theirs")
         self.assertNotEqual(layer.indicators(self.user).get().committee, "Theirs")
 
@@ -258,20 +276,23 @@ class IndicatorTests(SignedIn, TestCase):
         self.assertEqual(layer.indicators(self.user).get().description, "")
         self.assertEqual(IndicatorEdit.objects.get().values, {"description": ""})
 
-    def test_bad_values_are_refused_and_kept_on_the_page(self):
-        for changes in (
-            {"aim": "sideways"},
-            {"aim": "target"},
-            {"axis_max": "lots"},
-            {"axis_max": "nan"},
-            {"numerator_multiplier": "0"},
-            {"number_format": "pounds"},
-            {"title": " "},
-            {"form_version": "old"},
+    def test_one_bad_value_means_nothing_is_saved(self):
+        for name, value in (
+            ("aim", "sideways"),
+            ("axis_max", "lots"),
+            ("axis_max", "nan"),
+            ("numerator_multiplier", "0"),
+            ("number_format", "pounds"),
+            ("title", " "),
+            ("owner", "1"),
+            ("committee", 5),
         ):
-            response = self.save(**changes, committee="Typed in")
-            self.assertEqual(response.status_code, 400, changes)
-            self.assertContains(response, "Typed in", status_code=400)
+            response = self.edit(("committee", "Typed in"), (name, value))
+            self.assertEqual(response.status_code, 400, name)
+            self.assertTrue(response.json()["error"])
+        for body in ("", "{}", "[1]", '[{"code": "nope", "name": "unit", "value": "x"}]'):
+            response = self.client.post("/indicators/edit", body, content_type="application/json")
+            self.assertIn(response.status_code, (200, 400), body)
         self.assertFalse(IndicatorEdit.objects.exists())
 
     def test_edit_while_out_of_date_leaves_the_full_recalculation_due(self):
@@ -282,8 +303,8 @@ class IndicatorTests(SignedIn, TestCase):
         self.assertEqual(Enrichment.objects.first().row_count, 8)
 
     def test_pages(self):
-        self.assertContains(self.client.get("/indicators/?q=visit"), "C&amp;L 01")
-        self.assertContains(self.client.get("/indicators/?show=edited"), "Nothing matches")
+        self.assertContains(self.client.get("/indicators/"), "C&amp;L 01")
+        self.assertContains(self.client.get("/indicators/?columns=display"), "Number format")
         page = self.client.get("/indicators/C&L01/?basis=cash")
         self.assertContains(page, "£4.00")
         self.assertContains(page, "+100.0%")

@@ -49,7 +49,7 @@ class SetupTests(TestCase):
 
     def test_everything_but_health_needs_signing_in(self):
         User.objects.create_user("someone", password=PASSWORD)
-        for url in ("/", "/indicators/", "/raw/", "/raw/1/file", "/clean/", "/people/"):
+        for url in ("/", "/indicators/", "/data/", "/raw/1/file", "/indicators/edit", "/people/"):
             self.assertRedirects(self.client.get(url), f"/login/?next={url}")
         self.assertEqual(self.client.get("/healthz").status_code, 200)
         bad = self.client.post("/login/", {"login": "someone", "password": "wrong"})

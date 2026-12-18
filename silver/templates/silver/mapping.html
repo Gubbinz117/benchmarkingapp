@@ -2,7 +2,10 @@
 {% load humanize %}
 {% block title %}{{ mapping.title }} mapping{% endblock %}
 {% block content %}
-<h1>{{ mapping.title }}: column mapping</h1>
+<h1>Column mapping</h1>
+<nav class="tabs" aria-label="Files">{% for item in nav_datasets %}
+  <a href="{% url 'mapping' item.source %}"{% if item.source == mapping.source %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+</nav>
 <p>Columns are matched automatically. Change any of them here, and your choice is kept
   for future versions for as long as that source column exists.</p>
 {% if snapshot and last %}

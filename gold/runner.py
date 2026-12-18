@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -18,7 +19,7 @@ from django.utils import timezone
 
 from silver import layer
 from silver.enrich import is_current, layer_key
-from silver.models import Expenditure
+from silver.models import Enrichment, Expenditure
 
 from .models import Dataset, Notebook, Run
 
@@ -28,6 +29,7 @@ KERNEL = Path(__file__).with_name("kernel.py")
 TIME_LIMIT = 120  # seconds
 MAX_HEADER, MAX_DATA = 4_000_000, 100_000_000  # bytes
 RUNS_KEPT = 5
+SETTLE = timedelta(minutes=2)
 INTERNAL = {"id", "owner", "source_row"}  # columns that mean nothing to a notebook
 
 
@@ -235,6 +237,9 @@ def queue_stale() -> int:
     """Queue notebooks whose datasets were made from an older silver layer."""
     if not is_current():
         return 0  # silver is about to be recalculated
+    # Cells save one by one, so wait for a pause rather than run after each of them.
+    if Enrichment.objects.first().built_at > timezone.now() - SETTLE:
+        return 0
     count = 0
     notebooks = Notebook.objects.filter(keep_updated=True, owner__is_active=True)
     for notebook in notebooks.select_related("owner"):

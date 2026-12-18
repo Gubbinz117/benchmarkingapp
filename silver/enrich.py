@@ -205,19 +205,20 @@ def enrich_stale() -> Enrichment | None:
     return result
 
 
-def save_edit(owner, code: str, values: dict) -> None:
-    """Store someone's edits to one indicator and recalculate it just for them."""
+def save_edits(owner, edits: dict[str, dict]) -> None:
+    """Store someone's edits, by indicator, and recalculate those just for them."""
     with transaction.atomic():
         was_current = is_current()
-        for model in (Indicator, IndicatorAverage, IndicatorValue):
-            model.objects.filter(owner=owner, code=code).delete()
-        if values:
-            edit, _ = IndicatorEdit.objects.update_or_create(
-                owner=owner, code=code, defaults={"values": values}
-            )
-            enrich_own(edit)
-        else:
-            IndicatorEdit.objects.filter(owner=owner, code=code).delete()
+        for code, values in edits.items():
+            for model in (Indicator, IndicatorAverage, IndicatorValue):
+                model.objects.filter(owner=owner, code=code).delete()
+            if values:
+                edit, _ = IndicatorEdit.objects.update_or_create(
+                    owner=owner, code=code, defaults={"values": values}
+                )
+                enrich_own(edit)
+            else:
+                IndicatorEdit.objects.filter(owner=owner, code=code).delete()
         if was_current:  # otherwise the scheduler still has everything else to do
             record(IndicatorValue.objects.filter(owner=None).exclude(value=None).count())
 
@@ -227,7 +228,7 @@ def claim_edits(owner) -> None:
     known = set(known_codes())
     for edit in list(IndicatorEdit.objects.filter(owner=None)):
         if edit.code in known:
-            save_edit(owner, edit.code, edit.values)
+            save_edits(owner, {edit.code: edit.values})
             edit.delete()
         else:
             IndicatorEdit.objects.filter(pk=edit.pk).update(owner=owner)

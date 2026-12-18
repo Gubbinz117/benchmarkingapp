@@ -71,6 +71,10 @@
 - **Extra columns** kept on the mapping page go in each silver row's `extra` JSON as text.
 - **Left out:** the dataset's CPOP files, which belong to a different framework.
 
+- **Less white, more style, fewest clicks** (user's request). The app uses the reports' purple. The
+  Overview shows the results of the council saved on the person's account. The form for each
+  indicator was replaced by one editable table, whose cells save by themselves, with Undo. Choosing
+  an aim of "closer to a target" before its target is allowed, and marked as needing attention.
 - **Fluent UI look in plain CSS** (user's request, with a sidebar): Fluent 2 values and icons
   in `core/static/core/app.css`, so there's no JavaScript build step.
 

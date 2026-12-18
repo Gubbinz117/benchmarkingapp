@@ -10,12 +10,18 @@ from bronze.views import original, snapshot
 from core import views
 from gold import views as gold
 from reports import views as reports
-from silver.indicator_views import indicator_list, indicator_properties, indicator_results
+from silver.indicator_views import (
+    indicator_edit,
+    indicator_list,
+    indicator_properties,
+    indicator_results,
+)
 from silver.views import mapping_page
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("indicators/", indicator_list, name="indicators"),
+    path("indicators/edit", indicator_edit, name="indicator-edit"),
     path("indicators/<str:code>/", indicator_results, name="indicator"),
     path("indicators/<str:code>/properties/", indicator_properties, name="indicator-properties"),
     # allauth looks these up by name.
@@ -30,6 +36,7 @@ urlpatterns = [
     path("notebooks/", gold.notebook_list, name="notebooks"),
     path("notebooks/<int:pk>/", gold.notebook_page, name="notebook"),
     path("notebooks/<int:pk>/status", gold.notebook_status, name="notebook-status"),
+    path("notebooks/<int:pk>/run", gold.notebook_run, name="notebook-run"),
     path("notebooks/<int:pk>/stop", gold.notebook_stop, name="notebook-stop"),
     path("notebooks/<int:pk>/delete", gold.notebook_delete, name="notebook-delete"),
     path("notebooks/<int:pk>/file", gold.notebook_file, name="notebook-file"),
@@ -59,8 +66,11 @@ urlpatterns = [
     path("api/odata/<str:name>/$count", api.count, name="api-count"),
     path("people/", accounts.people, name="people"),
     path("people/<int:pk>/", accounts.person, name="person"),
-    path("raw/", views.raw, name="raw"),
-    path("clean/", views.clean, name="clean"),
+    path("council", views.choose_council, name="choose-council"),
+    path("council-map.svg", views.council_map, name="council-map"),
+    path("data/", views.data, name="data"),
+    path("raw/", RedirectView.as_view(pattern_name="data")),  # old addresses
+    path("clean/", RedirectView.as_view(pattern_name="data")),
     path("raw/<int:pk>/", snapshot, name="snapshot"),
     path("raw/<int:pk>/file", original, name="original"),
     path("mapping/<slug:source>/", mapping_page, name="mapping"),

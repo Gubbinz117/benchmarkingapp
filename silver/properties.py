@@ -32,9 +32,15 @@ class Property:
 
 
 SECTIONS = {
-    "About": (
-        Property("title", "Title", TEXT, INFO),
-        Property("description", "Description", LONG, METADATA),
+    "Ranking and grouping": (
+        Property("aim", "Aim", AIM, WORKED_OUT, help="Decides who ranks first."),
+        Property(
+            "target",
+            "Target value",
+            NUMBER,
+            WORKED_OUT,
+            help="Only for “Closer to a target”. Write 100% as 1.",
+        ),
         Property("service_area", "Service area", SUGGEST, INFO),
         Property("category", "Category", SUGGEST, INFO),
         Property(
@@ -45,17 +51,13 @@ SECTIONS = {
             help="For “Percentage”, changes are shown in percentage points.",
         ),
         Property("unit", "Unit", SUGGEST, INFO),
-    ),
-    "Ranking": (
-        Property("aim", "Aim", AIM, WORKED_OUT, help="Decides who ranks first."),
-        Property(
-            "target",
-            "Target value",
-            NUMBER,
-            WORKED_OUT,
-            help="Only for “Closer to a target”. Write 100% as 1.",
-        ),
         Property("family_grouping", "Family grouping", SUGGEST, INFO),
+    ),
+    "Reporting": (
+        Property("committee", "Committee", SUGGEST),
+        Property("council_service", "Council service", SUGGEST),
+        Property("report_group", "Report group", SUGGEST),
+        Property("report_subgroup", "Report subgroup", SUGGEST),
     ),
     "Numerator and denominator": (
         Property("numerator_title", "Numerator", TEXT, INFO),
@@ -75,14 +77,7 @@ SECTIONS = {
             help="E.g. 0.001 for a rate per 1,000 people, or 52 for a weekly cost.",
         ),
     ),
-    "Responsibility and reporting": (
-        Property("committee", "Committee", SUGGEST),
-        Property("council_service", "Council service", SUGGEST),
-        Property("report_group", "Report group", SUGGEST),
-        Property("report_subgroup", "Report subgroup", SUGGEST),
-    ),
     "Display": (
-        Property("sort_code", "Sortable code", TEXT, WORKED_OUT),
         Property("number_format", "Number format", FORMAT, INFO, help="E.g. 0.0%, £#,### or 0.0"),
         Property("change_format", "Change format", FORMAT, INFO, help='E.g. 0.0% or 0.0 "pp"'),
         Property("numerator_format", "Numerator format", FORMAT, INFO),
@@ -95,7 +90,10 @@ SECTIONS = {
             help="Separate with semicolons, e.g. 2019-20;2020-21",
         ),
     ),
-    "Source and notes": (
+    "Titles, notes and source": (
+        Property("title", "Title", TEXT, INFO),
+        Property("sort_code", "Sortable code", TEXT, WORKED_OUT),
+        Property("description", "Description", LONG, METADATA),
         Property("data_source", "Data source", LONG, METADATA),
         Property("reporting_period", "Reporting period", SUGGEST, INFO),
         Property("reporting_basis", "Year type", SUGGEST, METADATA, "reporting_period"),
@@ -219,8 +217,12 @@ def read_property(item: Property, text: str):
         if item.name.endswith("_multiplier") and number <= 0:
             raise ValueError("enter a number above 0.")
         return number
-    if item.kind == AIM and text not in Indicator.AIMS:
-        raise ValueError("choose an aim.")
+    if item.kind == AIM:
+        # Pasted from a spreadsheet, it's the words shown in the table.
+        words = {label.casefold(): key for key, label in Indicator.AIMS.items()}
+        text = words.get(text.casefold(), text)
+        if text not in Indicator.AIMS:
+            raise ValueError("choose an aim.")
     if item.kind == FORMAT and text and not is_valid(text):
         raise ValueError("include a 0 or # where the number goes.")
     if item.name in ("title", "sort_code") and not text:

@@ -1,19 +1,28 @@
 import logging
+from collections import Counter
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
-from django.http import JsonResponse
-from django.shortcuts import render
-from django.views.decorators.cache import never_cache
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import cache_control, never_cache
+from django.views.decorators.http import require_GET, require_POST
 
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
+from reports.pictures import picture_svg
 from silver import layer
-from silver.mappings import MAPPINGS
 from silver.models import Build
 
 logger = logging.getLogger(__name__)
+
+GROUPS = {
+    "top": "In the top quarter",
+    "bottom": "In the bottom quarter",
+    "better": "Better than last time",
+    "worse": "Worse than last time",
+}
 
 
 def database_ok() -> bool:
@@ -27,22 +36,12 @@ def database_ok() -> bool:
     return True
 
 
-def raw_files() -> list[dict]:
+def data_files() -> list[dict]:
+    """Every source file: its last check, saved versions and clean data."""
     snapshots = list(Snapshot.objects.all())
-    return [
-        {
-            "title": source.title,
-            "check": Check.objects.filter(source=source.key).first(),
-            "versions": [s for s in snapshots if s.source == source.key],
-        }
-        for source in SOURCES
-    ]
-
-
-def clean_datasets() -> list[dict]:
-    datasets = []
-    for mapping in MAPPINGS:
-        builds = Build.objects.filter(source=mapping.source).select_related("snapshot")
+    files = []
+    for source in SOURCES:
+        builds = Build.objects.filter(source=source.key).select_related("snapshot")
         last = builds.first()
         if last is None:
             state, label = "idle", "Not built yet"
@@ -52,24 +51,56 @@ def clean_datasets() -> list[dict]:
             state, label = "warning", "Check changes"
         else:
             state, label = "success", "Up to date"
-        datasets.append(
+        files.append(
             {
-                "source": mapping.source,
-                "title": mapping.title,
+                "source": source.key,
+                "title": source.title,
+                "check": Check.objects.filter(source=source.key).first(),
+                "versions": [s for s in snapshots if s.source == source.key],
                 "last": last,
                 "current": builds.filter(ok=True).first(),
                 "state": state,
                 "label": label,
             }
         )
-    return datasets
+    return files
+
+
+def council_results(user) -> list[dict]:
+    """Their council's latest figure for every indicator, with the groups it belongs to."""
+    indicators = {item.code: item for item in layer.indicators(user)}
+    found = {
+        row.code: row
+        for row in layer.values(user)
+        .filter(local_authority=user.council, price_basis="real", is_latest=True)
+        .exclude(value=None)
+        if row.code in indicators
+    }
+    results = []
+    for code, indicator in indicators.items():
+        if not (row := found.get(code)):
+            continue
+        groups = []
+        if row.scot_rank:
+            # Not every council has a result, so a quarter depends on how many were ranked.
+            if row.scot_rank <= row.scot_count / 4:
+                groups.append("top")
+            elif row.scot_rank > row.scot_count * 3 / 4:
+                groups.append("bottom")
+        if gain := row.previous_aim_change:
+            groups.append("better" if gain > 0 else "worse")
+        results.append({"indicator": indicator, "row": row, "groups": groups})
+    return results
 
 
 @never_cache
 def home(request):
     if not database_ok():
         return render(request, "core/home.html", {"database_ok": False})
-    files, datasets = raw_files(), clean_datasets()
+    files = data_files()
+    results = council_results(request.user) if request.user.council else []
+    counts = Counter(group for result in results for group in result["groups"])
+    names = layer.values(request.user).order_by("local_authority")
     return render(
         request,
         "core/home.html",
@@ -77,25 +108,39 @@ def home(request):
             "database_ok": True,
             "last_check": Check.objects.first(),
             "check_time": settings.INGEST_TIME,
-            "versions": sum(len(file["versions"]) for file in files),
-            "rows_stored": sum(v.row_count for file in files for v in file["versions"]),
             "failed_files": [
                 f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
             ],
             "unranked": [item for item in layer.indicators(request.user) if item.problem],
-            "attention": [d for d in datasets if d["state"] in ("danger", "warning")],
+            "attention": [f for f in files if f["state"] in ("danger", "warning")],
+            "councils": names.values_list("local_authority", flat=True).distinct(),
+            "results": results,
+            "groups": [(key, label, counts[key]) for key, label in GROUPS.items()],
+            "areas": sorted({r["indicator"].service_area for r in results} - {""}),
         },
     )
 
 
-@never_cache
-def raw(request):
-    return render(request, "core/raw.html", {"files": raw_files()})
+@require_POST
+def choose_council(request):
+    name = request.POST.get("council", "")
+    if layer.values(request.user).filter(local_authority=name).exists():
+        request.user.council = name
+        request.user.save(update_fields=["council"])
+    return redirect("home")
+
+
+@require_GET
+@cache_control(private=True, max_age=86400)
+def council_map(request):
+    """Scotland with one council picked out, for the overview."""
+    svg = picture_svg("councils", "#8b5aa8", request.GET.get("council", ""), "#ffffff")
+    return HttpResponse(svg, content_type="image/svg+xml")
 
 
 @never_cache
-def clean(request):
-    return render(request, "core/clean.html", {"datasets": clean_datasets()})
+def data(request):
+    return render(request, "core/data.html", {"files": data_files()})
 
 
 @never_cache

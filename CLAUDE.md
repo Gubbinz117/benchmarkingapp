@@ -18,7 +18,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `amendments.py`: compares saved versions to find amended figures. The publisher's
     corrections list is only checked against these; never treat it as evidence.
   - `properties.py`: every indicator property, its source and default. Edits are stored in
-    `IndicatorEdit`, per person, as differences from the starting values.
+    `IndicatorEdit`, per person, as differences from the starting values. `SECTIONS` are the
+    column sets of the editable table. `static/silver/sheet.js` edits cells in the table and on an
+    indicator's Properties tab, and saves through `indicator_edit`: all the changes sent, or none.
   - `layer.py` gives one person's view. **Pages must read indicators, values and averages
     through it**, never from the models directly. Rows with no `owner` are shared; a person
     gets their own rows only for indicators they edited.
@@ -63,6 +65,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - `deploy/tailscale.sh` gives the optional HTTPS address (`TAILSCALE`). It must never stop the app,
   and `public` must never work without `HTTPS_ONLY`.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
+- Design: few clicks matter most (user's request). Act on choices straight away (`data-submit` and
+  `data-go` in `nav.js`, `filter.js`), and put actions in lists. Colours are variables in `app.css`,
+  for light and dark; the purple is the reports' own.
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.
 

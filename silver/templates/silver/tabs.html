@@ -1,7 +1,15 @@
-<p><a href="{% url 'indicators' %}">Indicators</a></p>
+{% with page=request.resolver_match.url_name %}
+<div class="jump">
+  <a href="{% url 'indicators' %}">Indicators</a>
+  <label class="hidden" for="jump">Go to indicator</label>
+  <select id="jump" data-go>{% for item in everything %}<option value="{% url page item.code %}{% if basis %}?basis={{ basis }}{% endif %}"{% if item.code == indicator.code %} selected{% endif %}>{{ item.sort_code }} {{ item.title }}</option>{% endfor %}</select>
+  {% if before %}<a class="button" href="{% url page before.code %}{% if basis %}?basis={{ basis }}{% endif %}">Previous</a>{% endif %}
+  {% if after %}<a class="button" href="{% url page after.code %}{% if basis %}?basis={{ basis }}{% endif %}">Next</a>{% endif %}
+</div>
+{% endwith %}
 <h1>{{ indicator.title }}</h1>
 <p>{{ indicator.sort_code }}{% if indicator.service_area %} | {{ indicator.service_area }}{% endif %}</p>
-{% if indicator.problem %}<div class="message danger"><strong>Not ranked yet.</strong> {{ indicator.problem }}</div>{% endif %}
+<div class="message danger" data-problem{% if not indicator.problem %} hidden{% endif %}>{{ indicator.problem }}</div>
 <nav class="tabs" aria-label="Indicator">
   <a href="{% url 'indicator' indicator.code %}"{% if tab == "results" %} aria-current="page"{% endif %}>Results</a>
   <a href="{% url 'indicator-properties' indicator.code %}"{% if tab == "properties" %} aria-current="page"{% endif %}>Properties</a>

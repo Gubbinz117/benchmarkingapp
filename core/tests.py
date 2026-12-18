@@ -2,7 +2,9 @@ from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 
+from accounts.models import User
 from accounts.testing import SignedIn
+from silver.models import Indicator, IndicatorValue
 
 
 @override_settings(
@@ -23,6 +25,35 @@ class PageTests(SignedIn, TestCase):
             self.assertEqual(self.client.get("/healthz").status_code, 503)
 
     def test_every_page_opens_before_any_data_arrives(self):
-        for url in ("/", "/indicators/", "/notebooks/", "/raw/", "/clean/", "/mapping/lgbf_real/"):
+        for url in ("/", "/indicators/", "/notebooks/", "/reports/", "/data/"):
             page = self.client.get(url)
             self.assertContains(page, f'href="{url}" aria-current="page"')
+        self.assertRedirects(self.client.get("/clean/"), "/data/")
+        self.assertEqual(self.client.get("/mapping/lgbf_real/").status_code, 200)
+
+    def test_overview_shows_the_chosen_councils_results(self):
+        Indicator.objects.create(code="X1", title="Cost", aim="lower", sort_code="X 1")
+        Indicator.objects.create(code="X2", title="Not published", sort_code="X 2")
+        for council, rank, gain in (("Angus", 1, 0.5), ("Fife", 4, -0.5)):
+            for basis in ("real", "cash"):
+                IndicatorValue.objects.create(
+                    source_row=1,
+                    price_basis=basis,
+                    code="X1",
+                    local_authority=council,
+                    year="2023-24",
+                    value=2,
+                    scot_rank=rank,
+                    scot_count=4,
+                    previous_aim_change=gain,
+                    is_latest=True,
+                )
+        self.assertNotContains(self.client.get("/"), "All indicators")
+        self.client.post("/council", {"council": "Nowhere"})
+        self.assertEqual(User.objects.get().council, "")
+        for council, groups in (("Angus", ["top", "better"]), ("Fife", ["bottom", "worse"])):
+            self.assertRedirects(self.client.post("/council", {"council": council}), "/")
+            results = self.client.get("/").context["results"]
+            self.assertEqual([item["groups"] for item in results], [groups])
+        self.assertContains(self.client.get("/indicators/X1/"), 'class="mine"', count=1)
+        self.assertContains(self.client.get("/council-map.svg?council=Fife"), "#ffffff")

@@ -1,31 +1,64 @@
 {% extends "core/base.html" %}
-{% load humanize %}
+{% load humanize indicators static %}
+{% block scripts %}<script src="{% static 'core/filter.js' %}" defer></script>{% endblock %}
 {% block content %}
-<h1>Overview</h1>
 {% if not database_ok %}
+<h1>Overview</h1>
 <div class="message danger" role="alert">The database is not working. Check the container log.</div>
 {% else %}
+<header class="hero">
+  <div>
+    <h1>{% if results %}{{ user.council }}{% else %}Overview{% endif %}</h1>
+    {% if councils %}<form method="post" action="{% url 'choose-council' %}">{% csrf_token %}
+      <label>{% if results %}Council{% else %}Choose your council to see its results here{% endif %}
+        <select name="council" data-submit>{% if not results %}<option value="">Choose…</option>{% endif %}
+          {% for name in councils %}<option{% if name == user.council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <noscript><button type="submit">Show</button></noscript></form>{% endif %}
+    <p>{% if last_check %}Data checked {{ last_check.checked_at|date:"j M Y, H:i" }}. Next check at {{ check_time|time:"H:i" }}.{% else %}The first download is about to start. Reload this page in a minute.{% endif %}</p>
+  </div>
+  <img src="{% url 'council-map' %}?council={{ user.council|urlencode }}" alt="" width="162" height="240">
+</header>
 {% for file in failed_files %}
-<div class="message danger"><strong>{{ file.title }}</strong> could not be checked. The app tries again every hour. <a href="{% url 'raw' %}">See raw data</a></div>
+<div class="message danger"><strong>{{ file.title }}</strong> could not be checked. The app tries again every hour. <a href="{% url 'data' %}">See data</a></div>
 {% endfor %}
-{% for dataset in attention %}
-<div class="message {{ dataset.state }}"><strong>{{ dataset.title }}:</strong>
-  {% if dataset.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}
-  {% if user.is_staff %}<a href="{% url 'mapping' dataset.source %}">Open mapping</a>{% else %}An administrator can do this.{% endif %}</div>
+{% for file in attention %}
+<div class="message {{ file.state }}"><strong>{{ file.title }}:</strong>
+  {% if file.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}
+  {% if user.is_staff %}<a href="{% url 'mapping' file.source %}">Open mapping</a>{% else %}An administrator can do this.{% endif %}</div>
 {% endfor %}
-{% for item in unranked %}
-<div class="message warning"><strong>{{ item.title }}:</strong> {{ item.problem }} <a href="{% url 'indicator-properties' item.code %}">Open properties</a></div>
-{% endfor %}
-{% if last_check and not failed_files and not attention and not unranked %}
-<div class="message success">All data is up to date.</div>
-{% elif not last_check %}
-<div class="message">The first download is about to start. Reload this page in a minute.</div>
+{% if unranked %}
+<div class="message warning"><strong>Not ranked yet:</strong> {% for item in unranked %}{{ item.title }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'indicators' %}?show=problem">Fix in the table</a></div>
 {% endif %}
-<dl class="cards">
-  <div class="card"><dt>Last checked</dt><dd>{% if last_check %}{{ last_check.checked_at|date:"j M Y, H:i" }}{% else %}Not yet{% endif %}</dd></div>
-  <div class="card"><dt>Daily check</dt><dd>{{ check_time|time:"H:i" }}</dd></div>
-  <div class="card"><dt>Versions saved</dt><dd>{{ versions|intcomma }}</dd></div>
-  <div class="card"><dt>Raw rows stored</dt><dd>{{ rows_stored|intcomma }}</dd></div>
-</dl>
+{% if results %}
+<div data-filter="results">
+  <div class="chips" role="group" aria-label="Show">
+    <button type="button" data-group="" aria-pressed="true"><strong>{{ results|length }}</strong> All indicators</button>
+    {% for key, label, count in groups %}<button type="button" class="{{ key }}" data-group="{{ key }}" aria-pressed="false"><strong>{{ count }}</strong> {{ label }}</button>{% endfor %}
+  </div>
+  <div class="filters">
+    <label>Search <input type="search" data-find placeholder="Code or title"></label>
+    <label>Service area <select data-area><option value="">All</option>{% for name in areas %}<option>{{ name }}</option>{% endfor %}</select></label>
+    <span data-count role="status"></span>
+  </div>
+</div>
+<div class="card table">
+<table class="stack" id="results">
+  <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Year</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Since previous</th></tr></thead>
+  <tbody>
+  {% for item in results %}{% with row=item.row indicator=item.indicator %}
+    <tr data-text="{{ indicator.code }} {{ indicator.sort_code }} {{ indicator.title }}" data-area="{{ indicator.service_area }}" data-groups="{{ item.groups|join:' ' }}">
+      <th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
+      <td data-label="Latest" class="number">{{ row.value|as_format:indicator.number_format }}</td>
+      <td data-label="Year" class="nowrap">{{ row.year }}</td>
+      <td data-label="Rank in Scotland" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
+      <td data-label="Rank in family group" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
+      <td data-label="Since previous" class="nowrap">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}</td>
+    </tr>{% endwith %}
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="after"><small>Real terms. Ranks count only councils with a result.</small></p>
+{% endif %}
 {% endif %}
 {% endblock %}
