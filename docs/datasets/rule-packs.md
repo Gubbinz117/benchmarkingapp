@@ -38,6 +38,26 @@ when files are newer than the pack. Those files are kept in bronze and left out 
 
 Choices made by the user on the mapping page still win over a pack. Show where they differ.
 
+## Telling the user there's work to do
+Asked for by the user on 2026-12-18. The daily check sends **one** notification when something needs doing:
+
+| When | Message |
+|---|---|
+| A new blank form or guidance is out (LFR: about July) | "The 2026-27 form is out. Ask Claude to prepare its rules." |
+| The form or guidance is reissued | The same, saying it changed |
+| Still no rules a month before the figures are expected (LFR: early January) | Reminder |
+| New figures don't fit the rules, or fail the checks | "2026-27 needs a look. Your current figures haven't changed." |
+| New figures loaded | "2026-27 is in." |
+| A source's page can't be read for 7 days | "Can't check for new files." Otherwise silence looks like no news |
+
+- Always shown on the home page for administrators, with the exact words to send Claude. That needs no set-up.
+- **Phone: ntfy** (proposed, not yet agreed). Free app, no account, one web request from the app, so no extra container.
+  Set by the administrator in the app, with a "Send a test" button. Off until set.
+- The ntfy topic works like a password: make a long random one, store it as a secret, and never log it. Messages go through
+  someone else's server, so they name only the source and year: no people, councils, figures or address.
+- Record each notice so it's sent once, retry if sending fails, and never let a failure stop the daily check.
+- The same route could later report failed backups.
+
 ## Which sources
 Worth it where layouts change: LFR, the Care Inspectorate and probably the school workbooks. Not for stable
 APIs such as PHS. Decide for each as it's studied.
