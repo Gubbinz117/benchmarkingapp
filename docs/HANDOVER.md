@@ -161,8 +161,8 @@
 2. Ask how the new table feels to use, and how connecting Power BI went.
 3. **In progress: an in-depth strategy for each public dataset** (user's request, done bit by bit).
    The tracker in `docs/datasets/README.md` says which is next and how each is studied.
-   Done: PHS, council spending, Care Inspectorate. Next: Scottish Housing Regulator. Ask the user whether
-   names, emails and phone numbers may be left out of bronze for the Care Inspectorate.
+   Done: PHS, council spending, Care Inspectorate. Next: Scottish Housing Regulator. The user
+   decided to keep the names and contact details in the Care Inspectorate files, as they're already public.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack

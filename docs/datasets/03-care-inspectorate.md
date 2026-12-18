@@ -46,13 +46,12 @@ for 2015, 2019, 2023, 2025 and 2026, against all 32 councils:
 - Council is `outside Scotland` for 54 rows. Inspections text holds line breaks inside cells.
 
 ## Bronze
-- **An exception to "exactly as published":** drop `Manager_Name`/`ManagerName`, the email and phone columns before
-  storing, and record which were dropped. Bronze can never be edited, so personal details
-  must not go in. Needs the user's agreement.
+- Store the file exactly as published, including names, emails and phone numbers. **Decided by the user
+  on 2026-12-18**, because the data is already public.
 - Keep each 31 March file, plus the latest month.
 
 ## Silver
-- `CareService`: one row per service and snapshot: number, name, type, subtype, provider type, council, client group,
+- `CareService`: one row per service and snapshot: number, name, manager, contact details, type, subtype, provider type, council, client group,
   places, staff, lowest grade, last inspection, status.
 - `CareGrade`: service, snapshot, theme, grade (1 to 6). Keep the old and new themes apart.
 - `CareEvent`: service, year, complaints, enforcements, requirements. Turns the year columns into rows.
@@ -67,5 +66,6 @@ for 2015, 2019, 2023, 2025 and 2026, against all 32 councils:
 5 to 14 MB a file, 1 to 2.5 MB compressed. 13 files is about 25 MB. Effort: medium, mostly finding
 files and turning year columns into rows.
 
-## Questions for the user
-- Is it all right to leave out names, emails and phone numbers, even from bronze? Recommended: yes.
+## Open questions
+- What are the reuse terms? No licence was found on the Datastore page.
+- Bronze can't be edited, so decide how to remove someone's details if they ever ask.
