@@ -13,6 +13,7 @@ Added to as each source shows what it needs.
   `Perth & Kinross`, `Edinburgh City`, `Eilean Siar`. PHS: `Argyll and Bute`, `Dumfries and Galloway`,
   `Perth and Kinross`, `City of Edinburgh`, `Na h-Eileanan Siar`.
 - LFR sheet names: `City of Edinburgh`, `Na h-Eileanan Siar`, the rest as in the LGBF, with `&`.
+- Care Inspectorate also has `outside Scotland` (54 rows): leave it out of council figures.
 - HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
 
 ## Periods

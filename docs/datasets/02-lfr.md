@@ -51,12 +51,12 @@ contributions to capital (RCC).** The adjustment removes money passed between co
 | CHN08a, CHN08b | Children and families | Lines "Total accommodation-based" and "Fostering / family placement" | 32, 32 |
 | SW02 | Adult social care | Direct payments + managed personalised budget | 31 |
 | CORP01 | LFR 00, total general fund | Line "Support services" | 32 |
-| ENV03a | Street cleaning | Net, minus its support costs (both in "Additional information") | Checked for Stirling only |
+| ENV03a | Street cleaning | Net, minus its support costs (both in "Additional information") | 32 |
 
 - **SW01 and SW05 (older people's home care and care homes) can't be rebuilt for 2024-25.** LFR 03 now has
   one adult social care column, without the older people split that the LGBF uses. In 2019-20 and 2017-18
   home care had its own line or column, and SW01 matches 31 of 32. SW05 wasn't found in any year tested.
-- **2019-20:** the 16 rules tested by the general search match in every council (SW01 31 of 32). The special
+- **2019-20:** the 14 figures found by the general search match in every council (SW01 31 of 32). The special
   rules (ECON02, ECON06, ENV04a, SW02, ENV03a) haven't been tested for older years.
 - **2017-18:** most match, but the sheet has no "adjusted for LFR purposes" line, so school and some
   environment figures match only 19 to 30 councils. The adjustment has to be worked out from the

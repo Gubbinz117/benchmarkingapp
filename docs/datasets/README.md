@@ -12,8 +12,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 0 | [Shared lookups](00-lookups.md) | all | Growing as sources are studied | |
 | 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Build first |
 | 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. Most valuable, most work |
-| 3 | Care Inspectorate | CHN18, SW07 | Next | |
-| 4 | Scottish Housing Regulator | HSN01b-05a | To do | |
+| 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
+| 4 | Scottish Housing Regulator | HSN01b-05a | Next | |
 | 5 | SEPA household waste | ENV06 | To do | |
 | 6 | statistics.gov.scot | context | To do | |
 | 7 | Nomis | ECON12a/b, ECON07 | To do | |
