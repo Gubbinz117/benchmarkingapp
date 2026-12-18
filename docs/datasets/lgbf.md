@@ -1,0 +1,51 @@
+# The LGBF itself: making it robust for any install
+
+Reviewed 2026-12-18, after planning the [LFR](02-lfr.md) and [rule packs](rule-packs.md). Proposed, not built.
+
+**Today a new install works with no help:** every column in all six files is matched by a known name, with no guesses,
+repeats or unreadable values. The four indicator files list the same 109 codes, and the council names agree.
+The gaps are about what happens when the files **next** change.
+
+## Gaps, most important first
+1. **Contents aren't checked before they replace the old data.** `build()` checks that the key columns exist, then swaps.
+   A file cut short, percentages published as 95 instead of 0.95, or swapped columns would go live.
+2. **Council, year and code spellings aren't checked.** If `Edinburgh City` became `City of Edinburgh`, its old rows
+   would count as withdrawn, and saved datasets and reports that use the name would break.
+3. **A guessed column is used straight away,** flagged for someone to check. On an install nobody watches, a wrong
+   guess for a figure would stay.
+4. **What we learn doesn't reach other installs.** Choices on the mapping page stay in that install's database. Known names
+   and the Spatial Hub file ids are in the code, so others need an app update. A file republished under a new id
+   stops updating for everyone.
+5. **A new install has no history.** Amendments come from comparing versions saved since it was installed, as the
+   Spatial Hub offers only the current files. Two installs can therefore show different amendments.
+
+## Plan
+### A. Checks before swapping (fixes 1, 2, 3)
+Build the new tables beside the current ones and swap only if these pass. Otherwise keep the last good data and notify:
+- All 32 councils present, years written as `2024-25`, no council, year or indicator lost, rows within 5% of last time.
+- Real and cash hold the same codes, councils and years. Every code is in the indicator information.
+- The value is close to numerator divided by denominator times the known scale, for indicators where it was before.
+- For years already held, most figures are unchanged. If most of an indicator's history moves by the same factor,
+  it's a change of unit. Many different changes are real amendments: allow them, but say so.
+- On a first install there's nothing to compare with, so use the pack's expected counts.
+- **Never use a guessed number column by itself.** Hold it for an administrator or a new pack. Guesses for text may stay.
+- An administrator can look at what failed and accept it, because a council or indicator may really change.
+
+### B. An LGBF rule pack (fixes 2 and 4)
+- Holds file ids with a fallback by file name, known column names, council names with every known spelling, the list of
+  codes with any renamed or split, and the expected counts. `mappings.py` is already plain lists, so it converts directly.
+- Order: the install's own choice, the pack, the known names in the image, then a guess.
+- **Show a choice made on one install as text to send to Claude**, so it can become a rule for everyone.
+
+### C. Shared history (fixes 5), optional
+- Publish the amendments found by the longest-running install with the pack: public figures only, with the dates of the
+  versions compared. Shown as "found before this install", and kept apart from its own evidence.
+
+## For someone else's install
+- Packs come from this repo by default. A setting names another repo, for people who keep their own, or turns updates off.
+- Each install sets up its own notifications. Nothing is reported back here.
+- Test the whole path from an empty database, and replay damaged files: cut short, renamed council, changed unit, swapped
+  columns, new file id.
+
+## Order
+Do A and B before the LFR. The LGBF pack is small and its answers are known, so it proves the engine that LFR needs.

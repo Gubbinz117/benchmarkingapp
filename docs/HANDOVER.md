@@ -168,6 +168,7 @@
    **Once all have a strategy, build the LFR first** (user's decision). It must cope with yearly changes to the
    files: see "When the files change" in `docs/datasets/02-lfr.md`,
    and `docs/datasets/rule-packs.md` for releasing its rules separately from the app.
+   `docs/datasets/lgbf.md` proposes checks and a rule pack for the LGBF before that. Not yet agreed.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack

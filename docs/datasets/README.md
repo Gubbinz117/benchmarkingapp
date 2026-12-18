@@ -32,6 +32,7 @@ studied", write its file, update this table, and commit. One source at a time.
 
 **Building starts after every source has a strategy, with the LFR first** (user's decision, 2026-12-18).
 
+The LGBF files need the same care: see [the LGBF itself](lgbf.md), proposed as the first rule pack.
 Sources whose files change each year get their rules from [rule packs](rule-packs.md), released separately from the app.
 
 ## How each is studied
