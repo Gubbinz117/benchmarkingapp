@@ -1,0 +1,26 @@
+# Shared lookups
+
+Added to as each source shows what it needs.
+
+## Councils
+- The LGBF uses names without codes. PHS publishes the codes, with dates, the partnership (HSCP) and
+  the health board: [Council Area 2011 - 2019](https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/967937c4-8d67-4f39-974f-fd58c4acfda5)
+  (44 rows) and [HSCP 2016 - 2019](https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/944765d7-d0d9-46a0-b377-abb3de51d08e).
+  One small file gives most of this lookup, so load it as a source of its own.
+- 36 codes for 32 councils: four councils changed code in 2018-19 boundary changes (Fife, Perth and
+  Kinross, Glasgow, North Lanarkshire). Map **every** code to one council and ignore the dates.
+- Five names differ from the official ones. LGBF: `Argyll & Bute`, `Dumfries & Galloway`,
+  `Perth & Kinross`, `Edinburgh City`, `Eilean Siar`. PHS: `Argyll and Bute`, `Dumfries and Galloway`,
+  `Perth and Kinross`, `City of Edinburgh`, `Na h-Eileanan Siar`.
+- HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
+
+## Periods
+| Source | Writes | LGBF year |
+|---|---|---|
+| PHS reviews | `2024/25` | `2024-25` |
+| PHS delayed discharges | month `202610` | financial year, April to March |
+
+## Codes that aren't councils
+- `S92000003`: Scotland.
+- `RA2704`: no council recorded (PHS).
+- blank with flag `:`: council not known or outside Scotland (PHS).

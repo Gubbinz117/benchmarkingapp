@@ -3,7 +3,8 @@
 Where to go for more detail than the single LGBF figure: the breakdowns, the lower-level
 geographies and the related measures behind each indicator. The sources are the ones named in
 the publisher's metadata (`IndicatorMetadata.data_source`), checked by web search in December
-2026. The links come from those searches. Nothing here has been downloaded or loaded into the app.
+2026. The links come from those searches. Nothing here has been loaded into the app. In-depth studies of
+each source, based on the real files, are in [datasets/](datasets/README.md).
 
 **Access:** API = can be queried directly. Bulk = CSV or Excel files with every council.
 Tables = a yearly publication with Excel tables. Dashboard = view only. None = not public.

@@ -1,0 +1,48 @@
+# Dataset strategies
+
+One file for each public source in [DATA_SOURCES.md](../DATA_SOURCES.md), in its priority order.
+Each is based on downloading the real files and, where possible, rebuilding the LGBF's own figures
+from them. If they match, we know exactly which rows and which rule the LGBF uses.
+
+**Picking this up again:** take the first source below that isn't done, follow "How each is
+studied", write its file, update this table, and commit. One source at a time.
+
+| # | Source | Indicators | Status | Result |
+|---|---|---|---|---|
+| 0 | [Shared lookups](00-lookups.md) | all | Growing as sources are studied | |
+| 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Build first |
+| 2 | LFR spending returns | 22 cost indicators | Next | |
+| 3 | Care Inspectorate | CHN18, SW07 | To do | |
+| 4 | Scottish Housing Regulator | HSN01b-05a | To do | |
+| 5 | SEPA household waste | ENV06 | To do | |
+| 6 | statistics.gov.scot | context | To do | |
+| 7 | Nomis | ECON12a/b, ECON07 | To do | |
+| 8 | DESNZ emissions | CLIM01, CLIM02 | To do | |
+| 9 | Ofcom Connected Nations | ECON08 | To do | |
+| 10 | DWP Stat-Xplore | CHN24 | To do (needs a key from the user) | |
+| 11 | School statistics family | CHN04-07, 11-14, 19-20 | To do | |
+| 12 | SDS participation | CHN21 | To do | |
+| 13 | Children's social work | CHN09, 22, 23 | To do | |
+| 14 | Free personal care | SW03a | To do | |
+| 15 | PHS integration indicators | SW06 | To do | |
+| 16 | Welfare Fund and DHP | CORP09-12 | To do | |
+| 17 | Planning and Council Tax | ECON03, CORP07 | To do | |
+| 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
+| 19 | Councils' climate reports | CLIM03-05 | To do | |
+
+## How each is studied
+1. Find the real download addresses, the licence, how often it changes and whether history is reissued.
+2. Download to the scratchpad and profile every column: values, gaps, codes, ages of the series.
+3. Rebuild the LGBF figure for every council and year, and compare it with `silver_indicatorvalue`
+   (`price_basis='cash'`, `owner_id is null`). Note every mismatch.
+4. Write: what it holds, proof, bronze, silver, links to indicators, what people could make, risks,
+   size, open questions.
+
+## Decisions that apply to all of them
+Proposed, not yet agreed with the user:
+- **Bronze** keeps every original, gzipped, and parsed rows only for the latest version (see the
+  storage estimate in DATA_SOURCES.md).
+- **Silver** tables are tidy: one row per council, period and breakdown, with the council's LGBF
+  name and `S12` code, the source's own period, and the LGBF year it belongs to.
+- **A check for each source** rebuilds its LGBF indicator after every update and reports
+  differences, so a silent change at the publisher shows up.

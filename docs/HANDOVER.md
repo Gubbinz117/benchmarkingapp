@@ -159,7 +159,9 @@
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
 2. Ask how the new table feels to use, and how connecting Power BI went.
-3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
+3. **In progress: an in-depth strategy for each public dataset** (user's request, done bit by bit).
+   The tracker in `docs/datasets/README.md` says which is next and how each is studied.
+   Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack
    file may need a separate mount for `/data/backups`.
