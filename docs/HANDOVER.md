@@ -177,4 +177,5 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack
    file may need a separate mount for `/data/backups`.
-4. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
+4. A demo link without sign-in: designed in `docs/DEMO.md`, not scheduled yet.
+5. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
