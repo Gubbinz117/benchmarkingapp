@@ -234,3 +234,26 @@ Improvement Service have no public file for all councils. Keep the LGBF figure f
   Licence, no registration). Council areas are `S12` codes.
   [Querying with SPARQL](https://guides.statistics.gov.scot/article/22-querying-data-with-sparql).
 - **CKAN APIs:** `https://api.data.gov.scot/api/3/action/...` and `https://www.opendata.nhs.scot`.
+
+## Storage estimate (December 2026)
+
+Measured now: one version of the LGBF files is 13.6 MB as published and 1.6 MB gzipped. Its
+parsed bronze rows take about 26 MB with indexes, roughly twice the size of the published file.
+Silver adds about 33 MB, and the database is about 60 MB.
+
+With bronze working as it does now (every changed file kept whole, gzipped and as rows), all
+the sources above over 10 years come to roughly **8-22 GB** of database (central guess about
+13 GB). With `BACKUP_KEEP=10` full copies, that becomes **90-240 GB** of disk. The two biggest
+causes are publishers that reissue their whole history at every update (the LGBF several times a
+year, PHS and the Care Inspectorate monthly, the UK-wide emissions file yearly) and the parsed
+rows for every old version.
+
+Ways to cut it, to decide before adding sources:
+1. Keep every original (gzipped), but parsed rows only for the latest version or two. Older
+   versions can be parsed again when needed. Bronze then falls to about a tenth of the size.
+2. Or store each new version's rows as the difference from the one before.
+3. Keep the originals as files under `/data/bronze` rather than in the database, so backups
+   don't copy them again each time.
+4. Compress backups and keep fewer of them.
+
+Using options 1 and 4, expect roughly 2-4 GB of database and under 15 GB of disk with backups.
