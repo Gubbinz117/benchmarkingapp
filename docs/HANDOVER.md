@@ -125,5 +125,8 @@
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
 2. The ready-made snippets and the condensed layout are built but not released.
-3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator.
+3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
+   order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
+   The user is moving backups onto a separate drive (being set up in another chat); the stack
+   file may need a separate mount for `/data/backups`.
 4. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
