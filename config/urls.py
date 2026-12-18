@@ -5,6 +5,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from accounts import views as accounts
+from api import views as api
 from bronze.views import original, snapshot
 from core import views
 from gold import views as gold
@@ -49,6 +50,13 @@ urlpatterns = [
     path("reports/designs/<int:pk>/", reports.design_page, name="design"),
     path("reports/designs/<int:pk>/save", reports.design_save, name="design-save"),
     path("reports/values", reports.column_values, name="column-values"),
+    path("connect/", api.tokens, name="api-tokens"),
+    path("connect/<int:pk>/delete", api.token_delete, name="api-token-delete"),
+    path("api/odata/", api.service, name="api-root"),
+    path("api/odata", api.service),
+    path("api/odata/$metadata", api.metadata, name="api-metadata"),
+    path("api/odata/<str:name>", api.rows, name="api-rows"),
+    path("api/odata/<str:name>/$count", api.count, name="api-count"),
     path("people/", accounts.people, name="people"),
     path("people/<int:pk>/", accounts.person, name="person"),
     path("raw/", views.raw, name="raw"),

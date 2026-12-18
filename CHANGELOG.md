@@ -2,6 +2,9 @@
 
 ## Next version
 
+- **New:** use your data in Power BI, Excel and other programs. On the new **Connect** page you make
+  a token, copy the address and see how to ask for exactly the columns and rows you want. It gives
+  your clean data and your own datasets as OData, in JSON, XML or CSV. Programs can only read.
 - **New:** the app can have its own free HTTPS address through Tailscale, which runs in the same
   container. `docs/HTTPS.md` has the steps. Set `TAILSCALE` to `private` for your own devices, or
   `public` for anyone. Public also turns on `HTTPS_ONLY`. Nothing changes until you set it.

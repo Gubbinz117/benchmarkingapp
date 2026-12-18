@@ -31,24 +31,30 @@ def get(path, data=None):
     data = urllib.parse.urlencode(data).encode() if data else None
     # Signing in waits while a data build is writing.
     return browser.open(base + path, data, timeout=90).read().decode()
+def token(page):
+    return re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page)[1]
 version = os.environ["APP_VERSION"]
 assert json.loads(get("/healthz"))["version"] == version
 page = get("/")
 assert f"Version {version}" in page
 assert "color-scheme" in get(re.search(r'href="(/static/[^"]+\.css)"', page)[1])
 if "Create the first account" in page:
-    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page)[1]
     password = "smoke-test-only-1"
-    page = get("/setup/", {"csrfmiddlewaretoken": token, "username": "smoke", "password1": password, "password2": password})
+    page = get("/setup/", {"csrfmiddlewaretoken": token(page), "username": "smoke", "password1": password, "password2": password})
     assert "Sign out" in page and "Sign out" in get("/indicators/")
+    # Make an API token, which asks for the password again, and use it without being signed in.
+    page = get("/connect/", {"csrfmiddlewaretoken": token(get("/connect/")), "name": "smoke", "days": "30"})
+    page = get("/account/confirm/?next=/connect/", {"csrfmiddlewaretoken": token(page), "password": password})
+    secret = re.search(r"bma_[\w-]{43}", page)[0]
+    for path, start in (("", '{"@odata'), ("$metadata", "<?xml"), ("Indicators?$format=csv", "code,")):
+        asked = urllib.request.Request(f"{base}/api/odata/{path}", headers={"Authorization": f"Bearer {secret}"})
+        assert urllib.request.urlopen(asked, timeout=90).read().decode().startswith(start), path
     # Run a notebook that tries to read the app's files.
-    def token(page):
-        return re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page)[1]
     page = get("/notebooks/", {"csrfmiddlewaretoken": token(get("/notebooks/")), "name": "smoke"})
     place = re.search(r'data-url="(/notebooks/[0-9]+/)status"', page)[1]
     code = "import pandas\nprint('pandas', 'works')\nopen('/app/manage.py')"
     get(place, {"csrfmiddlewaretoken": token(page), "name": "smoke", "kind": "code", "source": code, "run": "1"})
-    for _ in range(40):
+    for _ in range(180):  # the first data build can hold it up
         status = json.loads(get(place + "status"))
         if not status["active"]:
             break

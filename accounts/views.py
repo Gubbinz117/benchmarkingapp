@@ -97,6 +97,9 @@ def person(request, pk):
     if action == "password" and form.is_valid():
         form.save()
         return redirect("people")
+    if action == "delete-tokens":
+        someone.api_tokens.all().delete()
+        return redirect("person", pk=pk)
     if action == "reset-two-step":
         Authenticator.objects.filter(user=someone).delete()
         return redirect("person", pk=pk)
@@ -109,6 +112,6 @@ def person(request, pk):
     if action in changes:
         User.objects.filter(pk=pk).update(**changes[action])
         return redirect("person", pk=pk)
-    return render(
-        request, "accounts/person.html", {"someone": someone, "form": form} | two_step(someone)
-    )
+    tokens = someone.api_tokens.count()
+    context = {"someone": someone, "form": form, "tokens": tokens} | two_step(someone)
+    return render(request, "accounts/person.html", context)

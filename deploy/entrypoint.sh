@@ -16,6 +16,7 @@ gunicorn config.wsgi:application \
   --workers "${WEB_WORKERS:-2}" \
   --threads "${WEB_THREADS:-4}" \
   --no-control-socket \
+  --limit-request-line 8190 \
   --access-logfile - \
   --error-logfile - &
 web=$!

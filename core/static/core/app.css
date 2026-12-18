@@ -170,6 +170,10 @@ button.link { min-height: 0; padding: 0; border: 0; background: none; color: var
 .account + .version { margin-top: 0; }
 .narrow { max-width: 26rem; display: grid; gap: 1rem; margin-top: 1.5rem; }
 .narrow > * { margin: 0; }
+.after { margin-top: .75rem; }
+.options { display: grid; gap: .25rem; margin: 0 0 1rem; }
+.options dd { margin: 0 0 .75rem; }
+.options code { overflow-wrap: anywhere; }
 .steps { display: grid; gap: .75rem; padding-left: 1.25rem; }
 .qr { display: block; margin: .5rem 0; background: #fff; border-radius: 4px; }
 .key { overflow-wrap: anywhere; }

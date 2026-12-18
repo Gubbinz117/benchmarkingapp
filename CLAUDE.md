@@ -45,6 +45,12 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     layout's packing is in the `DATA` cell. Theme icons are in `pictures.THEMES`, `icon()` in templates. If `DATA` or the data card changes, add the
     old version's hash to `OLD_DATA` / `OLD_DATA_CARD`, so untouched copies can be updated. Compare changes to it with `_ref/LGBF/FinalReport.pdf`. `static/reports/designer.js`
     is the designer: plain JavaScript, no build step.
+- `api/`: the read-only OData 4 API (`/api/odata/`) and the Connect page with people's tokens.
+  - `tables.py` lists what someone can read, as Django querysets. Datasets go in a temporary SQLite
+    table. New silver tables need adding there. `query.py` uses odata-query to parse queries.
+  - **Only a table's own columns and `FUNCTIONS` may reach the parser's Django part**: it would
+    follow links to other tables, such as passwords in accounts.
+  - Blanks and letter case must behave as in OData, not SQL, or Power BI's filters give wrong rows.
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.

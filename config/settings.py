@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     "silver",
     "gold",
     "reports",
+    "api",
     "allauth",
     "allauth.account",
     "allauth.mfa",

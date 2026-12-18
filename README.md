@@ -51,6 +51,14 @@ then make the PDF. That process can only read system files and the finished page
 off, and nothing can load from the network. The report font is
 [Open Sans](reports/static/reports/open-sans-OFL.txt), under the SIL Open Font License.
 
+## API
+
+`/api/odata/` is a read-only [OData 4](https://www.odata.org) service with each person's clean data
+and the datasets their notebooks made, for Power BI, Excel and other programs. The **Connect** page
+in the app makes tokens and explains how to use them. Programs send one as
+`Authorization: Bearer TOKEN`, or as the password in Basic authentication. It supports `$select`,
+`$filter`, `$orderby`, `$top`, `$skip` and `$count`, and gives JSON, XML or CSV (`$format`).
+
 ## Accounts
 
 Everything except `/healthz` needs an account. The first visitor creates the administrator,

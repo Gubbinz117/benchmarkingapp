@@ -11,6 +11,7 @@
   {% if someone.is_active %}<button name="action" value="turn-off">Turn off account</button>
   {% else %}<button name="action" value="turn-on">Turn on account</button>{% endif %}
   {% if two_step %}<button name="action" value="reset-two-step">Reset two-step sign-in</button>{% endif %}
+  {% if tokens %}<button name="action" value="delete-tokens">Delete API tokens ({{ tokens }})</button>{% endif %}
 </form>
 <form method="post" class="card narrow">
   <h2>Set a new password</h2>

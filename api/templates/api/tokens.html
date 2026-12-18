@@ -1,0 +1,69 @@
+{% extends "core/base.html" %}
+{% block title %}Connect{% endblock %}
+{% block content %}
+<h1>Connect</h1>
+<p>Use your clean data and your own datasets in Power BI, Excel and other programs. They see your indicator properties and the ranks based on them, and can only read.</p>
+{% if new %}
+<div class="message success" role="status">
+  <strong>Copy this token now. It won't be shown again.</strong><br>
+  <code class="key">{{ text }}</code><br>
+  {{ new.name }}, works until {{ new.expires_at|date:"j M Y" }}.
+</div>{% endif %}
+<h2>Your tokens</h2>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Name</th><th>Starts with</th><th>Last used</th><th>Works until</th><th>Delete</th></tr></thead>
+  <tbody>{% for token in tokens %}
+    <tr>
+      <th scope="row">{{ token.name }}</th>
+      <td data-label="Starts with"><code>{{ token.hint }}</code></td>
+      <td data-label="Last used">{{ token.last_used_on|date:"j M Y"|default:"Never" }}</td>
+      <td data-label="Works until">{{ token.expires_at|date:"j M Y" }}{% if token.expired %} <span class="badge">Expired</span>{% endif %}</td>
+      <td><form method="post" action="{% url 'api-token-delete' token.pk %}">{% csrf_token %}<button type="submit">Delete<span class="hidden"> {{ token.name }}</span></button></form></td>
+    </tr>{% empty %}<tr><td colspan="5">None yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<form method="post" action="{% url 'api-tokens' %}" class="card narrow">
+  <h2>New token</h2>
+  <p>A token works like a password for reading your data. Make one for each program, so you can delete them separately.</p>
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Make token</button></p>
+</form>
+
+<h2>Power BI and Excel</h2>
+<ol class="steps">
+  <li>In Power BI choose <strong>Get data</strong>, then <strong>OData feed</strong>. In Excel: <strong>Data</strong>, <strong>Get Data</strong>, <strong>From Other Sources</strong>, <strong>From OData Feed</strong>.</li>
+  <li>Enter this address:<br><code class="key">{{ root }}</code></li>
+  <li>Choose <strong>Basic</strong>. Enter your username, and the token as the password.</li>
+  <li>Tick the tables you want. Link <code>Indicators</code> to the others by <code>code</code>.</li>
+</ol>
+<p><code>IndicatorValues</code> and <code>IndicatorAverages</code> hold everything twice, in cash and in real terms. Filter <code>price_basis</code> to <code>cash</code> or <code>real</code> before adding anything up.</p>
+{% if not request.is_secure %}<p>This address isn't encrypted, so only use it at home. Some programs refuse to send a token to it. With the app's HTTPS address, open this page there to see the right one.</p>{% endif %}
+
+<h2>Tables</h2>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Name</th><th>What it is</th><th>Open the first 100 rows</th></tr></thead>
+  <tbody>{% for table in tables %}
+    <tr>
+      <th scope="row"><code class="key">{{ table.name }}</code></th>
+      <td data-label="What it is">{{ table.title }}</td>
+      <td data-label="Open"><a href="{{ root }}{{ table.name }}?$top=100">JSON</a>, <a href="{{ root }}{{ table.name }}?$top=100&amp;$format=xml">XML</a>, <a href="{{ root }}{{ table.name }}?$top=100&amp;$format=csv">CSV</a></td>
+    </tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="after">Datasets are named after their notebook, so renaming either changes the address.</p>
+
+<h2>Get exactly what you want</h2>
+<p>Other programs send the token as <code>Authorization: Bearer TOKEN</code>. Add these to a table's address, starting with <code>?</code> and joined with <code>&amp;</code>:</p>
+<dl class="card options">
+  <dt><code>$select=code,year,value</code></dt><dd>Only these columns.</dd>
+  <dt><code>$filter=local_authority eq 'Stirling' and year ge '2020-21'</code></dt><dd>Only these rows. Use <code>eq ne gt ge lt le in and or not</code>, <code>add sub mul div mod</code>, and <code>contains startswith endswith tolower toupper trim length indexof substring concat round floor ceiling</code>.</dd>
+  <dt><code>$orderby=value desc</code></dt><dd>Sort.</dd>
+  <dt><code>$top=10</code>, <code>$skip=20</code></dt><dd>How many rows, and how many to pass over first.</dd>
+  <dt><code>$count=true</code></dt><dd>Include the number of matching rows. Or add <code>/$count</code> to the address for only the number.</dd>
+  <dt><code>$format=json</code>, <code>xml</code> or <code>csv</code></dt><dd>JSON comes in pages of 5,000 rows, with a link to the next in <code>@odata.nextLink</code>. Power BI and Excel follow it themselves. XML and CSV come whole.</dd>
+</dl>
+{% endblock %}

@@ -107,6 +107,13 @@
   lost, approve it again. If Tailscale fails, the app carries on. The free plan is for non-commercial
   use. A domain with Cloudflare Tunnel (`deploy/cloudflare-tunnel-stack.yml`, a second stack) is a
   possible upgrade. Neither has been connected to a real account yet.
+- **API** (user's request: tokens people make themselves, OData, easy in Power BI, JSON, XML and so on).
+  OData 4.0 at `/api/odata/`, read-only, with the owner's own silver layer and gold datasets. Tokens
+  go in Basic authentication's password because Power BI's OData connector offers that. They last at
+  most a year, are stored hashed, and making one asks for the password again. XML is our own plain
+  layout, since OData's XML format was dropped from most programs. `$expand` and `$apply` aren't
+  supported. Raw data isn't in it. Checked with Microsoft's OData library for .NET (every table and
+  page read, description valid), but not yet with Power BI itself.
 - Designs saved by an older version lack newer settings, so `clean_body` runs whenever one is read.
 
 ## Things to know
@@ -142,7 +149,7 @@
 
 ## Next steps
 1. Confirm the first daily check (06:00) ran on the server.
-2. The ready-made snippets, the condensed layout and sign-in security are built but not released.
+2. The ready-made snippets, the condensed layout, sign-in security and the API are built but not released.
    Then the user sets up HTTPS with `docs/HTTPS.md`.
 3. Deeper data: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
