@@ -1,6 +1,6 @@
 # The LGBF itself: making it robust for any install
 
-Reviewed 2026-12-18, after planning the [LFR](02-lfr.md) and [rule packs](rule-packs.md). Proposed, not built.
+Reviewed 2026-12-18, after planning the [LFR](02-lfr.md) and [rule packs](rule-packs.md). **Agreed by the user the same day, not built.**
 
 **Today a new install works with no help:** every column in all six files is matched by a known name, with no guesses,
 repeats or unreadable values. The four indicator files list the same 109 codes, and the council names agree.

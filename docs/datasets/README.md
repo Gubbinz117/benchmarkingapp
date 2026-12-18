@@ -11,7 +11,7 @@ studied", write its file, update this table, and commit. One source at a time.
 |---|---|---|---|---|
 | 0 | [Shared lookups](00-lookups.md) | all | Growing as sources are studied | |
 | 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Small and easy |
-| 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first.** Official rules found; plan for yearly changes |
+| 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first of these.** Official rules found; plan for yearly changes |
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
 | 4 | Scottish Housing Regulator | HSN01b-05a | Next | |
 | 5 | SEPA household waste | ENV06 | To do | |
@@ -30,9 +30,10 @@ studied", write its file, update this table, and commit. One source at a time.
 | 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
 | 19 | Councils' climate reports | CLIM03-05 | To do | |
 
-**Building starts after every source has a strategy, with the LFR first** (user's decision, 2026-12-18).
+**Order agreed with the user on 2026-12-18:** finish every strategy, then build the [LGBF checks and rule pack](lgbf.md),
+then the LFR.
 
-The LGBF files need the same care: see [the LGBF itself](lgbf.md), proposed as the first rule pack.
+The LGBF files need the same care: see [the LGBF itself](lgbf.md), the first rule pack.
 Sources whose files change each year get their rules from [rule packs](rule-packs.md), released separately from the app.
 
 ## How each is studied
