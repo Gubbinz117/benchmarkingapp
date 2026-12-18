@@ -163,6 +163,8 @@
    The tracker in `docs/datasets/README.md` says which is next and how each is studied.
    Done: PHS, council spending, Care Inspectorate. Next: Scottish Housing Regulator. The user
    decided to keep the names and contact details in the Care Inspectorate files, as they're already public.
+   They also want administrators to be able to remove someone's details: design in
+   `docs/datasets/03-care-inspectorate.md`, to build before that source is loaded.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
    The user is moving backups onto a separate drive (being set up in another chat); the stack

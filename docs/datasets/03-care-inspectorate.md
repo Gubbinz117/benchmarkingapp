@@ -12,7 +12,7 @@ same as Excel) of every registered service, about 10,500 rows and 117 columns. N
   regular** (`30nov2025`, `31-august-2026`, `31-03-2025`) and one file sits in another folder, so follow
   the links from the Datastore page.
 - Files are `YYMMDDdatastoreexternal.csv`, in Windows encoding (`cp1252`), not UTF-8.
-- **Licence not found** on the Datastore page. Check before publishing anything from it.
+- No licence is stated on the Datastore page. Name the Care Inspectorate as the source wherever it's shown.
 
 ## Proof: compared with the LGBF
 The LGBF says it gets both figures "directly from the Care Inspectorate". Tested on the March files
@@ -66,6 +66,24 @@ for 2015, 2019, 2023, 2025 and 2026, against all 32 councils:
 5 to 14 MB a file, 1 to 2.5 MB compressed. 13 files is about 25 MB. Effort: medium, mostly finding
 files and turning year columns into rows.
 
-## Open questions
-- What are the reuse terms? No licence was found on the Datastore page.
-- Bronze can't be edited, so decide how to remove someone's details if they ever ask.
+## Removing someone's details
+Asked for by the user on 2026-12-18. **Build it with this source, before the first file is loaded.**
+
+1. An administrator finds the service by name or registration number, sees what's held, and confirms.
+2. The app blanks that service's manager, email, phone and address, and its name if chosen, in **every** stored
+   version: the bronze rows, the compressed originals and silver. Grades, type, places and council stay, so
+   figures don't change.
+3. The registration number goes on a **removal list**, applied to each new file before it's stored.
+   Otherwise the next monthly file would bring the details back.
+4. A log records who did it, when, and the registration number, never the details removed.
+
+- This is the only exception to bronze being append-only. The database triggers must allow only this process,
+  and only blanking. Test that every other edit is still refused.
+- Keep the checksum of the file as downloaded, so a blanked original isn't mistaken for a new version.
+- **Copies elsewhere:** saved datasets, notebook output, reports and PDFs may hold the details. List the ones that
+  mention the service so their owners can rerun or delete them. Backups keep them until they're
+  replaced (`BACKUP_KEEP`), and restoring one must apply the removal list again. Say so on the page.
+
+## Decided by the user
+- Keep names and contact details, as they're already public.
+- Reuse terms aren't a concern, as a regulator publishes this through its data portal.
