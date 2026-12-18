@@ -32,6 +32,8 @@ studied", write its file, update this table, and commit. One source at a time.
 
 **Building starts after every source has a strategy, with the LFR first** (user's decision, 2026-12-18).
 
+Sources whose files change each year get their rules from [rule packs](rule-packs.md), released separately from the app.
+
 ## How each is studied
 1. Find the real download addresses, the licence, how often it changes and whether history is reissued.
 2. Download to the scratchpad and profile every column: values, gaps, codes, ages of the series.

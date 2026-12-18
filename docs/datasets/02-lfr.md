@@ -122,13 +122,13 @@ service heading. (LFR 24, pensions, is a separate form and wasn't compared.)
 
 1. **Each summer:** the app notices a new blank return, saves it, and shows on the home page that the form is out.
 2. **Claude, when the user asks:** compare it with last year's, read "What's new" and `Changes`, check the `LGBF` sheet's
-   cells, and write the matches and any breaks into a mapping file for that year in the repo, with reasons.
+   cells, and write the matches and any breaks into a new [rule pack](rule-packs.md), with reasons.
    Test it, summarise the changes for the user, and release when they say so.
 3. **When the workbooks are published:** the app checks them against that mapping. If they fit, it loads them by
    itself and checks the figures, which the blank form can't do. If not, the review page takes over.
 
 So the review page is the safety net, not the yearly routine, and no language model is needed inside the app.
-The same mapping file format holds the past years.
+The same pack holds the past years.
 
 Extend the existing mapping page and `automap.py` (choice, known name, best guess), which already work this way for columns.
 Test by replaying history: load 2019-20, then each later year in turn, as if each had just been published.
