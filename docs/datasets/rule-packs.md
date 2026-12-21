@@ -85,11 +85,44 @@ The `automap.py` guesses used straight away today become step 3: used only when 
   or *prepared* (made from the blank form).
 - The lowest engine version it needs. An app too old for it keeps its current pack and says an app update is needed.
 
+## Every layout change gets a new pack
+The user's rule, 2026-12-21: **each time a change to a source's layout, column names or anything else the rules read is
+detected, a new pack is released for it**, and parsing must never fail.
+
+**A watcher in the repo, not in anyone's install.** The sources are public, so one scheduled GitHub Actions job (daily)
+can watch them for everybody:
+1. Fetch each source's newest files and compare their layout with every edition the latest pack knows.
+2. Same layout: nothing to do. Different in any way the rules read (a header, a column name, a sheet, a line code,
+   a file name), even if the app could cope by itself: **draft a new pack**.
+3. The draft adds the new edition, with the steps of [unannounced changes](#unannounced-changes) already applied:
+   renames proved from the data, and the evidence attached.
+4. Test it: replay every saved edition, the new file included, and rebuild the LGBF figures. A draft that can't read
+   every file, or misses a check, is marked as failing and says why.
+5. Open a pull request, and send the ntfy notice: "LFR 2025-26 layout changed. Pack 13 is ready to review" or
+   "... needs Claude: column split in two".
+6. **The user merges it in the GitHub app** (one tap), which releases `pack-<source>-<number>`. A change needing real
+   work is done by Claude in the same pull request.
+
+Installs pick the new pack up the next day. The watcher reports nothing about anyone's install.
+
+**Parsing never fails the app.** Between the change and the pack, and if anything ever goes wrong:
+- Every source loads on its own, inside a guard. An error in one file stops only that file: the app, the other
+  sources and the last good figures carry on.
+- A file is never partly loaded: all of it or none.
+- The new file is kept in bronze, so once the pack arrives it loads without waiting for the next release.
+- A pack is released only after it has read every saved edition of its source. An install refuses a pack that fails
+  on its own files, keeps the one before and says so.
+- The install's own steps (bend, prove, ask) cover the gap of a day or so. Anything they can't prove waits for the pack.
+
+Build note: adding the watcher's workflow needs the GitHub token's Workflows permission, and the workflow must never
+be able to publish a pack or move `release` without the merge.
+
 ## Publishing
 - Packs live in this repo under `packs/lfr/`, tested by replaying every year and rebuilding the LGBF figures.
 - Each is a GitHub release with its own tag, `pack-<source>-<number>`, such as `pack-lfr-12`. It must never match the
   app's `v*` tags or be marked as the latest release. The number only goes up; it is never reused.
-- **Published only when the user says so**, like app releases. Never change one once published: release a new number.
+- **Published only when the user says so**: merging the pack's pull request is that say-so (see below). Never change
+  one once published: release a new number.
 
 ## In the app
 1. The image includes the newest pack at build time, so a new install, or one without internet, still works.
