@@ -28,7 +28,8 @@ Build the new tables beside the current ones and swap only if these pass. Otherw
 - For years already held, most figures are unchanged. If most of an indicator's history moves by the same factor,
   it's a change of unit. Many different changes are real amendments: allow them, but say so.
 - On a first install there's nothing to compare with, so use the pack's expected counts.
-- **Never use a guessed number column by itself.** Hold it for an administrator or a new pack. Guesses for text may stay.
+- **Never use a guessed number column by itself** unless the data proves it (identical to the old column's values; see
+  [unannounced changes](rule-packs.md#unannounced-changes)). Otherwise hold it for an administrator or a new pack. Guesses for text may stay.
 - An administrator can look at what failed and accept it, because a council or indicator may really change.
 
 ### B. An LGBF rule pack (fixes 2 and 4)

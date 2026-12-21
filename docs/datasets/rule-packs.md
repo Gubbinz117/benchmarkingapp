@@ -24,8 +24,8 @@ workbooks are reissued, the Housing Regulator corrects returns, Nomis and NRS re
   came from, its published or modified date, and the layout (sheet names, headers, line codes). Never by checksum alone,
   since a corrected figure must not need new rules. A year can have several editions: first release, revised,
   corrected. A later edition with the same layout uses the same rules, and its changed figures become amendments.
-- **A file that matches no edition is never guessed at.** Its year keeps its last good figures, the file waits in bronze,
-  and the administrator is told "2025-26 was reissued with a new layout: rules needed".
+- **A file that matches no edition goes through [unannounced changes](#unannounced-changes)**, below. It is never
+  loaded on a guess.
 
 ## Frequent re-releases
 The LGBF can be reissued monthly, and other sources revise often. Most reissues change figures, not layout, so:
@@ -39,6 +39,45 @@ The LGBF can be reissued monthly, and other sources revise often. Most reissues 
   figures stay and one notice is sent.
 - A file identical to one already saved (same checksum) is not stored again. How long older copies are kept is the open
   bronze-versions question.
+
+## Unannounced changes
+The user's point, 2026-12-21: **sources change names, columns and sheets whenever they like, without notice.** The
+published guidance and the blank forms help with the yearly changes, but the app can't depend on them. So the app
+copes by itself first, and needs us only when it truly can't.
+
+**1. Notice every change, whenever it comes.** The daily check looks at every source for a new file (ETag, date or
+checksum), not only when one is expected. Each new file's layout is compared with the editions the pack knows.
+
+**2. Rules that bend with small changes.** Rules find things by what they are, not where they are:
+- Headers are searched for, not fixed to a row. Sheets are found by name pattern or by their contents.
+- Columns are found by name, with letter case, spaces, punctuation and notes like `[r]` or `[Note 29]` ignored, plus
+  any other names the pack lists for them. Their order doesn't matter.
+- LFR lines are found by line code before label, Ofcom and DESNZ councils by `S12` code before name.
+- Extra columns, sheets or rows are allowed and noted. Only something the rules **need** going missing stops a load.
+- These cover most real changes seen in the studies: moved headers, reordered and added columns, `r01` becoming `r1`.
+
+**3. Prove renames from the data itself.** Reissues overlap with what was loaded before: the same councils and years.
+When a needed column is missing, the app compares each unknown new column with the missing one's previous values:
+- Identical values on almost every overlapping row (or matching the LGBF's own figures) is proof: "`SFBB %` is now
+  `Superfast availability`: 31 of 32 councils identical". The app uses it, records it with the evidence, and tells the
+  administrator what it did. One click undoes it.
+- Close but not identical (a revision plus a rename), or several candidates: the app **asks**, showing both columns
+  side by side. Nothing loads until an administrator chooses.
+- No candidate at all (a column split in two, a new method, a new file): the year keeps its last good figures, the
+  file waits in bronze, and the administrator is told what is missing and the exact words to send Claude.
+
+**4. Local fixes don't wait for us.** An administrator's choice works straight away on their install, stored like the
+mapping page's choices today. When a newer pack covers the same edition, the pack is used and any difference shown.
+An install with no internet can still be fixed.
+
+**5. Always checked before swapping.** Whatever route a figure took, the checks (plan A in [lgbf.md](lgbf.md)) still run:
+council count, blanks, size of change against the last version. A wrong guess that slips through step 3 is caught here.
+
+**6. Test it on purpose.** Keep a small real file from each source as a test case, and test the rules against altered
+copies: renamed, reordered and dropped columns, moved headers, renamed sheets, an extra blank row. Each should be
+handled, proved or asked about, never loaded wrongly.
+
+The `automap.py` guesses used straight away today become step 3: used only when proved, otherwise asked.
 
 ## What a pack says
 - Source, pack number, the date it was made, and why (for example "LFR 2025-26 reissued 3 March: two lines merged").
