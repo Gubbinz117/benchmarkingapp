@@ -1,5 +1,16 @@
 # Changelog
 
+## Not released yet
+
+- **Housing: every landlord's homes, and why figures differ.** The Housing Regulator's stock data is now read: every council's
+  and housing association's homes in each council area since 2019-20, by type, size, age and rent. On the Councils page,
+  Other sources, choose "Social landlords' homes by council area": counts are added up over all landlords in the council
+  area, or pick one landlord.
+- The regulator's **correction logs** are read too. Where the LGBF's housing figure differs from the regulator's, the note now
+  says when the regulator corrected it and from what. The app checks each one: putting back the old value must give the LGBF's
+  figure exactly. Six of the seven differences are explained this way; Highland 2021-22 isn't.
+- Try: Councils → Other sources → the homes table. Then Sources and data → Scottish Housing Regulator, to see the reasons.
+
 ## 0.9.2 (2026-12-21)
 
 Nothing to change in Portainer. Redeploy the collector stack too: it names the same version.

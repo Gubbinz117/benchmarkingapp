@@ -63,7 +63,7 @@
   <form method="get" class="filters">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     <label>Table <select name="table" data-submit>{% for item in src.tables %}<option value="{{ item.key }}"{% if item.key == src.table.key %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>
     <label>Measure <select name="measure" data-submit>{% for key, title, unit in src.measures %}<option value="{{ key }}"{% if key == src.measure %} selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
-    {% for dim in src.dims %}<label>{{ dim.title }} <select name="dim_{{ dim.key }}" data-submit>{% for value in dim.values %}<option{% if value == dim.value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endfor %}
+    {% for dim in src.dims %}<label>{{ dim.title }} <select name="dim_{{ dim.key }}" data-submit>{% for value, label in dim.options %}<option value="{{ value }}"{% if value == dim.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endfor %}
   </form>
   {% endif %}
   {% if empty %}<div class="message">{{ empty }}</div>{% endif %}

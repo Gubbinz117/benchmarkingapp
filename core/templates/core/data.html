@@ -130,9 +130,10 @@
   <p>Saved files: {% for file in item.files %}{{ file.title }}{% for version in file.versions|slice:":1" %} (<a href="{% url 'original' version.pk %}">{{ version.ingested_at|date:"j M Y" }}<span class="hidden">, {{ file.title }}</span></a>){% empty %} (not yet){% endfor %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
   {% if item.rebuilt %}<p>The LGBF figures rebuilt from it on {{ item.rebuilt.checked_at|date:"j M Y" }}: {{ item.compared|intcomma }} compared, {% if item.rebuilt.differences %}{{ item.rebuilt.differences|length }} differ.{% else %}all match.{% endif %} The LGBF's own figures are never changed.</p>
   {% if item.rebuilt.differences %}<div class="table"><table class="stack">
-    <thead><tr><th>Indicator</th><th>Year</th><th>Council</th><th>From the source</th><th>LGBF</th></tr></thead>
+    <thead><tr><th>Indicator</th><th>Year</th><th>Council</th><th>From the source</th><th>LGBF</th><th>Why</th></tr></thead>
     <tbody>{% for d in item.rebuilt.differences|slice:":50" %}<tr><th scope="row">{{ d.indicator }}</th><td data-label="Year">{{ d.year }}</td><td data-label="Council">{{ d.council }}</td>
-      <td data-label="From the source">{{ d.source|floatformat:"-4"|intcomma }}</td><td data-label="LGBF">{{ d.lgbf|floatformat:"-4"|intcomma }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
+      <td data-label="From the source">{{ d.source|floatformat:"-4"|intcomma }}</td><td data-label="LGBF">{{ d.lgbf|floatformat:"-4"|intcomma }}</td>
+      <td data-label="Why">{% for c in d.explained %}{% if forloop.first %}Corrected after the LGBF was published: {% endif %}{{ c.field }}, {{ c.old|floatformat:"-4"|intcomma }} to {{ c.new|floatformat:"-4"|intcomma }}{% if c.on %} on {{ c.on }}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}Not known{% endfor %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
 </details>
 {% endfor %}
 <h2>Rules for reading the files</h2>

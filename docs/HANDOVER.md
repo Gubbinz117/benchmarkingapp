@@ -21,15 +21,18 @@
   **LGBF labels corrected in silver (user's decision, 2026-12-21, LGBF pack 2, not released):** each figure carries the
   period it really covers (`silver/periods.py`). Unconfirmed ones are listed in `to-review.md`. Other pages (charts,
   reports, flows) still show `year`: move them to the period with the new layout.
-  **Housing Regulator read whole (2026-12-21, not released):** `packs/shr/1.json`, the all-years Charter file (fixed address),
+  **Housing Regulator read whole (2026-12-21):** `packs/shr/1.json`, the all-years Charter file (fixed address),
   every landlord's 450 measures, 615,369 values. HSN01b, 02, 03 and 04b rebuild exactly but for 7 council-years, the
-  regulator's corrections. Not yet: its correction logs and stock workbook (addresses change, so they need a page finder).
-  Next source: the Care Inspectorate (Windows-encoded CSVs, a removal process first, `03-care-inspectorate.md`).
+  regulator's corrections. Released in 0.9.2.
+  **Its correction logs and stock data are read too (2026-12-21, pack 2, engine 7, not released):** six of the seven
+  differences are explained by corrections (`04-housing-regulator.md`). **User's order (2026-12-21): the Care Inspectorate
+  last**; next are the remaining sources by priority. The Care Inspectorate needs a removal process first
+  (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
   tables over a range of years. The indicator pages and the ready-made report show true periods (flows
   and the API already had `period`), notes show where other sources differ, and the Overview links into the
-  council pages. Not done: spending "per head" in the council pages (in the design). Then carry on with the Care Inspectorate (removal process first).
+  council pages. Not done: spending "per head" in the council pages (in the design). Then the remaining sources; the Care Inspectorate last.
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.

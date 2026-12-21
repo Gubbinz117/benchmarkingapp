@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 SHOWN = 8
 # Raise when tidy.py or this module reads files differently, so every table is read again.
 # 2: line breaks inside quoted CSV cells, and NULL as no figure.
-VERSION = 2
+VERSION = 3
 SHRINK = 0.8  # a version with fewer values than this share of the last is held back
 
 
@@ -99,6 +99,8 @@ def catalogue(source: str, key: str, spec: dict, number: int) -> dict:
               "totals": item.get("totals", [])}
         for dim, item in spec.get("dims", {}).items()
     }  # fmt: skip
+    if spec.get("each_row"):
+        dims["line"] = {"title": "Line in the file", "values": [], "totals": []}
     return {
         "source": source,
         "title": spec["title"],

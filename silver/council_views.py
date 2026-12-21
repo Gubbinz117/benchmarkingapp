@@ -25,6 +25,7 @@ from .models import CouncilSpending, SourceTable, SourceValue
 from .periods import shown
 
 SCOTLAND = "Scotland"
+ALL = "*"  # a breakdown's values added up
 
 BASES = {"real": "Real terms", "cash": "Cash"}
 YEARS = 10  # shown at first: the latest ten
@@ -386,7 +387,8 @@ def spending(request, council, choice, years, basis) -> dict:
 
 def sources(request, council, choice, years) -> dict:
     """One measure of one table from the other sources, with its breakdowns chosen."""
-    tables = list(SourceTable.objects.order_by("source", "title"))
+    # Lists, such as a log of corrections, aren't figures over time.
+    tables = [t for t in SourceTable.objects.order_by("source", "title") if "line" not in t.dims]
     key = request.GET.get("table")
     table = next((t for t in tables if t.key == key), tables[0])
     measures = [
@@ -413,16 +415,29 @@ def sources(request, council, choice, years) -> dict:
         if not values:
             continue
         totals = [v for v in about.get("totals", []) if v in values]
+        options = [(v, v) for v in values]
+        # With no total, counts can be added up, such as every landlord's homes in a council
+        # area. Averages and rates can't, so they show one value at a time.
+        if not totals and unit == "count" and len(values) > 1:
+            options.insert(0, (ALL, f"All, added up ({len(values)})"))
+            totals = [ALL]
         pick = request.GET.get(f"dim_{dim}")
-        pick = pick if pick in values else (totals[0] if totals else values[0])
+        pick = pick if pick in {k for k, _ in options} else (totals[0] if totals else values[0])
         chosen[dim] = pick
-        dims.append({"key": dim, "title": about["title"], "values": values, "value": pick})
-    rows = rows.filter(dims=chosen)
+        dims.append({"key": dim, "title": about["title"], "options": options, "value": pick})
+    wanted = {k: v for k, v in chosen.items() if v != ALL}
+    added = {k for k, v in chosen.items() if v == ALL}
     figures = {}
-    for area, kind, period, value in rows.values_list("area", "area_type", "period", "value"):
-        if value is None:
+    for area, period, value, row_dims in rows.filter(area_type="council").values_list(
+        "area", "period", "value", "dims"
+    ):
+        if value is None or set(row_dims) != set(chosen):
             continue
-        if kind == "council":
+        if any(row_dims.get(k) != v for k, v in wanted.items()):
+            continue
+        if added:
+            figures[area, period] = figures.get((area, period), 0) + value
+        else:
             figures[area, period] = value
     keys = latest({period for _, period in figures}, years)
     pattern = FORMATS.get(unit, "#,##0.##")

@@ -89,6 +89,19 @@ About 15 MB of originals a year, mostly the all-years file, which is replaced in
   last published decimal place). 1,345 of 1,352 council-years match. The 7 that don't are in `to-review.md`: the study
   traced such differences to the regulator's corrections.
 - A new column in the file is reported, and left out until a new pack lists it.
-- **Not yet:** the correction logs (to explain each difference) and the stock workbook (each landlord's homes by council
-  area). Their addresses change, so they need a finder that follows the page's links.
+- **Correction logs and stock data (built 2026-12-21, pack 2, engine 7):** `bronze/public.py`'s `Linked` finds each file on the
+  statistics page by its link's title (the stock file's by how its title starts, as its years grow): no link or two, and
+  nothing is fetched. All on the regulator's own site.
+  - `shr.corrections`: the three logs (latest year, 2019-20 to 2024-25, 2013-14 to 2018-19), 4,033 corrections. A log is a
+    list, not one figure per field (some fields are corrected twice, some rows repeat, a landlord can list several
+    subsidiaries), so the pack's `each_row` keeps each line, with the breakdown `line`. The field keeps the form's reference
+    (`23.2 Rent due in year`). The oldest log orders its columns differently and says "New value": names, not places.
+  - `rebuilds.explain`: a difference is explained only if putting back the old values of the corrected numerator or
+    denominator gives the LGBF's figure exactly. The log's words are matched to the Charter's columns without the reference
+    number; pack 2 adds the 2013-14 names of the two SHQS fields. Six of the seven differences are explained (`to-review.md`).
+  - `shr.stock`: the `StockDataset` sheet, every landlord's homes in every council area since 2019-20, 160 measures,
+    525,455 values. The landlord and its registration number are breakdowns (eight landlords were renamed). The council
+    page adds up counts over landlords ("All, added up"); rents are averages and never added.
+  - Not read: the other stock sheets (the same figures, split up, and raw system tables), the AFS files (housing associations'
+    accounts), the EESSH file (2015-16 to 2018-19 only, for HSN05a, which has ended).
 

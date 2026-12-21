@@ -226,6 +226,37 @@ class PageTests(SignedIn, TestCase):
             self.client.get("/councils/Angus/?topic=childrens-services"), "differ from the LGBF"
         )
 
+    def test_counts_of_many_landlords_are_added_up_and_averages_are_not(self):
+        stock = SourceTable.objects.create(
+            source="shr", key="shr.stock", title="Homes by council area", about="x",
+            dims={"landlord": {"title": "Landlord", "values": [], "totals": []}},
+            measures={"homes": {"title": "Homes", "unit": "count"},
+                      "rent": {"title": "Average rent", "unit": "pounds"}},
+        )  # fmt: skip
+        logs = SourceTable.objects.create(
+            source="shr", key="shr.corrections", title="Corrections log", about="x",
+            dims={"line": {"title": "Line in the file", "values": [], "totals": []}},
+            measures={"old_value": {"title": "Old value", "unit": "number"}},
+        )  # fmt: skip
+        SourceValue.objects.create(table=logs, area="Fife", area_type="council",
+                                   period="2024-25", measure="old_value", value=1,
+                                   dims={"line": "1"})  # fmt: skip
+        for landlord, homes, rent in (("Fife Council", 26512, 90.5), ("Kingdom HA", 4539, 99.5)):
+            for measure, value in (("homes", homes), ("rent", rent)):
+                SourceValue.objects.create(table=stock, area="Fife", area_type="council",
+                                           period="2024-25", measure=measure, value=value,
+                                           dims={"landlord": landlord})  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=sources&table=shr.stock&measure=homes")
+        self.assertContains(page, "All, added up (2)")
+        self.assertContains(page, "31,051")  # both landlords' homes
+        one = self.client.get(
+            "/councils/Fife/?topic=sources&table=shr.stock&measure=homes&dim_landlord=Kingdom+HA"
+        )
+        self.assertContains(one, "4,539")
+        rent = self.client.get("/councils/Fife/?topic=sources&table=shr.stock&measure=rent")
+        self.assertNotContains(rent, "added up")  # averages can't be added
+        self.assertNotContains(page, "Corrections log")  # a list, not figures over time
+
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
         self.user.save()

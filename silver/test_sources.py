@@ -121,6 +121,31 @@ class ReadTests(SimpleTestCase):
         self.assertEqual(found["Scotland", "scotland", "arrears"].value, 900)
         self.assertNotIn(("Abertay Housing Association Ltd", "other", "arrears"), found)  # NULL
 
+    def test_a_log_keeps_each_line_and_dates_read_plainly(self):
+        from datetime import date, datetime
+
+        self.assertEqual(tidy.cell(datetime(2026, 10, 1)), "2026-10-01")
+        self.assertEqual(tidy.cell(date(2026, 10, 1)), "2026-10-01")
+        spec = {"title": "t", "about": "a", "files": ["shr_log"], "each_row": True,
+                "area": {"names": ["Landlord name"]},
+                "period": {"names": ["ARC reporting year"], "kind": "financial"},
+                "dims": {"field": {"title": "Field", "names": ["Datafield reference"]}},
+                "measures": {"old_value": {"title": "Old", "names": ["Old value"],
+                                           "unit": "number"}}}  # fmt: skip
+        text = (
+            "A note above\n"
+            "Landlord name,ARC reporting year,Datafield reference,Old value\n"
+            "Stirling Council,2025/2026,23.2 Rent due in year,24800104\n"
+            "Stirling Council,2025/2026,23.2 Rent due in year,24800104\n"  # a repeat stays
+            "Stirling Council,2018/19,C2.1.1 Name of subsidiary,null\n"
+        )
+        values = self.read(text, spec).values
+        self.assertEqual([(v.area, v.period, v.dims["line"]) for v in values],
+                         [("Stirling", "2025-26", "3"), ("Stirling", "2025-26", "4")])  # fmt: skip
+        tidy.validate({"t": spec})
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": spec | {"dims": {"line": {"title": "x", "names": []}}}})
+
     def test_what_the_rules_lack_is_reported(self):
         text = (
             CSV.replace("Sex,", "Sex,Extra,")
@@ -259,9 +284,47 @@ class RebuildTests(TestCase):
                 IndicatorValue.objects.create(source_row=1, price_basis="cash", code="HSN01b",
                                               local_authority=area, year="2025-26",
                                               family_group="", value=lgbf)  # fmt: skip
+        logs = SourceTable.objects.create(source="shr", key="shr.corrections", title="x")
+        log = (("23.2 Rent due in year", 24800104, 25203781, "1"),
+               ("23.1 Gross rent arrears year end", 2176285, 2213281, "2"),
+               ("C6.1 Former tenant arrears", 770131, 866927, "3"))  # fmt: skip
+        for field, old, new, line in log:
+            for measure, value in (("old_value", old), ("new_value", new)):
+                SourceValue.objects.create(
+                    table=logs, area="Stirling", area_type="council", period="2025-26",
+                    lgbf_year="2025-26", measure=measure, value=value,
+                    dims={"field": field, "line": line, "corrected_on": "2026-10-01"},
+                )  # fmt: skip
         check = rebuilds.run("shr")
         self.assertEqual(check.compared["HSN01b"], {"2025-26": 2})
         self.assertEqual([d["council"] for d in check.differences], ["Stirling"])  # corrected
+        # The old values give the LGBF's figure exactly, so the correction explains it.
+        explained = check.differences[0]["explained"]
+        self.assertEqual({e["field"] for e in explained},
+                         {"23.2 Rent due in year", "23.1 Gross rent arrears year end"})  # fmt: skip
+        from .mismatches import notes
+
+        note = notes("HSN01b")["Stirling", "2025-26"][0]
+        self.assertIn("corrected 23.1 Gross rent arrears year end from 2,176,285 to 2,213,281 on "
+                      "1 October 2026", note)  # fmt: skip
+        self.assertIn("the LGBF's is matched exactly", note)
+
+    def test_a_correction_that_doesnt_give_the_lgbfs_figure_explains_nothing(self):
+        table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
+        logs = SourceTable.objects.create(source="shr", key="shr.corrections", title="x")
+        for measure, value in (("gross_rent_arrears_year_end", 100), ("rent_due_in_year", 1000)):
+            SourceValue.objects.create(table=table, area="Fife", area_type="council",
+                                       period="2025-26", lgbf_year="2025-26",
+                                       measure=measure, value=value)  # fmt: skip
+        IndicatorValue.objects.create(source_row=1, price_basis="cash", code="HSN01b",
+                                      local_authority="Fife", year="2025-26", family_group="",
+                                      value=0.5)  # fmt: skip
+        SourceValue.objects.create(table=logs, area="Fife", area_type="council", period="2025-26",
+                                   lgbf_year="2025-26", measure="old_value", value=120,
+                                   dims={"field": "23.1 Gross rent arrears year end",
+                                         "line": "1"})  # fmt: skip
+        check = rebuilds.run("shr")
+        self.assertEqual(check.differences[0]["explained"], [])
 
 
 class FetchTests(TestCase):
@@ -284,6 +347,45 @@ class FetchTests(TestCase):
             listing, "") if "/api/" in url else real_download(url, host, since)):  # fmt: skip
             with self.assertRaises(ValueError):
                 public.save(item, timezone.now())
+
+    def test_a_file_found_by_its_title_on_a_page(self):
+        page = (
+            b'<a href="/media/abc/charter-data-correction-log-20261102.xlsx">Charter Data '
+            b"Correction Log <span>XLSX 143KB</span> First published: 5 Oct 2026</a>"
+            b'<a href="/media/def/log-2019.xlsx">Charter Data Correction Log 2019-20 - 2024-25'
+            b" XLSX</a>"
+            b'<a href="/media/ghi/stock-2019-20-to-2026-27.xlsx">&#8203;Stock Data All Social '
+            b"Landlords Complete Dataset 2019-20 to 2026-27 XLSX 7MB</a>"
+        )
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.SHR_SITE)
+            return page, ""
+
+        latest = public.Linked(public.SHR_SITE, public.STATISTICS, "Charter Data Correction Log")
+        stock = public.Linked(
+            public.SHR_SITE,
+            public.STATISTICS,
+            "Stock Data All Social Landlords Complete Dataset",
+            starts=True,
+        )
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(
+                latest.address()[0],
+                f"https://{public.SHR_SITE}/media/abc/charter-data-correction-log-20261102.xlsx",
+            )
+            self.assertTrue(stock.address()[0].endswith("stock-2019-20-to-2026-27.xlsx"))
+            # Two links fit, or none: nothing is fetched
+            vague = public.Linked(public.SHR_SITE, public.STATISTICS, "Charter Data",
+                                  starts=True)  # fmt: skip
+            with self.assertRaisesRegex(ValueError, "2 links"):
+                vague.address()
+            with self.assertRaisesRegex(ValueError, "0 links"):
+                public.Linked(public.SHR_SITE, public.STATISTICS, "Rent").address()
+        elsewhere = b'<a href="https://elsewhere.example/x.xlsx">Charter Data Correction Log</a>'
+        with patch.object(public, "download", return_value=(elsewhere, "")):
+            with self.assertRaisesRegex(ValueError, "another site"):
+                latest.address()
 
     def test_a_file_at_a_fixed_address(self):
         item = next(f for f in public.files_of("shr") if f.key == "shr_charter")

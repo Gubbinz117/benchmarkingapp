@@ -52,18 +52,23 @@ tax and others). Copy each one here when its dataset is built.
 |---|---|---|---|---|---|
 | SW08 (numerator) | 2023-24 | Eilean Siar | 4,871 | 4,760 | PHS revised its figure after the LGBF took it |
 
-## Housing Regulator (added 2026-12-21)
-Rebuilt from each council's own Charter return, allowing only the LGBF's rounding. Probably the regulator's later corrections;
-check them against its correction logs once those are loaded.
-| Indicator | Year | Council | Rebuilt | LGBF |
-|---|---|---|---|---|
-| HSN01b rent arrears | 2018-19 | Stirling | 10.58% | 11.38% |
-| HSN02 rent lost to empty homes | 2021-22 | Falkirk | 1.79% | 2.26% |
-| HSN02 | 2022-23 | Angus | 2.02% | 4.33% |
-| HSN02 | 2025-26 | Stirling | 1.35% | 1.58% |
-| HSN03 homes meeting SHQS | 2013-14 | East Dunbartonshire | 57.4% | 81.7% |
-| HSN03 | 2021-22 | Highland | 76.1% | 71.8% |
-| HSN03 | 2021-22 | South Lanarkshire | 72.2% | 78.3% |
+## Housing Regulator (added 2026-12-21, explained by the correction logs the same day)
+Rebuilt from each council's own Charter return, allowing only the LGBF's rounding. **Six of the seven are the regulator's
+later corrections:** putting back the old value of the corrected field gives the LGBF's figure exactly (`rebuilds.explain`,
+shown in the notes and on the Data page). The LGBF was published before the correction.
+| Indicator | Year | Council | Rebuilt | LGBF | Why |
+|---|---|---|---|---|---|
+| HSN01b rent arrears | 2018-19 | Stirling | 10.58% | 11.38% | Arrears corrected 2,107,158 to 1,957,913, 31 Oct 2019 |
+| HSN02 rent lost to empty homes | 2021-22 | Falkirk | 1.79% | 2.26% | Rent lost corrected 1,380,127 to 1,094,544, 28 Sep 2023 |
+| HSN02 | 2022-23 | Angus | 2.02% | 4.33% | Rent lost corrected 1,284,153 to 598,336, 16 Jul 2024 |
+| HSN02 | 2025-26 | Stirling | 1.35% | 1.58% | Rent lost and rent due corrected, 1 Oct 2026 |
+| HSN03 homes meeting SHQS | 2013-14 | East Dunbartonshire | 57.4% | 81.7% | Homes meeting SHQS corrected 2,934 to 2,061, 19 Mar 2015 |
+| HSN03 | 2021-22 | South Lanarkshire | 72.2% | 78.3% | Homes meeting SHQS corrected 19,838 to 18,299, 16 Nov 2022 |
+| HSN03 | 2021-22 | Highland | 76.1% | 71.8% | **Not explained**: no correction is logged for Highland that year |
+
+**Stock data, Fife Council 2019-20 (added 2026-12-21):** the regulator's file is inconsistent. Its homes add up to 10,676 by
+type of provision (4,469 "general"), but 30,455 by size and 30,425 by dwelling type; 2020-21 has 30,597 for all three. Kept as
+published, so Fife's general-needs homes look like they jump from 11,776 (all landlords) to 36,866.
 
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.

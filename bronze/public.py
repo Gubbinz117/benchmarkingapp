@@ -7,12 +7,14 @@ stops only that file. Downloads go only to the hosts listed here.
 """
 
 import hashlib
+import html
 import json
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, time
 from pathlib import PurePosixPath
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from django.db import transaction
 from django.utils import timezone
@@ -26,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 PHS = "www.opendata.nhs.scot"
 SHR = "shrpublicdata.blob.core.windows.net"
+SHR_SITE = "www.housingregulator.gov.scot"
 
 
 @dataclass(frozen=True)
@@ -54,13 +57,66 @@ class Fixed:
 
 
 @dataclass(frozen=True)
+class Linked:
+    """A file linked from a page under a title that stays while its address changes.
+
+    The link is found by its words, as the rules find columns: `title` is the whole title, or
+    with `starts`, how it begins (such as a stock dataset whose years grow). No link, or more
+    than one, and nothing is fetched: never a guess. The file must be on the page's own host.
+    """
+
+    host: str
+    page: str
+    title: str
+    starts: bool = False
+
+    def address(self) -> tuple[str, str]:
+        page = f"https://{self.host}{self.page}"
+        content, _ = download(page, self.host)
+        found = set()
+        for href, text in links(content.decode("utf-8", "replace")):
+            name = link_title(text)
+            wanted = plain_words(self.title)
+            if plain_words(name) == wanted or (
+                self.starts and plain_words(name).startswith(wanted)
+            ):
+                found.add(urljoin(page, href))
+        if len(found) != 1:
+            raise ValueError(f"{len(found)} links on the page are titled {self.title!r}")
+        url = found.pop()
+        if urlsplit(url).hostname != self.host:
+            raise ValueError(f"The link leads to another site: {url[:80]}")
+        return url, ""
+
+
+LINK = re.compile(r"<a\b[^>]*\bhref=\"([^\"]+)\"[^>]*>(.*?)</a>", re.S | re.I)
+FILE_WORDS = re.compile(r"\s(?:XLSX|XLS|CSV|ODS|PDF)\s|\sFirst published", re.I)
+
+
+def links(page: str) -> list[tuple[str, str]]:
+    return [(html.unescape(href), text) for href, text in LINK.findall(page)]
+
+
+def link_title(text: str) -> str:
+    """A link's title: its words, before the file type, size and dates some sites add."""
+    words = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+    words = words.replace("\u200b", "").strip()
+    return FILE_WORDS.split(f" {words} ")[0].strip()
+
+
+def plain_words(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.casefold()).split())
+
+
+@dataclass(frozen=True)
 class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed
+    find: Ckan | Fixed | Linked
 
 
+STATISTICS = "/landlord-performance/statistical-information/"
 FILES = (
     PublicFile("phs_cd_council", "phs", "Child development: councils",
                Ckan(PHS, "018ba0e1-6562-43bb-82c5-97b6c6cc22d8")),
@@ -78,6 +134,15 @@ FILES = (
                Ckan(PHS, "0924cb38-25e6-431f-b144-7e30ab4a1a0b")),
     PublicFile("shr_charter", "shr", "Charter returns, every landlord and year",
                Fixed(SHR, "/csv/charter_all_years.csv")),
+    PublicFile("shr_corrections", "shr", "Charter corrections, latest year",
+               Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log")),
+    PublicFile("shr_corrections_2019", "shr", "Charter corrections, 2019-20 to 2024-25",
+               Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log 2019-20 - 2024-25")),
+    PublicFile("shr_corrections_2013", "shr", "Charter corrections, 2013-14 to 2018-19",
+               Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log 2013-14 to 2018-19")),
+    PublicFile("shr_stock", "shr", "Homes of every landlord, by council area",
+               Linked(SHR_SITE, STATISTICS, "Stock Data All Social Landlords Complete Dataset",
+                      starts=True)),
 )  # fmt: skip
 SOURCES = {"phs": "Public Health Scotland", "shr": "Scottish Housing Regulator"}
 

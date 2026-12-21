@@ -7,7 +7,9 @@ How each source's periods line up with LGBF years was proved in its study (`docs
 because some LGBF years are labelled as split years where the source's are calendar years.
 """
 
+import itertools
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -26,6 +28,9 @@ class Rebuild:
     tolerance: float | None  # the largest difference that's only rounding; None: the LGBF's own
     make: Callable[[], dict[tuple[str, str], float]]  # {(council, LGBF year): figure}
     table: str = ""  # the source table it reads, for the data map
+    # For a ratio of two measures of `table`: (numerator, denominator, scale), so a difference
+    # can be explained by the publisher's corrections to either (`explain`).
+    parts: tuple = ()
 
 
 def figures(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -90,41 +95,100 @@ def charter(numerator: str, denominator: str) -> Callable[[], dict]:
     return lambda: ratio("shr.charter", numerator, denominator)
 
 
+def charter_check(indicator: str, numerator: str, denominator: str) -> Rebuild:
+    return Rebuild(
+        indicator, "value", None, charter(numerator, denominator), "shr.charter",
+        (numerator, denominator, 1),
+    )  # fmt: skip
+
+
+# Explaining differences by the regulator's corrections. Its log is never taken as evidence on its
+# own (CLAUDE.md): a difference is explained only if putting back the old values of the fields it
+# corrected gives the LGBF's figure, to the LGBF's own rounding.
+
+CORRECTIONS = "shr.corrections"
+REFERENCE = re.compile(r"^\s*C?\d+(?:\.\d+)*(?:\s*\([a-z]\))?(?:\s*&\s*\d+)?\s*-?\s*", re.I)
+
+
+def field_words(text: str) -> str:
+    """A log's field without the form's reference number: "31.1 Gross rent arrears" → words."""
+    from .tidy import plain
+
+    return plain(REFERENCE.sub("", text.replace("*[auto-calc]*", "")))
+
+
+def corrections() -> dict[tuple[str, str], list[dict]]:
+    """{(council, period): [{field, words, old, new, on}]} from the regulator's logs."""
+    rows = SourceValue.objects.filter(
+        table__key=CORRECTIONS, area_type="council", measure__in=("old_value", "new_value")
+    )
+    lines: dict[tuple, dict] = {}
+    for area, period, measure, value, dims in rows.values_list(
+        "area", "period", "measure", "value", "dims"
+    ):
+        key = (area, period, dims.get("line"), dims.get("field", ""))
+        item = lines.setdefault(key, {
+            "field": dims.get("field", ""), "words": field_words(dims.get("field", "")),
+            "on": dims.get("corrected_on") or dims.get("reported_on", ""), "old": None, "new": None,
+        })  # fmt: skip
+        item["old" if measure == "old_value" else "new"] = value
+    found: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for (area, period, *_), item in lines.items():
+        found[area, period].append(item)
+    return found
+
+
+def measure_words(table: str, measure: str) -> set[str]:
+    from .packs import active_pack
+    from .tidy import plain
+
+    source, key = table.split(".", 1)
+    pack = active_pack(source)
+    spec = (pack.content["tables"].get(key, {}) if pack else {}).get("measures", {})
+    return {plain(name) for name in spec.get(measure, {}).get("names", [])}
+
+
+def explain(rebuild: Rebuild, council: str, year: str, theirs: float, logged, figures_) -> list:
+    """The corrections whose old values give the LGBF's figure, or [] if none does."""
+    numerator, denominator, scale = rebuild.parts
+    current = [figures_[0].get((council, year)), figures_[1].get((council, year))]
+    if None in current:
+        return []
+    words = [measure_words(rebuild.table, numerator), measure_words(rebuild.table, denominator)]
+    found = [
+        [item for item in logged.get((council, year), [])
+         if item["words"] in words[n] and item["old"] is not None]
+        for n in (0, 1)
+    ]  # fmt: skip
+    allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
+    for top, bottom in itertools.product([None, *found[0]], [None, *found[1]]):
+        if top is None and bottom is None:
+            continue
+        a = top["old"] if top else current[0]
+        b = bottom["old"] if bottom else current[1]
+        if b and abs(a / b * scale - theirs) <= allowed:
+            return [
+                {"field": item["field"], "old": item["old"], "new": item["new"], "on": item["on"]}
+                for item in (top, bottom) if item
+            ]  # fmt: skip
+    return []
+
+
 CHECKS = {
     "phs": (
         Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
         Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
     ),
     "shr": (
-        Rebuild(
-            "HSN01b",
-            "value",
-            None,
-            charter("gross_rent_arrears_year_end", "rent_due_in_year"),
-            "shr.charter",
+        charter_check("HSN01b", "gross_rent_arrears_year_end", "rent_due_in_year"),
+        charter_check("HSN02", "rent_lost_through_empty_properties", "rent_due_in_year"),
+        charter_check(
+            "HSN03", "properties_meeting_shqs_year_end", "properties_within_scope_of_shqs_year_end"
         ),
-        Rebuild(
-            "HSN02",
-            "value",
-            None,
-            charter("rent_lost_through_empty_properties", "rent_due_in_year"),
-            "shr.charter",
-        ),
-        Rebuild(
-            "HSN03",
-            "value",
-            None,
-            charter("properties_meeting_shqs_year_end", "properties_within_scope_of_shqs_year_end"),
-            "shr.charter",
-        ),
-        Rebuild(
+        charter_check(
             "HSN04b",
-            "value",
-            None,
-            charter(
-                "working_days_to_complete_non_emergency_repairs", "non_emergency_repairs_completed"
-            ),
-            "shr.charter",
+            "working_days_to_complete_non_emergency_repairs",
+            "non_emergency_repairs_completed",
         ),
     ),
 }
@@ -147,6 +211,10 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
     ).values_list("local_authority", "year", rebuild.field)
     compared: dict[str, int] = defaultdict(int)
     differences = []
+    logged, parts = {}, ()
+    if rebuild.parts:
+        logged = corrections()
+        parts = (figures(rebuild.table, rebuild.parts[0]), figures(rebuild.table, rebuild.parts[1]))
     for council, year, theirs in published:
         if (council, year) not in ours:
             continue
@@ -158,6 +226,10 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
                 "council": council,
                 "source": round(ours[council, year], 6), "lgbf": theirs,
             })  # fmt: skip
+            if rebuild.parts:
+                differences[-1]["explained"] = explain(
+                    rebuild, council, year, theirs, logged, parts
+                )
     return dict(compared), differences
 
 

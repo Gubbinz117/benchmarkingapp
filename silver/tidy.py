@@ -21,6 +21,7 @@ import re
 import zipfile
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
+from datetime import date, datetime
 
 from . import areas
 
@@ -48,6 +49,10 @@ def plain(name) -> str:
 def cell(value) -> str:
     if value is None:
         return ""
+    if isinstance(value, datetime) and value.time() == datetime.min.time():
+        value = value.date()
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()  # a workbook's date, written one way
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return " ".join(str(value).split())
@@ -258,17 +263,19 @@ def read_rows(
             reading.problems.append(f"Missing column: {spec['measures'][item]['names'][0]}")
     if reading.problems and not any(c.startswith("measure:") for c in columns):
         raise ReadError("None of the measures' columns is there")
-    for values in iterate(rows, columns, spec, spellings, reading):
+    for values in iterate(rows, columns, spec, spellings, reading, (place or {}).get("line", 0)):
         reading.values.extend(values)
     return reading
 
 
-def iterate(rows, columns, spec, spellings, reading) -> Iterator[list[Value]]:
+def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[list[Value]]:
+    """`header_line` is the header's line in the sheet, counted from 1, for `each_row` tables."""
     area_spec, period_spec = spec.get("area"), spec.get("period")
     rule = spec.get("lgbf_year", "same")
+    each_row = spec.get("each_row", False)
     unknown: dict[str, set[str]] = {}
     seen: set[tuple] = set()
-    for row in rows:
+    for line, row in enumerate(rows, header_line + 1):
 
         def get(what: str, row=row) -> str:
             return row[columns[what]] if what in columns and columns[what] < len(row) else ""
@@ -327,6 +334,9 @@ def iterate(rows, columns, spec, spellings, reading) -> Iterator[list[Value]]:
             if value is None and not text and not flag and not raw:
                 continue
             measure_dims = {**dims, **item.get("dims", {})}
+            if each_row:
+                # A list, such as a log of corrections: each line is its own record, repeats too.
+                measure_dims["line"] = str(line)
             item_ = Value(area, area_type, code, found, year, item.get("measure", key),
                           measure_dims, value, text, flag)  # fmt: skip
             if item_.key in seen:
@@ -382,8 +392,13 @@ def validate(tables) -> None:
         need(isinstance(key, str) and ID.match(key), f"{here}: bad id")
         parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
-                 "ignore"}  # fmt: skip
+                 "ignore", "each_row"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
+        need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
+        need(
+            not spec.get("each_row") or "line" not in spec.get("dims", {}),
+            f"{here}: each_row adds the breakdown line itself",
+        )
         text(spec["title"], f"{here}.title", NAME)
         text(spec["about"], f"{here}.about")
         names(spec["files"], f"{here}.files", 20, KEY)
