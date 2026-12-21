@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Remember this device?{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'mfa_trust' %}" class="card narrow">
+  <h1>Remember this device?</h1>
+  <p>You won't need a code to sign in with this browser for 30 days. You'll still need your password. Only do this on a device that's yours.</p>
+  {% csrf_token %}
+  <p class="actions"><button type="submit" name="action" value="trust" class="primary">Remember it</button>
+    <button type="submit" name="action" value="skip">Not on this device</button></p>
+  <p><small>Lost a device? Change your password, and every remembered device needs a code again.</small></p>
+</form>
+{% endblock %}

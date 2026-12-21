@@ -1,7 +1,9 @@
 import os
 import subprocess
 import sys
+import time
 from io import StringIO
+from unittest import mock
 
 from allauth.mfa.models import Authenticator
 from allauth.mfa.totp.internal.auth import (
@@ -176,14 +178,65 @@ class TwoStepTests(Fresh):
         self.assertContains(bad, "Incorrect code")
         code = code_for(secret)
         good = self.client.post("/account/two-step/authenticate/", {"code": code})
-        self.assertRedirects(good, "/")
+        self.assertRedirects(good, "/account/two-step/trust/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertRedirects(self.trust("skip"), "/")
 
         # The same code doesn't work twice, but a recovery code works once.
         for attempt, works in ((code, False), (recovery[0], True), (recovery[0], False)):
             self.client.post("/logout/")
             self.sign_in()
             self.client.post("/account/two-step/authenticate/", {"code": attempt})
+            self.trust("skip")
             self.assertEqual("_auth_user_id" in self.client.session, works)
+
+    def trust(self, action):
+        return self.client.post("/account/two-step/trust/", {"action": action})
+
+    def remember(self):
+        """Set up two-step sign-in, then sign in with a code and remember the browser."""
+        self.client.force_login(self.user)
+        secret, _ = self.set_up_two_step()
+        self.client.post("/logout/")
+        self.sign_in()
+        self.client.post("/account/two-step/authenticate/", {"code": code_for(secret)})
+        self.assertContains(self.client.get("/account/two-step/trust/"), "for 30 days")
+        self.assertRedirects(self.trust("trust"), "/")
+        self.client.post("/logout/")
+
+    def test_a_remembered_browser_needs_only_the_password(self):
+        self.remember()
+        cookie = self.client.cookies["mfa_trusted"]
+        self.assertEqual((cookie["max-age"], cookie["httponly"]), (30 * 24 * 60 * 60, True))
+        self.sign_in(password="wrong")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertRedirects(self.sign_in(), "/")
+
+        # Other browsers, other people and later months still need the code.
+        self.client.post("/logout/")
+        later = time.time() + 31 * 24 * 60 * 60
+        with mock.patch("allauth.mfa.internal.flows.trust.time.time", return_value=later):
+            self.assertRedirects(self.sign_in(), "/account/two-step/authenticate/")
+        self.client.cookies.clear()
+        self.assertRedirects(self.sign_in(), "/account/two-step/authenticate/")
+
+    def test_a_remembered_browser_is_only_for_that_person(self):
+        self.remember()
+        kept = self.client.cookies["mfa_trusted"].value
+        self.client.cookies.clear()
+        self.user = User.objects.create_user("Alex", password=PASSWORD)
+        self.client.force_login(self.user)
+        self.set_up_two_step()
+        self.client.post("/logout/")
+        self.client.cookies["mfa_trusted"] = kept
+        self.assertRedirects(self.sign_in(username="Alex"), "/account/two-step/authenticate/")
+
+    def test_a_new_password_forgets_every_browser(self):
+        self.remember()
+        self.user.set_password("another-long-password-7")
+        self.user.save()
+        response = self.sign_in(password="another-long-password-7")
+        self.assertRedirects(response, "/account/two-step/authenticate/")
 
     def test_codes_cant_be_guessed(self):
         self.client.force_login(self.user)

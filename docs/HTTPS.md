@@ -59,6 +59,8 @@ To close it again at any time, set `TAILSCALE` to `private` or `off` and redeplo
 
 ## If someone is locked out
 
+- Remembered devices: after a code, people can choose to need only their password in that browser for 30 days. Changing
+  the password, or resetting two-step sign-in, makes every device need a code again.
 - Lost phone: use a recovery code, or ask an administrator to open them under **People** and
   press **Reset two-step sign-in**.
 - The only administrator: in Portainer open the app's container, then **Console** > **Connect**,
