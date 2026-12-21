@@ -10,9 +10,10 @@
   <table class="numbers">
     <caption class="hidden">{{ item.title }}, by period</caption>
     <thead><tr><th scope="col">Shown</th>{% for label, note in item.heads %}<th scope="col" class="number">{{ label }}{% if note %}<br><small>{{ note }}</small>{% endif %}</th>{% endfor %}</tr></thead>
-    <tbody>{% for series, cells in item.rows %}<tr{% if series.kind == "council" %} class="own"{% endif %}><th scope="row"><span class="key k-{{ series.kind }} x{{ series.slot }}" aria-hidden="true"></span>{{ series.label }}</th>{% for cell in cells %}<td class="number">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    <tbody>{% for series, cells in item.rows %}<tr{% if series.kind == "council" %} class="own"{% endif %}><th scope="row"><span class="key k-{{ series.kind }} x{{ series.slot }}" aria-hidden="true"></span>{{ series.label }}</th>{% for cell in cells %}<td class="number">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endfor %}{% if item.band %}<tr class="range"><th scope="row"><span class="key band" aria-hidden="true"></span>{{ item.band.0 }}</th>{% for cell in item.band.1 %}<td class="number">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endif %}</tbody>
   </table>
   </div>
+  {% if item.dashed %}<p><small>Dashed lines: figures for {{ item.dashed|join:", " }} aren't directly comparable with other years.</small></p>{% endif %}
   {% if item.differs %}<details class="differs"><summary>Other sources differ from the LGBF here ({{ item.differs|length }})</summary>
     <ul>{% for name, label, text in item.differs %}<li><strong>{{ name }}, {{ label }}:</strong> {{ text }}</li>{% endfor %}</ul>
     <p><small>The LGBF's figures are shown as published.</small></p></details>{% endif %}

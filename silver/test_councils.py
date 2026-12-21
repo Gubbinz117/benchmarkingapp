@@ -76,7 +76,17 @@ class ChartTests(SimpleTestCase):
         self.assertIn("Line chart of Cost, 2022-23 to 2024-25", svg)
         self.assertNotIn("<b>", svg)
         self.assertIn("&lt;b&gt;Mine", svg)
-        self.assertEqual(svg.count("<polyline"), 1)  # Fife's gap leaves one point on its own
+        self.assertEqual(svg.count('class="line"'), 1)  # Fife's gap leaves one point on its own
+        self.assertEqual(svg.count('class="dot"'), 2)  # where each line ends
+        # The family group's range as a band, and the dashed years, as in the condensed report
+        svg = line_chart(
+            ["2022-23", "2023-24", "2024-25"], series, str, "#,##0", "Cost",
+            band=[(0.5, 4.0), (1.0, 5.0), (1.5, 6.0)], band_label="Family group 2, range",
+            dashed={2},
+        )  # fmt: skip
+        self.assertIn('<path class="band"', svg)
+        self.assertIn("Family group 2, range 1.5 to 6.0", svg)
+        self.assertIn('class="dashed"', svg)
         nothing = [compare.Series("Fife", "council", [None])]
         self.assertEqual(line_chart(["2024-25"], nothing, str, "#,##0", "Cost"), "")
 
@@ -170,6 +180,8 @@ class PageTests(SignedIn, TestCase):
         self.assertContains(page, "Cost per pupil")
         # Medians, not the LGBF's averages (user's request).
         self.assertContains(page, "Scotland, median of 2 to 4")
+        self.assertContains(page, "Family group 2, lowest to highest")
+        self.assertContains(page, "£6 to £20")  # its range in 2024-25: Falkirk to Moray
         self.assertContains(page, "Family group 2, median of 2 to 4")
         scotland = page.context["sections"][0]["rows"][1][0]
         self.assertEqual(scotland.values, [7, 10])  # not the LGBF's average, 9.5

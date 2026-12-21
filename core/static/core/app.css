@@ -3,7 +3,7 @@
   color-scheme: light dark;
   --bg-page: #e6dfee; --bg-card: #f7f4fa; --bg-nav: #efe9f4; --bg-head: #d9cde5; --bg-hover: #e4daed; --bg-selected: #d9cde5;
   --fg: #21152b; --fg-2: #3f3150; --fg-3: #5c4d6b;
-  --line: #d6cbe0; --line-control: #b9a9c8; --line-strong: #6d5a7f;
+  --line: #d6cbe0; --band: #e4e1e8; --line-control: #b9a9c8; --line-strong: #6d5a7f;
   --brand: #5d2381; --brand-hover: #4a1a69; --brand-pressed: #371250; --link: #5d2381;
   --brand-bg: #e8d9f3; --brand-fg: #4a1a69; --brand-line: #c3a3da;
   --ok-bg: #d9efdb; --ok-fg: #0b5c13; --ok-line: #8cc792;
@@ -16,7 +16,7 @@
   :root {
     --bg-page: #18101f; --bg-card: #251b2e; --bg-nav: #1f1627; --bg-head: #37284a; --bg-hover: #382a46; --bg-selected: #40304f;
     --fg: #f5effa; --fg-2: #d8cbe3; --fg-3: #b3a2c2;
-    --line: #3d2e4b; --line-control: #66537a; --line-strong: #a692b8;
+    --line: #3d2e4b; --band: #3a3044; --line-control: #66537a; --line-strong: #a692b8;
     --brand: #7b3ba6; --brand-hover: #8d4bb9; --brand-pressed: #5d2381; --link: #d0a6ee;
     --brand-bg: #3d2153; --brand-fg: #e0c2f5; --brand-line: #67398a;
     --ok-bg: #123619; --ok-fg: #9fd8a5; --ok-line: #2c7336;
@@ -347,12 +347,17 @@ svg.chart { display: block; width: 100%; min-width: 36rem; height: auto; max-hei
 svg.chart .grid line { stroke: var(--line); stroke-width: 1; }
 svg.chart text { font: 12px system-ui, sans-serif; fill: var(--fg-3); }
 svg.chart text.end { fill: var(--fg); }
-svg.chart .series polyline { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
-svg.chart .series.k-council polyline { stroke-width: 3; }
-svg.chart .series.k-scotland polyline { stroke-dasharray: 6 4; }
-svg.chart .series circle { fill: var(--series); stroke: var(--bg-card); stroke-width: 2; }
-svg.chart .series circle:hover { r: 6; }
-@media (forced-colors: active) { svg.chart .series polyline { stroke: CanvasText; } svg.chart .series circle { fill: CanvasText; } }
+svg.chart .band { fill: var(--band); }
+svg.chart .series path { fill: none; stroke: var(--series); stroke-width: 2; stroke-linecap: round; }
+svg.chart .series.k-council path { stroke-width: 2.75; }
+svg.chart .series path.dashed { stroke-dasharray: 6 4; }
+svg.chart .series .dot { fill: var(--series); stroke: var(--bg-card); stroke-width: 2; }
+svg.chart .series .hit { fill: transparent; }
+svg.chart .series .hit:hover { fill: var(--series); fill-opacity: .35; }
+svg.chart text.end .figure { fill: var(--fg-3); }
+svg.chart text.end.own { font-weight: 600; }
+svg.chart text.end.own .figure { fill: var(--fg); font-weight: 700; }
+@media (forced-colors: active) { svg.chart .series path { stroke: CanvasText; } svg.chart .series .dot { fill: CanvasText; } svg.chart .band { fill: GrayText; fill-opacity: .3; } }
 
 /* My groups */
 .group-form { display: grid; gap: 1rem; max-width: 48rem; }
@@ -399,3 +404,5 @@ details.differs p { margin: .25rem 0; }
 .hero .topic-links .chip { background: transparent; border-color: rgb(255 255 255 / .55); color: #fff; }
 .hero .topic-links .chip:hover { background: rgb(255 255 255 / .15); }
 .hero-links a { color: #fff; }
+.key.band { height: .75rem; margin-bottom: -.1rem; background: var(--band); border: 1px solid var(--line); }
+table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-weight: 400; }

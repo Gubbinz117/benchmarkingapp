@@ -1,14 +1,16 @@
 """Line charts for the pages, as plain SVG drawn on the server: no scripts, sharp at any size.
 
-Colours come from the page's CSS (`.chart .k-council` and so on), so they follow light and dark
-mode. Each series has a fixed slot by what it is, never by its rank. Every line is named at its
-end, the Scotland line is also dashed, each point has a tooltip, and the page always shows the
+The look is the condensed report's line charts (`reports/charts.py`, user's choice), with its
+grey band for the family group's range. Colours come from the page's CSS (`.chart .k-council` and
+so on), so they follow light and dark mode. Each series has a fixed slot by what it is, never by
+its rank. Every line is named at its end, each point has a tooltip, and the page always shows the
 same figures as a table, so nothing depends on colour alone.
 """
 
 import math
 from html import escape
 
+from reports.charts import curve, runs, stretches
 from silver.formats import format_ticks
 
 WIDTH, HEIGHT = 760, 250
@@ -48,24 +50,30 @@ def spread(places: list[float], top: float, bottom: float) -> list[float]:
 
 
 def line_chart(
-    labels: list[str], series, show, pattern: str, title: str, axis: tuple = (None, None)
+    labels: list[str],
+    series,
+    show,
+    pattern: str,
+    title: str,
+    axis: tuple = (None, None),
+    band: list | None = None,
+    band_label: str = "",
+    dashed: set | frozenset = frozenset(),
 ) -> str:
     """`series` are compare.Series. `show` writes one figure; `pattern` is its number format.
 
-    `axis` is the indicator's own (low, high) if it has one. Otherwise the axis starts at 0,
-    unless every figure is well above it: then close differences would be squashed flat.
+    Drawn as the condensed report's panels are (`reports/charts.py`): smoothed lines, the axis from
+    0 unless the indicator sets its own (`axis`), and `band`, [(low, high)] for each label such as
+    the family group's range, as a grey band behind the lines. `dashed` holds the positions of
+    labels whose figures aren't comparable, such as the Covid years: lines into them are dashed.
     """
+    band = list(band or [])
     numbers = [v for s in series for v in s.values if v is not None]
+    numbers += [v for pair in band for v in pair if v is not None]
     if not labels or not numbers:
         return ""
-    low, high = min(0, min(numbers)), max(0, max(numbers))
-    if min(numbers) > 0 and min(numbers) > max(numbers) * 0.6:
-        spread_ = max(numbers) - min(numbers) or max(numbers) * 0.1
-        low = max(0, min(numbers) - spread_ * 0.5)
-    if axis[0] is not None:
-        low = min(axis[0], min(numbers))
-    if axis[1] is not None:
-        high = max(axis[1], max(numbers))
+    low = 0 if axis[0] is None else axis[0]
+    low, high = min(low, min(numbers)), max(0 if axis[1] is None else axis[1], max(numbers))
     marks = ticks(low, high)
     marks = [m for m in marks if m >= low - 1e-9] if low > 0 else marks
     low, high = min(low, marks[0]), max(high, marks[-1])
@@ -93,43 +101,55 @@ def line_chart(
                 f'<text x="{x(i):.1f}" y="{HEIGHT - 8}" text-anchor="middle">{escape(label)}</text>'
             )
     parts.append("</g>")
+    for run in runs([None if None in pair else 1 for pair in band]):
+        if len(run) < 2:
+            continue
+        upper = [(x(i), y(band[i][1])) for i in run]
+        lower = [(x(i), y(band[i][0])) for i in reversed(run)]
+        path = curve(upper, TOP, bottom) + "L" + curve(lower, TOP, bottom)[1:] + "Z"
+        parts.append(f'<path class="band" d="{path}"><title>{escape(band_label)}</title></path>')
     ends = []
     for slot, item in reversed(list(enumerate(series))):
         kind = f"k-{item.kind} x{item.slot}"
-        runs, run = [], []
-        for i, v in enumerate(item.values):
-            if v is None:
-                runs, run = runs + [run] if run else runs, []
-            else:
-                run.append(i)
-        runs += [run] if run else []
         parts.append(f'<g class="series {kind}">')
-        for run in runs:
-            points = " ".join(f"{x(i):.1f},{y(item.values[i]):.1f}" for i in run)
-            parts.append(f'<polyline points="{points}"/>' if len(run) > 1 else "")
+        for run in runs(item.values):
+            points = [(x(i), y(item.values[i])) for i in run]
+            if len(points) == 1:
+                continue
+            # A line into a dashed year is dashed. Draw each stretch from the same curve.
+            pieces = curve(points, TOP, bottom).split("C")
+            for broken, piece in stretches(pieces, points, [i in dashed for i in run]):
+                parts.append(f'<path class="{"dashed" if broken else "line"}" d="{piece}"/>')
         for i, v in enumerate(item.values):
             if v is not None:
                 tip = f"{item.label}, {labels[i]}: {show(v)}"
                 parts.append(
-                    f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="4"><title>'
+                    f'<circle class="hit" cx="{x(i):.1f}" cy="{y(v):.1f}" r="8"><title>'
                     f"{escape(tip)}</title></circle>"
                 )
+        latest = max((i for i, v in enumerate(item.values) if v is not None), default=None)
+        if latest is not None:
+            parts.append(
+                f'<circle class="dot" cx="{x(latest):.1f}" cy="{y(item.values[latest]):.1f}" '
+                'r="4"/>'
+            )
+            ends.append((slot, item, latest))
         parts.append("</g>")
-        last = max((i for i, v in enumerate(item.values) if v is not None), default=None)
-        if last is not None:
-            ends.append((slot, item, last))
     places = spread([y(item.values[last]) + 4 for _, item, last in ends], TOP + 8, bottom)
     for (_, item, last), place in zip(ends, places, strict=False):
         figure = show(item.values[last])
-        text = f"{shorten(item.label, ROOM - len(figure) - 1)} {figure}"
-        weight = ' font-weight="600"' if item.kind == "council" else ""
+        name = shorten(item.label, ROOM - len(figure) - 1)
+        own = item.kind == "council"
         parts.append(
-            f'<text class="end" x="{right + 8}" y="{place:.1f}"{weight}>{escape(text)}</text>'
+            f'<text class="end{" own" if own else ""}" x="{right + 10}" y="{place:.1f}">'
+            f'{escape(name)} <tspan class="figure">{escape(figure)}</tspan></text>'
         )
     first, latest = labels[0], labels[-1]
     told = "; ".join(
         f"{s.label} {show(s.values[-1])} in {latest}" for s in series if s.values[-1] is not None
     )
+    if band and band[-1][0] is not None:
+        told += f"; {band_label} {show(band[-1][0])} to {show(band[-1][1])}"
     summary = f"Line chart of {title}, {first} to {latest}. {told}. Figures in the table below."
     return (
         f'<svg class="chart" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" '

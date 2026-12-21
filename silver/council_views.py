@@ -199,13 +199,24 @@ def topic_list(user) -> list[tuple[str, str]]:
     return found
 
 
-def section(title, labels, heads, series, show, pattern, axis=(None, None), **extra) -> dict:
+def section(
+    title, labels, heads, series, show, pattern, axis=(None, None), band=(), band_label="",
+    dashed=frozenset(), **extra,
+) -> dict:  # fmt: skip
     """One chart and its table. `heads` are the table's column headings, one per key."""
+    band = list(band)
     return {
         "title": title,
-        "svg": line_chart(labels, series, show, pattern, title, axis),
+        "svg": line_chart(labels, series, show, pattern, title, axis, band, band_label, dashed),
         "heads": heads,
         "rows": [(s, [show(v) if v is not None else "" for v in s.values]) for s in series],
+        "band": (
+            band_label,
+            [f"{show(low)} to {show(high)}" if low is not None else "" for low, high in band],
+        )
+        if any(low is not None for low, _ in band)
+        else None,
+        "dashed": [heads[n][0] for n in sorted(dashed)],
         **extra,
     }
 
@@ -231,10 +242,13 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
     by_code: dict[str, dict] = {
         code: {"figures": {}, "groups": {}, "periods": {}} for code in codes
     }
+    ranges: dict[tuple, list] = {}
     for code, area, year, value, group, period, kind, known in rows:
         item = by_code[code]
         if value is not None:
             item["figures"][area, year] = value
+            if group:
+                ranges.setdefault((code, year, group), []).append(value)
         if area == council and group:
             item["groups"][year] = group  # its family group, which may change between years
         if area == council or year not in item["periods"]:
@@ -264,6 +278,15 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
         family = (f"Family group {latest_group}, {compare.of([n for _, n in fam])}",
                   [v for v, _ in fam])  # fmt: skip
         series = compare.series(council, keys, item["figures"], choice, scotland, family)
+        # The family group's lowest to highest, as in the condensed report (user's choice).
+        band, band_label = [], ""
+        if choice.family:
+            for k in keys:
+                found_in = ranges.get((code, k, item["groups"].get(k)), [])
+                band.append((min(found_in), max(found_in)) if found_in else (None, None))
+            band_label = f"Family group {latest_group}, lowest to highest"
+        dashed_years = {part.strip() for part in (indicator.dashed_years or "").split(";")}
+        dashed = {n for n, k in enumerate(keys) if k in dashed_years}
         labels, heads = [], []
         for key in keys:
             period, kind, known = item["periods"].get(key, ("", "", ""))
@@ -286,6 +309,9 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
                 show,
                 pattern,
                 (indicator.axis_min, indicator.axis_max),
+                band=band,
+                band_label=band_label,
+                dashed=dashed,
                 code=indicator.code,
                 sort_code=indicator.sort_code,
                 differs=[

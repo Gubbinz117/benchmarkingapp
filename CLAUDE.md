@@ -79,7 +79,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     (`core.models.CouncilGroup`, owner only) and chosen councils. `compare.py` (no Django) makes the series.
     **Comparisons are calculated medians, never the publishers' averages** (user's choice, as in their LGBF report
     repo): Scotland and family groups from `IndicatorAverage.value_median`; labels say what they're the median of.
-  - `core/linechart.py` draws the charts as SVG on the server: colours by kind (`.k-council` and so on in `app.css`),
+  - `core/linechart.py` draws the charts as SVG on the server, in the condensed report's style (user's choice: smoothed
+    lines from `reports/charts.py`, the family group's range as a grey band, dashed years): colours by kind (`.k-council` and so on in `app.css`),
     never by rank; every line named at its end, a tooltip on each point, and a table beside it.
   - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF
     figures, on the council and indicator pages. They never change the figure.
