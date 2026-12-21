@@ -6,11 +6,11 @@
   Also `replay_lfr` and what it led to (`docs/datasets/02-lfr.md`, "Replaying past years"). The review page came out of it.
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
-- **0.9.1 is prepared, not live** (2026-12-21). The user goes straight to it from 0.8.1.
+- **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.
 - In 0.9.0: the New names page and its link to the collector (`docs/NAMES.md`), tried as two real processes in a browser.
   A real pull request from it is still unproven.
-- **0.8.1 is live** (version confirmed on the server on 2026-12-21): the collector saves and can share the council spending workbooks too. The user was
+- 0.8.1 was live before it (version confirmed on the server on 2026-12-21): the collector saves and can share the council spending workbooks too. The user was
   advised to set `SHARE_HISTORY` = `lgbf,lfr` in the collector: check the first upload (a release tagged `history-lgbf` and one `history-lfr`).
 - 0.8.0 was live before that, the same day (version confirmed on the server on 2026-12-21): "Get historic files" and "Check for new files now" on the Data page, and sharing
   the LGBF's history from the collector. Uploading to the real GitHub is untested: check the first one after the user sets
