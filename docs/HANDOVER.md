@@ -175,8 +175,9 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    and `docs/datasets/rule-packs.md` for releasing its rules separately from the app.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
-   The user is moving backups onto a separate drive (being set up in another chat); the stack
-   file may need a separate mount for `/data/backups`.
+   **Backups onto a separate drive** (user's decision, 2026-12-21): a separate chat sets the drives up, starting
+   with the dev container, because they affect it. Only once that works does Claude change the release app's stack
+   (probably a separate mount for `/data/backups`). Don't add more data sources before then (user's request).
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
 5. **Built 2026-12-21, not released:** account requests that an administrator approves, email addresses with
    password resets, and ntfy notices (`docs/SIGN_UP.md`, `docs/EMAIL.md`). The user still has to choose a mail
