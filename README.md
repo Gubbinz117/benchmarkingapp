@@ -60,7 +60,8 @@ It uses `PACKS_REPO`, `NTFY_URL`, `NTFY_TOKEN` and `TZ` as above, and:
 | Variable | Default | What it does |
 |---|---|---|
 | `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests and add to the shared history. The app never needs one |
-| `SHARE_HISTORY` | empty | `lgbf` makes every saved version of the LGBF files public in the repo's releases. It can't be recalled |
+| `SHARE_HISTORY` | empty | `lgbf`, `lfr` or `lgbf,lfr`: makes every saved version of the LGBF files, or council spending workbooks, public in the repo's releases. It can't be recalled |
+| `COLLECT_SPENDING` | `true` | Also save every version of the council spending workbooks, about 67 MB to start with. `false` stops it |
 | `COLLECT_TIME` | `05:00` | When it checks each day |
 | `COLLECTOR_DRIVE` | `/mnt/data/app-backups` | The HDD's folder on the server. It must hold the `.devenv-backups` marker |
 | `BACKUP_KEEP` | `3` | Copies of its database to keep, one made at each start |

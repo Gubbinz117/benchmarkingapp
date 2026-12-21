@@ -188,24 +188,35 @@ def save(document: Document, now: datetime) -> bool:
     digest = hashlib.sha256(content).hexdigest()
     if latest and latest.sha256 == digest:
         return False
-    kind = check_whole(content, document.title)
+    with transaction.atomic():
+        snapshot = save_version(
+            document.key, content, document.title, url=document.url, modified=modified, now=now
+        )
+        Check.objects.create(
+            source=document.key, checked_at=now, outcome=Check.Outcome.SAVED, snapshot=snapshot
+        )
+    return True
+
+
+def save_version(
+    key: str, content: bytes, name: str, *, url: str, modified: str, now: datetime
+) -> Snapshot:
+    """Save a file as the version found at `now`. Raise ValueError if it isn't whole."""
+    kind = check_whole(content, name)
     with transaction.atomic():
         snapshot = Snapshot.objects.create(
-            source=document.key,
+            source=key,
             ingested_at=now,
             source_modified=modified,
-            url=document.url,
-            sha256=digest,
+            url=url,
+            sha256=hashlib.sha256(content).hexdigest(),
             size=len(content),
             encoding=kind,
             columns=[],
             row_count=0,
         )
         OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content, mtime=0))
-        Check.objects.create(
-            source=document.key, checked_at=now, outcome=Check.Outcome.SAVED, snapshot=snapshot
-        )
-    return True
+    return snapshot
 
 
 def read_page(url: str) -> str:

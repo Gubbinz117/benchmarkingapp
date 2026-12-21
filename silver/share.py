@@ -5,41 +5,48 @@ public and can't be recalled. It only ever adds files, then a new index that lis
 an install reading at that moment still finds a whole one.
 """
 
+import hashlib
 import json
 import logging
+import time
 
-from bronze.history import FAMILIES, FORMAT, INDEX, newest_index, read_index
+from bronze.history import FAMILIES, FORMAT, INDEX, MAX_INDEX, file_name, newest_index, read_index
 from bronze.models import Snapshot
 
 logger = logging.getLogger(__name__)
 
 KEEP_INDEXES = 3
+PAUSE = 1  # seconds: GitHub refuses more than about 80 uploads a minute
+OGL = (
+    "Contains public sector information licensed under the Open Government "
+    "Licence v3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+)
 ABOUT = {
     "lgbf": {
         "title": "LGBF files, every version since the collector started",
         "credit": "Local Government Benchmarking Framework, Improvement Service, from Spatial Hub "
         "(data.spatialhub.scot).",
-        "licence": "Contains public sector information licensed under the Open Government "
-        "Licence v3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-    }
+        "licence": OGL,
+    },
+    "lfr": {
+        "title": "Council spending workbooks, every version since the collector started",
+        "credit": "Local Financial Returns, Scottish Local Government Finance Statistics, Scottish "
+        "Government (www.gov.scot). Crown copyright. Workbooks only.",
+        "licence": OGL,
+    },
 }
-
-
-def file_for(snapshot: Snapshot, file_format: str) -> str:
-    when = f"{snapshot.ingested_at:%Y%m%dT%H%M%S}"
-    return f"{snapshot.source}-{when}-{snapshot.sha256[:8]}.{file_format}.gz"
 
 
 def unshared(family: str, versions: list[dict]) -> list[tuple[Snapshot, dict]]:
     """Saved versions that came after the shared ones. A collector set up again starts afresh."""
     last = {item["source"]: item for item in versions}  # oldest first, so the newest wins
     found = []
-    for snapshot in Snapshot.objects.filter(source__in=FAMILIES[family]).order_by("ingested_at"):
+    for snapshot in FAMILIES[family].saved().order_by("ingested_at"):
         before = last.get(snapshot.source)
         when = snapshot.ingested_at.isoformat()
         if before and (before["sha256"] == snapshot.sha256 or when <= before["ingested_at"]):
             continue
-        file_format = FAMILIES[family][snapshot.source].format
+        file_format = FAMILIES[family].format_of(snapshot)
         item = {
             "source": snapshot.source,
             "ingested_at": when,
@@ -48,8 +55,8 @@ def unshared(family: str, versions: list[dict]) -> list[tuple[Snapshot, dict]]:
             "sha256": snapshot.sha256,
             "size": snapshot.size,
             "format": file_format,
-            "file": file_for(snapshot, file_format),
         }
+        item["file"] = file_name(item)
         last[snapshot.source] = item
         found.append((snapshot, item))
     return found
@@ -63,14 +70,18 @@ def publish(github, family: str) -> int:
     )
     assets = github.assets(release)
     current = newest_index(assets)
-    versions = read_index(github.asset(assets[current]), family) if current else []
+    versions = read_index(github.asset(assets[current], MAX_INDEX), family) if current else []
     new = unshared(family, versions)
     if not new:
         return 0
     for snapshot, item in new:
+        content = bytes(snapshot.original.content)
         if left := assets.get(item["file"]):  # by an upload that was interrupted
+            if left.get("digest") == f"sha256:{hashlib.sha256(content).hexdigest()}":
+                continue
             github.remove_asset(left)
-        github.upload(release, item["file"], bytes(snapshot.original.content))
+        github.upload(release, item["file"], content)
+        time.sleep(PAUSE)
     index = {
         "format": FORMAT,
         "source": family,

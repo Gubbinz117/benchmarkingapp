@@ -17,6 +17,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from accounts.outbox import notify, send_waiting
+from bronze import lfr
 from bronze.ingest import fetch, fetch_resources, ingest_source
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
@@ -62,6 +63,8 @@ class Command(BaseCommand):
         try:
             failed = [name for name in packs.WATCHED if not self.watch(name, propose)]
             compact()
+            if settings.COLLECT_SPENDING and not self.save_spending():
+                failed.append("lfr")
             if propose:
                 failed += [name for name in settings.SHARE_HISTORY if not self.share(name)]
             self.still_watching()
@@ -100,6 +103,16 @@ class Command(BaseCommand):
         if propose_it:
             self.offer(name, draft)
         return reached
+
+    def save_spending(self) -> bool:
+        """Keep every version of the council spending workbooks. Their rules aren't watched yet."""
+        check = lfr.ingest()
+        if check.outcome == check.Outcome.FAILED:
+            self.unreachable("lfr", "files")
+            return False
+        self.reached("lfr", "files")
+        self.stdout.write(f"lfr: {check.detail or 'no new files'}")
+        return True
 
     def share(self, name: str) -> bool:
         """Add new versions to the shared history. Return False if it has to be tried again."""

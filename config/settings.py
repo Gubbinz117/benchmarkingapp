@@ -174,10 +174,12 @@ if HISTORY_REPO.lower() in ("", "off", "none"):
     HISTORY_REPO = ""
 elif not re.match(r"^[\w.-]+/[\w.-]+$", HISTORY_REPO):
     raise ImproperlyConfigured("HISTORY_REPO must look like owner/repo, or be off")
+# Only for the collector: whether it also saves the council spending workbooks.
+COLLECT_SPENDING = os.environ.get("COLLECT_SPENDING", "true").strip().lower() != "false"
 # Only for the collector: which files' versions it makes public there, such as "lgbf".
 SHARE_HISTORY = [name for name in os.environ.get("SHARE_HISTORY", "").split(",") if name.strip()]
 SHARE_HISTORY = [name.strip() for name in SHARE_HISTORY]
-if unknown := set(SHARE_HISTORY) - {"lgbf"}:
+if unknown := set(SHARE_HISTORY) - {"lgbf", "lfr"}:
     raise ImproperlyConfigured(f"SHARE_HISTORY can't share {', '.join(sorted(unknown))}")
 
 # django-allauth does sign-in, its limits on guessing, two-step sign-in and password resets.

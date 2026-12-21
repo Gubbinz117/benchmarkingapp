@@ -42,13 +42,14 @@ class Command(BaseCommand):
                 # A new install starts with the shared history. Any other only if asked.
                 if history_only:
                     worked, detail = history.fetch()
-                elif due and history.start():
+                elif due and history.start("lgbf"):
                     due = SOURCES
                 if due:
                     ingest(due)
                     clean_up_requests()
                 build_stale()
                 if (asked and not history_only) or lfr.due(timezone.now(), settings.INGEST_TIME):
+                    history.start("lfr")
                     lfr.ingest()
                 build_spending()
                 if due or tidy:

@@ -19,6 +19,7 @@ import re
 import tempfile
 import time
 import urllib.error
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -27,6 +28,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from . import lfr
 from .ingest import MAX_BYTES, save_version
 from .models import Check, Snapshot
 from .parse import NotTheFile
@@ -35,17 +37,55 @@ from .sources import HOST, SOURCES
 logger = logging.getLogger(__name__)
 
 FORMAT = 1
-FAMILIES = {"lgbf": {source.key: source for source in SOURCES}}
+LGBF = {source.key: source for source in SOURCES}
+WORKBOOKS = ("xlsx", "xlsm", "xls", "ods", "csv")
 INDEX = re.compile(r"^index-(\d+)\.json$")
-FILE = re.compile(r"^[a-z0-9_]+-\d{8}T\d{6}-[0-9a-f]{8}\.(?:csv|xlsx)\.gz$")
+FILE = re.compile(r"^[a-z0-9_-]+-\d{8}T\d{6}-[0-9a-f]{8}\.(?:csv|xlsx|xlsm|xls|ods)\.gz$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
 MAX_TOTAL = 2 * 1024 * 1024 * 1024
+MAX_INDEX = 20 * 1024 * 1024
 MAX_PAGES = 10
 ATTEMPTS = 3
 
 
 class HistoryError(Exception):
     """The shared history can't be used."""
+
+
+@dataclass(frozen=True)
+class Family:
+    """Files that are published, saved and shared together."""
+
+    key: str
+    title: str
+    host: str
+    keys: re.Pattern  # the sources that belong to it
+
+    def saved(self):
+        """What this install has of it, newest first. Documents aren't shared, only figures."""
+        found = Snapshot.objects.filter(source__startswith=f"{self.key}_")
+        return found.filter(encoding__in=WORKBOOKS) if self.key == "lfr" else found
+
+    def format_of(self, snapshot: Snapshot) -> str:
+        return LGBF[snapshot.source].format if self.key == "lgbf" else snapshot.encoding
+
+    def allows(self, source: str, file_format: str) -> bool:
+        if self.key == "lgbf":
+            return source in LGBF and LGBF[source].format == file_format
+        return bool(self.keys.match(source)) and file_format in WORKBOOKS
+
+
+FAMILIES = {
+    "lgbf": Family("lgbf", "LGBF", HOST, re.compile(r"^lgbf_[a-z_]+$")),
+    "lfr": Family(
+        "lfr", "council spending", lfr.HOST, re.compile(r"^lfr_20\d\d-\d\d_[a-z0-9-]{1,40}$")
+    ),
+}
+
+
+def file_name(item: dict) -> str:
+    when = datetime.fromisoformat(item["ingested_at"])
+    return f"{item['source']}-{when:%Y%m%dT%H%M%S}-{item['sha256'][:8]}.{item['format']}.gz"
 
 
 def read_index(content: bytes, family: str) -> list[dict]:
@@ -57,21 +97,22 @@ def read_index(content: bytes, family: str) -> list[dict]:
         versions = index["versions"]
         for version in versions:
             when = datetime.fromisoformat(version["ingested_at"])
-            source = FAMILIES[family][version["source"]]
             address = urlsplit(version["url"])
             fine = (
                 timezone.is_aware(when)
                 and when <= timezone.now()
                 and address.scheme == "https"
-                and address.hostname == HOST
+                and address.hostname == FAMILIES[family].host
                 and len(version["url"]) <= 500
                 and SHA.match(version["sha256"])
+                and FAMILIES[family].allows(version["source"], version["format"])
                 and FILE.match(version["file"])
-                and version["format"] == source.format
+                and version["file"] == file_name(version)
                 and isinstance(version["size"], int)
                 and 0 < version["size"] <= MAX_BYTES
                 and isinstance(version["source_modified"], str)
                 and len(version["source_modified"]) <= 50
+                and version["source_modified"].isprintable()
             )
             if not fine:
                 raise HistoryError("The history's index has an entry that isn't allowed")
@@ -170,7 +211,7 @@ def newest_of_each(versions: list[dict]) -> set[str]:
     }
 
 
-def load(family: str = "lgbf") -> int | None:
+def load(family: str) -> int | None:
     """Save every shared version this install lacks: all or none.
 
     Returns how many, or None if nothing is shared.
@@ -179,7 +220,7 @@ def load(family: str = "lgbf") -> int | None:
     index = newest_index(addresses)
     if not index:
         return None
-    versions = missing_here(read_index(get(addresses[index]), family))
+    versions = missing_here(read_index(get(addresses[index], MAX_INDEX), family))
     if absent := [item["file"] for item in versions if item["file"] not in addresses]:
         raise HistoryError(f"{len(absent)} files are missing, such as {absent[0]}")
     newest = newest_of_each(versions)
@@ -198,29 +239,28 @@ def load(family: str = "lgbf") -> int | None:
         with transaction.atomic():
             for item in versions:
                 content = unpack((Path(folder) / item["file"]).read_bytes(), item)
-                saved += save(item, content, FAMILIES[family], item["file"] in newest, now)
+                saved += save(item, content, item["file"] in newest, now)
     logger.info("Shared history: saved %s versions of %s", saved, family)
     return saved
 
 
-def save(item: dict, content: bytes, sources: dict, newest: bool, now: datetime) -> bool:
-    source, when = sources[item["source"]], datetime.fromisoformat(item["ingested_at"])
+def save(item: dict, content: bytes, newest: bool, now: datetime) -> bool:
+    key, when = item["source"], datetime.fromisoformat(item["ingested_at"])
+    found = {"url": item["url"], "modified": item["source_modified"], "now": when}
+    notes = []
     try:
         with transaction.atomic():
-            snapshot, notes = save_version(
-                source,
-                content,
-                url=item["url"],
-                modified=item["source_modified"],
-                now=when,
+            if key in LGBF:
                 # An older version's rows would only be removed again (storage.py).
-                keep_rows=newest,
-            )
+                snapshot, notes = save_version(LGBF[key], content, keep_rows=newest, **found)
+            else:
+                name = item["file"].removesuffix(".gz")
+                snapshot = lfr.save_version(key, content, name, **found)
     except (NotTheFile, ValueError) as error:
         logger.warning("Shared history: left out %s: %s", item["file"], error)
         return False
     Check.objects.create(
-        source=source.key,
+        source=key,
         checked_at=now,
         outcome=Check.Outcome.SAVED,
         snapshot=snapshot,
@@ -229,34 +269,44 @@ def save(item: dict, content: bytes, sources: dict, newest: bool, now: datetime)
     return True
 
 
-def start() -> bool:
+def start(family: str) -> bool:
     """Before a new install's first download. It must never stop the download itself."""
-    if not settings.HISTORY_REPO or Snapshot.objects.filter(source__in=FAMILIES["lgbf"]).exists():
+    if not settings.HISTORY_REPO or FAMILIES[family].saved().exists():
         return False
     try:
-        return bool(load())
+        return bool(load(family))
     except Exception as error:
         from accounts.outbox import notify
 
-        logger.exception("Couldn't load the shared history")
-        notify("No shared history", f"{why(error)} You can try again on the Data page.")
+        logger.exception("Couldn't load the shared history of %s", family)
+        notify("No shared history", f"{why(family, error)} You can try again on the Data page.")
         return False
 
 
-def why(error: Exception) -> str:
+def why(family: str, error: Exception) -> str:
     reason = str(error) if isinstance(error, HistoryError) else type(error).__name__
-    return f"The shared files couldn't be fetched: {reason}."
+    return f"The shared {FAMILIES[family].title} files couldn't be fetched: {reason}."
 
 
 def fetch() -> tuple[bool, str]:
     """When an administrator asks for it: (whether it worked, what to tell them)."""
-    try:
-        saved = load()
-    except Exception as error:
-        logger.exception("Couldn't load the shared history")
-        return False, f"{why(error)} Nothing was changed."
-    if saved is None:
-        return True, "No historic files are shared yet."
-    if not saved:
-        return True, "You already have every shared file."
-    return True, f"{saved} historic file{'' if saved == 1 else 's'} added."
+    shared, added, failed = False, [], []
+    for family, about in FAMILIES.items():
+        try:
+            saved = load(family)
+        except Exception as error:  # the others can still be fetched
+            logger.exception("Couldn't load the shared history of %s", family)
+            failed.append(why(family, error))
+            continue
+        shared = shared or saved is not None
+        if saved:
+            added.append(f"{saved} {about.title}")
+    if added:
+        said = [f"Historic files added: {' and '.join(added)}."]
+    elif failed:
+        said = ["Nothing was changed."]
+    else:
+        said = [
+            "You already have every shared file." if shared else "No historic files are shared yet."
+        ]
+    return not failed, " ".join([*failed, *said])

@@ -111,11 +111,11 @@ class GitHub:
                 return found
             page += 1
 
-    def asset(self, asset: dict) -> bytes:
+    def asset(self, asset: dict, limit: int) -> bytes:
         """A public file's content. No token: it's sent on to another address."""
         from .packs import github
 
-        return github(asset["browser_download_url"])
+        return github(asset["browser_download_url"], limit)
 
     def upload(self, release: dict, name: str, content: bytes) -> None:
         if not re.match(r"^[\w.-]+$", name):

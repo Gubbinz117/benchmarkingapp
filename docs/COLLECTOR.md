@@ -47,7 +47,7 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 - For the shared history it makes and adds to releases tagged `history-<family>` only. The token's **Contents** permission covers it.
 
 ## Shared history, as built
-- **To turn it on:** add `SHARE_HISTORY` = `lgbf` to the collector's stack. Each daily check then adds new versions.
+- **To turn it on:** add `SHARE_HISTORY` = `lgbf,lfr` (or one of them) to the collector's stack. Each daily check then adds new versions.
 - One release per family (`history-lgbf`), never marked "latest". It holds each original gzipped, named by source, time and
   checksum, and a numbered index with each file's date, address and checksum. Files are only ever added. A new index goes up
   after its files, and the last three are kept, so an install always finds a whole one.
@@ -63,11 +63,13 @@ It only needs updating when it says so ("The collector needs updating"), but it 
   never run.
 - **It starts with what the collector has saved**, from 2026-12-21. Older versions of the LGBF files aren't known to exist anywhere.
 - GitHub's limits: under 2 GiB a file, 1,000 files a release. Never commit the files to the repo.
-- The council spending workbooks aren't shared: the government's site still has every year, so a new install downloads them
-  itself. Only reissued versions would be missing. The collector would first need to watch the LFR.
+- **Council spending (`lfr`) too**, after 0.8.0: the collector saves the LFR workbooks daily, whether or not they're shared (about 67 MB
+  to start with; `COLLECT_SPENDING=false` stops it, as in the smoke test). The government's site keeps every year but replaces a corrected workbook, so earlier versions would be lost.
+  Only workbooks are shared, not guidance: gov.scot's licence leaves out graphics such as logos. About 130 files to start with.
+- Uploads pause a second each, as GitHub limits them, and one that was interrupted carries on where it stopped.
 
 ## Before publishing a source
-- Its licence must allow it, and the source must be credited beside the files. The LGBF is Open Government Licence v3.0.
+- Its licence must allow it, and the source must be credited beside the files. The LGBF and gov.scot (checked 2026-12-21, "except for graphic assets") are Open Government Licence v3.0.
 - Care Inspectorate: no licence is stated and the files can hold personal details. Leave it out unless both are settled.
 - It's public and can't be recalled, so ask the user before the first upload of each source.
 

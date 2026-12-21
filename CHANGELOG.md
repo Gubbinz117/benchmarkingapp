@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- **New: council spending workbooks have history too.** The Scottish Government replaces a workbook when it corrects it. The
+  collector now saves every version (about 67 MB to start with, on the HDD), and can share them: set `SHARE_HISTORY` to
+  `lgbf,lfr`. **Get historic files** then adds the versions your app lacks and works out what was amended.
+
 ## 0.8.0 (2026-12-21)
 
 - **New:** administrators can check for new files straight away. On the Data page, choose **Check for new files now**. It

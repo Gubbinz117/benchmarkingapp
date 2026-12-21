@@ -43,22 +43,29 @@ def current_pack() -> dict | None:
     return pack.content if pack else None
 
 
-def latest(model, field: str) -> dict:
-    """The newest row for each workbook, by its key."""
-    found = model.objects.filter(source__startswith="lfr_").order_by()
-    newest = found.values("source").annotate(newest=Max("pk")).values_list("newest", flat=True)
-    return {
-        item[field]: item
-        for item in model.objects.filter(pk__in=list(newest)).values(
-            "pk", field, *(("snapshot_id", "mapping_hash") if model is Build else ("encoding",))
-        )
-    }
-
-
 def last_builds() -> dict[str, Build]:
     """The last attempt at each workbook, by its key."""
-    newest = [item["pk"] for item in latest(Build, "source").values()]
-    return {item.source: item for item in Build.objects.filter(pk__in=newest)}
+    found = Build.objects.filter(source__startswith="lfr_").order_by()
+    newest = found.values("source").annotate(newest=Max("pk")).values_list("newest", flat=True)
+    return {item.source: item for item in Build.objects.filter(pk__in=list(newest))}
+
+
+def versions() -> dict[str, list[Snapshot]]:
+    """Every saved version of each workbook, newest first."""
+    found = defaultdict(list)
+    for snapshot in Snapshot.objects.filter(source__startswith="lfr_"):
+        found[snapshot.source].append(snapshot)
+    return found
+
+
+def is_current(last: Build, saved: list[Snapshot], rules: str) -> bool:
+    """Whether a build used the newest version, these rules and every earlier version."""
+    known = last.saved_up_to or last.snapshot_id
+    return (
+        (last.snapshot_id, last.mapping_hash) == (saved[0].pk, rules)
+        # Shared history can add earlier versions later (bronze/history.py).
+        and all(version.pk <= known for version in saved)
+    )
 
 
 def build_spending(only: str = "") -> list[Build]:
@@ -67,21 +74,18 @@ def build_spending(only: str = "") -> list[Build]:
     pack = current_pack()
     if pack is None:
         return []
-    rules, builds = rules_hash(pack), latest(Build, "source")
+    rules, builds = rules_hash(pack), last_builds()
     done = []
-    for source, snapshot in sorted(latest(Snapshot, "source").items()):
+    for source, saved in sorted(versions().items()):
+        snapshot = saved[0]
         last = builds.get(source)
         if only and source != only:
             continue
-        if (
-            not only
-            and last
-            and (last["snapshot_id"], last["mapping_hash"]) == (snapshot["pk"], rules)
-        ):
+        if not only and last and is_current(last, saved, rules):
             continue
-        covered = source.split("_", 2)[2] in pack["returns"] and snapshot["encoding"] == "xlsx"
+        covered = source.split("_", 2)[2] in pack["returns"] and snapshot.encoding == "xlsx"
         if covered or last:  # `last`: older rules may have loaded it, and these don't cover it
-            done.append(build(Snapshot.objects.get(pk=snapshot["pk"]), pack, covered))
+            done.append(build(snapshot, pack, covered))
     return done
 
 
@@ -158,9 +162,7 @@ def lost(source: str, items: dict) -> list[str]:
 def history_of(snapshot: Snapshot, pack: dict) -> History:
     """What earlier versions said, always read again so new rules apply to them too."""
     history = History(TRACK)
-    for version in Snapshot.objects.filter(source=snapshot.source, pk__lt=snapshot.pk).order_by(
-        "pk"
-    ):
+    for version in snapshot.older():
         try:
             items = rows_of(version.source, read_version(version, pack), pack)
         except Exception:
@@ -174,7 +176,12 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
     """Replace one workbook's rows, or keep them if it can't be read or fails its checks."""
     source, rules = snapshot.source, rules_hash(pack)
     record = Build(
-        source=source, snapshot=snapshot, mapping_hash=rules, built_at=timezone.now(), ok=True
+        source=source,
+        snapshot=snapshot,
+        mapping_hash=rules,
+        built_at=timezone.now(),
+        ok=True,
+        saved_up_to=Snapshot.objects.filter(source=source).aggregate(m=Max("pk"))["m"],
     )
     items, factor = {}, prices.factors().get(source.split("_", 2)[1])
     # Read before the transaction: it takes a second or more, and others may be saving.

@@ -15,6 +15,7 @@ from django.test import TestCase, override_settings
 
 from accounts.models import Outbox
 from bronze import ingest as ingest_module
+from bronze.models import Check
 from bronze.sources import SOURCES
 from bronze.tests import run
 
@@ -289,11 +290,12 @@ class CommandTests(TestCase):
         self.addCleanup(folder.cleanup)
         self.folder, self.github = Path(folder.name), FakeGitHub()
         self.versions = {REAL: as_csv(table())}
-        self.resources = listing()
+        self.resources, self.spending = listing(), Check(outcome="unchanged")
         for target, name, value in (
             (watch_sources, "GitHub", lambda repo, token: self.github),
             (watch_sources, "fetch_resources", lambda: self.resources),
             (watch_sources, "send_waiting", lambda: 0),
+            (watch_sources.lfr, "ingest", lambda: self.spending),
             (watch_sources, "SOURCES", SOURCES[:1]),
             (ingest_module, "fetch", lambda url: self.versions[REAL]),
             (watch_sources, "fetch", lambda url: self.versions[REAL]),
@@ -332,6 +334,14 @@ class CommandTests(TestCase):
                 with self.assertRaises(CommandError):
                     self.watch("--propose")
         self.assertEqual(self.notices().count("Can't share LGBF history"), 1)
+
+    def test_spending_files_are_saved_and_a_failure_is_tried_again(self):
+        self.assertIn("lfr: no new files", self.watch())
+        self.spending = Check(outcome="failed")
+        with self.assertRaises(CommandError):
+            self.watch()
+        with override_settings(COLLECT_SPENDING=False):
+            self.watch()
 
     def test_a_change_is_offered_once_and_never_on_main(self):
         self.watch("--propose")

@@ -13,16 +13,17 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from accounts.models import Outbox
-from bronze import history
+from bronze import history, lfr
 from bronze import ingest as ingest_module
 from bronze.models import Check, Snapshot
 from bronze.sources import HOST, SOURCES
 from core.management.commands import run_scheduler
 
-from . import packs, share
+from . import packs, share, spending
 from .build import build_stale
 from .github import GitHub, GitHubError
-from .models import IndicatorValue
+from .models import CouncilSpending, IndicatorValue
+from .test_spending import both, more_support, use_small_pack
 from .tests import COLUMNS, setUpModule, with_value  # noqa: F401
 
 
@@ -43,19 +44,25 @@ class FakeReleases(GitHub):
     def listed(self):
         address = "https://github.com/owner/repo/releases/download/history-lgbf/"
         return [
-            {"id": number, "name": name, "browser_download_url": address + name}
-            for name, (number, _) in self.files.items()
+            {
+                "id": number,
+                "name": name,
+                "browser_download_url": address + name,
+                "digest": f"sha256:{packs.digest(content)}",
+            }
+            for name, (number, content) in self.files.items()
         ]
 
     def call(self, method, path, data=None):
         path, _, query = path.partition("?")
         match method, path.split("/"):
-            case "GET", ["releases", "tags", "history-lgbf"]:
-                if self.release is None:
+            case "GET", ["releases", "tags", ("history-lgbf" | "history-lfr") as tag]:
+                if self.release is None or self.release["tag_name"] != tag:
                     raise GitHubError(404, path)
                 return self.release
             case "POST", ["releases"]:
-                assert (data["tag_name"], data["make_latest"]) == ("history-lgbf", "false")
+                assert data["make_latest"] == "false"
+                assert data["tag_name"] in ("history-lgbf", "history-lfr")
                 assert "Open Government Licence" in data["body"]
                 self.release = {"id": 7, "tag_name": data["tag_name"]}
                 return self.release
@@ -80,7 +87,7 @@ class FakeReleases(GitHub):
     def download(self, url, limit=0):
         """What the app gets, without a token."""
         if "/releases/tags/" in url:
-            if self.release is None:
+            if self.release is None or not url.endswith(self.release["tag_name"]):
                 raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
             return json.dumps(self.release).encode()
         if "/assets?" in url:
@@ -100,6 +107,7 @@ class HistoryTests(TestCase):
         for change in (
             override_settings(DATA_DIR=folder.name),
             patch.object(packs, "github", self.github.download),
+            patch.object(share, "PAUSE", 0),
         ):
             self.enterContext(change)
 
@@ -137,7 +145,7 @@ class HistoryTests(TestCase):
 
     def test_a_new_install_starts_with_every_version_and_its_amendments(self):
         self.assertEqual(self.shared(REAL_V1, REAL_V2), 2)
-        self.assertTrue(history.start())
+        self.assertTrue(history.start("lgbf"))
         first, second = Snapshot.objects.order_by("pk")
         self.assertEqual(gzip.decompress(first.original.content), REAL_V1)
         self.assertLess(first.ingested_at, second.ingested_at)
@@ -146,7 +154,7 @@ class HistoryTests(TestCase):
         build_stale()
         (amended,) = IndicatorValue.objects.get().amendments
         self.assertEqual(amended["changes"], {"value": {"from": 1.0, "to": 1.5}})
-        self.assertFalse(history.start())  # only once
+        self.assertFalse(history.start("lgbf"))  # only once
 
     def test_only_new_versions_are_added(self):
         self.save(REAL_V1, 3)
@@ -173,7 +181,10 @@ class HistoryTests(TestCase):
             share.publish(self.github, "lgbf")
         self.assertEqual(history.newest_index(self.github.files), "")
         self.github.broken = False
+        first = dict(self.github.files)
         self.assertEqual(share.publish(self.github, "lgbf"), 1)
+        for name, content in first.items():
+            self.assertEqual(self.github.files[name], content)  # not sent twice
         self.assertEqual(len(self.github.files), 2)
 
     def test_old_indexes_go_but_never_a_file(self):
@@ -197,7 +208,7 @@ class HistoryTests(TestCase):
         for content in (b"nonsense", gzip.compress(REAL_V1), whole[1][:-20]):
             self.github.files[name] = (whole[0], content)
             with self.assertLogs("bronze.history", "ERROR"):
-                self.assertFalse(history.start())
+                self.assertFalse(history.start("lgbf"))
             self.assertFalse(Snapshot.objects.exists())
         self.assertEqual(Outbox.objects.filter(subject="No shared history").count(), 3)
 
@@ -219,13 +230,13 @@ class HistoryTests(TestCase):
                 history.read_index(json.dumps(index).encode(), "lgbf")
 
     def test_without_a_release_or_an_address_it_starts_with_todays_files(self):
-        self.assertFalse(history.start())
+        self.assertFalse(history.start("lgbf"))
         self.assertEqual(history.fetch(), (True, "No historic files are shared yet."))
         self.shared(REAL_V1)
         with override_settings(HISTORY_REPO=""):
-            self.assertFalse(history.start())
+            self.assertFalse(history.start("lgbf"))
         self.save(REAL_V2, 0)  # an install that already has data only gets it if asked
-        self.assertFalse(history.start())
+        self.assertFalse(history.start("lgbf"))
         self.assertEqual(Snapshot.objects.count(), 1)
 
     def test_an_install_with_data_can_fetch_it_later(self):
@@ -234,7 +245,7 @@ class HistoryTests(TestCase):
         build_stale()
         self.assertIsNone(IndicatorValue.objects.get().amendments)
         # The shared copy of V2 is what's saved here already, half a day later.
-        self.assertEqual(history.fetch(), (True, "2 historic files added."))
+        self.assertEqual(history.fetch(), (True, "Historic files added: 2 LGBF."))
         newest, *older = Snapshot.objects.all()
         self.assertEqual(gzip.decompress(newest.original.content), REAL_V2)
         self.assertEqual([item.rows.count() for item in older], [0, 0])
@@ -254,7 +265,7 @@ class HistoryTests(TestCase):
         self.shared(REAL_V1, REAL_V3, REAL_V2)  # 3, 2 and 1 days ago
         self.save(REAL_V1, 2.5)
         build_stale()
-        self.assertEqual(history.fetch(), (True, "2 historic files added."))
+        self.assertEqual(history.fetch(), (True, "Historic files added: 2 LGBF."))
         build_stale()
         row = IndicatorValue.objects.get()
         self.assertEqual((row.value, len(row.amendments)), (1.5, 2))
@@ -270,3 +281,44 @@ class HistoryTests(TestCase):
         self.assertFalse(worked)
         self.assertIn("Nothing was changed", said)
         self.assertEqual(Snapshot.objects.count(), 1)
+
+    def workbook(self, content, days, name="book.xlsx", key="lfr_2024-25_05"):
+        return lfr.save_version(
+            key, content, name, url=f"https://{lfr.HOST}/{name}", modified="then",
+            now=timezone.now() - timedelta(days=days),
+        )  # fmt: skip
+
+    def test_council_spending_is_shared_and_its_amendments_worked_out(self):
+        use_small_pack()
+        before = transaction.savepoint()
+        self.workbook(both(), 5)
+        self.workbook(b"%PDF-1.7 %%EOF", 5, "guide.pdf", "lfr_2024-25_guidance")
+        self.workbook(both(fife=more_support()), 3)
+        self.assertEqual(share.publish(self.github, "lfr"), 2)  # no documents
+        self.assertIn("Crown copyright", self.github.index()["credit"])
+        transaction.savepoint_rollback(before)
+
+        self.workbook(both(fife=more_support()), 1)
+        spending.build_spending()
+        rows = CouncilSpending.objects.filter(service_code="roads.construction")
+        self.assertIsNone(rows.get(local_authority="Fife", measure_code="support").amendments)
+        self.assertEqual(history.fetch(), (True, "Historic files added: 1 council spending."))
+        self.assertEqual(len(spending.build_spending()), 1)
+        (change,) = rows.get(local_authority="Fife", measure_code="support").amendments
+        self.assertEqual(change["changes"]["amount"]["to"], 10)
+        self.assertEqual(spending.build_spending(), [])
+        self.assertFalse(history.start("lfr"))
+
+    def test_one_family_failing_does_not_stop_the_other(self):
+        self.shared(REAL_V1)
+
+        def load(family):
+            if family == "lfr":
+                raise history.HistoryError("It's damaged")
+            return 3
+
+        with patch.object(history, "load", load), self.assertLogs("bronze.history", "ERROR"):
+            worked, said = history.fetch()
+        self.assertFalse(worked)
+        self.assertIn("council spending files couldn't be fetched: It's damaged.", said)
+        self.assertIn("added: 3 LGBF", said)
