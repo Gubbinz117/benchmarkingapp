@@ -1,6 +1,6 @@
 [project]
 name = "benchmarkingapp"
-version = "0.9.1"
+version = "0.9.2"
 description = "LGBF benchmarking data for Scottish councils"
 requires-python = ">=3.14"
 dependencies = [

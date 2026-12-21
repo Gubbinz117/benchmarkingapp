@@ -1,6 +1,8 @@
 # Changelog
 
-## Not released yet
+## 0.9.2 (2026-12-21)
+
+Nothing to change in Portainer. Redeploy the collector stack too: it names the same version.
 
 - **New layout: council first.** The sidebar now has **Councils**, **Data map** and **My groups**.
   - **Councils** shows one council's figures from every source, topic by topic: each LGBF service area, council spending
@@ -10,6 +12,8 @@
     Scotland and family groups are the **median** of their councils, as in your own LGBF report, not the published averages.
   - **My groups**: make your own sets of councils, such as neighbours, and compare with their median.
   - **Data map**: every source and table, and how they join on councils and periods, as a diagram and as a list.
+  - The charts look like the condensed report's line charts, with the family group's lowest-to-highest range as a grey band
+    behind the lines (also a row in the table). Dashed lines mark years an indicator says aren't comparable, as in the report.
   - Try: Councils, pick yours, add a council and a group, then change the years.
 - **True periods everywhere.** The indicator pages and the ready-made report now show the period each figure
   really covers (such as 2024, March 2026 or 2023 to 2025), with the LGBF's own label beside it where it differs.

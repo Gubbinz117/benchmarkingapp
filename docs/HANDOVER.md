@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **0.9.2 is prepared, not live** (2026-12-21): everything marked "not released" below, up to the council-first layout.
+  No new settings. Tailscale stays 1.106.6: 1.106.7 was tagged but had no Docker image yet.
 - **Built, not released:** the collector reads each year's blank form early (`docs/NAMES.md`). The 2025-26 form needs no new rules.
 - **Next (user, 2026-12-21): read every source whole**, starting with the remaining LFR returns, then the other 18 sources.
   **The LFR is done (2026-12-21, not released):** `packs/lfr/3.json` (engine 4) reads all ten remaining returns, 128 workbooks
