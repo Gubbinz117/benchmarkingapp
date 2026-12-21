@@ -23,6 +23,7 @@ Added to as each source shows what it needs.
 | PHS reviews | `2024/25` | `2024-25` |
 | PHS delayed discharges | month `202610` | financial year, April to March |
 | LFR | `2024-25` | same |
+| SEPA waste | calendar year `2024` | `2024-25` |
 
 ## Codes that aren't councils
 - `S92000003`: Scotland.
