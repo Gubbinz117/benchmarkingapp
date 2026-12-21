@@ -19,8 +19,13 @@ class Backup(models.Model):
 
 
 class UpdateRequest(models.Model):
-    """An administrator asked to check for new files now. The scheduler does it."""
+    """An administrator asked for files now. The scheduler gets them."""
 
+    class Kind(models.TextChoices):
+        NEW = "new", "New files"
+        HISTORY = "history", "Historic files"
+
+    kind = models.CharField(max_length=10, choices=Kind, default=Kind.NEW)
     asked_at = models.DateTimeField()
     asked_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"

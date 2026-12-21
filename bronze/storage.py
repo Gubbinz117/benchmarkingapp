@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 def replaced() -> list[Snapshot]:
     """Versions with a newer one, whose rows are still stored."""
     latest, found = set(), []
-    for snapshot in Snapshot.objects.order_by("-pk"):
+    for snapshot in Snapshot.objects.all():
         if snapshot.source in latest and snapshot.rows.exists():
             found.append(snapshot)
         latest.add(snapshot.source)

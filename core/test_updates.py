@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from accounts.models import User
 from accounts.testing import SignedIn
@@ -17,9 +17,9 @@ class CheckNowTests(SignedIn, TestCase):
         super().setUp()
         self.admin = User.objects.create(username="boss", is_staff=True)
 
-    def ask(self):
+    def ask(self, **data):
         self.client.force_login(self.admin)
-        return self.client.post("/data/check")
+        return self.client.post("/data/check", data)
 
     def schedule(self, **ingest):
         """One turn of the scheduler."""
@@ -56,6 +56,26 @@ class CheckNowTests(SignedIn, TestCase):
         self.assertFalse(self.schedule()[0].called)  # only once
         self.ask()
         self.assertIsNotNone(updates.waiting())
+
+    @override_settings(HISTORY_REPO="owner/repo")
+    def test_historic_files_are_fetched_only_when_asked(self):
+        self.ask(kind="history")
+        self.assertContains(self.client.get("/data/"), "Getting historic files")
+        with patch.object(
+            run_scheduler.history, "fetch", return_value=(True, "3 historic files added.")
+        ) as fetch:
+            files, spending, _ = self.schedule()
+            fetch.assert_called_once_with()
+            self.assertFalse(files.called or spending.called)
+            self.assertContains(self.client.get("/data/"), "3 historic files added.")
+            self.schedule()
+            fetch.assert_called_once_with()
+        self.ask(kind="history")
+        with patch.object(run_scheduler.history, "fetch", return_value=(False, "Broken.")):
+            self.schedule()
+        self.assertContains(self.client.get("/data/"), "Failed")
+        with override_settings(HISTORY_REPO=""):
+            self.assertNotContains(self.client.get("/data/"), "Get historic files")
 
     def test_it_says_what_went_wrong(self):
         def broken(due):

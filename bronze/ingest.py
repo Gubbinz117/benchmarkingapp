@@ -132,9 +132,9 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
 def save_version(
     source, content: bytes, *, url: str, modified: str, now: datetime, keep_rows: bool = True
 ) -> tuple[Snapshot, list[str]]:
-    """Save a file as its source's newest version, and say what's different about it."""
+    """Save a file as the version found at `now`, and say what's different about it."""
     with transaction.atomic():
-        latest = Snapshot.objects.filter(source=source.key).first()
+        latest = Snapshot.objects.filter(source=source.key, ingested_at__lt=now).first()
         place = find_table(content, source.format, known_names(source.key, latest))
         encoding, columns, rows = parse(content, source.format, place)
         snapshot = Snapshot.objects.create(

@@ -23,14 +23,14 @@ from . import packs, share
 from .build import build_stale
 from .github import GitHub, GitHubError
 from .models import IndicatorValue
-from .tests import COLUMNS, ROW, setUpModule, with_value  # noqa: F401
+from .tests import COLUMNS, setUpModule, with_value  # noqa: F401
 
 
 def as_file(row) -> bytes:
     return f"{','.join(COLUMNS)}\n{','.join(row)}\n".encode()
 
 
-REAL_V1, REAL_V2 = as_file(ROW), as_file(with_value("1.5"))
+REAL_V1, REAL_V2, REAL_V3 = (as_file(with_value(value)) for value in ("1", "1.5", "9"))
 
 
 class FakeReleases(GitHub):
@@ -220,9 +220,53 @@ class HistoryTests(TestCase):
 
     def test_without_a_release_or_an_address_it_starts_with_todays_files(self):
         self.assertFalse(history.start())
+        self.assertEqual(history.fetch(), (True, "No historic files are shared yet."))
         self.shared(REAL_V1)
         with override_settings(HISTORY_REPO=""):
             self.assertFalse(history.start())
-        self.save(REAL_V2, 0)  # an install that already has data is never touched
+        self.save(REAL_V2, 0)  # an install that already has data only gets it if asked
         self.assertFalse(history.start())
+        self.assertEqual(Snapshot.objects.count(), 1)
+
+    def test_an_install_with_data_can_fetch_it_later(self):
+        self.shared(REAL_V1, REAL_V3, REAL_V2)
+        self.save(REAL_V2, 0.5)
+        build_stale()
+        self.assertIsNone(IndicatorValue.objects.get().amendments)
+        # The shared copy of V2 is what's saved here already, half a day later.
+        self.assertEqual(history.fetch(), (True, "2 historic files added."))
+        newest, *older = Snapshot.objects.all()
+        self.assertEqual(gzip.decompress(newest.original.content), REAL_V2)
+        self.assertEqual([item.rows.count() for item in older], [0, 0])
+        self.assertEqual(newest.rows.count(), 1)
+        (build,) = build_stale()
+        self.assertTrue(build.ok, build.problems)
+        changes = [a["changes"]["value"] for a in IndicatorValue.objects.get().amendments]
+        self.assertEqual(changes, [{"from": 1.0, "to": 9.0}, {"from": 9.0, "to": 1.5}])
+        self.assertEqual(build_stale(), [])  # worked out once
+        self.assertEqual(history.fetch(), (True, "You already have every shared file."))
+        # The next version carries on from there.
+        self.save(REAL_V1, 0)
+        build_stale()
+        self.assertEqual(len(IndicatorValue.objects.get().amendments), 3)
+
+    def test_shared_files_can_fill_gaps_or_be_newer(self):
+        self.shared(REAL_V1, REAL_V3, REAL_V2)  # 3, 2 and 1 days ago
+        self.save(REAL_V1, 2.5)
+        build_stale()
+        self.assertEqual(history.fetch(), (True, "2 historic files added."))
+        build_stale()
+        row = IndicatorValue.objects.get()
+        self.assertEqual((row.value, len(row.amendments)), (1.5, 2))
+        self.assertEqual(Snapshot.objects.first().rows.count(), 1)
+
+    def test_a_failure_when_asked_changes_nothing_and_says_so(self):
+        self.shared(REAL_V1)
+        self.save(REAL_V2, 0)
+        name = self.github.index()["versions"][0]["file"]
+        self.github.files[name] = (1, b"nonsense")
+        with self.assertLogs("bronze.history", "ERROR"):
+            worked, said = history.fetch()
+        self.assertFalse(worked)
+        self.assertIn("Nothing was changed", said)
         self.assertEqual(Snapshot.objects.count(), 1)

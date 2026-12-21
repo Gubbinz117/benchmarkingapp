@@ -29,21 +29,26 @@ class Command(BaseCommand):
         updates.clear_interrupted()
         while True:
             upkeep.look_after()  # before an update, so last night's copy predates it
-            asked = updates.waiting()
+            asked, detail = updates.waiting(), ""
+            history_only = bool(asked and asked.kind == asked.Kind.HISTORY)
             try:
                 if asked:
                     updates.start(asked)
-                due = SOURCES if asked else due_sources(timezone.now(), settings.INGEST_TIME)
+                due = due_sources(timezone.now(), settings.INGEST_TIME)
+                if asked and not history_only:
+                    due = SOURCES
                 # Rule packs first, so new files are read with the newest rules.
                 packs.update_all(fetch=bool(due))
-                # Earlier versions must be saved before today's, so only on a new install.
-                if due and history.start():
+                # A new install starts with the shared history. Any other only if asked.
+                if history_only:
+                    worked, detail = history.fetch()
+                elif due and history.start():
                     due = SOURCES
                 if due:
                     ingest(due)
                     clean_up_requests()
                 build_stale()
-                if asked or lfr.due(timezone.now(), settings.INGEST_TIME):
+                if (asked and not history_only) or lfr.due(timezone.now(), settings.INGEST_TIME):
                     lfr.ingest()
                 build_spending()
                 if due or tidy:
@@ -51,7 +56,7 @@ class Command(BaseCommand):
                     tidy = False
                 failing = False
                 if asked:
-                    updates.finish(asked, ok=True)
+                    updates.finish(asked, not history_only or worked, detail)
             except Exception:
                 logger.exception("Scheduled run failed; trying again in a minute")
                 if asked:

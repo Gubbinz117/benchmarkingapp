@@ -34,7 +34,7 @@ def unshared(family: str, versions: list[dict]) -> list[tuple[Snapshot, dict]]:
     """Saved versions that came after the shared ones. A collector set up again starts afresh."""
     last = {item["source"]: item for item in versions}  # oldest first, so the newest wins
     found = []
-    for snapshot in Snapshot.objects.filter(source__in=FAMILIES[family]).order_by("pk"):
+    for snapshot in Snapshot.objects.filter(source__in=FAMILIES[family]).order_by("ingested_at"):
         before = last.get(snapshot.source)
         when = snapshot.ingested_at.isoformat()
         if before and (before["sha256"] == snapshot.sha256 or when <= before["ingested_at"]):

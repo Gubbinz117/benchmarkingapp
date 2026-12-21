@@ -84,7 +84,9 @@ def guess(mapping: Mapping, snapshot: Snapshot, targets: set[str], free: list[in
     """Return {target: position} for matches that are strong and have no close rival."""
     keys, values = column_keys(snapshot.columns), sample(snapshot)
     previous = (
-        Build.objects.filter(source=mapping.source, ok=True, snapshot_id__lt=snapshot.pk)
+        Build.objects.filter(
+            source=mapping.source, ok=True, snapshot__ingested_at__lt=snapshot.ingested_at
+        )
         .select_related("snapshot")
         .first()
     )

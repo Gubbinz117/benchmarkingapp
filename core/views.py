@@ -189,6 +189,7 @@ def data(request):
             "good_backup": Backup.objects.filter(ok=True).first(),
             "backups_on": settings.BACKUP_DAILY,
             "drive_missing": upkeep.drive_missing(),
+            "has_history": bool(settings.HISTORY_REPO),
             "update": UpdateRequest.objects.first(),
         }
     return render(request, "core/data.html", context)
@@ -197,7 +198,10 @@ def data(request):
 @admin_required
 @require_POST
 def check_now(request):
-    updates.ask(request.user)
+    kind = UpdateRequest.Kind.NEW
+    if request.POST.get("kind") == UpdateRequest.Kind.HISTORY and settings.HISTORY_REPO:
+        kind = UpdateRequest.Kind.HISTORY
+    updates.ask(request.user, kind)
     return redirect("data")
 
 

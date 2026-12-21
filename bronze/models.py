@@ -31,11 +31,17 @@ class Snapshot(models.Model):
     place = models.JSONField(null=True)
 
     class Meta:
-        ordering = ["-id"]
+        # By date, not id: shared history can add an earlier version later (history.py).
+        ordering = ["-ingested_at", "-id"]
         indexes = [models.Index(fields=["source", "-id"], name="bronze_snapshot_latest")]
 
     def __str__(self):
         return f"{self.source} {self.ingested_at:%Y-%m-%d %H:%M}"
+
+    def older(self) -> models.QuerySet:
+        """The versions before this one, oldest first."""
+        before = Snapshot.objects.filter(source=self.source, ingested_at__lt=self.ingested_at)
+        return before.order_by("ingested_at")
 
     def cells(self, start: int = 0, stop: int | None = None) -> Iterator[tuple[int, list[str]]]:
         """(row number, cells) for each row, whether or not its rows are still stored.

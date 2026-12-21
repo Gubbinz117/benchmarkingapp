@@ -31,6 +31,7 @@ class Build(models.Model):
     source = models.CharField(max_length=50)
     snapshot = models.ForeignKey("bronze.Snapshot", on_delete=models.PROTECT)
     mapping_hash = models.CharField(max_length=64)
+    saved_up_to = models.PositiveBigIntegerField(default=0)  # the newest id of its versions then
     built_at = models.DateTimeField()
     ok = models.BooleanField()
     error = models.TextField(blank=True)

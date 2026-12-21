@@ -5,10 +5,11 @@
 {% block content %}
 <h1>Data</h1>
 {% if user.is_staff %}<form method="post" action="{% url 'check-now' %}" class="check-now">{% csrf_token %}
-  {% if update and not update.finished_at %}<button type="submit" disabled>Checking for new files…</button>
+  {% if update and not update.finished_at %}<button type="submit" disabled>{% if update.kind == "history" %}Getting historic files…{% else %}Checking for new files…{% endif %}</button>
   <span id="checking" role="status" data-status="{% url 'check-status' %}">{% if update.started_at %}This can take a few minutes{% else %}Starting{% endif %}. You can leave this page.</span>
   {% else %}<button type="submit" class="primary">Check for new files now</button>
-  <span role="status">{% if update %}{% if not update.ok %}<span class="badge danger">Failed</span> {% endif %}Last asked for {{ update.asked_at|date:"j M Y, H:i" }}{% if update.asked_by %} by {{ update.asked_by.username }}{% endif %}. {{ update.detail }}{% else %}Files are also checked by themselves every day.{% endif %}</span>{% endif %}
+  {% if has_history %}<button type="submit" name="kind" value="history" title="Earlier versions of the LGBF files, shared on GitHub. They show how figures were amended.">Get historic files</button>{% endif %}
+  <span role="status">{% if update %}{% if not update.ok %}<span class="badge danger">Failed</span> {% endif %}{{ update.get_kind_display }} last asked for {{ update.asked_at|date:"j M Y, H:i" }}{% if update.asked_by %} by {{ update.asked_by.username }}{% endif %}. {{ update.detail }}{% else %}Files are also checked by themselves every day.{% endif %}</span>{% endif %}
 </form>{% endif %}
 <p>Each published file is saved exactly as it is, then given uniform column names to make your
   clean data. Each new version is checked first: no councils, years or indicators lost, years written

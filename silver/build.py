@@ -5,6 +5,7 @@ import json
 import logging
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from bronze.models import Snapshot
@@ -34,12 +35,14 @@ def read_history(
     saved versions are read again, because the old rows may have been mapped wrongly.
     """
     history = History(mapping.track)
-    older = Snapshot.objects.filter(source=mapping.source, pk__lt=snapshot.pk).order_by("pk")
+    older = snapshot.older()
     last = Build.objects.filter(source=mapping.source, ok=True).first()
-    if last and last.mapping_hash == hash_now and last.snapshot_id <= snapshot.pk:
-        stored = mapping.model.objects.filter(**mapping.constants)
-        history.start_from({tuple(getattr(i, n) for n in mapping.unique): i for i in stored})
-        older = older.filter(pk__gt=last.snapshot_id)
+    if last and last.mapping_hash == hash_now and not earlier_added(last):
+        when = last.snapshot.ingested_at
+        if when <= snapshot.ingested_at:
+            stored = mapping.model.objects.filter(**mapping.constants)
+            history.start_from({tuple(getattr(i, n) for n in mapping.unique): i for i in stored})
+            older = older.filter(ingested_at__gt=when)
     for version in older:
         resolution = resolve(mapping, version, choice, pack)
         try:
@@ -53,6 +56,11 @@ def read_history(
             continue
         history.add_version(items, version.ingested_at)
     return history
+
+
+def earlier_added(last: Build) -> bool:
+    """Whether shared history has since added a version from before the one that was built."""
+    return last.snapshot.older().filter(pk__gt=last.saved_up_to or last.snapshot_id).exists()
 
 
 def mapping_hash(mapping: Mapping, choice: MappingChoice | None, pack=CURRENT) -> str:
@@ -76,6 +84,7 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
         snapshot=snapshot,
         mapping_hash=mapping_hash(mapping, choice),
         built_at=timezone.now(),
+        saved_up_to=Snapshot.objects.filter(source=mapping.source).aggregate(m=Max("pk"))["m"],
         ok=True,
         columns={
             target: {"key": keys[position], "how": resolution.how[target]}
@@ -184,7 +193,8 @@ def build_stale() -> list[Build]:
                 continue
             choice = MappingChoice.objects.filter(source=mapping.source).first()
             current = (snapshot.pk, mapping_hash(mapping, choice))
-            if last and (last.snapshot_id, last.mapping_hash) == current:
+            same = last and (last.snapshot_id, last.mapping_hash) == current
+            if same and not earlier_added(last):
                 continue
             builds.append(build(mapping, snapshot))
         enrich_stale()

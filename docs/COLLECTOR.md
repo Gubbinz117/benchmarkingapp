@@ -52,9 +52,10 @@ It only needs updating when it says so ("The collector needs updating"), but it 
   checksum, and a numbered index with each file's date, address and checksum. Files are only ever added. A new index goes up
   after its files, and the last three are kept, so an install always finds a whole one.
 - A file is shared if it differs from the last shared one, so a collector set up again carries on where the old one stopped.
-- `bronze/history.py` loads it **on an install with no LGBF files saved**, before the first download, by itself: all of it or none.
-  Everything is fetched and checked first. If it fails, administrators get a notice and the install starts with today's files. It
-  can't be added later, because figures are compared with the version saved before them.
+- **Any install can load it:** a new one by itself before its first download, and any other when an administrator chooses
+  **Get historic files** on the Data page. The versions it lacks take their place by date, and the amendments are worked out again
+  (`Build.saved_up_to` shows when that's needed). So the order of versions is `ingested_at`, never the id: use `Snapshot.older()`.
+- It's all or none: everything is fetched and checked first. If it fails, nothing changes and the page, or a notice, says why.
 - There's no choice of how far back, unlike the first plan: the LGBF's files are small (about 1.6 MB for all six), and fewer
   clicks matter most. Reconsider for a large source.
 - `HISTORY_REPO` names another repo, or `off`.

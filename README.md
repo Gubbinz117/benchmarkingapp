@@ -47,7 +47,7 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `NTFY_URL` | empty | An ntfy topic for administrators' notices, such as `https://ntfy.sh/a-long-secret-name` |
 | `NTFY_TOKEN` | empty | An ntfy access token, if the topic needs one. A secret |
 | `PACKS_REPO` | `Gubbinz117/benchmarkingapp` | The public GitHub repo newer rule packs come from, checked daily without a token. `off` keeps the packs in the image |
-| `HISTORY_REPO` | `Gubbinz117/benchmarkingapp` | Where a new install gets the earlier versions of the published files, before its first download ([docs/COLLECTOR.md](docs/COLLECTOR.md)). `off` starts with today's files |
+| `HISTORY_REPO` | `Gubbinz117/benchmarkingapp` | Where the shared earlier versions of the published files come from ([docs/COLLECTOR.md](docs/COLLECTOR.md)). `off` hides them |
 | `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
 | `PORT` | `8000` | Port inside the container. Leave as is in the stack |
 | `APP_PORT` | `8000` | Stack only: port on the server |

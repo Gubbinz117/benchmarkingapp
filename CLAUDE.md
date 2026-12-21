@@ -18,7 +18,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   only that). **Read rows with `Snapshot.cells()`**, never `snapshot.rows`: it reads old versions from the original.
   - `lfr.py` saves the council spending workbooks from gov.scot, found from its collection page, as originals only
     (`lfr_<year>_<return>`, no `Row`s: one sheet per council). One `lfr` check a day covers them all.
-  - `history.py` loads the shared earlier versions on a new install, before its first download (`docs/COLLECTOR.md`).
+  - `history.py` loads the shared earlier versions, on a new install or when asked (`docs/COLLECTOR.md`). So versions are ordered
+    by `ingested_at`, never by id: use `Snapshot.older()`.
 - `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,
   `automap.py` picks columns (user's choice, then known name, then best guess), and
   `build.py` rebuilds the tables. Choices made on the mapping page live in the database.

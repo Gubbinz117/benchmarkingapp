@@ -1,9 +1,10 @@
-"""Shared history (docs/COLLECTOR.md): earlier versions of the published files, for new installs.
+"""Shared history (docs/COLLECTOR.md): earlier versions of the published files, for any install.
 
 Each family of files has one GitHub release, tagged `history-<family>`: every original gzipped,
 and a numbered `index-<n>.json` that lists them, of which the highest counts. The collector
-adds to it (`silver/share.py`). A new install loads it once, before its first download,
-because figures are compared with the version saved before them. It needs no token.
+adds to it (`silver/share.py`). A new install loads it before its first download, and an
+administrator can fetch it at any time from the Data page: versions this install lacks take
+their place by date, and the figures' amendments are worked out again. It needs no token.
 
 The checksums prove a file arrived whole, not who made it, so only the repo's owner is trusted.
 Everything here is data: a file is read by the same rules as a download, and never run.
@@ -131,23 +132,57 @@ def unpack(content: bytes, version: dict) -> bytes:
     return original
 
 
-def wanted(family: str = "lgbf") -> bool:
-    """Only for an install with nothing saved yet: versions must be saved in order."""
-    if not settings.HISTORY_REPO:
-        return False
-    return not Snapshot.objects.filter(source__in=FAMILIES[family]).exists()
+def missing_here(versions: list[dict]) -> list[dict]:
+    """The shared versions this install lacks, by date.
+
+    One with the same content as the version before or after it would show no change, so it's
+    left out: an install notices a new version at its own time.
+    """
+    found = []
+    for key in sorted({item["source"] for item in versions}):
+        saved = Snapshot.objects.filter(source=key).values_list("ingested_at", "sha256")
+        timeline = [(when, sha, None) for when, sha in saved]
+        for item in versions:
+            if item["source"] == key:
+                timeline.append((datetime.fromisoformat(item["ingested_at"]), item["sha256"], item))
+        timeline.sort(key=lambda entry: (entry[0], entry[2] is not None))
+        before = ""
+        for position, (_, sha, item) in enumerate(timeline):
+            # The next of our own, unless another change comes first.
+            after = timeline[position + 1] if position + 1 < len(timeline) else (None, "", {})
+            if item is not None and sha != before and not (after[2] is None and after[1] == sha):
+                found.append(item)
+            elif item is not None:
+                continue
+            before = sha
+    return sorted(found, key=lambda item: datetime.fromisoformat(item["ingested_at"]))
 
 
-def load(family: str = "lgbf") -> int:
-    """Save every shared version of a family's files: all or none. Returns how many."""
+def newest_of_each(versions: list[dict]) -> set[str]:
+    """The files that become their source's newest version here."""
+    newest = {item["source"]: item for item in versions}
+    return {
+        item["file"]
+        for item in newest.values()
+        if not Snapshot.objects.filter(
+            source=item["source"], ingested_at__gt=datetime.fromisoformat(item["ingested_at"])
+        ).exists()
+    }
+
+
+def load(family: str = "lgbf") -> int | None:
+    """Save every shared version this install lacks: all or none.
+
+    Returns how many, or None if nothing is shared.
+    """
     addresses = published(family)
     index = newest_index(addresses)
     if not index:
-        return 0
-    versions = read_index(get(addresses[index]), family)
-    if missing := [item["file"] for item in versions if item["file"] not in addresses]:
-        raise HistoryError(f"{len(missing)} files are missing, such as {missing[0]}")
-    newest = {item["source"]: item["file"] for item in versions}
+        return None
+    versions = missing_here(read_index(get(addresses[index]), family))
+    if absent := [item["file"] for item in versions if item["file"] not in addresses]:
+        raise HistoryError(f"{len(absent)} files are missing, such as {absent[0]}")
+    newest = newest_of_each(versions)
     # On the data volume, as it could be more than fits in memory. Everything is
     # fetched and checked first, so the database isn't held while downloading.
     with tempfile.TemporaryDirectory(dir=settings.DATA_DIR, prefix="history-") as folder:
@@ -159,18 +194,16 @@ def load(family: str = "lgbf") -> int:
             if total > MAX_TOTAL:
                 raise HistoryError("The shared history is too big")
             (Path(folder) / item["file"]).write_bytes(content)
+        saved, now = 0, timezone.now()
         with transaction.atomic():
-            if not wanted(family):
-                return 0
-            saved = 0
             for item in versions:
                 content = unpack((Path(folder) / item["file"]).read_bytes(), item)
-                saved += save(item, content, FAMILIES[family], newest)
+                saved += save(item, content, FAMILIES[family], item["file"] in newest, now)
     logger.info("Shared history: saved %s versions of %s", saved, family)
     return saved
 
 
-def save(item: dict, content: bytes, sources: dict, newest: dict[str, str]) -> bool:
+def save(item: dict, content: bytes, sources: dict, newest: bool, now: datetime) -> bool:
     source, when = sources[item["source"]], datetime.fromisoformat(item["ingested_at"])
     try:
         with transaction.atomic():
@@ -181,24 +214,24 @@ def save(item: dict, content: bytes, sources: dict, newest: dict[str, str]) -> b
                 modified=item["source_modified"],
                 now=when,
                 # An older version's rows would only be removed again (storage.py).
-                keep_rows=newest[source.key] == item["file"],
+                keep_rows=newest,
             )
     except (NotTheFile, ValueError) as error:
         logger.warning("Shared history: left out %s: %s", item["file"], error)
         return False
     Check.objects.create(
         source=source.key,
-        checked_at=when,
+        checked_at=now,
         outcome=Check.Outcome.SAVED,
         snapshot=snapshot,
-        detail=". ".join(["From the shared history", *notes]),
+        detail=". ".join([f"From the shared history: first saved {when:%-d %b %Y}", *notes]),
     )
     return True
 
 
 def start() -> bool:
     """Before a new install's first download. It must never stop the download itself."""
-    if not wanted():
+    if not settings.HISTORY_REPO or Snapshot.objects.filter(source__in=FAMILIES["lgbf"]).exists():
         return False
     try:
         return bool(load())
@@ -206,6 +239,24 @@ def start() -> bool:
         from accounts.outbox import notify
 
         logger.exception("Couldn't load the shared history")
-        reason = str(error) if isinstance(error, HistoryError) else type(error).__name__
-        notify("No shared history", f"Starting with today's files instead. {reason}")
+        notify("No shared history", f"{why(error)} You can try again on the Data page.")
         return False
+
+
+def why(error: Exception) -> str:
+    reason = str(error) if isinstance(error, HistoryError) else type(error).__name__
+    return f"The shared files couldn't be fetched: {reason}."
+
+
+def fetch() -> tuple[bool, str]:
+    """When an administrator asks for it: (whether it worked, what to tell them)."""
+    try:
+        saved = load()
+    except Exception as error:
+        logger.exception("Couldn't load the shared history")
+        return False, f"{why(error)} Nothing was changed."
+    if saved is None:
+        return True, "No historic files are shared yet."
+    if not saved:
+        return True, "You already have every shared file."
+    return True, f"{saved} historic file{'' if saved == 1 else 's'} added."

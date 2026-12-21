@@ -1,4 +1,4 @@
-"""Checking for new files when an administrator asks, instead of waiting for the daily check.
+"""Getting new or historic files when an administrator asks, instead of waiting for the daily check.
 
 The page only leaves a request. The scheduler takes it, so a check asked for can never
 run beside the daily one, and closing the page doesn't stop it.
@@ -17,11 +17,11 @@ logger = logging.getLogger(__name__)
 FAILED = "It didn't finish. The app's log says why. Your data is as it was, or newer."
 
 
-def ask(user) -> None:
+def ask(user, kind: str = UpdateRequest.Kind.NEW) -> None:
     """Ask for a check, unless one is already waiting or running."""
     try:
         with transaction.atomic():
-            UpdateRequest.objects.create(asked_at=timezone.now(), asked_by=user)
+            UpdateRequest.objects.create(asked_at=timezone.now(), asked_by=user, kind=kind)
     except IntegrityError:
         pass
 
@@ -40,10 +40,10 @@ def start(request: UpdateRequest) -> None:
     request.save(update_fields=["started_at"])
 
 
-def finish(request: UpdateRequest, ok: bool) -> None:
+def finish(request: UpdateRequest, ok: bool, detail: str = "") -> None:
     try:
         request.finished_at, request.ok = timezone.now(), ok
-        request.detail = summary(request) if ok else FAILED
+        request.detail = detail or (summary(request) if ok else FAILED)
         request.save(update_fields=["finished_at", "ok", "detail"])
     except DatabaseError:  # the scheduler takes it again
         logger.exception("Couldn't record that the check for new files finished")

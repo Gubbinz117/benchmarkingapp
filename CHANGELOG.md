@@ -4,8 +4,9 @@
 
 - **New:** administrators can check for new files straight away. On the Data page, choose **Check for new files now**. It
   looks for LGBF files, council spending workbooks and newer reading rules, loads what's new, and says what it found.
-- **New: a new install starts with history.** Before its first download it loads the earlier versions of the LGBF files that have
-  been shared on GitHub, so it can show past amendments. Installs that already have data aren't changed.
+- **New: historic files.** On the Data page, administrators can choose **Get historic files** to add earlier versions of the LGBF
+  files that have been shared on GitHub. They take their place by date, and past amendments then show. A new install
+  does this by itself at the start.
 - **New for the collector, off until you turn it on:** it can share each version of the LGBF files it saves, in this repo's
   releases. In its stack, set `SHARE_HISTORY` to `lgbf`. What's shared is public and can't be recalled.
 - **Fixed:** the Data page now says that social work and the summary of all services are loaded.

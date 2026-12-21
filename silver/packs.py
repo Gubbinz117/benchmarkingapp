@@ -375,7 +375,7 @@ def try_pack(data: dict) -> tuple[str, list[str]]:
         mapping = BY_SOURCE[key]
         choice = MappingChoice.objects.filter(source=key).first()
         latest = None
-        for snapshot in Snapshot.objects.filter(source=key).order_by("pk"):
+        for snapshot in Snapshot.objects.filter(source=key).order_by("ingested_at"):
             resolution = resolve(mapping, snapshot, choice, data)
             when = f"{mapping.title} of {snapshot.ingested_at:%-d %b %Y}"
             try:

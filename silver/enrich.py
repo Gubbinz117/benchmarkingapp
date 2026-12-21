@@ -98,7 +98,7 @@ def read_corrections() -> dict[str, dict[tuple, list]]:
     mapping = BY_SOURCE[CORRECTIONS]
     choice = MappingChoice.objects.filter(source=CORRECTIONS).first()
     found = defaultdict(lambda: defaultdict(list))
-    for snapshot in Snapshot.objects.filter(source=CORRECTIONS).order_by("pk"):
+    for snapshot in Snapshot.objects.filter(source=CORRECTIONS).order_by("ingested_at"):
         try:
             items, _, _ = read_rows(mapping, resolve(mapping, snapshot, choice), snapshot)
         except MappingError as error:
