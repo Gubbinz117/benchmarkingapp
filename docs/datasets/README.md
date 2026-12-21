@@ -21,8 +21,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 9 | [Ofcom Connected Nations](09-ofcom.md) | ECON08 | **Done** | Matches, but the LGBF changes its rule between years |
 | 10 | DWP Stat-Xplore | CHN24 | Waiting for a key | |
 | 11 | [School statistics](11-school-statistics.md) | CHN04-07, 11-14, 19-20 | **Done** | 15 of 17 exact; tariff scores aren't public |
-| 12 | SDS participation | CHN21 | Next | |
-| 13 | Children's social work | CHN09, 22, 23 | To do | |
+| 12 | [SDS participation](12-sds-participation.md) | CHN21 | **Done** | Exact, every year |
+| 13 | Children's social work | CHN09, 22, 23 | Next | |
 | 14 | Free personal care | SW03a | To do | |
 | 15 | PHS integration indicators | SW06 | To do | |
 | 16 | Welfare Fund and DHP | CORP09-12 | To do | |
