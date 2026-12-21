@@ -33,9 +33,10 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     or codes, cut short, unit changes, swapped columns, unproved guessed number columns) until an admin accepts it.
   - `packs.py` reads the rule packs in `packs/<source>/<number>.json`: data only, never code. A change of names,
     ids or spellings is a **new pack number**, never an edit to a published one; run `manage.py check_packs`.
-  - `watch.py`, `propose.py` and `watch_sources` run daily in the dev environment only (`.devenv/watch.sh`), and draft a
-    new pack as a pull request from a `pack/...` branch when a file's layout changes. They must never push elsewhere,
-    force a push, merge or publish. Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
+  - `watch.py`, `propose.py`, `github.py` and `watch_sources` run only in the collector, a separate optional stack
+    (`docs/COLLECTOR.md`), and draft a new pack as a pull request from a `pack/...` branch when a file's layout changes.
+    They must never write elsewhere, force, merge or publish. Never run `watch_sources` on the app's own database.
+    Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.
@@ -96,7 +97,7 @@ The repo is **public**: no secrets, LAN addresses or personal emails, including 
 
 ## Releasing X.Y.Z
 0. Check for a newer stable `tailscale/tailscale` version and update the `Dockerfile`: it faces the internet.
-1. In one commit: set the tag in `deploy/portainer-stack.yml`, `version` in
+1. In one commit: set the tag in `deploy/portainer-stack.yml` and `deploy/collector-stack.yml`, `version` in
    `pyproject.toml` (then `uv lock`), and update `CHANGELOG.md`, `docs/HANDOVER.md`
    and `deploy/stack.env.example`.
    The promote workflow needs the stack file **at the tag** to name that version.

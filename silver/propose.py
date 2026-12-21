@@ -1,4 +1,4 @@
-"""Offer a drafted rule pack as a pull request. Used only by `watch_sources` in the dev environment.
+"""Offer a drafted rule pack as a pull request. Used only by the collector (`watch_sources`).
 
 It may push only to `pack/<source>-<number>`, and never forces a push, merges, tags or
 publishes: merging is the user's decision. A draft that needs a person is opened as a *draft*
@@ -6,18 +6,16 @@ pull request, which GitHub won't merge until it's marked as ready.
 """
 
 import json
-import os
 import re
-import subprocess
-import tempfile
 from dataclasses import dataclass
-from pathlib import Path
 
+from .github import GitHub
 from .packs import digest
 from .watch import Draft
 
 BRANCH = re.compile(r"^pack/[a-z]+-\d+$")
-MAIN = "refs/remotes/origin/main"
+# Never the token owner's own address, because the repo is public.
+AUTHOR = {"name": "Source watcher", "email": "41050368+Gubbinz117@users.noreply.github.com"}
 
 
 @dataclass
@@ -33,29 +31,18 @@ def signature(draft: Draft) -> str:
     return digest(json.dumps(parts, sort_keys=True).encode())
 
 
-def run(repo: Path, *command: str, stdin: str | None = None, **env: str) -> str:
-    done = subprocess.run(  # noqa: S603 (a list, never a shell)
-        command, cwd=repo, input=stdin, capture_output=True, text=True, timeout=120,
-        env=os.environ | {"GIT_TERMINAL_PROMPT": "0"} | env,
-    )  # fmt: skip
-    if done.returncode:
-        raise RuntimeError(f"{' '.join(command[:3])} failed: {done.stderr.strip()[-300:]}")
-    return done.stdout.strip()
-
-
-def commit(repo: Path, draft: Draft, parent: str) -> str:
-    """Commit the pack on top of `parent` without touching the checked-out files."""
+def commit(github: GitHub, draft: Draft, parent: str) -> str:
+    """Make a commit holding the pack on top of `parent`. No branch moves yet."""
     source, number = draft.content["source"], draft.content["number"]
     text = json.dumps(draft.content, indent=1, ensure_ascii=False) + "\n"
-    blob = run(repo, "git", "hash-object", "-w", "--stdin", stdin=text)
-    with tempfile.TemporaryDirectory() as folder:
-        index = {"GIT_INDEX_FILE": str(Path(folder) / "index")}
-        run(repo, "git", "read-tree", parent, **index)
-        entry = f"100644,{blob},packs/{source}/{number}.json"
-        run(repo, "git", "update-index", "--add", "--cacheinfo", entry, **index)
-        tree = run(repo, "git", "write-tree", **index)
+    base = github.call("GET", f"git/commits/{parent}")["tree"]["sha"]
+    entry = {"path": f"packs/{source}/{number}.json", "mode": "100644", "type": "blob"}
+    tree = github.call(
+        "POST", "git/trees", {"base_tree": base, "tree": [entry | {"content": text}]}
+    )
     message = f"Draft {source.upper()} rules no. {number}\n\n{draft.content['why']}\n"
-    return run(repo, "git", "commit-tree", tree, "-p", parent, stdin=message)
+    made = {"message": message, "tree": tree["sha"], "parents": [parent], "author": AUTHOR}
+    return github.call("POST", "git/commits", made | {"committer": AUTHOR})["sha"]
 
 
 def title(draft: Draft) -> str:
@@ -80,7 +67,7 @@ def describe(draft: Draft) -> str:
     text = ["The daily watcher found that a published file changed."]
     if draft.ready:
         text += [
-            "It read every version saved in the dev environment with these rules. "
+            "It read every version the collector has saved with these rules. "
             "**Merging publishes them**, and installs pick them up within a day.",
         ]
     else:
@@ -93,7 +80,7 @@ def describe(draft: Draft) -> str:
     return "\n\n".join(text)[:60000]
 
 
-def offer(repo: Path, draft: Draft, memory: dict) -> Outcome:
+def offer(github: GitHub, draft: Draft, memory: dict) -> Outcome:
     """Push the draft and open or update its pull request. `memory` is kept between runs."""
     name = f"{draft.content['source']}-{draft.content['number']}"
     branch, sign = f"pack/{name}", signature(draft)
@@ -102,34 +89,34 @@ def offer(repo: Path, draft: Draft, memory: dict) -> Outcome:
     before = memory.get(name, {})
     if before.get("signature") == sign and before.get("url"):
         return Outcome("same", before["url"])  # still open, or closed because it wasn't wanted
-    listed = run(repo, "git", "ls-remote", "origin", f"refs/heads/{branch}")
-    remote = listed.split()[0] if listed else ""
+    remote = github.branch(branch)
     if remote and remote != before.get("sha"):
         # Someone has worked on it since. Never overwrite that.
         memory[name] = before | {"signature": sign, "url": before.get("url") or "unknown"}
         return Outcome("left alone", before.get("url", ""))
     if not remote or before.get("signature") != sign:
+        sha = commit(github, draft, remote or github.branch("main"))
         if remote:
-            run(repo, "git", "fetch", "--quiet", "origin", f"refs/heads/{branch}")
-        sha = commit(repo, draft, remote or run(repo, "git", "rev-parse", MAIN))
-        run(repo, "git", "push", "--quiet", "origin", f"{sha}:refs/heads/{branch}")
+            github.call("PATCH", f"git/refs/heads/{branch}", {"sha": sha, "force": False})
+        else:
+            github.call("POST", "git/refs", {"ref": f"refs/heads/{branch}", "sha": sha})
         # Without a url yet, so a failure from here on is tried again next time.
         memory[name] = {"signature": sign, "sha": sha, "url": ""}
-    found = json.loads(
-        run(repo, "gh", "pr", "list", "--head", branch, "--state", "open", "--json", "url,isDraft")
-    )
-    body = describe(draft)
+    owner = github.repo.split("/")[0]
+    text = {"title": title(draft), "body": describe(draft)}
+    found = github.call("GET", f"pulls?state=open&head={owner}:{branch}")
     if found:
-        url, state = found[0]["url"], "updated"
-        run(repo, "gh", "pr", "edit", url, "--title", title(draft), "--body-file", "-", stdin=body)
-        if found[0]["isDraft"] == draft.ready:
-            run(repo, "gh", "pr", "ready", url, *([] if draft.ready else ["--undo"]))
+        state, pull = "updated", github.call("PATCH", f"pulls/{found[0]['number']}", text)
+        if found[0]["draft"] == draft.ready:
+            change = "markPullRequestReadyForReview" if draft.ready else "convertPullRequestToDraft"
+            query = (
+                f"mutation($id: ID!) {{ {change}(input: {{pullRequestId: $id}}) "
+                "{ clientMutationId } }"
+            )
+            variables = {"id": found[0]["node_id"]}
+            github.call("POST", "/graphql", {"query": query, "variables": variables})
     else:
-        flags = [] if draft.ready else ["--draft"]
-        url = run(
-            repo, "gh", "pr", "create", "--base", "main", "--head", branch,
-            "--title", title(draft), "--body-file", "-", *flags, stdin=body,
-        ).splitlines()[-1]  # fmt: skip
-        state = "opened"
-    memory[name]["url"] = url
-    return Outcome(state, url)
+        opened = text | {"head": branch, "base": "main", "draft": not draft.ready}
+        state, pull = "opened", github.call("POST", "pulls", opened)
+    memory[name]["url"] = pull["html_url"]
+    return Outcome(state, pull["html_url"])

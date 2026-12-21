@@ -1,13 +1,14 @@
 """The watcher, tried on altered copies of a file: settled by proof, or left for a person."""
 
+import base64
 import csv
 import io
 import json
-import os
-import subprocess
 import tempfile
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
@@ -18,7 +19,8 @@ from bronze.sources import SOURCES
 from bronze.tests import run
 
 from . import packs, propose, watch
-from .management.commands import watch_sources
+from .github import GitHub, GitHubError
+from .management.commands import run_collector, watch_sources
 from .test_checks import COLUMNS, rows
 
 BASE = json.loads((packs.BUILT_IN / "lgbf" / "1.json").read_bytes())
@@ -202,44 +204,94 @@ class LocateTests(TestCase):
             self.assertEqual(found and found["id"], expected)
 
 
-@override_settings(NTFY_URL="https://ntfy.example/topic", LOGGING_CONFIG=None)
+class FakeGitHub(GitHub):
+    """The parts of GitHub's API the collector may use. Anything else is an error."""
+
+    def __init__(self):
+        super().__init__("owner/repo", "a-token")
+        first = (packs.BUILT_IN / "lgbf" / "1.json").read_text()
+        self.trees = {"t0": {"packs/lgbf/1.json": first}}
+        self.commits = {"c0": {"tree": "t0", "parents": [], "message": "First"}}
+        self.branches, self.pulls, self.broken = {"main": "c0"}, [], False
+
+    def files(self, branch):
+        return self.trees[self.commits[self.branches[branch]]["tree"]]
+
+    def count(self, branch):
+        """Commits on a branch that main lacks."""
+        sha, found = self.branches[branch], 0
+        while sha != self.branches["main"]:
+            sha, found = self.commits[sha]["parents"][0], found + 1
+        return found
+
+    def call(self, method, path, data=None):
+        if self.broken and path.startswith("pulls"):
+            raise GitHubError(502, path)
+        path, _, query = path.partition("?")
+        match method, path.split("/"):
+            case "GET", ["contents", "packs", source]:
+                names = [name.split("/") for name in self.files("main")]
+                return [{"name": name[2]} for name in names if name[1] == source]
+            case "GET", ["contents", *parts]:
+                content = self.files("main")["/".join(parts)].encode()
+                return {"content": base64.encodebytes(content).decode()}
+            case "GET", ["git", "ref", "heads", *name]:
+                if "/".join(name) not in self.branches:
+                    raise GitHubError(404, path)
+                return {"object": {"sha": self.branches["/".join(name)]}}
+            case "GET", ["git", "commits", sha]:
+                return {"tree": {"sha": self.commits[sha]["tree"]}}
+            case "POST", ["git", "trees"]:
+                sha = f"t{len(self.trees)}"
+                added = {entry["path"]: entry["content"] for entry in data["tree"]}
+                self.trees[sha] = self.trees[data["base_tree"]] | added
+                return {"sha": sha}
+            case "POST", ["git", "commits"]:
+                assert "noreply" in data["author"]["email"] and data["author"] == data["committer"]
+                sha = f"c{len(self.commits)}"
+                self.commits[sha] = data
+                return {"sha": sha}
+            case "POST", ["git", "refs"]:
+                name = data["ref"].removeprefix("refs/heads/")
+                assert name.startswith("pack/") and name not in self.branches
+                self.branches[name] = data["sha"]
+                return {}
+            case "PATCH", ["git", "refs", "heads", "pack", name]:
+                assert data["force"] is False
+                assert self.commits[data["sha"]]["parents"] == [self.branches[f"pack/{name}"]]
+                self.branches[f"pack/{name}"] = data["sha"]
+                return {}
+            case "GET", ["pulls"]:
+                assert query.startswith("state=open&head=owner:pack/")
+                return self.pulls
+            case "POST", ["pulls"]:
+                assert data["base"] == "main"
+                url = "https://github.com/owner/repo/pull/1"
+                self.pulls.append(data | {"number": 1, "node_id": "n1", "html_url": url})
+                return self.pulls[-1]
+            case "PATCH", ["pulls", "1"]:
+                self.pulls[0] |= data
+                return self.pulls[0]
+            case "POST", ["", "graphql"]:
+                self.pulls[0]["draft"] = "convertPullRequestToDraft" in data["query"]
+                return {}
+        raise AssertionError(f"The collector may not do this: {method} {path}")
+
+
+@override_settings(
+    NTFY_URL="https://ntfy.example/topic", PACKS_REPO="owner/repo", GH_TOKEN="a-token"
+)
 class CommandTests(TestCase):
-    """The whole command, with a local repository and a stand-in for GitHub's `gh`."""
+    """The whole command, with a stand-in for GitHub."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.folder = Path(folder.name)
-        self.remote, self.repo = self.folder / "remote.git", self.folder / "repo"
-        self.git(self.folder, "init", "--quiet", "--bare", "-b", "main", str(self.remote))
-        self.git(self.folder, "clone", "--quiet", str(self.remote), str(self.repo))
-        for name, value in (("user.name", "Test"), ("user.email", "test@example.com")):
-            self.git(self.repo, "config", name, value)
-        path = self.repo / "packs" / "lgbf" / "1.json"
-        path.parent.mkdir(parents=True)
-        path.write_bytes((packs.BUILT_IN / "lgbf" / "1.json").read_bytes())
-        self.git(self.repo, "checkout", "--quiet", "-B", "main")
-        self.git(self.repo, "add", ".")
-        self.git(self.repo, "commit", "--quiet", "-m", "First")
-        self.git(self.repo, "push", "--quiet", "origin", "main")
-        self.git(self.repo, "fetch", "--quiet")
-
-        self.calls, self.open = [], []
-        real_run = propose.run
-
-        def fake(repo, *command, **options):
-            if command[0] != "gh":
-                return real_run(repo, *command, **options)
-            self.calls.append((command, options.get("stdin") or ""))
-            if command[2] == "list":
-                return json.dumps(self.open)
-            return "https://github.com/x/y/pull/1"
-
-        self.versions = {source.key: None for source in SOURCES}
-        self.versions[REAL] = as_csv(table())
+        self.folder, self.github = Path(folder.name), FakeGitHub()
+        self.versions = {REAL: as_csv(table())}
         self.resources = listing()
         for target, name, value in (
-            (propose, "run", fake),
+            (watch_sources, "GitHub", lambda repo, token: self.github),
             (watch_sources, "fetch_resources", lambda: self.resources),
             (watch_sources, "send_waiting", lambda: 0),
             (watch_sources, "SOURCES", SOURCES[:1]),
@@ -250,21 +302,11 @@ class CommandTests(TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def git(self, folder, *command):
-        env = os.environ | {"GIT_CONFIG_GLOBAL": "/dev/null"}
-        done = subprocess.run(
-            ["git", *command], cwd=folder, check=True, capture_output=True, text=True, env=env
-        )
-        return done.stdout.strip()
-
     def watch(self, *flags):
         out = io.StringIO()
-        with override_settings(DATA_DIR=self.folder, BASE_DIR=self.repo):
+        with override_settings(DATA_DIR=self.folder):
             call_command("watch_sources", *flags, stdout=out)
         return out.getvalue()
-
-    def branches(self):
-        return self.git(self.remote, "for-each-ref", "--format=%(refname:short)").split()
 
     def notices(self):
         return list(Outbox.objects.order_by("pk").values_list("subject", flat=True))
@@ -274,80 +316,89 @@ class CommandTests(TestCase):
 
     def test_a_change_is_offered_once_and_never_on_main(self):
         self.watch("--propose")
-        main = self.git(self.remote, "rev-parse", "main")
-        self.assertEqual((self.branches(), self.calls), (["main"], []))
+        self.assertEqual((list(self.github.branches), self.github.pulls), (["main"], []))
         self.assertEqual(self.notices(), ["Still watching"])
 
         self.rename("Score")
         self.assertIn("settled", self.watch())  # only says so
-        self.assertEqual(self.branches(), ["main"])
+        self.assertEqual(list(self.github.branches), ["main"])
         self.watch("--propose")
-        self.assertEqual(self.branches(), ["main", "pack/lgbf-2"])
-        made = json.loads(self.git(self.remote, "show", "pack/lgbf-2:packs/lgbf/2.json"))
-        self.assertIn("Score", packs.validate(made)["files"][REAL]["columns"]["value"])
-        changed = self.git(self.remote, "diff", "--name-only", "main", "pack/lgbf-2")
-        self.assertEqual(changed, "packs/lgbf/2.json")
-        self.assertNotIn("--draft", self.calls[-1][0])
+        self.assertEqual(list(self.github.branches), ["main", "pack/lgbf-2"])
+        files = self.github.files("pack/lgbf-2")
+        self.assertEqual(list(files), ["packs/lgbf/1.json", "packs/lgbf/2.json"])
+        made = packs.load(files["packs/lgbf/2.json"].encode(), "lgbf", 2)
+        self.assertIn("Score", made["files"][REAL]["columns"]["value"])
+        self.assertFalse(self.github.pulls[0]["draft"])
         self.assertEqual(self.notices()[-1], "LGBF rules no. 2 are ready")
 
         # The next day, or after the user closes it, nothing more happens.
-        count = len(self.calls)
+        self.github.pulls = []
         self.watch("--propose")
-        self.assertEqual(len(self.calls), count)
-        self.assertEqual(self.git(self.remote, "rev-parse", "main"), main)
+        self.assertEqual((self.github.pulls, self.github.branches["main"]), ([], "c0"))
+
+        # Once merged, the new pack is used although this image doesn't have it.
+        self.github.branches["main"] = self.github.branches["pack/lgbf-2"]
+        self.assertIn("rules no. 2 cover every file", self.watch("--propose"))
+        self.assertEqual(packs.current(REAL)["number"], 2)
 
     def test_another_change_updates_the_same_pull_request(self):
         self.watch("--propose")
         self.rename("Score")
         self.watch("--propose")
-        self.open = [{"url": "https://github.com/x/y/pull/1", "isDraft": False}]
         self.rename("Points")
         self.watch("--propose")
-        self.assertEqual(self.git(self.remote, "rev-list", "--count", "main..pack/lgbf-2"), "2")
-        self.assertEqual(self.calls[-1][0][2], "edit")
+        self.assertEqual((self.github.count("pack/lgbf-2"), len(self.github.pulls)), (2, 1))
+        self.assertIn("Points", self.github.pulls[0]["body"])
 
         # Someone else's work on the branch is never touched.
-        self.git(self.repo, "fetch", "--quiet", "origin", "pack/lgbf-2")
-        self.git(self.repo, "checkout", "--quiet", "FETCH_HEAD")
-        self.git(self.repo, "commit", "--quiet", "--allow-empty", "-m", "By hand")
-        self.git(self.repo, "push", "--quiet", "origin", "HEAD:pack/lgbf-2")
+        mine = self.github.branches["pack/lgbf-2"]
+        self.github.commits["hand"] = self.github.commits[mine] | {"parents": [mine]}
+        self.github.branches["pack/lgbf-2"] = "hand"
         self.rename("Marks")
         self.assertIn("left alone", self.watch("--propose"))
-        self.assertEqual(
-            self.git(self.remote, "log", "-1", "--format=%s", "pack/lgbf-2"), "By hand"
-        )
+        self.assertEqual(self.github.branches["pack/lgbf-2"], "hand")
         self.assertEqual(self.notices()[-1], "LGBF rules no. 2 need another look")
 
     def test_what_cant_be_settled_is_a_draft_that_says_so(self):
         self.watch("--propose")
+        self.rename("Score")
+        self.watch("--propose")
         self.versions[REAL] = as_csv([[*line[:4], *line[5:]] for line in table()])
         self.watch("--propose")
-        command, body = self.calls[-1]
-        self.assertIn("--draft", command)
-        self.assertIn("Don't merge this yet", body)
+        (pull,) = self.github.pulls
+        self.assertTrue(pull["draft"])
+        self.assertIn("needs Claude", pull["title"])
+        self.assertIn("Don't merge this yet", pull["body"])
         self.assertEqual(self.notices()[-1], "LGBF rules no. 2 need Claude")
 
     def test_a_failed_pull_request_is_tried_again(self):
         self.watch("--propose")
         self.rename("Score")
-        working = propose.run
-
-        def broken(repo, *command, **options):
-            if command[0] == "gh":
-                raise RuntimeError("GitHub is down")
-            return working(repo, *command, **options)
-
-        with patch.object(propose, "run", broken), self.assertRaises(RuntimeError):
+        self.github.broken = True
+        with self.assertRaises(GitHubError):
             self.watch("--propose")
+        self.github.broken = False
         self.assertIn("opened", self.watch("--propose"))
-        self.assertEqual(self.git(self.remote, "rev-list", "--count", "main..pack/lgbf-2"), "1")
+        self.assertEqual(self.github.count("pack/lgbf-2"), 1)
+
+    def test_rules_newer_than_the_collector_stop_it_with_one_notice(self):
+        newer = json.dumps(BASE | {"number": 2, "engine": 99})
+        self.github.trees["t0"]["packs/lgbf/2.json"] = newer
+        for _ in range(2):
+            with self.assertRaisesMessage(CommandError, "rules no. 2"):
+                self.watch("--propose")
+        self.assertEqual(self.notices(), ["The collector needs updating"])
+
+    def test_it_needs_a_token_to_propose(self):
+        with override_settings(GH_TOKEN=""), self.assertRaises(CommandError):
+            self.watch("--propose")
 
     def test_an_unreadable_file_is_kept_but_an_error_page_is_only_retried(self):
         self.watch("--propose")
         self.versions[REAL] = b"<html>Sorry</html>"
         with self.assertLogs(watch_sources.logger, "ERROR"), self.assertRaises(CommandError):
             self.watch("--propose")
-        self.assertEqual(self.branches(), ["main"])
+        self.assertEqual(list(self.github.branches), ["main"])
         self.versions[REAL] = b"Code,Year\n"
         self.assertIn("NOT SETTLED: The file can't be read", self.watch())
         self.assertEqual(len(list((self.folder / "unread").iterdir())), 1)
@@ -369,3 +420,63 @@ class CommandTests(TestCase):
                 with self.assertRaises(CommandError):
                     self.watch()
         self.assertEqual(self.notices().count("Can't check LGBF for new files"), 1)
+
+
+class GitHubTests(TestCase):
+    def test_the_token_goes_only_to_the_repo_and_never_in_an_error(self):
+        asked = []
+
+        class Opener:
+            def open(self, request, timeout):
+                asked.append(request)
+                raise HTTPError(request.full_url, 403, "no", {}, None)
+
+        with patch("silver.github.urllib.request.build_opener", return_value=Opener()):
+            with self.assertRaises(GitHubError) as caught:
+                GitHub("owner/repo", "secret-token").call("GET", "pulls")
+        self.assertEqual(asked[0].full_url, "https://api.github.com/repos/owner/repo/pulls")
+        self.assertNotIn("secret-token", str(caught.exception))
+        with self.assertRaises(ValueError):
+            GitHub("owner/repo/../../user", "x")
+
+
+class CollectorTests(TestCase):
+    def test_once_a_day_and_again_after_a_failure(self):
+        class Stop(Exception):
+            pass
+
+        now = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)
+        times = [now + timedelta(hours=h) for h in (0, 1, 3, 4, 16, 18)]
+        ran = []
+
+        def check(*args, **options):
+            ran.append(clock())
+            if len(ran) == 1:
+                raise OSError("offline")
+
+        moments = iter(times)
+        current = [None]
+
+        def tick():
+            current[0] = next(moments, None)
+            if current[0] is None:
+                raise Stop
+            return current[0]
+
+        def clock():
+            return current[0]
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            override_settings(DATA_DIR=folder, INGEST_TIME=time(5)),
+            patch.object(run_collector, "call_command", check),
+            patch.object(run_collector, "close_old_connections"),
+            patch.object(run_collector.signal, "signal"),
+            patch.object(run_collector.timezone, "now", tick),
+            patch.object(run_collector.time, "sleep"),
+            self.assertLogs(run_collector.logger, "ERROR"),
+            self.assertRaises(Stop),
+        ):
+            call_command("run_collector")
+        # At once, 3 hours after the failure, then the next day after 05:00.
+        self.assertEqual(ran, [times[0], times[2], times[5]])

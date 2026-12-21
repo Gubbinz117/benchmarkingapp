@@ -1,6 +1,6 @@
 """Watch the published files for changes the rule pack doesn't cover, and draft the next pack.
 
-Used by `manage.py watch_sources` in the dev environment, never by the app itself. For each
+Used by `manage.py watch_sources` in the collector (docs/COLLECTOR.md), never by the app. For each
 file, in the order they were saved, every version is compared with the last one the pack reads
 fully. A renamed column or council goes in the draft only when the figures prove it: the same
 councils and years hold the same values. Anything else is left for a person to decide.

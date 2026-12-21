@@ -1,11 +1,12 @@
-# The collector and shared history (plan)
+# The collector and shared history
 
-**Agreed by the user 2026-12-21, not built.** They don't want to keep the dev container running for ever, and want new
+**The collector was built 2026-12-21**, as a separate stack: `deploy/collector-stack.yml`. Sharing history isn't built.
+The user doesn't want to keep the dev container running for ever, and wants new
 installs to be able to start with historic data.
 
 ## Decision
 A small, separate stack on the user's server collects, and GitHub hosts:
-- **The collector** runs what `.devenv/watch.sh` runs today: it checks the sources daily, keeps every original, and drafts
+- **The collector** checks the sources daily, keeps every original, and drafts
   rule packs as pull requests. All its data is on the HDD. It listens on no port.
 - **GitHub releases** hold the shared history, so nobody connects to the user's server and it can be switched off.
 - **Claude isn't part of it.** When a draft "needs Claude", a dev container is made from the repo, then removed.
@@ -13,18 +14,34 @@ A small, separate stack on the user's server collects, and GitHub hosts:
 Not chosen: serving the history from the collector (it would be reachable by strangers while holding a token that can
 write to the repo), sharing from someone's live app, and running the checks on GitHub (the user prefers their server).
 
-## Collector
-- The app's own image in a "collector" mode, from a pinned tag, with its own stack file. One service, as always. It must
-  not start the web server, and the app's own stack must not change.
-- It needs a GitHub token for this repo only (contents and pull requests), set in Portainer, and optionally `NTFY_URL`.
-  Keep the limits of `silver/propose.py`: push only `pack/...`, never force, merge or tag. Publishing history needs
-  releases as well, so allow only tags named `history-<source>`.
-- Today's watcher runs the code on `main`. The collector runs its image's code, but must take the **newest packs** from
-  GitHub, or it would draft a pack that's already merged.
-- The image has no `git` or `gh`: use GitHub's API, or add them.
-- Data goes to a folder on the HDD. It holds the master copy of the history, so it needs a backup of its own or
-  acceptance that GitHub's copy is the second one.
-- Once it's live, stop the dev container's watcher (`~/.devenv/on-start.sh`), so only one opens pull requests.
+## Setting it up
+Only the person who maintains the rules needs this.
+1. **A GitHub token.** GitHub → your picture → **Settings** → **Developer settings** → **Personal access tokens** →
+   **Fine-grained tokens** → **Generate new token**. Under **Repository access** choose **Only select repositories** and
+   pick `benchmarkingapp`. Under **Permissions**, set **Contents** and **Pull requests** to **Read and write**. Note when
+   it expires: the collector needs a new one then.
+2. **A stack.** Portainer → **Stacks** → **Add stack**, name it `benchmarkingapp-collector`, choose **Repository**, and
+   use the same repository address and `refs/heads/release` as the app, with the compose path
+   `deploy/collector-stack.yml`.
+3. Under **Environment variables**, add `GH_TOKEN` with the token, and `NTFY_URL` if you use ntfy. The rest are optional
+   (`deploy/collector.env.example`). Press **Deploy the stack**.
+4. In the container's log, "cover every file" means the first check went well.
+
+It only needs updating when it says so ("The collector needs updating"), but it can follow each release.
+
+## Collector, as built
+- `deploy/collector.sh` replaces the image's start command: no web server and no port. `run_collector` runs
+  `watch_sources --propose` once a day from `COLLECT_TIME` (05:00), and again 3 hours after a failure.
+- **Everything is on the HDD**, in `/mnt/data/app-backups/benchmarkingapp-collector/data`. That folder is already writable
+  and has the `.devenv-backups` marker, so without the drive the collector stops instead of filling the SSD.
+  Copies of its database are made beside it at each start (3 kept). They're on the same disk, so they protect against a
+  bad update, not a dead drive.
+- It reads the newest pack from `main` on GitHub, even if its image is older. If it can't, it says it needs updating.
+- `silver/github.py` talks to this repo on api.github.com only. The token can write to the whole repo, so the limits are
+  in our code: `propose.py` creates or adds to `pack/...` branches and opens pull requests. It never forces, merges or tags.
+- Never run `watch_sources` against the app's own database: it replaces the rule packs in use.
+- Tested with a stand-in for GitHub, and read-only against the real one. No real pull request has been opened yet.
+- Publishing history later needs releases too: allow only tags named `history-<source>`.
 
 ## Shared history
 - **Original files only**, each with its date, address and checksum in a small index. An install works out the figures,
@@ -44,6 +61,6 @@ write to the repo), sharing from someone's live app, and running the checks on G
 - It's public and can't be recalled, so ask the user before the first upload of each source.
 
 ## Order
-1. The collector, with the watcher only. This is what frees the user from the dev container.
+1. The collector, with the watcher only: built.
 2. Publish the LGBF's history, then loading it at first set-up.
 3. Each later source as it's built.

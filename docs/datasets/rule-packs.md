@@ -101,10 +101,9 @@ The `automap.py` guesses used straight away today become step 3: used only when 
 The user's rule, 2026-12-21: **each time a change to a source's layout, column names or anything else the rules read is
 detected, a new pack is released for it**, and parsing must never fail.
 
-**The watcher runs in the dev environment on the user's server** (the user's choice, 2026-12-21: not GitHub). It is a
-management command in this repo, `watch_sources`, started daily by a scheduler that `.devenv/setup.sh` sets up, so a
-re-created environment gets it back. It uses the GitHub token the dev environment already has.
-1. Fetch each source's newest files, keep them in the dev environment's own data, and compare their layout with every
+**The watcher runs on the user's server** (the user's choice, 2026-12-21: not GitHub), as the collector stack
+([COLLECTOR.md](../COLLECTOR.md)), so the dev environment needn't keep running.
+1. Fetch each source's newest files, keep them in the collector's own data, and compare their layout with every
    edition the latest pack knows.
 2. Same layout: nothing to do. Different in any way the rules read (a header, a column name, a sheet, a line code,
    a file name), even if the app could cope by itself: **draft a new pack**.
@@ -114,11 +113,11 @@ re-created environment gets it back. It uses the GitHub token the dev environmen
    every file, or misses a check, is marked as failing and says why.
 5. Push it to its own branch (`pack/<source>-<number>`, never `main` or `release`), open a pull request, and send the
    ntfy notice: "LFR 2025-26 layout changed. Pack 13 is ready to review" or "... needs Claude: column split in two".
-   The ntfy topic is kept in the dev environment's own settings, never in the repo.
+   The ntfy topic is kept in the collector stack's settings, never in the repo.
 6. **The user merges it in the GitHub app** (one tap), which releases `pack-<source>-<number>`. A change needing real
    work is done by Claude in the same pull request.
 
-If the dev environment is off or deleted, the watcher stops, but each install still notices changes itself (step 1 of
+If the collector is off or deleted, the watcher stops, but each install still notices changes itself (step 1 of
 unannounced changes) and tells its administrator: "LFR's layout changed and no pack covers it yet". The watcher also
 sends a weekly "still watching" notice, so silence never hides a stopped watcher.
 
@@ -147,14 +146,8 @@ pack or touches `release`.
   A new install with a damaged first download works on every page and puts itself right with the next download.
 
 ### The watcher, as built
-It will move to its own stack ([COLLECTOR.md](../COLLECTOR.md)).
-
-- `silver/watch.py` compares and drafts, `silver/propose.py` pushes and opens the pull request, and
-  `manage.py watch_sources` runs both. Without `--propose` it only says what it found.
-- `.devenv/watch.sh` runs it once a day from 05:00, and tries again after about 3 hours if a file can't be fetched.
-  `setup.sh` adds it to `~/.devenv/on-start.sh`. It works in its own clone of `main` in
-  `~/.local/share/benchmarkingapp-watch/`, with its own database and `watch.log`, so it only runs pushed code and never
-  touches the working copy. `watch.sh --now` checks at once.
+- `silver/watch.py` compares and drafts, `silver/propose.py` makes the branch and pull request through
+  GitHub's API, and `manage.py watch_sources` runs both. The collector runs that daily. Without `--propose` it only says what it found.
 - **Settled alone**: a new id, title or file name; a file replaced by one with the same figures; a renamed column or
   council whose values are at least 95% the same in the rows both versions have, with one candidate only; and new
   columns, which the draft leaves out.
@@ -163,7 +156,7 @@ It will move to its own stack ([COLLECTOR.md](../COLLECTOR.md)).
 - Column order isn't a change. Neither are bad figures in a known layout: each install's own checks hold those back.
 - Each draft is tested on every saved version and with the checks an install runs. The same draft is offered once, even if
   it's closed. A later change adds a commit to the same branch, unless someone else has committed there.
-- Notices need `NTFY_URL` in `~/.devenv/watch.env`. **GitHub doesn't notify the user of these pull requests**, because
+- Notices need `NTFY_URL` in the collector stack. **GitHub doesn't notify the user of these pull requests**, because
   they're opened with the user's own token. So until ntfy is set up, look for them (`gh pr list`) at the start of a chat.
 - Names in the files are untrusted: `watch.plain` cleans them before they reach a pack, a commit or a pull request.
 

@@ -161,6 +161,8 @@ if NTFY_URL and not NTFY_URL.startswith("https://"):
 NTFY_TOKEN = os.environ.get("NTFY_TOKEN", "").strip()
 
 # Where newer rule packs come from: a public GitHub repo, owner/name. "off" turns updates off.
+# For the collector only (docs/COLLECTOR.md): lets it open pull requests. The app never needs it.
+GH_TOKEN = os.environ.get("GH_TOKEN", "").strip()
 PACKS_REPO = os.environ.get("PACKS_REPO", "Gubbinz117/benchmarkingapp").strip()
 if PACKS_REPO.lower() in ("", "off", "none"):
     PACKS_REPO = ""

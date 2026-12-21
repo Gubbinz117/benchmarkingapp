@@ -1,7 +1,8 @@
 """Look for changes in the published files that the newest rule pack doesn't cover.
 
-Runs daily in the dev environment (.devenv/watch.sh), with its own database. Without
---propose it only says what it found. See docs/datasets/rule-packs.md.
+Run daily by the collector (docs/COLLECTOR.md), with a database of its own: never in the
+app, as it replaces the rule packs in use. Without --propose it only says what it
+found. See docs/datasets/rule-packs.md.
 """
 
 import hashlib
@@ -19,7 +20,9 @@ from accounts.outbox import notify, send_waiting
 from bronze.ingest import fetch, fetch_resources, ingest_source
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
+from bronze.storage import compact
 from silver import packs, propose, watch
+from silver.github import GitHub
 from silver.models import RulePack
 
 logger = logging.getLogger(__name__)
@@ -51,8 +54,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, propose, **options):
         self.memory, self.now, self.told = Memory(), timezone.now(), False
+        self.github = (
+            GitHub(settings.PACKS_REPO, settings.GH_TOKEN) if settings.PACKS_REPO else None
+        )
+        if propose and not (self.github and settings.GH_TOKEN):
+            raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
         try:
             failed = [name for name in packs.SOURCES if not self.watch(name, propose)]
+            compact()
             self.still_watching()
         finally:
             self.memory.save()
@@ -68,11 +77,8 @@ class Command(BaseCommand):
 
     def watch(self, name: str, propose_it: bool) -> bool:
         """Check one family of files. Return False if any couldn't be fetched."""
-        newest, content = packs.built_in(name)[0]
-        base = packs.load(content, name, newest)
-        # Always the newest pack in the repo, whatever this database used before.
-        RulePack.objects.filter(source=name).delete()
-        packs.active_pack(name)
+        base = self.newest_rules(name)
+        newest = base["number"]
 
         draft = watch.draft_for(name, base)
         reached = self.fetch_all(name, draft)
@@ -93,10 +99,30 @@ class Command(BaseCommand):
             self.offer(name, draft)
         return reached
 
+    def newest_rules(self, name: str) -> dict:
+        """The newest pack on GitHub's main, even if this image is older, now in use here."""
+        number, content = packs.built_in(name)[0]
+        if self.github and (newest := self.github.newest_pack(name)) > number:
+            number, content = newest, self.github.pack(name, newest)
+        try:
+            base = packs.load(content, name, number)
+            too_new = base["engine"] > packs.ENGINE
+        except packs.PackError:
+            too_new = True
+        if too_new:
+            if self.memory.get("too_new") != number:
+                self.memory["too_new"] = number
+                self.tell("The collector needs updating", "It can't read the newest rules.")
+            raise CommandError(f"This version can't read {name} rules no. {number}")
+        RulePack.objects.filter(source=name).delete()
+        RulePack.objects.create(
+            source=name, number=number, content=base, sha256=packs.digest(content),
+            origin="collector", state=RulePack.State.ACTIVE,
+        )  # fmt: skip
+        return base
+
     def offer(self, name: str, draft) -> None:
-        done = propose.offer(
-            Path(settings.BASE_DIR), draft, self.memory.setdefault("proposals", {})
-        )
+        done = propose.offer(self.github, draft, self.memory.setdefault("proposals", {}))
         self.stdout.write(f"Pull request: {done.state} {done.url}")
         label = f"{name.upper()} rules no. {draft.content['number']}"
         if done.state == "left alone":

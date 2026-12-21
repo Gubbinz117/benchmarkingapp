@@ -52,6 +52,18 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `APP_PORT` | `8000` | Stack only: port on the server |
 | `APP_MEM_LIMIT`, `APP_CPUS` | `2g`, `2` | Stack only: resource limits |
 
+### The collector (optional)
+A separate stack, `deploy/collector-stack.yml`, for whoever maintains the reading rules ([docs/COLLECTOR.md](docs/COLLECTOR.md)).
+It uses `PACKS_REPO`, `NTFY_URL`, `NTFY_TOKEN` and `TZ` as above, and:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests. The app never needs one |
+| `COLLECT_TIME` | `05:00` | When it checks each day |
+| `COLLECTOR_DRIVE` | `/mnt/data/app-backups` | The HDD's folder on the server. It must hold the `.devenv-backups` marker |
+| `BACKUP_KEEP` | `3` | Copies of its database to keep, one made at each start |
+| `COLLECTOR_MEM_LIMIT`, `COLLECTOR_CPUS` | `1g`, `1` | Its limits |
+
 ## Notebooks
 
 Each run is a separate process with a time and memory limit. It gets a copy of its owner's

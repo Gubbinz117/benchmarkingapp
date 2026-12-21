@@ -10,6 +10,8 @@ data
 docs
 staticfiles
 deploy/portainer-stack.yml
+deploy/collector-stack.yml
+deploy/collector.env.example
 deploy/stack.env.example
 mise.toml
 *.md

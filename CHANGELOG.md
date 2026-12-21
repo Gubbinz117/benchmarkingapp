@@ -7,6 +7,8 @@
 - **New:** LGBF files are still read when the publisher moves things: title lines above the column names, a table on
   another sheet, a CSV file replaced by an Excel one, or footnote markers such as `[r]` in the names. If it isn't
   clear where the table is, the file isn't loaded and your current figures stay.
+- **New, optional: the collector**, a separate small stack for whoever maintains the reading rules. It checks the
+  published files daily, and drafts new rules as a pull request when their layout changes. Steps: `docs/COLLECTOR.md`.
 
 ## 0.5.0 (2026-12-21)
 
