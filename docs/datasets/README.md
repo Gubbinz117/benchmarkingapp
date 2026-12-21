@@ -13,8 +13,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Small and easy |
 | 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first of these.** Official rules found; plan for yearly changes |
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
-| 4 | Scottish Housing Regulator | HSN01b-05a | Next | |
-| 5 | SEPA household waste | ENV06 | To do | |
+| 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Done** | 4 of 5 match. Shows corrections the LGBF lacks |
+| 5 | SEPA household waste | ENV06 | Next | |
 | 6 | statistics.gov.scot | context | To do | |
 | 7 | Nomis | ECON12a/b, ECON07 | To do | |
 | 8 | DESNZ emissions | CLIM01, CLIM02 | To do | |
