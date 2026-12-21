@@ -4,7 +4,9 @@
 {% block content %}
 <h1>Data</h1>
 <p>Each published file is saved exactly as it is, then given uniform column names to make your
-  clean data. If a new version can't be used, the last clean data stays in place.</p>
+  clean data. Each new version is checked first: no councils, years or indicators lost, years written
+  as usual, no file cut short, no change of unit or swapped columns, and no number column taken on a guess.
+  If a new version can't be used or fails a check, the last clean data stays in place.</p>
 <div class="card table">
 <table class="stack">
   <thead><tr><th>File</th><th>Last checked</th><th>Saved versions</th><th>Clean data</th><th>Changes to check</th></tr></thead>
@@ -25,6 +27,12 @@
       <td data-label="Changes to check">
         {% with last=file.last %}
         {% if last.error %}<div>{{ last.error }}</div>{% endif %}
+        {% if last.problems %}<ul class="problems">{% for problem in last.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+          {% if last.held and user.is_staff %}<form method="post" action="{% url 'accept' file.source %}">{% csrf_token %}<input type="hidden" name="build" value="{{ last.pk }}">
+            <button type="submit">Accept and load it<span class="hidden"> ({{ file.title }})</span></button>
+            <small>Only if you've checked the file: a council or indicator can really change.</small></form>{% endif %}{% endif %}
+        {% if last.accepted_by %}<div>Loaded despite the checks, accepted by {{ last.accepted_by }}.</div>{% endif %}
+        {% for warning in last.warnings %}<div>{{ warning }}</div>{% endfor %}
         {% if last.guessed_columns %}<div>Guessed: {{ last.guessed_columns|join:", " }}</div>{% endif %}
         {% if last.new_columns %}<div>New: {{ last.new_columns|join:", " }}</div>{% endif %}
         {% if last.missing_columns %}<div>Missing: {{ last.missing_columns|join:", " }}</div>{% endif %}

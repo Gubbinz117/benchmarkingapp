@@ -43,6 +43,9 @@ class Build(models.Model):
     duplicates = models.JSONField(default=dict)  # {"dropped", "conflicting", "example"}
     amended_rows = models.PositiveIntegerField(default=0)  # changed by this version
     withdrawn_rows = models.PositiveIntegerField(default=0)  # in the last version, not in this one
+    problems = models.JSONField(default=list)  # failed checks that held this version back
+    warnings = models.JSONField(default=list)  # checks worth reading that didn't stop it
+    accepted_by = models.CharField(max_length=150, blank=True)  # loaded despite its problems
 
     class Meta:
         ordering = ["-id"]
@@ -52,14 +55,36 @@ class Build(models.Model):
         return f"{self.source} {self.built_at:%Y-%m-%d %H:%M}"
 
     @property
+    def held(self) -> bool:
+        return bool(self.problems) and not self.ok
+
+    @property
     def to_review(self) -> bool:
         return bool(
-            self.guessed_columns
+            self.warnings
+            or self.guessed_columns
             or self.new_columns
             or self.missing_columns
             or self.unreadable_values
             or self.duplicates.get("conflicting")
         )
+
+
+class Acceptance(models.Model):
+    """An administrator's choice to load one version despite the problems it was held for."""
+
+    source = models.CharField(max_length=50)
+    snapshot = models.ForeignKey("bronze.Snapshot", on_delete=models.PROTECT)
+    mapping_hash = models.CharField(max_length=64)
+    problems = models.JSONField(default=list)
+    accepted_by = models.CharField(max_length=150)
+    accepted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.source} accepted by {self.accepted_by}"
 
 
 class SilverRow(models.Model):

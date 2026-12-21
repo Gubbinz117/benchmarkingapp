@@ -1,5 +1,6 @@
 import csv
 import io
+import unittest
 from dataclasses import replace
 from datetime import UTC, datetime
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from accounts.testing import SignedIn
 from bronze.sources import SOURCES
 from bronze.tests import run
 from silver import build as build_module
+from silver import checks
 
 from .amendments import check_corrections, same
 from .automap import normalise
@@ -30,10 +32,21 @@ def publish(columns=COLUMNS, *rows):
         return build_stale()
 
 
+def unchecked():
+    return patch.object(build_module, "check", return_value=checks.Findings())
+
+
 def without(name):
     position = COLUMNS.index(name)
     drop = lambda items: items[:position] + items[position + 1 :]  # noqa: E731
     return drop(COLUMNS), drop(ROW)
+
+
+def setUpModule():
+    # These files have one or two councils. ChecksTests covers the expected 32.
+    patcher = patch.object(checks, "COUNCILS", frozenset())
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
 
 
 class MappingTests(TestCase):
@@ -199,7 +212,8 @@ class MappingPageTests(SignedIn, TestCase):
         self.assertRedirects(self.post(**{"target:local_authority": "place"}), self.url)
         self.assertEqual(IndicatorValue.objects.get().local_authority, "Angus")
         # The choice carries over to later versions.
-        (build,) = publish(renamed("LocalAuthority", "Place"), [ROW[0], "Fife", *ROW[2:]])
+        with unchecked():  # swaps one council for another
+            (build,) = publish(renamed("LocalAuthority", "Place"), [ROW[0], "Fife", *ROW[2:]])
         self.assertTrue(build.ok)
         self.post(reset="1")
         self.assertFalse(MappingChoice.objects.exists())
@@ -261,7 +275,8 @@ class AmendmentTests(SignedIn, TestCase):
         (build,) = publish(COLUMNS, with_value("1.5"))
         self.assertEqual(build.amended_rows, 1)
         publish(COLUMNS, with_value("1.50000001"), [*ROW[:2], "2011-12", *ROW[3:]])  # rounding
-        publish(COLUMNS, with_value(""))
+        with unchecked():  # drops a year, which the checks would hold back
+            publish(COLUMNS, with_value(""))
         self.assertIsNone(IndicatorValue.objects.get().value)
         self.assertEqual(
             self.changes(),

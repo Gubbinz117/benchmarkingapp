@@ -20,7 +20,20 @@ The gaps are about what happens when the files **next** change.
    Spatial Hub offers only the current files. Two installs can therefore show different amendments.
 
 ## Plan
-### A. Checks before swapping (fixes 1, 2, 3)
+### A. Checks before swapping (fixes 1, 2, 3). **Built 2026-12-21**
+In `silver/checks.py`, run by `build.py` before the swap. Tested on the real December 2026 files (nothing flagged)
+and on damaged copies of them: cut short, renamed council, ×100 unit, swapped numerator and denominator, a blanked
+year, `2023/24`. Every one was held back. Differences from the plan below:
+- Real against cash and codes missing from the indicator information are **warnings**, not problems: the files are
+  built one after another, so one may briefly be a version ahead.
+- More rows than last time is fine (a new year adds about 7%); only fewer than 95% is held.
+- A change of unit means most of an indicator's past figures moved by one factor outside 0.5 to 2, so a real-terms
+  rebase (a few percent) is only a warning.
+- The expected councils for a first install are `checks.COUNCILS`, until the rule pack holds them.
+- Held versions show on the Data page with their problems, and administrators get one ntfy notice. "Accept and load
+  it" records an `Acceptance` for that version and column mapping only. A notice also says when a new year is in.
+- Each file is built inside its own guard: an unexpected error keeps that file's current figures and the others carry on.
+
 Build the new tables beside the current ones and swap only if these pass. Otherwise keep the last good data and notify:
 - All 32 councils present, years written as `2024-25`, no council, year or indicator lost, rows within 5% of last time.
 - Real and cash hold the same codes, councils and years. Every code is in the indicator information.

@@ -17,6 +17,10 @@
   signing in with your email, and emails when your password or address changes. Set `APP_URL`, `EMAIL_HOST`,
   `EMAIL_FROM` and the mail account's details. Without them everything works as before.
 - **New:** notices for administrators by ntfy (`NTFY_URL`): a request for an account, or a failed daily update.
+- **New: new LGBF figures are checked before they replace yours.** A version that loses councils, years or
+  indicators, is cut short, renames a council, changes a unit, swaps columns, blanks a year, or needs a column
+  picked by its name alone is held back. Your current figures stay, the Data page says why, and administrators
+  get a notice. An administrator can accept it after checking. A notice also says when a new year's figures are in.
 - **Optional settings in Portainer:** `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
   `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
 

@@ -184,5 +184,6 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
 6. **Built 2026-12-21, not released:** flows of building blocks replace Python notebooks (`docs/TRANSFORMS.md`,
    "As built"). The ready-made report's flow gives byte-for-byte the notebook's datasets on real data.
    Also built: rank changes caused by amendments (user's request), including to councils whose own figure didn't change.
-   Next, per the user's order: the LGBF checks and rule pack, then the LFR.
+   **LGBF checks built 2026-12-21, not released** (plan A of `docs/datasets/lgbf.md`). Next: the LGBF rule pack
+   (plan B), then the LFR.
 7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

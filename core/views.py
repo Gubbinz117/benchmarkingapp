@@ -45,6 +45,8 @@ def data_files() -> list[dict]:
         last = builds.first()
         if last is None:
             state, label = "idle", "Not built yet"
+        elif last.held:
+            state, label = "danger", "New version held back"
         elif not last.ok:
             state, label = "danger", "Needs your choice"
         elif last.to_review:

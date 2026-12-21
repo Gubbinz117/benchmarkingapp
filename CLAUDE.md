@@ -25,6 +25,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `layer.py` gives one person's view. **Pages must read indicators, values and averages
     through it**, never from the models directly. Rows with no `owner` are shared; a person
     gets their own rows only for indicators they edited.
+  - `checks.py` runs before a version replaces the clean data, and holds it back on problems (lost councils, years
+    or codes, cut short, unit changes, swapped columns, unproved guessed number columns) until an admin accepts it.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.

@@ -3,15 +3,15 @@ import re
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.access import admin_required
 from bronze.models import Snapshot
 
 from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
 from .build import rebuild
-from .mappings import FAIL, MAPPINGS, Mapping
-from .models import Build, MappingChoice
+from .mappings import BY_SOURCE, FAIL, MAPPINGS, Mapping
+from .models import Acceptance, Build, MappingChoice
 
 AUTO, NONE = "auto", "none"
 
@@ -149,3 +149,23 @@ def mapping_page(request, source):
         },
         status=400 if errors else 200,
     )
+
+
+@admin_required
+@require_POST
+def accept(request, source):
+    """Load a version the checks held back. Only the version shown, and only as it was then."""
+    mapping = BY_SOURCE.get(source)
+    last = Build.objects.filter(source=source).first()
+    if mapping is None or last is None:
+        raise Http404
+    if last.held and request.POST.get("build") == str(last.pk):
+        Acceptance.objects.create(
+            source=source,
+            snapshot=last.snapshot,
+            mapping_hash=last.mapping_hash,
+            problems=last.problems,
+            accepted_by=request.user.username,
+        )
+        rebuild(mapping, last.snapshot)
+    return redirect("data")

@@ -11,12 +11,17 @@ from bronze.models import Snapshot
 
 from .amendments import History
 from .automap import GUESSED, MISSING, column_keys, resolve
+from .checks import check
 from .enrich import enrich_stale
 from .mappings import MAPPINGS, Mapping
-from .models import Build, MappingChoice
+from .models import Acceptance, Build, IndicatorValue, MappingChoice
 from .read import MappingError, read_rows
 
 logger = logging.getLogger(__name__)
+
+
+class Held(Exception):
+    """The new version failed its checks, so the current rows stay."""
 
 
 def read_history(mapping: Mapping, choice, snapshot: Snapshot, hash_now: str) -> History:
@@ -83,6 +88,18 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
             items, record.unreadable_values, record.duplicates = read_rows(
                 mapping, resolution, snapshot
             )
+            findings = check(mapping, items, resolution)
+            record.warnings = findings.warnings
+            if findings.problems:
+                accepted = Acceptance.objects.filter(
+                    source=mapping.source, snapshot=snapshot, mapping_hash=record.mapping_hash
+                ).first()
+                if accepted is None:
+                    record.problems = findings.problems
+                    raise Held
+                record.accepted_by = accepted.accepted_by
+                record.warnings = findings.problems + findings.warnings
+            years_before = new_years(mapping, items)
             if mapping.track:
                 history = read_history(mapping, choice, snapshot, record.mapping_hash)
                 record.withdrawn_rows = len(history.figures.keys() - items.keys())
@@ -96,6 +113,21 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
     except MappingError as error:
         record.ok, record.error = False, str(error)
         record.save()
+    except Held:
+        record.ok = False
+        record.error = "New figures held back by the checks. The current ones stay."
+        record.save()
+        tell_admins(record, f"{mapping.title}: new figures need a look", "The current ones stay.")
+    except Exception:
+        # One file must never stop the others, or the app.
+        logger.exception("Silver %s: couldn't build %s", mapping.source, snapshot)
+        record.ok = False
+        record.error = "Something went wrong reading this version. The current figures stay."
+        record.problems = []
+        record.save()
+    else:
+        for year in years_before:
+            tell_admins(record, f"LGBF {year} figures are in", "They're in your clean data now.")
     level = logging.INFO if record.ok else logging.ERROR
     logger.log(
         level,
@@ -113,6 +145,24 @@ def build(mapping: Mapping, snapshot: Snapshot) -> Build:
         record.error,
     )
     return record
+
+
+def new_years(mapping: Mapping, items: dict) -> list[str]:
+    """Years in this version that the clean data doesn't have yet, if it has any."""
+    if mapping.model is not IndicatorValue or mapping.constants.get("price_basis") != "real":
+        return []
+    held = set(mapping.model.objects.filter(**mapping.constants).values_list("year", flat=True))
+    return sorted({row.year for row in items.values()} - held) if held else []
+
+
+def tell_admins(record: Build, title: str, message: str) -> None:
+    """Once per version. A notice names only the file and year: no councils, figures or people."""
+    from accounts.outbox import notify
+
+    earlier = Build.objects.filter(snapshot=record.snapshot, source=record.source)
+    if earlier.exclude(pk=record.pk).filter(ok=record.ok).exists():
+        return  # rebuilt with the same outcome: already told
+    notify(title, f"{message} See the Data page.")
 
 
 def build_stale() -> list[Build]:
