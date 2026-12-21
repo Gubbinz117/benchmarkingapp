@@ -1,8 +1,8 @@
 # Rule packs: each source's transform rules, released separately
 
 The user's idea, 2026-12-18. **Built for the LGBF 2026-12-21** (`silver/packs.py`, `packs/lgbf/`); the LFR's comes
-with the LFR. Not built yet: the watcher (`watch_sources`), editions with fingerprints, and steps such as pick and
-add, which the LFR needs. How it works now:
+with the LFR. **The watcher was built 2026-12-21** (see [as built](#the-watcher-as-built)). Not built yet: editions with
+fingerprints, and steps such as pick and add, which the LFR needs. How it works now:
 - A new install uses the newest pack in the image. The scheduler tries any newer one in the image every minute, and
   looks for releases tagged `pack-lgbf-N` in `PACKS_REPO` once a day, before the ingest.
 - A pack is refused if it isn't exactly the allowed shape, its checksum (the release asset's digest) is wrong, it
@@ -135,6 +135,25 @@ Installs pick the new pack up the next day. The watcher reports nothing about an
 
 Build note: the watcher may only push `pack/...` branches and open pull requests. It never merges, tags, publishes a
 pack or touches `release`.
+
+### The watcher, as built
+- `silver/watch.py` compares and drafts, `silver/propose.py` pushes and opens the pull request, and
+  `manage.py watch_sources` runs both. Without `--propose` it only says what it found.
+- `.devenv/watch.sh` runs it once a day from 05:00, and tries again after about 3 hours if a file can't be fetched.
+  `setup.sh` adds it to `~/.devenv/on-start.sh`. It works in its own clone of `main` in
+  `~/.local/share/benchmarkingapp-watch/`, with its own database and `watch.log`, so it only runs pushed code and never
+  touches the working copy. `watch.sh --now` checks at once.
+- **Settled alone**: a new id, title or file name; a file replaced by one with the same figures; a renamed column or
+  council whose values are at least 95% the same in the rows both versions have, with one candidate only; and new
+  columns, which the draft leaves out.
+- **Left for a person**: anything else, including two columns with the same values. The pull request is then a GitHub
+  *draft*, which can't be merged by accident, and says to ask Claude.
+- Column order isn't a change. Neither are bad figures in a known layout: each install's own checks hold those back.
+- Each draft is tested on every saved version and with the checks an install runs. The same draft is offered once, even if
+  it's closed. A later change adds a commit to the same branch, unless someone else has committed there.
+- Notices need `NTFY_URL` in `~/.devenv/watch.env`. **GitHub doesn't notify the user of these pull requests**, because
+  they're opened with the user's own token. So until ntfy is set up, look for them (`gh pr list`) at the start of a chat.
+- Names in the files are untrusted: `watch.plain` cleans them before they reach a pack, a commit or a pull request.
 
 ## Publishing
 - Packs live in this repo under `packs/lfr/`, tested by replaying every year and rebuilding the LGBF figures.

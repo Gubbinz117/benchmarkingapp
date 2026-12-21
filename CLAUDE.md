@@ -31,6 +31,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     or codes, cut short, unit changes, swapped columns, unproved guessed number columns) until an admin accepts it.
   - `packs.py` reads the rule packs in `packs/<source>/<number>.json`: data only, never code. A change of names,
     ids or spellings is a **new pack number**, never an edit to a published one; run `manage.py check_packs`.
+  - `watch.py`, `propose.py` and `watch_sources` run daily in the dev environment only (`.devenv/watch.sh`), and draft a
+    new pack as a pull request from a `pack/...` branch when a file's layout changes. They must never push elsewhere,
+    force a push, merge or publish. Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.

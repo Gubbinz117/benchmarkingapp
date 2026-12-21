@@ -12,6 +12,10 @@ from datetime import date, datetime
 import openpyxl
 
 
+class NotTheFile(ValueError):
+    """The site sent something else, such as an error page. Worth trying again later."""
+
+
 def cell_text(value) -> str:
     if value is None:
         return ""
@@ -26,7 +30,7 @@ def lines(content: bytes, file_format: str) -> tuple[str, Iterator[list[str]]]:
             raise ValueError(f"Expected one sheet, found {book.sheetnames}")
         return "xlsx", ([cell_text(v) for v in row] for row in book.worksheets[0].values)
     if content.lstrip()[:1] == b"<":
-        raise ValueError("Got a web page instead of a CSV file")
+        raise NotTheFile("Got a web page instead of a CSV file")
     try:
         encoding, text = "utf-8", content.decode("utf-8-sig")
     except UnicodeDecodeError:

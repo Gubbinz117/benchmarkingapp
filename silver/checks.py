@@ -60,14 +60,19 @@ def current_rows(mapping: Mapping) -> list:
     return list(mapping.model.objects.filter(**mapping.constants))
 
 
-def check(mapping: Mapping, items: dict, resolution: Resolution) -> Findings:
-    """Compare a new version's rows (`items`, by key) with the rows they would replace."""
+def check(mapping: Mapping, items: dict, resolution: Resolution, old: dict | None = None):
+    """Compare a new version's rows (`items`, by key) with the rows they would replace.
+
+    Those are the clean data's current rows, unless `old` gives others (watch.py does).
+    """
     found = Findings()
     if not mapping.unique:
         return found  # lists such as the corrections can grow and shrink freely
-    old = {
-        tuple(getattr(row, name) for name in mapping.unique): row for row in current_rows(mapping)
-    }
+    if old is None:
+        old = {
+            tuple(getattr(row, name) for name in mapping.unique): row
+            for row in current_rows(mapping)
+        }
     new = items
     if old and len(new) < len(old) * KEEP_ROWS:
         found.problems.append(
