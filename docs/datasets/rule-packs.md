@@ -9,6 +9,7 @@ holds the engine that follows it. A new year then needs a new pack, not a new ap
 ## Rules, never code
 - Packs are JSON, checked against a strict schema. **Never download or run code, formulas, templates or SQL**: anyone who
   could change a pack could then run programs on the user's server.
+- **The engine is the building-block engine of [TRANSFORMS.md](../TRANSFORMS.md)**, so packs and people's flows share it.
 - A pack may only use steps the engine knows: pick, rename, add, subtract, group, mark a break. A new kind of step needs
   an app release. Expect that for big redesigns, rarely for a normal year.
 

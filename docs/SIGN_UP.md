@@ -2,6 +2,8 @@
 
 The user's decision, 2026-12-18: people create their own accounts, and an administrator approves them. Not built.
 Invite links were offered and not chosen.
+**Goes in the LGBF release** (user's decision). Accounts get email addresses: see [EMAIL.md](EMAIL.md), which changes
+the "Without email" section below.
 
 **Today** only administrators create accounts, on People. Accounts have a username and password and **no email address**
 (Django's unused `email` field is always blank). A forgotten password is reset by an administrator.

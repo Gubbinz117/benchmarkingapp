@@ -178,6 +178,8 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    The user is moving backups onto a separate drive (being set up in another chat); the stack
    file may need a separate mount for `/data/backups`.
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
-5. Account requests that an administrator approves (user's decision): designed in `docs/SIGN_UP.md`. When to build it
-   isn't settled; suggested with the notifications.
-6. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
+5. Account requests that an administrator approves, and email addresses with password resets (user's decisions):
+   designed in `docs/SIGN_UP.md` and `docs/EMAIL.md`. Both go in the LGBF release, with the notifications.
+6. **Python notebooks are to be replaced by building blocks** (user's decision, 2026-12-21): `docs/TRANSFORMS.md`.
+   The block engine also runs rule packs, so build it with the LGBF rule pack. When the editor is built isn't settled.
+7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

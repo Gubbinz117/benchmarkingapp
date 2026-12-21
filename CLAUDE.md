@@ -28,6 +28,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.
 - `gold/`: people's own datasets, made by Python notebooks from their own silver layer.
+  - **Planned:** notebooks give way to building blocks, with no user Python (`docs/TRANSFORMS.md`). Until then, keep
+    the notebook sandbox exactly as strict.
   - `run_jobs` (in `core`, its own process) makes PDFs and runs notebooks, one at a time. `runner.py` copies the
     owner's silver layer to a temporary database and starts `kernel.py` as a separate process.
   - `sandbox.py` locks that process down before any user code runs. **Never weaken it or let code
