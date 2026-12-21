@@ -205,12 +205,12 @@ class TwoStepTests(Fresh):
     @override_settings(REQUIRE_TWO_STEP=True)
     def test_when_required_nothing_else_works_first(self):
         self.client.force_login(self.user)
-        for url in ("/", "/account/", "/notebooks/", "/account/two-step/"):
+        for url in ("/", "/account/", "/flows/", "/account/two-step/"):
             response = self.client.get(url)
             self.assertRedirects(
                 response, "/account/two-step/totp/activate/", fetch_redirect_response=False
             )
-        self.assertEqual(self.client.post("/notebooks/", {"name": "x"}).status_code, 302)
+        self.assertEqual(self.client.post("/flows/", {"name": "x"}).status_code, 302)
         self.assertEqual(Notebook.objects.count(), 0)
         self.set_up_two_step()
         self.assertContains(self.client.get("/account/"), "Change phone")

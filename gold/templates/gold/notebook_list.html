@@ -3,32 +3,41 @@
 {% block title %}My datasets{% endblock %}
 {% block content %}
 <h1>My datasets</h1>
-<p>Notebooks turn your clean data into the datasets you need, using Python. Only you can see
-  yours. They run again by themselves when your data changes.</p>
-{% if error %}<div class="message danger" role="alert">{{ error }}</div>{% endif %}
-{% if notebooks %}
+<p>Flows turn your clean data into the datasets you need, with building blocks joined by lines.
+  Only you can see yours. They run again by themselves when your data changes.</p>
+{% if flows %}
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Notebook</th><th>Datasets</th><th>Last run</th><th>Run</th></tr></thead>
+  <thead><tr><th>Flow</th><th>Datasets</th><th>Last run</th><th>Run</th></tr></thead>
   <tbody>
-  {% for notebook in notebooks %}{% with run=notebook.runs.all.0 %}
+  {% for notebook in flows %}{% with run=notebook.runs.all.0 %}
     <tr>
       <th scope="row"><a href="{% url 'notebook' notebook.pk %}">{{ notebook.name }}</a></th>
       <td data-label="Datasets">{% for item in notebook.datasets.all %}<div><a href="{% url 'dataset' item.pk %}">{{ item.name }}</a> <small>{{ item.row_count|intcomma }} rows, {{ item.created_at|date:"j M Y, H:i" }}</small> <a href="{% url 'dataset-file' item.pk %}">CSV<span class="hidden"> of {{ item.name }}</span></a></div>{% empty %}None yet{% endfor %}</td>
       <td data-label="Last run">{% if run %}<span class="badge {% if run.state == 'done' %}success{% elif run.state == 'failed' %}danger{% endif %}">{{ run.get_state_display }}</span>{% if run.state == "failed" and notebook.datasets.all %} <small>The datasets are from the last run that worked.</small>{% endif %}{% else %}Not run yet{% endif %}</td>
-      <td><form method="post" action="{% url 'notebook-run' notebook.pk %}" class="inline">{% csrf_token %}<button type="submit">Run<span class="hidden"> {{ notebook.name }}</span></button></form></td>
+      <td><form method="post" action="{% url 'notebook-run' notebook.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="list"><button type="submit">Run<span class="hidden"> {{ notebook.name }}</span></button></form></td>
     </tr>
   {% endwith %}{% endfor %}
   </tbody>
 </table>
 </div>
 {% endif %}
-<form method="post" enctype="multipart/form-data" class="card narrow">
-  <h2>New notebook</h2>
+<form method="post" class="card narrow">
+  <h2>New flow</h2>
   {% csrf_token %}
   <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100"></div>
-  <div class="field"><label for="file">Start from a Jupyter notebook</label><input id="file" name="file" type="file" accept=".ipynb">
-    <small>Optional. Without a file, it starts with a working example.</small></div>
+  <div class="field"><label for="start">Start with</label><select id="start" name="start">
+    <option value="blank">A table and a Save block</option>
+    <option value="ready">The ready-made report's data</option></select></div>
   <p class="actions"><button type="submit" class="primary">Create</button></p>
 </form>
+{% if notebooks %}
+<h2>Notebooks</h2>
+<p>Notebooks of Python have given way to flows. Yours keep their datasets, but can't run or be changed.
+  Open one to rebuild it as a flow.</p>
+<div class="card rows">
+  {% for notebook in notebooks %}<div><a href="{% url 'notebook' notebook.pk %}">{{ notebook.name }}</a>
+    <small>{% for item in notebook.datasets.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}No datasets{% endfor %}</small></div>{% endfor %}
+</div>
+{% endif %}
 {% endblock %}

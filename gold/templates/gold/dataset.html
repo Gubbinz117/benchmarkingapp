@@ -7,9 +7,11 @@
 <p>{{ dataset.row_count|intcomma }} rows, made {{ dataset.created_at|date:"j M Y, H:i" }} by
   <a href="{% url 'notebook' dataset.notebook.pk %}">{{ dataset.notebook.name }}</a>.</p>
 <p class="actions"><a class="button" href="{% url 'dataset-file' dataset.pk %}">Download CSV</a></p>
+{% if described %}<details class="card"><summary>What the columns mean</summary><dl class="facts">
+  {% for column in dataset.columns %}{% if column.description %}<dt>{{ column.name }}</dt><dd>{{ column.description }}</dd>{% endif %}{% endfor %}</dl></details>{% endif %}
 <div class="card table" tabindex="0" role="region" aria-label="Rows">
 <table class="data">
-  <thead><tr>{% for column in dataset.columns %}<th{% if column.number %} class="number"{% endif %}>{{ column.name }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for column in dataset.columns %}<th{% if column.number %} class="number"{% endif %}{% if column.description %} title="{{ column.description }}"{% endif %}>{{ column.name }}</th>{% endfor %}</tr></thead>
   <tbody>{% for row in rows %}<tr>{% for column, value in row %}<td{% if column.number %} class="number"{% endif %}>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table>
 </div>

@@ -1,4 +1,8 @@
-"""Run queued notebooks, and rerun them when their owner's silver layer changes."""
+"""Run queued flows, and rerun them when their owner's silver layer changes.
+
+Notebooks (people's own Python) no longer run: they gave way to flows of building blocks.
+Their kernel is kept only so the sandbox tests can try to escape it (NOTEBOOKS_RUN).
+"""
 
 import gzip
 import io
@@ -19,18 +23,27 @@ from django.utils import timezone
 
 from silver import layer
 from silver.enrich import is_current, layer_key
-from silver.models import Enrichment, Expenditure
+from silver.models import Enrichment, Expenditure, Indicator, IndicatorAverage, IndicatorValue
 
 from .models import Dataset, Notebook, Run
 
 logger = logging.getLogger(__name__)
 
 KERNEL = Path(__file__).with_name("kernel.py")
+FLOW_KERNEL = Path(__file__).with_name("flow_kernel.py")
+NOTEBOOKS_RUN = False  # only the sandbox tests turn this on
+MAX_BLOCK_INFO = 2_000_000  # bytes of samples a run keeps
 TIME_LIMIT = 120  # seconds
 MAX_HEADER, MAX_DATA = 4_000_000, 100_000_000  # bytes
 RUNS_KEPT = 5
 SETTLE = timedelta(minutes=2)
-INTERNAL = {"id", "owner", "source_row"}  # columns that mean nothing to a notebook
+INTERNAL = {"id", "owner", "source_row"}
+FLOW_TABLES = {
+    "indicator_values": IndicatorValue,
+    "indicators": Indicator,
+    "averages": IndicatorAverage,
+    "expenditure": Expenditure,
+}  # columns that mean nothing to a notebook
 
 
 class RunError(Exception):
@@ -117,13 +130,23 @@ class Results:
                     if header.get(name)
                 }
                 self.outputs[str(int(header["index"]))] = shown
+            case "block":
+                self.outputs[block_key(header["id"])] = block_summary(header)
             case "dataset":
                 self.left = int(header["bytes"])
                 self.received += self.left
                 if self.left < 1 or self.received > MAX_DATA:
                     raise RunError("The saved datasets are too big. Save fewer rows or columns.")
                 columns = [
-                    {"name": str(column["name"]), "number": bool(column["number"])}
+                    {
+                        "name": str(column["name"]),
+                        "number": bool(column["number"]),
+                        **(
+                            {"description": str(column["description"])[:500]}
+                            if column.get("description")
+                            else {}
+                        ),
+                    }
                     for column in header["columns"]
                 ]
                 dataset = Dataset(
@@ -143,7 +166,43 @@ class Results:
         self.body = None
 
 
-def run_kernel(folder: str, results: Results, stopped) -> None:
+def block_key(value) -> str:
+    value = str(value)
+    if not value.startswith("b") or not value[1:].isdecimal() or len(value) > 7:
+        raise ValueError("bad block id")
+    return value
+
+
+def block_table(table) -> dict:
+    """A block's result as sent by the flow process, checked and trimmed."""
+    columns = [[str(name)[:200], str(kind)[:10]] for name, kind in table["columns"][:500]]
+
+    def cell(item):
+        if item is None or isinstance(item, (bool, int, float)):
+            return item
+        return str(item)[:200]
+
+    rows = [[cell(item) for item in row[:80]] for row in table["rows"][:100]]
+    return {"rows_total": int(table["rows_total"]), "columns": columns, "rows": rows}
+
+
+def block_summary(header: dict) -> dict:
+    summary = {}
+    if header.get("error"):
+        summary["error"] = str(header["error"])[:1000]
+    if header.get("warning"):
+        summary["warning"] = str(header["warning"])[:1000]
+    if "outputs" in header:
+        summary["outputs"] = {
+            str(port)[:40]: block_table(table)
+            for port, table in list(header["outputs"].items())[:8]
+        }
+    elif "rows_total" in header:
+        summary["outputs"] = {"in": block_table(header)}
+    return summary
+
+
+def run_kernel(folder: str, results: Results, stopped, kernel: Path | None = None) -> None:
     """Run the notebook in its own process. Raise RunError if it doesn't finish."""
     environment = {
         "PATH": os.defpath,
@@ -152,7 +211,7 @@ def run_kernel(folder: str, results: Results, stopped) -> None:
         "TZ": settings.TIME_ZONE,
         "OPENBLAS_NUM_THREADS": "1",
     }
-    command = [sys.executable, "-I", "-B", str(KERNEL), folder]
+    command = [sys.executable, "-I", "-B", str(kernel or KERNEL), folder]
     command += [str(settings.NOTEBOOK_MEMORY_MB), str(TIME_LIMIT)]
     with open(f"{folder}/stderr", "w+b") as errors:
         process = subprocess.Popen(
@@ -177,19 +236,112 @@ def run_kernel(folder: str, results: Results, stopped) -> None:
                 if stopped():
                     raise RunError("Stopped.")
         except (ValueError, KeyError, TypeError, AttributeError) as error:
-            raise RunError("The notebook interfered with how its results are sent.") from error
+            raise RunError("The run interfered with how its results are sent.") from error
         finally:
             process.kill()
             process.wait()
             process.stdout.close()
         if not results.ended:
             errors.seek(0)
-            logger.warning("Notebook ended early: %s", errors.read(2000).decode(errors="replace"))
-            raise RunError("The notebook ended early. It probably ran out of memory or time.")
+            logger.warning("Run ended early: %s", errors.read(2000).decode(errors="replace"))
+            raise RunError("The run ended early. It probably ran out of memory or time.")
+
+
+def column_kind(field) -> str:
+    kind = field.get_internal_type()
+    if kind == "BooleanField":
+        return "flag"
+    if kind in ("FloatField", "DecimalField") or kind.endswith("IntegerField"):
+        return "number"
+    return "text"
+
+
+def table_kinds(model) -> dict:
+    fields = {field.name: field for field in model._meta.fields}
+    return {name: column_kind(fields[name]) for name in table_columns(model)}
+
+
+def dataset_name(dataset: Dataset) -> str:
+    return f"{dataset.notebook.name} / {dataset.name}"
+
+
+def readable_datasets(owner, notebook=None):
+    """The owner's datasets a flow can read: never its own, which it is about to replace."""
+    found = Dataset.objects.filter(notebook__owner=owner).select_related("notebook")
+    if notebook is not None:
+        found = found.exclude(notebook=notebook)
+    return found.defer("content")
+
+
+def known_for(owner, notebook=None) -> dict:
+    """What a flow's blocks can read, for checking it before it runs."""
+    datasets = {
+        dataset_name(dataset): {
+            column["name"]: "number" if column["number"] else "text" for column in dataset.columns
+        }
+        for dataset in readable_datasets(owner, notebook)
+    }
+    last = {}
+    run = notebook.runs.filter(flow__isnull=False).first() if notebook and notebook.pk else None
+    for block_id, summary in (run.outputs if run else {}).items():
+        last[block_id] = {
+            port: {name: kind for name, kind in table["columns"]}
+            for port, table in summary.get("outputs", {}).items()
+        }
+    return {
+        "tables": {name: table_kinds(model) for name, model in FLOW_TABLES.items()},
+        "datasets": datasets,
+        "councils": councils(),
+        "last": last,
+    }
+
+
+def councils() -> list[str]:
+    from silver.models import IndicatorValue
+
+    return sorted(
+        IndicatorValue.objects.filter(owner=None)
+        .values_list("local_authority", flat=True)
+        .distinct()
+    )
+
+
+def write_flow_job(run: Run, folder: str) -> None:
+    from reports import starter
+
+    owner, flow = run.notebook.owner, run.flow
+    known = known_for(owner, run.notebook)
+    known.pop("last")
+    wanted = {
+        block["settings"].get("dataset")
+        for block in flow["blocks"]
+        if block["kind"] == "read" and block["settings"].get("table") == "dataset"
+    }
+    files = {}
+    for number, dataset in enumerate(readable_datasets(owner, run.notebook).defer(None)):
+        name = dataset_name(dataset)
+        if name not in wanted:
+            continue
+        file = f"dataset-{number}.csv"
+        with open(Path(folder, file), "wb") as out:
+            out.write(gzip.decompress(dataset.content))
+        files[name] = {"file": file}
+    job = {
+        "flow": flow,
+        "upto": run.upto,
+        "known": known,
+        "datasets": files,
+        "programs": {
+            "layout": starter.LAYOUT.replace("{notes}", "{}"),
+            "data": starter.DATA,
+            "families": starter.FAMILIES,
+        },
+    }
+    Path(folder, "flow.json").write_text(json.dumps(job), encoding="utf-8")
 
 
 def execute(run: Run) -> None:
-    """Run one notebook. Its datasets are replaced only if every cell works."""
+    """Run one flow. Its datasets are replaced only if every block works."""
     owner = run.notebook.owner
     results = Results()
     run.state, run.started_at = Run.State.RUNNING, timezone.now()
@@ -200,22 +352,31 @@ def execute(run: Run) -> None:
         return not Run.objects.filter(pk=run.pk, state=Run.State.RUNNING).exists()
 
     try:
-        with tempfile.TemporaryDirectory(prefix="notebook-") as folder:
+        if run.flow is None and not NOTEBOOKS_RUN:
+            raise RunError("Notebooks no longer run. Rebuild this one as a flow.")
+        with tempfile.TemporaryDirectory(prefix="flow-") as folder:
             write_extract(owner, Path(folder, "silver.sqlite3"))
-            Path(folder, "cells.json").write_text(json.dumps(run.cells), encoding="utf-8")
-            run_kernel(folder, results, stopped)
+            if run.flow is None:
+                Path(folder, "cells.json").write_text(json.dumps(run.cells), encoding="utf-8")
+                run_kernel(folder, results, stopped)
+            else:
+                write_flow_job(run, folder)
+                run_kernel(folder, results, stopped, FLOW_KERNEL)
         state, error = Run.State.DONE if results.ok else Run.State.FAILED, results.reason
     except RunError as problem:
         state, error = Run.State.FAILED, str(problem)
+    outputs = results.outputs
+    if len(json.dumps(outputs)) > MAX_BLOCK_INFO:
+        outputs = {key: {**value, "outputs": {}} for key, value in outputs.items()}
     with transaction.atomic():
-        if stopped():  # or the notebook was deleted
+        if stopped():  # or the flow was deleted
             state, error = Run.State.STOPPED, ""
         now = timezone.now()
         if not Run.objects.filter(pk=run.pk).update(
-            state=state, error=error, outputs=results.outputs, finished_at=now
+            state=state, error=error, outputs=outputs, finished_at=now
         ):
             return
-        if state == Run.State.DONE:
+        if state == Run.State.DONE and not run.upto:
             run.notebook.datasets.all().delete()
             # If a name somehow came twice, the last one wins.
             for dataset in {item.name: item for item in results.datasets}.values():
@@ -223,14 +384,19 @@ def execute(run: Run) -> None:
                 dataset.save()
         kept = Run.objects.filter(notebook=run.notebook).values_list("pk", flat=True)[:RUNS_KEPT]
         Run.objects.filter(notebook=run.notebook).exclude(pk__in=list(kept)).delete()
-    logger.info("Notebook %s: %s", run.notebook_id, state)
+    logger.info("Flow %s: %s", run.notebook_id, state)
 
 
-def queue(notebook: Notebook, automatic: bool = False) -> Run:
-    """Ask for a run, in place of any run that's still waiting."""
+def queue(notebook: Notebook, automatic: bool = False, upto: str = "") -> Run:
+    """Ask for a run, in place of any run that's still waiting.
+
+    With `upto`, only the blocks that block needs run, to show its result; nothing is saved.
+    """
     with transaction.atomic():
         notebook.runs.filter(state=Run.State.QUEUED).delete()
-        return notebook.runs.create(cells=notebook.cells, automatic=automatic)
+        return notebook.runs.create(
+            cells=notebook.cells, flow=notebook.flow, automatic=automatic, upto=upto
+        )
 
 
 def queue_stale() -> int:
@@ -241,9 +407,11 @@ def queue_stale() -> int:
     if Enrichment.objects.first().built_at > timezone.now() - SETTLE:
         return 0
     count = 0
-    notebooks = Notebook.objects.filter(keep_updated=True, owner__is_active=True)
+    notebooks = Notebook.objects.filter(
+        keep_updated=True, owner__is_active=True, flow__isnull=False
+    )
     for notebook in notebooks.select_related("owner"):
-        last = notebook.runs.first()
+        last = notebook.runs.filter(upto="").first()
         # Only after the owner has run it themselves, and once for each change.
         if last is None or last.active or last.silver_key == layer_key(notebook.owner):
             continue

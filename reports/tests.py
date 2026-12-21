@@ -19,6 +19,7 @@ from django.utils import timezone
 from accounts.models import User
 from accounts.testing import SignedIn
 from gold.models import Dataset, Notebook
+from gold.views import starting_flow
 from silver.formats import format_ticks
 
 from . import export, render, starter
@@ -52,7 +53,7 @@ def add_dataset(owner, notebook="Figures", name="Latest", rows=ROWS):
     text = io.StringIO()
     csv.writer(text, lineterminator="\n").writerows([labels, *rows])
     return Dataset.objects.create(
-        notebook=Notebook.objects.create(owner=owner, name=notebook),
+        notebook=Notebook.objects.create(owner=owner, name=notebook, flow=starting_flow()),
         name=name,
         columns=[{"name": label, "number": label in ("value", "rank")} for label in labels],
         row_count=len(rows),
@@ -509,7 +510,13 @@ class PageTests(SignedIn, TestCase):
         self.save(snippet, name="Taken")
         self.assertEqual(snippet.name, "Taken 2")
         notebook = Notebook.objects.get()
-        self.client.post(reverse("notebook", args=[notebook.pk]), {"name": "Numbers"})
+        sent = {
+            "flow": notebook.flow,
+            "name": "Numbers",
+            "version": notebook.updated_at.isoformat(),
+        }
+        url = reverse("notebook-save", args=[notebook.pk])
+        self.client.post(url, json.dumps(sent), content_type="application/json")
         user.refresh_from_db()
         self.assertEqual(user.html, '{{ snippet("Taken 2", data("Numbers / Latest"), 1, 1) }}')
         self.assertEqual(user.body["sample"]["source"], "Numbers / Latest")
@@ -556,7 +563,7 @@ class PageTests(SignedIn, TestCase):
         report = starter.create_report(self.user, "Ready", "Angus")
         notebook = Notebook.objects.get(name="Report data")
         self.assertEqual(notebook.runs.count(), 1)
-        self.assertIn("COUNCIL = 'Angus'", notebook.cells[1]["source"])
+        self.assertEqual(notebook.flow, starter.ready_flow("Angus"))
         starter.create_report(self.user, "Again", "Angus")  # shares the notebook and snippets
         self.assertEqual(Notebook.objects.count(), 2)
         self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
@@ -583,8 +590,11 @@ class PageTests(SignedIn, TestCase):
             "OLD_DATA": {starter.fingerprint(old_data)},
             "OLD_DATA_CARD": starter.fingerprint(json.dumps(old_card)),
         }
-        cells = [{"kind": "code", "source": "YEARS = 5"}, {"kind": "code", "source": old_data}]
+        cells = starter.cells("Angus")
+        cells[1]["source"] = cells[1]["source"].replace("YEARS = 10", "YEARS = 5")
+        cells[3]["source"] = old_data
         notebook = Notebook.objects.create(owner=self.user, name="Report data", cells=cells)
+        changed = Notebook.objects.create(owner=self.user, name="Mine", cells=cells[:3])
         text = dict(zip(("type", "x", "y", "w", "h", "text"), old_card[0], strict=True))
         add = {"owner": self.user, "kind": "snippet", "width": 72, "height": 30}
         add["body"] = {"elements": [text]}
@@ -597,9 +607,11 @@ class PageTests(SignedIn, TestCase):
             self.client.post(reverse("snippet-ready"))
             self.client.post(reverse("snippet-ready"))  # nothing more to do
         notebook.refresh_from_db()
-        sources = [cell["source"] for cell in notebook.cells]
-        self.assertEqual(sources, ["YEARS = 5", starter.DATA])  # their own settings are kept
+        settings = notebook.flow["blocks"][0]["settings"]
+        self.assertEqual((settings["council"], settings["years"]), ("Angus", 5))  # theirs are kept
         self.assertEqual(notebook.runs.count(), 1)
+        changed.refresh_from_db()
+        self.assertIsNone(changed.flow)  # changed by hand, so left as it was
         card.refresh_from_db()
         mine.refresh_from_db()
         self.assertEqual((card.version, mine.version), (2, 1))
@@ -660,7 +672,7 @@ class PageTests(SignedIn, TestCase):
     def test_ready_made_snippets_alone(self):
         self.client.post(reverse("snippet-ready"), {"council": "Fife"})
         notebook = Notebook.objects.get(name="Report data")
-        self.assertIn("COUNCIL = 'Fife'", notebook.cells[1]["source"])
+        self.assertEqual(notebook.flow["blocks"][0]["settings"]["council"], "Fife")
         self.assertEqual(Design.objects.filter(kind="snippet").count(), 10)
         self.assertContains(self.client.get("/reports/?added=snippets"), "are here")
 

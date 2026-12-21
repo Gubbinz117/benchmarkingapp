@@ -1,15 +1,21 @@
-"""The ready-made report: a notebook for its data, snippets and the pages.
+"""The ready-made report: a flow for its data, snippets and the pages.
+
+The flow's "Ready-made report data" block runs SETTINGS, LAYOUT, DATA and FAMILIES below: the
+app's own code, in the flow process. Before flows they were the cells of a notebook, and
+untouched notebooks like that become flows (`update_notebooks`).
 
 The layout, colours, pictures and wording follow the report in https://github.com/SC-TPP/LGBF
 (see silver/starting/LICENSE-LGBF.txt).
 """
 
+import ast
 import hashlib
 import json
 import urllib.parse
 
 from django.db import transaction
 
+from gold.flow import blank
 from gold.models import Notebook
 from gold.runner import queue as queue_notebook
 
@@ -1293,21 +1299,105 @@ def is_old_data_card(design: Design) -> bool:
     return unchanged and fingerprint(json.dumps(shape)) == OLD_DATA_CARD
 
 
+OUTPUTS = ["Latest", "Trends", "Family comparison", "Family groups"]
+
+
+def ready_flow(council: str, basis: str = "real", years: int = 10, notes=None) -> dict:
+    """The flow behind the ready-made report: its data block and a Save block for each table."""
+    if notes is None:
+        notes = NOTES | (STIRLING_NOTES if council == "Stirling" else {})
+    data = blank("report_data", "b1", 40, 160)
+    data["settings"] = {
+        "council": council,
+        "basis": basis,
+        "years": years,
+        "notes": [{"theme": theme, "note": note} for theme, note in notes.items()],
+    }
+    blocks, lines = [data], []
+    for number, name in enumerate(OUTPUTS, 2):
+        save = blank("save", f"b{number}", 420, 40 + (number - 2) * 110)
+        save["settings"] = {"name": name, "descriptions": {}}
+        blocks.append(save)
+        lines.append({"from": "b1", "port": name, "to": save["id"], "input": 0})
+    return {"version": 1, "blocks": blocks, "lines": lines}
+
+
+def ready_settings(notebook: Notebook):
+    """The council, basis, years and notes of a ready-made report notebook nobody has changed
+    in any other way, or None."""
+    code = [cell.get("source", "") for cell in notebook.cells if cell.get("kind") == "code"]
+    if len(code) != 4 or code[3] != FAMILIES:
+        return None
+    if code[2] != DATA and fingerprint(code[2]) not in OLD_DATA:
+        return None
+    try:
+        settings, layout = ast.parse(code[0]), ast.parse(code[1])
+    except SyntaxError:
+        return None
+    found = {}
+    for node in settings.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            name = getattr(node.targets[0], "id", "")
+            if name in ("COUNCIL", "BASIS", "YEARS"):
+                if not isinstance(node.value, ast.Constant):
+                    return None
+                found[name] = node.value.value
+                node.value = ast.Constant(value=None)
+    expected = ast.parse(SETTINGS.replace("{council!r}", "None"))
+    for node in expected.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in found:
+            node.value = ast.Constant(value=None)
+    if ast.dump(settings) != ast.dump(expected):
+        return None
+    notes = None
+    for node in layout.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "NOTES":
+            try:
+                notes = ast.literal_eval(node.value)
+            except ValueError:
+                return None
+            node.value = ast.Dict(keys=[], values=[])
+    if ast.dump(layout) != ast.dump(ast.parse(LAYOUT.replace("{notes}", "{}"))):
+        return None
+    council, basis, years = found.get("COUNCIL"), found.get("BASIS"), found.get("YEARS")
+    if not isinstance(notes, dict) or not all(
+        isinstance(item, str) for pair in notes.items() for item in pair
+    ):
+        return None
+    if not isinstance(council, str) or basis not in ("real", "cash"):
+        return None
+    if not isinstance(years, int) or isinstance(years, bool) or not 1 <= years <= 50:
+        return None
+    return {"council": council, "basis": basis, "years": years, "notes": notes}
+
+
 def update_notebooks(owner) -> None:
-    """Give unchanged data cells the new columns, and keep everything else in the notebook."""
-    for notebook in Notebook.objects.filter(owner=owner):
-        found = [
-            cell | {"source": DATA} if fingerprint(cell.get("source", "")) in OLD_DATA else cell
-            for cell in notebook.cells
-        ]
-        if found != notebook.cells:
-            notebook.cells = found
+    """Turn untouched ready-made report notebooks into flows. Their datasets keep their names."""
+    for notebook in Notebook.objects.filter(owner=owner, flow__isnull=True):
+        found = ready_settings(notebook)
+        if found:
+            notebook.flow = ready_flow(**found)
             notebook.save()
             queue_notebook(notebook)
 
 
+def is_ready(notebook: Notebook) -> bool:
+    """Whether a flow makes the ready-made report's datasets under their usual names."""
+    if not notebook.flow:
+        return False
+    blocks = {block["id"]: block for block in notebook.flow.get("blocks", [])}
+    saved = {
+        line["port"]
+        for line in notebook.flow.get("lines", [])
+        if blocks.get(line["from"], {}).get("kind") == "report_data"
+        and blocks.get(line["to"], {}).get("kind") == "save"
+        and blocks[line["to"]]["settings"].get("name") == line["port"]
+    }
+    return saved >= set(OUTPUTS)
+
+
 def has_data(notebook: Notebook) -> bool:
-    return any(cell.get("source") == DATA for cell in notebook.cells)
+    return is_ready(notebook)
 
 
 def mark_missing(owner) -> None:
@@ -1343,21 +1433,21 @@ def mark_missing(owner) -> None:
 
 
 def has_notebook(owner) -> bool:
-    """Whether there's a notebook the ready-made snippets can use, now or once it's updated."""
+    """Whether there's a flow the ready-made snippets can use, now or once it's updated."""
     return any(
-        cell.get("source") == DATA or fingerprint(cell.get("source", "")) in OLD_DATA
+        is_ready(notebook) or (notebook.flow is None and ready_settings(notebook))
         for notebook in Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK)
-        for cell in notebook.cells
     )
 
 
 def data_notebook(owner, council: str) -> Notebook:
-    wanted = cells(council)
-    notebook = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK, cells=wanted).first()
+    """The ready-made flow for this council, made if there isn't one."""
+    wanted = ready_flow(council)
+    notebook = Notebook.objects.filter(owner=owner, name__startswith=NOTEBOOK, flow=wanted).first()
     if notebook is None:
         taken = Notebook.objects.filter(owner=owner).values_list("name", flat=True)
         notebook = Notebook.objects.create(
-            owner=owner, name=free_name(taken, NOTEBOOK), cells=wanted
+            owner=owner, name=free_name(taken, NOTEBOOK), flow=wanted
         )
         queue_notebook(notebook)
     return notebook

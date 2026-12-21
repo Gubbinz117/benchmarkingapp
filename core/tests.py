@@ -25,7 +25,7 @@ class PageTests(SignedIn, TestCase):
             self.assertEqual(self.client.get("/healthz").status_code, 503)
 
     def test_every_page_opens_before_any_data_arrives(self):
-        for url in ("/", "/indicators/", "/notebooks/", "/reports/", "/data/"):
+        for url in ("/", "/indicators/", "/flows/", "/reports/", "/data/"):
             page = self.client.get(url)
             self.assertContains(page, f'href="{url}" aria-current="page"')
         self.assertRedirects(self.client.get("/clean/"), "/data/")

@@ -1,6 +1,5 @@
 import json
 import os
-from io import BytesIO
 from unittest.mock import patch
 
 from django.conf import settings
@@ -14,6 +13,9 @@ from silver.enrich import enrich_stale, save_edits
 from silver.models import Enrichment, IndicatorInfo, IndicatorValue
 
 from . import runner
+from .flow import FlowError, check, clean
+from .formula import FormulaError, evaluate, parse
+from .formula import check as check_formula
 from .ipynb import from_ipynb, to_ipynb
 from .models import Dataset, Notebook, Run
 from .runner import Results, RunError, execute, queue, queue_stale, recover, run_next
@@ -34,13 +36,35 @@ def add_silver():
         enrich_stale()
 
 
-class RunTests(SignedIn, TransactionTestCase):
-    """Real runs. Not in a transaction, because the silver copy is a separate database."""
+def flow_of(*blocks, lines=None):
+    """A flow of blocks given as (kind, settings), each fed by the one before."""
+    made = [
+        {"id": f"b{number}", "kind": kind, "x": 0, "y": number * 100, "settings": settings}
+        for number, (kind, settings) in enumerate(blocks, 1)
+    ]
+    if lines is None:
+        lines = [
+            {"from": f"b{number}", "port": "out", "to": f"b{number + 1}", "input": 0}
+            for number in range(1, len(blocks))
+        ]
+    return clean({"blocks": made, "lines": lines})
+
+
+READ = ("read", {"table": "indicator_values", "price_basis": "cash"})
+
+
+class NotebookSandboxTests(SignedIn, TransactionTestCase):
+    """Notebooks no longer run, but their kernel is the hardest test of the sandbox that flows,
+    report templates and PDFs rely on. Not in a transaction: the silver copy is a separate database.
+    """
 
     def setUp(self):
         super().setUp()
         add_silver()
         self.other = User.objects.create(username="other")
+        patcher = patch.object(runner, "NOTEBOOKS_RUN", True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def run_cells(self, *sources, notebook=None, owner=None):
         cells = [{"kind": "code", "source": source} for source in sources]
@@ -145,23 +169,6 @@ class RunTests(SignedIn, TransactionTestCase):
     def settle(self):
         Enrichment.objects.update(built_at=timezone.now() - runner.SETTLE)
 
-    def test_runs_again_when_the_owners_layer_changes(self):
-        notebook = self.run_cells('save(load("indicators")[["aim"]], "Aim")').notebook
-        Notebook.objects.create(owner=self.user, name="Never run")
-        self.assertEqual(queue_stale(), 0)
-        save_edits(self.other, {"X1": {"aim": "none"}})
-        self.assertEqual(queue_stale(), 0)
-        save_edits(self.user, {"X1": {"aim": "higher"}})
-        self.assertEqual(queue_stale(), 0)  # more edits may follow
-        self.settle()
-        self.assertEqual((queue_stale(), queue_stale()), (1, 0))
-        with patch.object(runner, "logger"):
-            self.assertTrue(run_next())
-            self.assertFalse(run_next())
-        self.assertTrue(notebook.runs.first().automatic)
-        self.assertEqual(list(notebook.datasets.get().rows()), [["higher"]])
-        self.assertEqual(queue_stale(), 0)
-
     def test_stopping_and_restarting(self):
         notebook = Notebook.objects.create(
             owner=self.user, name="Slow", cells=[{"kind": "code", "source": "while True: pass"}]
@@ -171,7 +178,7 @@ class RunTests(SignedIn, TransactionTestCase):
 
         def start_then_stop(*args, **options):
             process = real(*args, **options)
-            self.client.post(f"/notebooks/{notebook.pk}/stop")
+            self.client.post(f"/flows/{notebook.pk}/stop")
             return process
 
         with patch.object(runner.subprocess, "Popen", start_then_stop):
@@ -196,45 +203,342 @@ class ResultTests(TestCase):
             )
 
 
+class FlowRunTests(SignedIn, TransactionTestCase):
+    def setUp(self):
+        super().setUp()
+        add_silver()
+        self.other = User.objects.create(username="other")
+
+    def run_flow(self, flow, owner=None, notebook=None, upto=""):
+        if notebook is None:
+            notebook = Notebook.objects.create(owner=owner or self.user, name="Flow", flow=flow)
+        notebook.flow = flow
+        notebook.save()
+        run = queue(notebook, upto=upto)
+        with patch.object(runner, "logger"):
+            execute(run)
+        run.refresh_from_db()
+        return run
+
+    def test_notebooks_no_longer_run(self):
+        notebook = Notebook.objects.create(
+            owner=self.user, name="Old", cells=[{"kind": "code", "source": "1"}]
+        )
+        run = queue(notebook)
+        with patch.object(runner, "logger"):
+            execute(run)
+        run.refresh_from_db()
+        self.assertEqual(
+            (run.state, run.error),
+            ("failed", "Notebooks no longer run. Rebuild this one as a flow."),
+        )
+        self.assertEqual(queue_stale(), 0)
+
+    def test_makes_datasets_from_the_owners_own_layer(self):
+        save_edits(self.user, {"X1": {"aim": "higher"}})
+        flow = flow_of(
+            READ,
+            (
+                "filter",
+                {
+                    "match": "all",
+                    "conditions": [{"column": "scot_rank", "test": "=", "value": "1"}],
+                },
+            ),
+            ("calculate", {"name": "label", "formula": 'local_authority & ": " & fixed(value, 1)'}),
+            ("select", {"mode": "keep", "columns": ["local_authority", "value", "label"]}),
+            ("save", {"name": "Best", "descriptions": {"value": "The value"}}),
+        )
+        run = self.run_flow(flow)
+        self.assertEqual((run.state, run.error), ("done", ""))
+        self.assertEqual(run.outputs["b1"]["outputs"]["out"]["rows_total"], 2)
+        self.assertEqual(run.outputs["b3"]["outputs"]["out"]["rows"][0][-1], "Fife: 2.0")
+        dataset = run.notebook.datasets.get()
+        self.assertEqual(
+            (list(dataset.rows()), dataset.row_count), ([["Fife", "2.0", "Fife: 2.0"]], 1)
+        )
+        self.assertEqual(
+            dataset.columns[1], {"name": "value", "number": True, "description": "The value"}
+        )
+        # Another person's flow reads their own layer, where the aim is unset.
+        theirs = self.run_flow(flow, owner=self.other).notebook.datasets.get()
+        self.assertEqual(list(theirs.rows()), [["Angus", "1.0", "Angus: 1.0"]])
+
+    def test_failure_keeps_the_last_good_dataset_and_says_where(self):
+        notebook = self.run_flow(
+            flow_of(("read", {"table": "indicators"}), ("save", {"name": "Codes"}))
+        ).notebook
+        broken = flow_of(("read", {"table": "indicators"}), ("save", {"name": "bad/name"}))
+        run = self.run_flow(broken, notebook=notebook)
+        self.assertEqual(run.state, "failed")
+        self.assertIn("Save dataset", run.error)
+        self.assertEqual(notebook.datasets.get().name, "Codes")
+
+    def test_showing_one_block_saves_nothing(self):
+        flow = flow_of(
+            READ,
+            ("rank", {"column": "value", "best": "lowest", "within": [], "name": "r"}),
+            ("save", {"name": "Ranks"}),
+        )
+        run = self.run_flow(flow, upto="b2")
+        self.assertEqual(run.state, "done")
+        self.assertEqual(set(run.outputs), {"b1", "b2"})
+        self.assertFalse(run.notebook.datasets.exists())
+        self.assertEqual(queue_stale(), 0)  # a look at one block isn't a run
+
+    def test_reads_other_flows_datasets(self):
+        first = self.run_flow(flow_of(READ, ("save", {"name": "All"}))).notebook
+        first.name = "First"
+        first.save()
+        second = flow_of(
+            ("read", {"table": "dataset", "dataset": "First / All"}),
+            ("group", {"by": [], "measures": [{"how": "sum", "column": "value", "name": "total"}]}),
+            ("save", {"name": "Total"}),
+        )
+        run = self.run_flow(second)
+        self.assertEqual(run.error, "")
+        self.assertEqual(list(run.notebook.datasets.get().rows()), [["3.0"]])
+        # Nobody else's datasets can be read.
+        theirs = self.run_flow(second, owner=self.other)
+        self.assertEqual(theirs.state, "failed")
+
+    def test_runs_again_when_the_owners_layer_changes(self):
+        notebook = self.run_flow(
+            flow_of(("read", {"table": "indicators"}), ("save", {"name": "Aim"}))
+        ).notebook
+        Notebook.objects.create(owner=self.user, name="Never run", flow=notebook.flow)
+        save_edits(self.user, {"X1": {"aim": "higher"}})
+        self.assertEqual(queue_stale(), 0)  # more edits may follow
+        Enrichment.objects.update(built_at=timezone.now() - runner.SETTLE)
+        self.assertEqual((queue_stale(), queue_stale()), (1, 0))
+        with patch.object(runner, "logger"):
+            self.assertTrue(run_next())
+        self.assertTrue(notebook.runs.first().automatic)
+
+    def test_ready_made_flow_makes_what_the_notebook_did(self):
+        from reports import starter
+
+        IndicatorInfo.objects.update(family_grouping="Other services")
+        IndicatorValue.objects.update(family_group="Least Deprived", numerator=1.0, denominator=2.0)
+        for council, value in (("Angus", 3.0), ("Fife", 4.0)):
+            IndicatorValue.objects.create(
+                source_row=2,
+                price_basis="cash",
+                code="X1",
+                local_authority=council,
+                year="2021-22",
+                value=value,
+                family_group="Least Deprived",
+                numerator=value,
+                denominator=1.0,
+            )
+        Enrichment.objects.all().delete()  # work everything out again
+        with patch.object(enrich_module, "logger"):
+            enrich_stale()
+
+        with patch.object(runner, "NOTEBOOKS_RUN", True):
+            cells = starter.cells("Fife")
+            cells[1]["source"] = cells[1]["source"].replace('BASIS = "real"', 'BASIS = "cash"')
+            old = Notebook.objects.create(owner=self.user, name="Old", cells=cells)
+            run = queue(old)
+            with patch.object(runner, "logger"):
+                execute(run)
+        new = self.run_flow(starter.ready_flow("Fife", basis="cash")).notebook
+        self.assertEqual((old.runs.first().error, new.runs.first().error), ("", ""))
+        made = {item.name: list(item.rows()) for item in new.datasets.all()}
+        self.assertEqual(made, {item.name: list(item.rows()) for item in old.datasets.all()})
+        self.assertEqual(sorted(made), sorted(starter.OUTPUTS))
+
+
+class EngineTests(TestCase):
+    def test_formulas(self):
+        import pandas
+
+        columns = {"value": "number", "name": "text", "on": "flag", "Long name": "number"}
+        frame = pandas.DataFrame(
+            {
+                "value": [1.0, None, 2.5],
+                "name": ["a", None, "Bc"],
+                "on": [True, False, True],
+                "Long name": [1, 2, 3],
+            }
+        )
+        cases = {
+            'if(value > 1, "big", "small")': ["small", "small", "big"],
+            "round(value * 2, 0) + [Long name]": [3.0, None, 8.0],
+            'blank_to(name, "-") & "!"': ["a!", "-!", "Bc!"],
+            "value / 0": [None, None, None],
+            "not on and is_blank(name) = false": [False, False, False],
+            "case(value >= 2, 2, value >= 1, 1, 0)": [1.0, 0.0, 2.0],
+            'first_year("2024-25") - 1': [2023.0] * 3,
+            "round(2.5, 0) - round(-2.5, 0)": [6.0] * 3,
+        }
+        for text, expected in cases.items():
+            found = evaluate(parse(text), frame).tolist()
+            found = [None if item != item else item for item in found]
+            self.assertEqual(found, expected, text)
+            check_formula(parse(text), columns)
+        for text, message in (
+            ("valu", "Did you mean value"),
+            ("if(value, 1, 2)", "true or false"),
+            ('"a" + 1', "numbers on both sides"),
+            ("value >", "at character 8"),
+            ("__import__('os')", "No function"),
+            ("value.real", "Unexpected"),
+            ("(" * 50 + "1" + ")" * 50, "too deeply"),
+        ):
+            with self.assertRaisesMessage(FormulaError, message):
+                check_formula(parse(text), columns)
+
+    def test_bad_flows_are_refused(self):
+        good = {"blocks": [{"id": "b1", "kind": "read", "settings": {}}], "lines": []}
+        self.assertEqual(clean(json.dumps(good))["blocks"][0]["x"], 0.0)
+        bad = [
+            "nope",
+            {"blocks": [{"id": "x1", "kind": "read"}]},
+            {"blocks": [{"id": "b1", "kind": "python"}]},
+            {"blocks": [{"id": "b1", "kind": "read"}, {"id": "b1", "kind": "read"}]},
+            {
+                "blocks": [{"id": "b1", "kind": "filter"}, {"id": "b2", "kind": "filter"}],
+                "lines": [{"from": "b1", "to": "b2"}, {"from": "b2", "to": "b1"}],
+            },
+            {
+                "blocks": [
+                    {"id": "b1", "kind": "read"},
+                    {"id": "b2", "kind": "read"},
+                    {"id": "b3", "kind": "filter"},
+                ],
+                "lines": [{"from": "b1", "to": "b3"}, {"from": "b2", "to": "b3"}],
+            },
+            {
+                "blocks": [{"id": "b1", "kind": "save"}, {"id": "b2", "kind": "filter"}],
+                "lines": [{"from": "b1", "to": "b2"}],
+            },
+            {"blocks": [{"id": f"b{n}", "kind": "read"} for n in range(200)]},
+        ]
+        for flow in bad:
+            with self.assertRaises(FlowError, msg=str(flow)[:80]):
+                clean(flow)
+
+    def test_checks_columns_before_running(self):
+        known = {
+            "tables": {"indicator_values": {"code": "text", "value": "number"}},
+            "datasets": {},
+            "councils": [],
+            "last": {},
+        }
+        flow = flow_of(
+            ("read", {"table": "indicator_values", "price_basis": "real"}),
+            ("calculate", {"name": "double", "formula": "value * 2"}),
+            ("select", {"mode": "keep", "columns": ["code", "missing"]}),
+            ("save", {"name": "Out"}),
+        )
+        found = check(flow, known)
+        self.assertEqual(
+            found["b2"]["columns"]["out"],
+            [["code", "text"], ["value", "number"], ["double", "number"]],
+        )
+        self.assertIn("missing", found["b3"]["error"])
+        self.assertEqual(found["b4"]["error"], "Fix the block before this one first.")
+        unjoined = flow_of(("join", {"how": "left", "pairs": []}), lines=[])
+        self.assertIn("left table", check(unjoined, known)["b1"]["error"])
+
+
 class PageTests(SignedIn, TestCase):
     def create(self, **data):
-        self.client.post("/notebooks/", data)
+        self.client.post("/flows/", data)
         return Notebook.objects.latest("pk")
 
+    def save(self, notebook, flow=None, **more):
+        notebook.refresh_from_db()
+        body = {
+            "flow": flow or notebook.flow,
+            "name": notebook.name,
+            "version": notebook.updated_at.isoformat(),
+        }
+        return self.client.post(
+            f"/flows/{notebook.pk}/save", json.dumps(body | more), content_type="application/json"
+        )
+
     def test_create_edit_and_queue(self):
+        add_silver()
         notebook = self.create(name="Mine")
-        url = f"/notebooks/{notebook.pk}/"
-        self.assertContains(self.client.get(url), "Latest results")
-        data = {"name": "Renamed", "kind": ["code", "text"], "source": ["1 +\r\n1", "<b>x</b>"]}
-        self.assertRedirects(self.client.post(url, {**data, "run": "1"}), url)
+        url = f"/flows/{notebook.pk}/"
+        page = self.client.get(url)
+        self.assertContains(page, "flow-data")
+        self.assertContains(page, "Indicator values")
+        answer = self.save(notebook, name="Renamed", keep_updated=False)
+        self.assertEqual(answer.status_code, 200)
+        self.assertEqual(answer.json()["blocks"]["b2"]["error"], "")
         notebook.refresh_from_db()
         self.assertEqual((notebook.name, notebook.keep_updated), ("Renamed", False))
-        self.assertEqual(notebook.cells[0]["source"], "1 +\n1")
-        self.assertTrue(self.client.get(url + "status").json()["active"])
-        notebook.runs.update(
-            state="failed", outputs={"0": {"error": "<script>"}, "1": {"text": "old"}}
+        stale = self.client.post(
+            f"/flows/{notebook.pk}/save",
+            json.dumps({"flow": notebook.flow, "version": "old"}),
+            content_type="application/json",
         )
-        page = self.client.get(url)
-        self.assertContains(page, "&lt;script&gt;")
-        self.assertNotContains(page, "<b>x</b>")
-        bad = self.client.post(url, {"kind": ["code"], "source": []})
-        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(stale.status_code, 409)
+        looped = dict(notebook.flow, lines=[*notebook.flow["lines"], {"from": "b2", "to": "b1"}])
+        self.assertEqual(self.save(notebook, looped).status_code, 400)
+        self.assertEqual(
+            self.client.post(
+                f"/flows/{notebook.pk}/save", "{", content_type="application/json"
+            ).status_code,
+            400,
+        )
+        self.assertTrue(self.save(notebook, run=True, upto="b1").json()["run"]["active"])
+        self.assertEqual(notebook.runs.get().upto, "b1")
+        self.assertTrue(self.client.get(url + "status").json()["run"]["active"])
+        self.assertEqual(self.client.get(url + "blocks/b1").json(), {"missing": True})
         self.client.post(url + "delete")
         self.assertFalse(Notebook.objects.exists())
 
-    def test_ipynb_round_trip(self):
+    def test_ready_made_start(self):
+        add_silver()
+        self.user.council = "Fife"
+        self.user.save()
+        notebook = self.create(name="Report", start="ready")
+        self.assertEqual(notebook.flow["blocks"][0]["settings"]["council"], "Fife")
+
+    def test_old_notebooks_are_read_only_and_can_be_rebuilt(self):
+        from reports import starter
+
+        cells = [
+            {"kind": "text", "source": "<b>x</b>"},
+            {"kind": "code", "source": "save(x, 'Mine')"},
+        ]
+        old = Notebook.objects.create(owner=self.user, name="Old", cells=cells)
+        old.datasets.create(
+            name="Mine",
+            columns=[{"name": "a", "number": False}],
+            row_count=0,
+            content=b"",
+            created_at=timezone.now(),
+        )
+        url = f"/flows/{old.pk}/"
+        page = self.client.get(url)
+        self.assertContains(page, "can't run")
+        self.assertNotContains(page, "<b>x</b>")
+        self.assertEqual(self.client.post(url + "run").status_code, 404)
+        self.assertEqual(self.save(old, {"blocks": [], "lines": []}).status_code, 404)
+        self.assertRedirects(
+            self.client.get(f"/notebooks/{old.pk}/"), url, fetch_redirect_response=False
+        )
+        self.client.post(url + "rebuild")
+        old.refresh_from_db()
+        self.assertEqual([block["kind"] for block in old.flow["blocks"]], ["read", "save"])
+        self.assertEqual(old.datasets.count(), 1)  # until the flow runs
+        ready = Notebook.objects.create(
+            owner=self.user, name="Report data", cells=starter.cells("Fife")
+        )
+        self.client.post(f"/flows/{ready.pk}/rebuild")
+        ready.refresh_from_db()
+        self.assertEqual(ready.flow, starter.ready_flow("Fife"))
+        self.assertEqual(ready.runs.count(), 1)
+
+    def test_ipynb_still_converts(self):
         cells = [{"kind": "text", "source": "# Hi\nthere"}, {"kind": "code", "source": "a = 'é'"}]
         self.assertEqual(from_ipynb(to_ipynb(cells).encode()), cells)
-        file = BytesIO(to_ipynb(cells).encode())
-        file.name = "My work.ipynb"
-        notebook = self.create(file=file)
-        self.assertEqual((notebook.name, notebook.cells), ("My work", cells))
-        response = self.client.get(f"/notebooks/{notebook.pk}/file")
-        self.assertEqual(len(json.loads(response.content)["cells"]), 2)
-        for content in (b"nope", b"[]", b'{"cells": [1]}', b"\xff"):
-            file = BytesIO(content)
-            file.name = "bad.ipynb"
-            self.assertEqual(self.client.post("/notebooks/", {"file": file}).status_code, 400)
 
     def test_datasets_show_download_and_stay_private(self):
         notebook = self.create(name="Mine")
@@ -243,7 +547,10 @@ class PageTests(SignedIn, TestCase):
         header = {
             "type": "dataset",
             "name": "Numbers £",
-            "columns": [{"name": "name", "number": False}, {"name": "n", "number": True}],
+            "columns": [
+                {"name": "name", "number": False, "description": "<b>Who</b>"},
+                {"name": "n", "number": True},
+            ],
             "rows": 150,
             "bytes": len(body),
         }
@@ -259,13 +566,35 @@ class PageTests(SignedIn, TestCase):
         url = f"/datasets/{Dataset.objects.get().pk}/"
         self.assertContains(self.client.get(url + "?page=2"), "&lt;i&gt;149&lt;/i&gt;")
         self.assertContains(self.client.get(url + "?page=x"), "Page 1 of 2")
+        self.assertContains(self.client.get(url), "&lt;b&gt;Who&lt;/b&gt;")
         download = b"".join(self.client.get(url + "file").streaming_content)
         self.assertEqual(download.decode("utf-8-sig"), body)
 
         self.client.force_login(User.objects.create(username="admin", is_staff=True))
-        place = f"/notebooks/{notebook.pk}/"
-        for private in (url, url + "file", place, place + "file", place + "status"):
+        place = f"/flows/{notebook.pk}/"
+        for private in (
+            url,
+            url + "file",
+            place,
+            place + "file",
+            place + "status",
+            place + "blocks/b1",
+        ):
             self.assertEqual(self.client.get(private).status_code, 404, private)
-        for action in ("", "stop", "delete"):
+        for action in ("run", "stop", "delete", "save", "rebuild"):
             self.assertEqual(self.client.post(place + action).status_code, 404)
-        self.assertNotContains(self.client.get("/notebooks/"), "Mine")
+        self.assertNotContains(self.client.get("/flows/"), "Mine")
+
+    def test_block_results_are_checked(self):
+        results = Results()
+        message = {
+            "type": "block",
+            "id": "b1",
+            "outputs": {
+                "out": {"rows_total": 1, "columns": [["a", "text"]], "rows": [["x" * 500]]}
+            },
+        }
+        results.feed(json.dumps(message).encode() + b"\n")
+        self.assertEqual(len(results.outputs["b1"]["outputs"]["out"]["rows"][0][0]), 200)
+        with self.assertRaises(ValueError):
+            Results().feed(b'{"type": "block", "id": "../x"}\n')

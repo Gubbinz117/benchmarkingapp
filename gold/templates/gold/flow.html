@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{{ notebook.name }}{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'gold/flow.css' %}"><script src="{% static 'gold/flow.js' %}" type="module"></script>{% endblock %}
+{% block main %} class="designer-page"{% endblock %}
+{% block content %}
+{% csrf_token %}
+{{ data|json_script:"flow-data" }}
+<div id="flow-editor" data-save="{% url 'notebook-save' notebook.pk %}" data-status="{% url 'notebook-status' notebook.pk %}"
+  data-block="{% url 'block-result' notebook.pk 'BLOCK' %}" data-stop="{% url 'notebook-stop' notebook.pk %}">
+  <header class="bar">
+    <a href="{% url 'notebooks' %}">My datasets</a>
+    <label class="hidden" for="flow-name">Name</label><input id="flow-name" maxlength="100" class="name">
+    <span id="saved" role="status">Saved</span>
+    <button type="button" id="undo" aria-keyshortcuts="Control+Z">Undo</button>
+    <button type="button" id="redo" aria-keyshortcuts="Control+Y">Redo</button>
+    <div class="switch" role="group" aria-label="View"><button type="button" id="view-canvas" aria-pressed="true">Canvas</button><button type="button" id="view-list" aria-pressed="false">List</button></div>
+    <button type="button" id="run" class="primary">Run</button>
+  </header>
+  <aside class="pane" id="left" aria-label="Blocks">
+    <strong>Add a block</strong>
+    <div id="palette"></div>
+  </aside>
+  <div id="middle">
+    <div id="notes" role="status" aria-live="polite"></div>
+    <div id="stage"><div id="board"><svg id="lines" aria-hidden="true"></svg></div></div>
+    <ol id="list" hidden></ol>
+    <section id="inspect" hidden aria-label="Rows"></section>
+  </div>
+  <aside class="pane" id="right" aria-label="Settings"></aside>
+</div>
+{% endblock %}
