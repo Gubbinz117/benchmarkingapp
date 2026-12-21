@@ -18,6 +18,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   only that). **Read rows with `Snapshot.cells()`**, never `snapshot.rows`: it reads old versions from the original.
   - `lfr.py` saves the council spending workbooks from gov.scot, found from its collection page, as originals only
     (`lfr_<year>_<return>`, no `Row`s: one sheet per council). One `lfr` check a day covers them all.
+  - `history.py` loads the shared earlier versions on a new install, before its first download (`docs/COLLECTOR.md`).
 - `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,
   `automap.py` picks columns (user's choice, then known name, then best guess), and
   `build.py` rebuilds the tables. Choices made on the mapping page live in the database.
@@ -43,7 +44,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `prices.py` takes real terms' yearly factors from the LGBF's own files. Never use another index.
   - `watch.py`, `propose.py`, `github.py` and `watch_sources` run only in the collector, a separate optional stack
     (`docs/COLLECTOR.md`), and draft a new pack as a pull request from a `pack/...` branch when a file's layout changes.
-    They must never write elsewhere, force, merge or publish. Never run `watch_sources` on the app's own database.
+    `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them (public: ask the user first for each source).
+    They must never write elsewhere, force, merge or publish anything else. Never run `watch_sources` on the app's own database.
     Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
@@ -98,7 +100,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - Design: few clicks matter most (user's request). Act on choices straight away (`data-submit` and
   `data-go` in `nav.js`, `filter.js`), and put actions in lists. Colours are variables in `app.css`,
   for light and dark; the purple is the reports' own.
-- `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds. `upkeep.py` makes nightly
+- `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds. The Data page's "Check for new files now"
+  only leaves an `UpdateRequest` for it (`updates.py`), so two checks never run together. `upkeep.py` makes nightly
   backups with `deploy/sqlite-backup.py --daily` and warns about failed backups, a missing drive and low space.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... ingest_lfr`, `... automap [--dry-run]`.
 

@@ -1,4 +1,5 @@
-"""A small client for GitHub's API, for the collector's pull requests (propose.py).
+"""A small client for GitHub's API, for the collector's pull requests (propose.py) and history
+(share.py).
 
 It holds a token that can write to the repo, so it talks to one repo on api.github.com only,
 follows no redirects, and never puts the token in an error or a log.
@@ -10,7 +11,11 @@ import re
 import urllib.error
 import urllib.request
 
+from bronze.history import FILE, INDEX
+
 API = "https://api.github.com"
+UPLOADS = "https://uploads.github.com"
+FAMILY = re.compile(r"^[a-z]+$")
 MAX_BYTES = 5 * 1024 * 1024
 
 
@@ -34,12 +39,20 @@ class GitHub:
     def call(self, method: str, path: str, data: dict | None = None):
         """`path` is within the repo, or "/graphql"."""
         address = f"{API}/graphql" if path == "/graphql" else f"{API}/repos/{self.repo}/{path}"
-        request = urllib.request.Request(  # noqa: S310 (always https://api.github.com)
+        body = json.dumps(data).encode() if data is not None else None
+        answer = json.loads(self.send(method, address, path, body) or "null")
+        if path == "/graphql" and answer.get("errors"):
+            raise GitHubError(200, "a GraphQL change")
+        return answer
+
+    def send(self, method: str, address: str, what: str, body: bytes | None, kind: str = "json"):
+        request = urllib.request.Request(  # noqa: S310 (always https, to GitHub)
             address,
-            data=json.dumps(data).encode() if data is not None else None,
+            data=body,
             method=method,
             headers={
                 "Accept": "application/vnd.github+json",
+                "Content-Type": f"application/{kind}",
                 "User-Agent": "benchmarkingapp-collector",
                 "X-GitHub-Api-Version": "2022-11-28",
             },
@@ -48,12 +61,73 @@ class GitHub:
             request.add_unredirected_header("Authorization", f"Bearer {self.token}")
         try:
             with urllib.request.build_opener(NoRedirects).open(request, timeout=60) as response:
-                answer = json.loads(response.read(MAX_BYTES) or "null")
+                return response.read(MAX_BYTES)
         except urllib.error.HTTPError as error:
-            raise GitHubError(error.code, f"{method} {path}") from None
-        if path == "/graphql" and answer.get("errors"):
-            raise GitHubError(200, "a GraphQL change")
-        return answer
+            raise GitHubError(error.code, f"{method} {what}") from None
+
+    # The shared history. Only these make or change a release, and only one tagged
+    # `history-<family>`: never the app's own, and never "latest".
+
+    def history(self, family: str) -> dict | None:
+        """The family's release, or None if there isn't one."""
+        try:
+            return self.call("GET", f"releases/tags/{self.history_tag(family)}")
+        except GitHubError as error:
+            if error.status == 404:
+                return None
+            raise
+
+    def start_history(self, family: str, title: str, about: str) -> dict:
+        return self.call(
+            "POST",
+            "releases",
+            {
+                "tag_name": self.history_tag(family),
+                "target_commitish": "main",
+                "name": title,
+                "body": about,
+                "make_latest": "false",
+            },
+        )
+
+    def history_tag(self, family: str) -> str:
+        if not FAMILY.match(family):
+            raise ValueError("Not a family of files")
+        return f"history-{family}"
+
+    def its_own(self, release: dict) -> int:
+        if not re.match(r"^history-[a-z]+$", release["tag_name"]):
+            raise ValueError("Not a shared history")
+        return int(release["id"])
+
+    def assets(self, release: dict) -> dict[str, dict]:
+        """The release's files, by name."""
+        found, page = {}, 1
+        while True:
+            path = f"releases/{self.its_own(release)}/assets?per_page=100&page={page}"
+            listed = self.call("GET", path)
+            found |= {item["name"]: item for item in listed}
+            if len(listed) < 100:
+                return found
+            page += 1
+
+    def asset(self, asset: dict) -> bytes:
+        """A public file's content. No token: it's sent on to another address."""
+        from .packs import github
+
+        return github(asset["browser_download_url"])
+
+    def upload(self, release: dict, name: str, content: bytes) -> None:
+        if not re.match(r"^[\w.-]+$", name):
+            raise ValueError("Not a file name")
+        path = f"releases/{self.its_own(release)}/assets?name={name}"
+        address = f"{UPLOADS}/repos/{self.repo}/{path}"
+        self.send("POST", address, path, content, "octet-stream")
+
+    def remove_asset(self, asset: dict) -> None:
+        if not (INDEX.match(asset["name"]) or FILE.match(asset["name"])):
+            raise ValueError("Not a file of a shared history")
+        self.call("DELETE", f"releases/assets/{int(asset['id'])}")
 
     def branch(self, name: str) -> str:
         """The commit a branch is at, or "" if it doesn't exist."""

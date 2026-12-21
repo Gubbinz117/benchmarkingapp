@@ -32,6 +32,8 @@ urlpatterns = [
     path("account/confirm/", reauthenticate, name="account_reauthenticate"),
     path("account/two-step/", RedirectView.as_view(pattern_name="password"), name="mfa_index"),
     path("account/two-step/", include("allauth.mfa.urls")),
+    path("data/check", views.check_now, name="check-now"),
+    path("data/check/status", views.check_status, name="check-status"),
     path("setup/", accounts.setup, name="setup"),
     path("account/", accounts.ChangePassword.as_view(), name="password"),
     path("account/changed/", accounts.password_changed, name="password-changed"),

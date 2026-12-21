@@ -168,6 +168,17 @@ if PACKS_REPO.lower() in ("", "off", "none"):
     PACKS_REPO = ""
 elif not re.match(r"^[\w.-]+/[\w.-]+$", PACKS_REPO):
     raise ImproperlyConfigured("PACKS_REPO must look like owner/repo, or be off")
+# A new install starts with the published files' earlier versions from here (bronze/history.py).
+HISTORY_REPO = os.environ.get("HISTORY_REPO", "Gubbinz117/benchmarkingapp").strip()
+if HISTORY_REPO.lower() in ("", "off", "none"):
+    HISTORY_REPO = ""
+elif not re.match(r"^[\w.-]+/[\w.-]+$", HISTORY_REPO):
+    raise ImproperlyConfigured("HISTORY_REPO must look like owner/repo, or be off")
+# Only for the collector: which files' versions it makes public there, such as "lgbf".
+SHARE_HISTORY = [name for name in os.environ.get("SHARE_HISTORY", "").split(",") if name.strip()]
+SHARE_HISTORY = [name.strip() for name in SHARE_HISTORY]
+if unknown := set(SHARE_HISTORY) - {"lgbf"}:
+    raise ImproperlyConfigured(f"SHARE_HISTORY can't share {', '.join(sorted(unknown))}")
 
 # django-allauth does sign-in, its limits on guessing, two-step sign-in and password resets.
 # Only the pages in config/urls.py exist: never allauth's own sign-up.

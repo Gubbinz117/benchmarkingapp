@@ -9,6 +9,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.access import admin_required
 from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
@@ -16,8 +17,8 @@ from reports.pictures import picture_svg
 from silver import layer, prices, spending
 from silver.models import Build
 
-from . import upkeep
-from .models import Backup
+from . import updates, upkeep
+from .models import Backup, UpdateRequest
 
 logger = logging.getLogger(__name__)
 
@@ -188,8 +189,24 @@ def data(request):
             "good_backup": Backup.objects.filter(ok=True).first(),
             "backups_on": settings.BACKUP_DAILY,
             "drive_missing": upkeep.drive_missing(),
+            "update": UpdateRequest.objects.first(),
         }
     return render(request, "core/data.html", context)
+
+
+@admin_required
+@require_POST
+def check_now(request):
+    updates.ask(request.user)
+    return redirect("data")
+
+
+@never_cache
+@admin_required
+@require_GET
+def check_status(request):
+    last = UpdateRequest.objects.first()
+    return JsonResponse({"active": bool(last and last.finished_at is None)})
 
 
 @never_cache

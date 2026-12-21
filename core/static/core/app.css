@@ -292,3 +292,5 @@ th small { white-space: nowrap; }
   .properties th { width: 9rem; }
   #bar { left: 1rem; right: 1rem; bottom: 1rem; }
 }
+
+.check-now { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 1rem; }

@@ -215,7 +215,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
    the LGBF's real terms. The user
    agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). **Small differences wait for the end**
-   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. Next: history sharing and the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
+   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. **History sharing was built 2026-12-21, not released** (`docs/COLLECTOR.md`): off until the user sets `SHARE_HISTORY`. Next: the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
    collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user

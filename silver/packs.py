@@ -227,7 +227,7 @@ def pack_hash(pack: dict | None) -> str:
 # Getting, trying and choosing packs.
 
 
-def github(url: str) -> bytes:
+def github(url: str, limit: int = MAX_BYTES) -> bytes:
     parts = urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in {API_HOST, *DOWNLOAD_HOSTS}:
         raise PackError(f"Unexpected address for a pack: {parts.hostname}")
@@ -235,9 +235,9 @@ def github(url: str) -> bytes:
         url, headers={"Accept": "application/json", "User-Agent": "benchmarkingapp-packs"}
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        content = response.read(MAX_BYTES + 1)
-    if len(content) > MAX_BYTES:
-        raise PackError("The pack is too big")
+        content = response.read(limit + 1)
+    if len(content) > limit:
+        raise PackError("The file is too big")
     return content
 
 

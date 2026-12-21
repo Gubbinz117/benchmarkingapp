@@ -314,6 +314,25 @@ class CommandTests(TestCase):
     def rename(self, name):
         self.versions[REAL] = as_csv(renamed(table(), LA_IndicatorReal=name))
 
+    def test_history_is_shared_only_when_asked_and_failing_is_told_once(self):
+        with patch.object(watch_sources.share, "publish", return_value=1) as publish:
+            self.watch("--propose")
+            publish.assert_not_called()
+            with override_settings(SHARE_HISTORY=["lgbf"]):
+                self.watch()  # without --propose nothing is sent
+                publish.assert_not_called()
+                self.watch("--propose")
+                publish.assert_called_once_with(self.github, "lgbf")
+        with (
+            override_settings(SHARE_HISTORY=["lgbf"]),
+            patch.object(watch_sources.share, "publish", side_effect=GitHubError(403, "x")),
+            patch.object(watch_sources, "logger"),
+        ):
+            for _ in range(2):
+                with self.assertRaises(CommandError):
+                    self.watch("--propose")
+        self.assertEqual(self.notices().count("Can't share LGBF history"), 1)
+
     def test_a_change_is_offered_once_and_never_on_main(self):
         self.watch("--propose")
         self.assertEqual((list(self.github.branches), self.github.pulls), (["main"], []))

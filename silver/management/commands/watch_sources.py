@@ -21,7 +21,7 @@ from bronze.ingest import fetch, fetch_resources, ingest_source
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
 from bronze.storage import compact
-from silver import packs, propose, watch
+from silver import packs, propose, share, watch
 from silver.github import GitHub
 from silver.models import RulePack
 
@@ -62,13 +62,15 @@ class Command(BaseCommand):
         try:
             failed = [name for name in packs.WATCHED if not self.watch(name, propose)]
             compact()
+            if propose:
+                failed += [name for name in settings.SHARE_HISTORY if not self.share(name)]
             self.still_watching()
         finally:
             self.memory.save()
             if settings.NTFY_URL:
                 send_waiting()
         if failed:
-            raise CommandError("Some files couldn't be read. Trying again later.")
+            raise CommandError("Some files couldn't be read or shared. Trying again later.")
 
     def tell(self, title: str, message: str) -> None:
         self.stdout.write(f"{title}: {message}")
@@ -98,6 +100,21 @@ class Command(BaseCommand):
         if propose_it:
             self.offer(name, draft)
         return reached
+
+    def share(self, name: str) -> bool:
+        """Add new versions to the shared history. Return False if it has to be tried again."""
+        failing = self.memory.setdefault("share_failed", {})
+        try:
+            added = share.publish(self.github, name)
+        except Exception:
+            logger.exception("Couldn't add to the shared history")
+            if not failing.get(name):  # once, not at every try
+                self.tell(f"Can't share {name.upper()} history", "See the collector's log.")
+            failing[name] = True
+            return False
+        failing.pop(name, None)
+        self.stdout.write(f"{name}: {added} versions added to the shared history")
+        return True
 
     def newest_rules(self, name: str) -> dict:
         """The newest pack on GitHub's main, even if this image is older, now in use here."""

@@ -1,6 +1,7 @@
 # The collector and shared history
 
-**The collector was built 2026-12-21**, as a separate stack: `deploy/collector-stack.yml`. Sharing history isn't built.
+**The collector was built 2026-12-21**, as a separate stack: `deploy/collector-stack.yml`. Sharing the LGBF's
+history was built the same day, and is off until `SHARE_HISTORY` is set.
 The user doesn't want to keep the dev container running for ever, and wants new
 installs to be able to start with historic data.
 
@@ -43,19 +44,26 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 - Tested with a stand-in for GitHub, and read-only against the real one. Live on the user's server since
   2026-12-21, where GitHub accepted the token for reading. No real pull request has been opened yet, so its write
   permissions are unproven: if the first one fails with 403, check them.
-- Publishing history later needs releases too: allow only tags named `history-<source>`.
+- For the shared history it makes and adds to releases tagged `history-<family>` only. The token's **Contents** permission covers it.
 
-## Shared history
-- **Original files only**, each with its date, address and checksum in a small index. An install works out the figures,
-  amendments and rank changes itself, with the same checks as a download.
-- One release per source, files split by year. GitHub's limits: under 2 GiB a file, 1,000 files a release. Never commit
-  them to the repo.
-- An install has a history address setting, with this repo's releases as the default, so it can move later.
-- **At first set-up only**, before the first download: versions must be saved in order, because amendments compare each
-  with the one before. The person picks the sources and how far back. Skipping it changes nothing.
-- The index's checksums prove a file arrived whole, not that it's genuine, so only the address's owner is trusted. Files
-  are data and are never run.
-- Never mark these releases as "latest", or use a tag that matches the app's `v*`.
+## Shared history, as built
+- **To turn it on:** add `SHARE_HISTORY` = `lgbf` to the collector's stack. Each daily check then adds new versions.
+- One release per family (`history-lgbf`), never marked "latest". It holds each original gzipped, named by source, time and
+  checksum, and a numbered index with each file's date, address and checksum. Files are only ever added. A new index goes up
+  after its files, and the last three are kept, so an install always finds a whole one.
+- A file is shared if it differs from the last shared one, so a collector set up again carries on where the old one stopped.
+- `bronze/history.py` loads it **on an install with no LGBF files saved**, before the first download, by itself: all of it or none.
+  Everything is fetched and checked first. If it fails, administrators get a notice and the install starts with today's files. It
+  can't be added later, because figures are compared with the version saved before them.
+- There's no choice of how far back, unlike the first plan: the LGBF's files are small (about 1.6 MB for all six), and fewer
+  clicks matter most. Reconsider for a large source.
+- `HISTORY_REPO` names another repo, or `off`.
+- The checksums prove a file arrived whole, not that it's genuine, so only the address's owner is trusted. Files are data and are
+  never run.
+- **It starts with what the collector has saved**, from 2026-12-21. Older versions of the LGBF files aren't known to exist anywhere.
+- GitHub's limits: under 2 GiB a file, 1,000 files a release. Never commit the files to the repo.
+- The council spending workbooks aren't shared: the government's site still has every year, so a new install downloads them
+  itself. Only reissued versions would be missing. The collector would first need to watch the LFR.
 
 ## Before publishing a source
 - Its licence must allow it, and the source must be credited beside the files. The LGBF is Open Government Licence v3.0.
@@ -64,5 +72,5 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 
 ## Order
 1. The collector, with the watcher only: built.
-2. Publish the LGBF's history, then loading it at first set-up.
+2. Publish the LGBF's history, then loading it at first set-up: built, waiting for `SHARE_HISTORY`.
 3. Each later source as it's built.

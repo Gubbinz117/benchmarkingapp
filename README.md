@@ -47,6 +47,7 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `NTFY_URL` | empty | An ntfy topic for administrators' notices, such as `https://ntfy.sh/a-long-secret-name` |
 | `NTFY_TOKEN` | empty | An ntfy access token, if the topic needs one. A secret |
 | `PACKS_REPO` | `Gubbinz117/benchmarkingapp` | The public GitHub repo newer rule packs come from, checked daily without a token. `off` keeps the packs in the image |
+| `HISTORY_REPO` | `Gubbinz117/benchmarkingapp` | Where a new install gets the earlier versions of the published files, before its first download ([docs/COLLECTOR.md](docs/COLLECTOR.md)). `off` starts with today's files |
 | `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
 | `PORT` | `8000` | Port inside the container. Leave as is in the stack |
 | `APP_PORT` | `8000` | Stack only: port on the server |
@@ -58,7 +59,8 @@ It uses `PACKS_REPO`, `NTFY_URL`, `NTFY_TOKEN` and `TZ` as above, and:
 
 | Variable | Default | What it does |
 |---|---|---|
-| `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests. The app never needs one |
+| `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests and add to the shared history. The app never needs one |
+| `SHARE_HISTORY` | empty | `lgbf` makes every saved version of the LGBF files public in the repo's releases. It can't be recalled |
 | `COLLECT_TIME` | `05:00` | When it checks each day |
 | `COLLECTOR_DRIVE` | `/mnt/data/app-backups` | The HDD's folder on the server. It must hold the `.devenv-backups` marker |
 | `BACKUP_KEEP` | `3` | Copies of its database to keep, one made at each start |

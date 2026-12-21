@@ -1,5 +1,15 @@
 # Changelog
 
+## Not released yet
+
+- **New:** administrators can check for new files straight away. On the Data page, choose **Check for new files now**. It
+  looks for LGBF files, council spending workbooks and newer reading rules, loads what's new, and says what it found.
+- **New: a new install starts with history.** Before its first download it loads the earlier versions of the LGBF files that have
+  been shared on GitHub, so it can show past amendments. Installs that already have data aren't changed.
+- **New for the collector, off until you turn it on:** it can share each version of the LGBF files it saves, in this repo's
+  releases. In its stack, set `SHARE_HISTORY` to `lgbf`. What's shared is public and can't be recalled.
+- **Fixed:** the Data page now says that social work and the summary of all services are loaded.
+
 ## 0.7.0 (2026-12-21)
 
 - **New: social work spending**, and a summary of what every service spent its money on (staff, buildings, supplies, grants and so

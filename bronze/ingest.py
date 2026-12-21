@@ -117,32 +117,9 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
                 outcome=Check.Outcome.UNCHANGED,
                 snapshot=latest,
             )
-        place = find_table(content, source.format, known_names(source.key, latest))
-        encoding, columns, rows = parse(content, source.format, place)
-        snapshot = Snapshot.objects.create(
-            source=source.key,
-            ingested_at=now,
-            source_modified=resource.get("last_modified") or "",
-            url=url,
-            sha256=digest,
-            size=len(content),
-            encoding=encoding,
-            columns=columns,
-            row_count=len(rows),
-            place=place,
+        snapshot, notes = save_version(
+            source, content, url=url, modified=resource.get("last_modified") or "", now=now
         )
-        OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content, mtime=0))
-        Row.objects.bulk_create(
-            (
-                Row(snapshot=snapshot, ingested_at=now, row_number=number, values=values)
-                for number, values in enumerate(rows, start=1)
-            ),
-            batch_size=5000,
-        )
-        notes = ["The columns changed"] if latest and latest.columns != columns else []
-        if place and (latest is None or latest.place != place):
-            sheet = f' of the sheet "{place["sheet"]}"' if place["sheet"] else ""
-            notes.append(f"The table starts on line {place['line']}{sheet}")
         return Check.objects.create(
             source=source.key,
             checked_at=now,
@@ -150,6 +127,42 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
             snapshot=snapshot,
             detail=". ".join(notes),
         )
+
+
+def save_version(
+    source, content: bytes, *, url: str, modified: str, now: datetime, keep_rows: bool = True
+) -> tuple[Snapshot, list[str]]:
+    """Save a file as its source's newest version, and say what's different about it."""
+    with transaction.atomic():
+        latest = Snapshot.objects.filter(source=source.key).first()
+        place = find_table(content, source.format, known_names(source.key, latest))
+        encoding, columns, rows = parse(content, source.format, place)
+        snapshot = Snapshot.objects.create(
+            source=source.key,
+            ingested_at=now,
+            source_modified=modified,
+            url=url,
+            sha256=hashlib.sha256(content).hexdigest(),
+            size=len(content),
+            encoding=encoding,
+            columns=columns,
+            row_count=len(rows),
+            place=place,
+        )
+        OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content, mtime=0))
+        if keep_rows:
+            Row.objects.bulk_create(
+                (
+                    Row(snapshot=snapshot, ingested_at=now, row_number=number, values=values)
+                    for number, values in enumerate(rows, start=1)
+                ),
+                batch_size=5000,
+            )
+        notes = ["The columns changed"] if latest and latest.columns != columns else []
+        if place and (latest is None or latest.place != place):
+            sheet = f' of the sheet "{place["sheet"]}"' if place["sheet"] else ""
+            notes.append(f"The table starts on line {place['line']}{sheet}")
+        return snapshot, notes
 
 
 def ingest(sources=SOURCES) -> list[Check]:
