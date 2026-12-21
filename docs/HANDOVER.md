@@ -203,4 +203,6 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    **The watcher is built** (`watch_sources`, `.devenv/watch.sh`, rule-packs.md). It starts once it is on `main` at GitHub.
    It needs `NTFY_URL` in `~/.devenv/watch.env` to send notices. **The LGBF work is finished** (moved headers and
    sheets, damaged files, empty install): unreleased. Next: the LFR.
-7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
+7. **Agreed 2026-12-21, not built:** a separate collector stack that takes over the watcher, so the dev container needn't
+   keep running, and shares historic files through GitHub releases for new installs (`docs/COLLECTOR.md`).
+8. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

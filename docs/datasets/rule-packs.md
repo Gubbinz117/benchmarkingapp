@@ -147,6 +147,8 @@ pack or touches `release`.
   A new install with a damaged first download works on every page and puts itself right with the next download.
 
 ### The watcher, as built
+It will move to its own stack ([COLLECTOR.md](../COLLECTOR.md)).
+
 - `silver/watch.py` compares and drafts, `silver/propose.py` pushes and opens the pull request, and
   `manage.py watch_sources` runs both. Without `--propose` it only says what it found.
 - `.devenv/watch.sh` runs it once a day from 05:00, and tries again after about 3 hours if a file can't be fetched.
