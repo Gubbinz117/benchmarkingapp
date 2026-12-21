@@ -15,8 +15,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
 | 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Done** | 4 of 5 match. Shows corrections the LGBF lacks |
 | 5 | [SEPA household waste](05-sepa-waste.md) | ENV06 | **Done** | Matches exactly in most years. Three years lack a file |
-| 6 | statistics.gov.scot | context | Next | |
-| 7 | Nomis | ECON12a/b, ECON07 | To do | |
+| 6 | [statistics.gov.scot](06-statistics-gov-scot.md) | context | **Done** | Retired. Population from NRS matches exactly |
+| 7 | Nomis | ECON12a/b, ECON07 | Next | |
 | 8 | DESNZ emissions | CLIM01, CLIM02 | To do | |
 | 9 | Ofcom Connected Nations | ECON08 | To do | |
 | 10 | DWP Stat-Xplore | CHN24 | To do (needs a key from the user) | |

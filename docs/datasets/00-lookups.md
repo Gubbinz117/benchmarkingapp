@@ -15,6 +15,7 @@ Added to as each source shows what it needs.
 - LFR sheet names: `City of Edinburgh`, `Na h-Eileanan Siar`, the rest as in the LGBF, with `&`.
 - Care Inspectorate also has `outside Scotland` (54 rows): leave it out of council figures.
 - Housing Regulator: `Stirling Council`, `Comhairle nan Eilean Siar`; years as `2025/2026`. Six councils own no homes.
+- **Health boards share names with councils** (Highland, Fife) in NRS files. Match on the `S12` code or area type.
 - HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
 
 ## Periods

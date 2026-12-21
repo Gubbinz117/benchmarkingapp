@@ -40,7 +40,7 @@ council beats yearly Excel tables), then how cleanly it joins.
 ### Tier 2: APIs and single files for context
 | # | Source | Indicators | Notes |
 |---|---|---|---|
-| 6 | statistics.gov.scot (SPARQL) | Context for many | Pupil numbers, council tax bands, housing, down to data zone. One query style for all |
+| 6 | statistics.gov.scot (SPARQL). **Retired in 2026: see datasets/06** | Context for many | Pupil numbers, council tax bands, housing, down to data zone. One query style for all |
 | 7 | Nomis (API) | ECON12a/b, ECON07 | Claimants by age and ward each month; new council boundary codes from 2026 |
 | 8 | DESNZ emissions (CSV) | CLIM01, CLIM02 | One file, sector and sub-sector, from 2005; replaced each year |
 | 9 | Ofcom Connected Nations (CSV) | ECON08 | Use the council file; the postcode files are very large |

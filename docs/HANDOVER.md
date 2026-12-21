@@ -165,7 +165,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
 2. Ask how the new table feels to use, and how connecting Power BI went.
 3. **In progress: an in-depth strategy for each public dataset** (user's request, done bit by bit).
    The tracker in `docs/datasets/README.md` says which is next and how each is studied.
-   Done: PHS, council spending, Care Inspectorate, Housing Regulator, SEPA. Next: statistics.gov.scot. The user
+   Done: PHS, council spending, Care Inspectorate, Housing Regulator, SEPA, statistics.gov.scot (retired; population from NRS). Next: Nomis. The user
    decided to keep the names and contact details in the Care Inspectorate files, as they're already public.
    They also want administrators to be able to remove someone's details: design in
    `docs/datasets/03-care-inspectorate.md`, to build before that source is loaded.
