@@ -1,7 +1,7 @@
 # Building blocks instead of Python notebooks: design
 
 The user's decision, 2026-12-21: people build their gold datasets from **standard transform blocks**, connected
-like FME's transformers, and no longer write Python. **Built 2026-12-21** (not released yet). See "As built" at the end.
+like FME's transformers, and no longer write Python. **Built 2026-12-21** (in 0.5.0). See "As built" at the end.
 
 ## Why
 - Nobody's own code runs on the server, so the biggest risk in the app goes. It also makes the demo and account requests safer.

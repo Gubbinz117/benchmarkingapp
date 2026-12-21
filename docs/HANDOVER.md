@@ -1,6 +1,9 @@
 # Handover
 
-## Current state (2026-12-18)
+## Current state (2026-12-21)
+- 0.5.0 is prepared, and goes live only when the user asks. It adds flows in place of notebooks, account requests, email
+  and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
+  compact old versions. To check once it's live: Data says the nightly backup is "on the backup drive".
 - 0.4.0 is live (version confirmed on the server on 2026-12-18). It adds the new look and
   editable indicator table, the OData API, sign-in security, optional HTTPS through Tailscale, the
   condensed report and more snippets.
@@ -182,19 +185,19 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    order and a storage estimate.
    **Backups onto a separate drive** (user's decision, 2026-12-21): the stack now binds the server's
    `/mnt/data/app-backups` to `/backups`, and backups go to its `benchmarkingapp` folder if the drive's
-   `.devenv-backups` marker is there, else to `/data/backups` with a warning. Committed, not released. The user
+   `.devenv-backups` marker is there, else to `/data/backups` with a warning. In 0.5.0. The user
    confirmed on 2026-12-21 that the folder and marker exist and that any user can create a folder there. The server has
    a 250 GB SSD (Docker and live data, 124 GB free) and an 8 TB hard disk (backups). If the app couldn't write to a
    marked drive, the backup would fail and the app deliberately wouldn't start. Old copies in `/data/backups` aren't moved or
    deleted. Don't add more data sources until this works (user's request).
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
-5. **Built 2026-12-21, not released:** account requests that an administrator approves, email addresses with
+5. **Built 2026-12-21, in 0.5.0:** account requests that an administrator approves, email addresses with
    password resets, and ntfy notices (`docs/SIGN_UP.md`, `docs/EMAIL.md`). The user still has to choose a mail
    service and an ntfy topic, and put them in Portainer. Until then the app works as before.
-6. **Built 2026-12-21, not released:** flows of building blocks replace Python notebooks (`docs/TRANSFORMS.md`,
+6. **Built 2026-12-21, in 0.5.0:** flows of building blocks replace Python notebooks (`docs/TRANSFORMS.md`,
    "As built"). The ready-made report's flow gives byte-for-byte the notebook's datasets on real data.
    Also built: rank changes caused by amendments (user's request), including to councils whose own figure didn't change.
-   **LGBF checks and rule pack built 2026-12-21, not released** (plans A and B of `docs/datasets/lgbf.md`).
+   **LGBF checks and rule pack built 2026-12-21, in 0.5.0** (plans A and B of `docs/datasets/lgbf.md`).
    Pushing `main` will publish `pack-lgbf-1` through `release-packs.yml` (needs the token's Workflows permission to
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    Next: the watcher in the dev environment (`watch_sources`, rule-packs.md), then the LFR.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-21)
 
 - **New: flows replace notebooks.** Build your datasets from blocks joined by lines, like FME: read a
   table, filter, calculate with a formula, join, group, pivot, rank, work out changes and group medians, then
@@ -35,8 +35,8 @@
 - **New:** administrators get a notice if a nightly backup fails, the backup drive isn't there, or a disk is running low.
 - **Changed:** older versions of each published file take far less space. Every original is still kept and can be
   opened as before.
-- **Optional settings in Portainer:** `PACKS_REPO`, `BACKUP_DAILY`, `BACKUP_TIME`, `BACKUP_DAILY_KEEP`, `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
-  `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
+- **Optional settings in Portainer:** `PACKS_REPO`, `BACKUP_DAILY`, `BACKUP_TIME`, `BACKUP_DAILY_KEEP`,
+  `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
 
 ## 0.4.0 (2026-12-18)
 
