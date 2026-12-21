@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.9.0 (2026-12-21)
 
 - **New: say what a new name is.** When a publisher renames or adds a line, **Data > New names** shows it with its likeliest
   matches. Choose one, "It's new" or "Leave it out", and the figures load.
@@ -12,6 +12,8 @@
   notice only about something new. The LGBF's own figures are never changed.
 - **Safer when the government renames things.** I replayed every past year as if it had just come out. A workbook is now held
   back if a new name leaves a gap in one of the LGBF's costs, and you get a notice about any other name the app doesn't know.
+- Nothing you must change in Portainer. To link your own collector, redeploy both stacks, then add `COLLECTOR_URL` and
+  `COLLECTOR_KEY` to the app's. The collector now uses port 8889 on the server: set `COLLECTOR_PORT` if that's taken.
 
 ## 0.8.1 (2026-12-21)
 
