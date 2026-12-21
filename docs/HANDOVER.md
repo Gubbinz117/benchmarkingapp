@@ -1,9 +1,9 @@
 # Handover
 
 ## Current state (2026-12-21)
-- **0.7.0 is prepared, not live** (2026-12-21): social work and the summary of all services (LFR pack 2). After it goes live,
-  the user must choose "Use them" beside LFR rules no. 2 on the Data page.
-- **0.6.0 is live** (version confirmed on the server on 2026-12-21): council spending (LFR stages 1 to 3). The user hasn't
+- **0.7.0 is live** (version confirmed on the server on 2026-12-21): social work and the summary of all services (LFR pack 2).
+  The user must choose "Use them" beside LFR rules no. 2 on the Data page; not confirmed yet.
+- 0.6.0 was live before that, the same day (version confirmed on the server on 2026-12-21): council spending (LFR stages 1 to 3). The user hasn't
   confirmed the first workbook load yet.
 - 0.5.1 was live before that, the same day. It adds remembered devices for two-step sign-in, finding the
   LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
