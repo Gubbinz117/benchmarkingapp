@@ -9,7 +9,7 @@ from accounts.testing import SignedIn
 
 from . import enrich as enrich_module
 from . import layer
-from .calculate import aim_change, calculate, ranks
+from .calculate import aim_change, calculate, rank_amendments, ranks
 from .enrich import enrich_stale
 from .formats import format_number, is_valid
 from .models import (
@@ -96,6 +96,61 @@ class CalculateTests(SimpleTestCase):
         average = next(a for a in averages if a["year"] == "2010-11" and a["group"] == "Scotland")
         self.assertEqual((average["value_mean"], average["published"]), (6, 5))
         self.assertEqual(average["ratio"], 6)
+
+
+class RankAmendmentTests(SimpleTestCase):
+    def test_rank_changes_from_any_councils_amendment(self):
+        def row(council, value, amendments=None, group="1"):
+            return {
+                "local_authority": council,
+                "value": value,
+                "family_group": group,
+                "amendments": amendments,
+            }
+
+        fife_amended = [
+            {"found": "2026-02-01T00:00", "changes": {"value": {"from": 5.0, "to": 1.0}}}
+        ]
+        rows = [
+            row("Fife", 1.0, fife_amended),
+            row("Angus", 2.0),
+            row("Moray", 3.0, group="2"),
+        ]
+        found = rank_amendments(rows, "higher", None)
+        fife, angus, moray = found
+        self.assertEqual(
+            fife[0]["changes"],
+            {"scot_rank": {"from": 1, "to": 3}, "family_rank": {"from": 1, "to": 2}},
+        )
+        # Angus's own figure never changed, but Fife's amendment moved it up.
+        self.assertEqual(
+            angus[0]["changes"],
+            {"scot_rank": {"from": 3, "to": 2}, "family_rank": {"from": 2, "to": 1}},
+        )
+        self.assertEqual(angus[0]["because"], ["Fife"])
+        self.assertEqual(moray[0]["changes"], {"scot_rank": {"from": 2, "to": 1}})
+        # Without an aim there are no ranks, and without amendments nothing changed.
+        self.assertEqual(rank_amendments(rows, "none", None), [None, None, None])
+        self.assertEqual(
+            rank_amendments([row("Fife", 1.0), row("Angus", 2.0)], "lower", None), [None, None]
+        )
+
+    def test_later_amendments_are_compared_with_the_one_before(self):
+        history = [
+            {"found": "2026-01-01", "changes": {"value": {"from": 9.0, "to": 4.0}}},
+            {"found": "2026-03-01", "changes": {"value": {"from": 4.0, "to": 1.0}}},
+        ]
+        rows = [
+            {"local_authority": "Fife", "value": 1.0, "family_group": "1", "amendments": history},
+            {"local_authority": "Angus", "value": 2.0, "family_group": "1", "amendments": None},
+            {"local_authority": "Moray", "value": 5.0, "family_group": "1", "amendments": None},
+        ]
+        fife = rank_amendments(rows, "higher", None)[0]
+        # 9 to 4: first to second. 4 to 1: second to third.
+        self.assertEqual(
+            [item["changes"]["scot_rank"] for item in fife],
+            [{"from": 1, "to": 2}, {"from": 2, "to": 3}],
+        )
 
 
 class FormatTests(SimpleTestCase):

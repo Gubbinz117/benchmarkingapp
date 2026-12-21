@@ -1,0 +1,2 @@
+<div><small>{{ item.found|slice:":10" }}{% if item.because %}, after {% if item.because|length == 1 and item.because.0 == row.local_authority %}its own figure{% else %}{{ item.because|join:", " }}{% if item.because|length == 1 %}’s figure{% else %}’ figures{% endif %}{% endif %} changed{% endif %}</small>
+{% for name, change in item.changes.items %}<div>{% if name == "scot_rank" %}Rank in Scotland{% else %}Rank in family group{% endif %}: {{ change.from|default:"none" }} to {{ change.to|default:"none" }}</div>{% endfor %}</div>

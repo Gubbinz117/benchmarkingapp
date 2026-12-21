@@ -31,6 +31,91 @@ def ranks(rows: list[dict], aim: str, target: float | None) -> list[int | None]:
     return [ordered.index(score) + 1 for score in scores]
 
 
+def as_it_was(row: dict, field: str, after: str):
+    """A row's figure as it stood just after `after` (an ISO time), undoing later amendments."""
+    figure = row[field]
+    for amendment in sorted(
+        row.get("amendments") or [], key=lambda item: item["found"], reverse=True
+    ):
+        if amendment["found"] <= after:
+            break
+        if field in amendment["changes"]:
+            figure = amendment["changes"][field]["from"]
+    return figure
+
+
+def positions(rows: list[dict], aim: str, target) -> dict[str, dict]:
+    """Each council's Scotland and family group rank, for rows of {council, value, group}."""
+    present = [row for row in rows if isinstance(row["value"], (int, float))]
+    found = {row["council"]: {} for row in present}
+    for row, rank in zip(present, ranks(present, aim, target), strict=True):
+        found[row["council"]]["scot_rank"] = rank
+    groups = defaultdict(list)
+    for row in present:
+        groups[row["group"]].append(row)
+    for group in groups.values():
+        for row, rank in zip(group, ranks(group, aim, target), strict=True):
+            found[row["council"]]["family_rank"] = rank
+    return found
+
+
+def rank_amendments(members: list[dict], aim: str, target) -> list[list | None]:
+    """Rank changes that amendments caused, for each row of one year.
+
+    A council's rank can change because its own figure was amended, or because another
+    council's was. For each date on which any figure of the year was amended, every rank is
+    worked out as it stood just before and just after, and changes are recorded with the
+    councils whose figures changed then.
+    """
+    times = sorted(
+        {
+            amendment["found"]
+            for row in members
+            for amendment in row.get("amendments") or []
+            if {"value", "family_group"} & set(amendment["changes"])
+        }
+    )
+    found = [[] for _ in members]
+    if aim not in ("lower", "higher", "target") or not times:
+        return [None] * len(members)
+    previous = ""  # as first published
+    for time in times:
+        states = []
+        for cut in (previous, time):
+            rows = [
+                {
+                    "council": row["local_authority"],
+                    "value": as_it_was(row, "value", cut),
+                    "group": as_it_was(row, "family_group", cut),
+                }
+                for row in members
+            ]
+            states.append(positions(rows, aim, target))
+        previous = time
+        caused = sorted(
+            row["local_authority"]
+            for row in members
+            for amendment in row.get("amendments") or []
+            if amendment["found"] == time and {"value", "family_group"} & set(amendment["changes"])
+        )
+        before, after = states
+        for number, row in enumerate(members):
+            council = row["local_authority"]
+            changes = {
+                name: {
+                    "from": before.get(council, {}).get(name),
+                    "to": after.get(council, {}).get(name),
+                }
+                for name in ("scot_rank", "family_rank")
+                if before.get(council, {}).get(name) != after.get(council, {}).get(name)
+            }
+            if changes:
+                found[number].append(
+                    {"found": time, "changes": changes, "because": sorted(set(caused))}
+                )
+    return [items or None for items in found]
+
+
 def aim_change(
     before: float, now: float, aim: str, target: float | None, percentage: bool
 ) -> float | None:
@@ -113,6 +198,8 @@ def calculate(rows: list[dict], indicator) -> tuple[list[dict], list[dict]]:
         councils[row["local_authority"]].append(row)
 
     for year, members in years.items():
+        for row, found in zip(members, rank_amendments(members, **aim), strict=True):
+            row["rank_amendments"] = found
         groups = defaultdict(list)
         for row in members:
             groups[row["family_group"]].append(row)

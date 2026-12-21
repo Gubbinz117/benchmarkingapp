@@ -122,6 +122,9 @@ class CalculatedColumns(models.Model):
     previous_family_rank_change = models.SmallIntegerField(null=True)
     previous_family_pct_change = models.FloatField(null=True)
 
+    # Rank changes amendments caused, to this council's figure or another's:
+    # [{"found", "changes": {"scot_rank": {"from", "to"}, ...}, "because": [councils]}]
+    rank_amendments = models.JSONField(null=True)
     first_year = models.CharField(max_length=20, default="")
     first_value = models.FloatField(null=True)
     first_value_change = models.FloatField(null=True)

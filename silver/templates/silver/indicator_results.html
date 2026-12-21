@@ -11,14 +11,15 @@
 </form>
 <h2>Councils</h2>
 <p>{{ indicator.get_aim_display|default:"No aim set" }}{% if indicator.aim == "target" and indicator.target is not None %} ({{ indicator.target|as_format:indicator.number_format }}){% endif %}. “Better” and “Worse” follow that aim.
-  “Amended” counts changes this app has found between published versions.</p>
+  “Amended” counts changes this app has found between published versions, and the rank changes
+  they caused, including when another council’s figure was the one amended.</p>
 <div class="card table">
 <table class="stack">
   <thead><tr><th>Rank</th><th>Council</th><th>Value</th><th>Percentile</th><th>Family group</th><th>Since previous</th><th>Since first</th><th>Amended</th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr{% if row.local_authority == user.council %} class="mine"{% endif %}>
-      <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}</td>
+      <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}{% if row.rank_amendments %}{% with last=row.rank_amendments|last %}{% if last.changes.scot_rank %}<br><small title="Changed by an amendment on {{ last.found|slice:':10' }}">Was {{ last.changes.scot_rank.from|default:"unranked" }} before an amendment</small>{% endif %}{% endwith %}{% endif %}</td>
       <th scope="row">{{ row.local_authority }}</th>
       <td data-label="Value">{{ row.value|as_format:indicator.number_format }}</td>
       <td data-label="Percentile">{{ row.scot_pct|as_format:"0%" }}</td>
@@ -26,7 +27,9 @@
       <td data-label="Since previous">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}{% if row.previous_year %}<br><small>{{ row.previous_year }}</small>{% endif %}</td>
       <td data-label="Since first">{% change indicator row "first" %} {% include "silver/direction.html" with since="first" %}{% if row.first_year %}<br><small>{{ row.first_year }}</small>{% endif %}</td>
       <td data-label="Amended">{% if row.amendments %}<details><summary>{{ row.amendments|length }} time{{ row.amendments|length|pluralize }}</summary>
-        {% for item in row.amendments %}{% include "silver/changes.html" with note=item.found|slice:":10" %}{% endfor %}</details>{% else %}No{% endif %}
+        {% for item in row.amendments %}{% include "silver/changes.html" with note=item.found|slice:":10" %}{% endfor %}</details>{% elif not row.rank_amendments %}No{% endif %}
+        {% if row.rank_amendments %}<details><summary>Rank changed {{ row.rank_amendments|length }} time{{ row.rank_amendments|length|pluralize }}</summary>
+        {% for item in row.rank_amendments %}{% include "silver/rank_changes.html" %}{% endfor %}</details>{% endif %}
         {% if row.reported_corrections %}<details><summary>Reported by publisher</summary>
         {% for item in row.reported_corrections %}{% include "silver/changes.html" with note=item.outcome %}{% endfor %}</details>{% endif %}</td>
     </tr>

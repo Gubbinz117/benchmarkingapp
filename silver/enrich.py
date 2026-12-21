@@ -32,7 +32,7 @@ from .read import MappingError, read_rows
 logger = logging.getLogger(__name__)
 
 # Raise this when a change to the calculations should redo everything.
-ENRICH_VERSION = 2
+ENRICH_VERSION = 3
 BASES = ("real", "cash")
 CORRECTIONS = "lgbf_changelog"
 SOURCES = ("lgbf_real", "lgbf_cash", "lgbf_indicator_info", "lgbf_metadata", CORRECTIONS)
@@ -142,6 +142,8 @@ def enrich_shared(code: str, corrections: dict) -> int:
                 basis,
             )
             row["reported_corrections"] = json.dumps(checked) if checked else None
+            found = row.get("rank_amendments")
+            row["rank_amendments"] = json.dumps(found) if found else None
         update_rows(results)
         add_averages(averages, code=code, price_basis=basis)
         count += len(results)
