@@ -40,7 +40,9 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 - `silver/github.py` talks to this repo on api.github.com only. The token can write to the whole repo, so the limits are
   in our code: `propose.py` creates or adds to `pack/...` branches and opens pull requests. It never forces, merges or tags.
 - Never run `watch_sources` against the app's own database: it replaces the rule packs in use.
-- Tested with a stand-in for GitHub, and read-only against the real one. No real pull request has been opened yet.
+- Tested with a stand-in for GitHub, and read-only against the real one. Live on the user's server since
+  2026-12-21, where GitHub accepted the token for reading. No real pull request has been opened yet, so its write
+  permissions are unproven: if the first one fails with 403, check them.
 - Publishing history later needs releases too: allow only tags named `history-<source>`.
 
 ## Shared history

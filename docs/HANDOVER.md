@@ -204,6 +204,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    **The LGBF work is finished** (watcher, moved headers and sheets, damaged files, empty install): for 0.5.1. Next: the LFR.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
-   needn't keep running. The user has to make a token and add the stack. After that: sharing historic files with new
+   needn't keep running. **Running since 2026-12-21** (the user
+   showed its log: first check fine, on the HDD). ntfy works on their phone. No real pull request yet. After that: sharing historic files with new
    installs through GitHub releases (agreed 2026-12-21, not built).
 8. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
