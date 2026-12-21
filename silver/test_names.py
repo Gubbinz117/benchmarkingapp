@@ -25,6 +25,7 @@ from . import (
     cost_checks,
     guidance,
     lfr,
+    lfr_form,
     lfr_names,
     name_views,
     packs,
@@ -36,7 +37,7 @@ from .collector_api import CollectorError
 from .management.commands import run_collector, watch_sources
 from .models import CouncilSpending, NameChoice, NameReview, RuleDraft
 from .test_lfr import roads
-from .test_spending import SMALL, both, save, use_small_pack
+from .test_spending import SMALL, book, both, save, use_small_pack
 from .test_watch import FakeGitHub
 
 KEY = "a-long-enough-secret-for-the-tests-1234"
@@ -462,8 +463,8 @@ class ApiTests(TestCase):
 
 
 @override_settings(NTFY_URL="https://ntfy.example/topic", GH_TOKEN="t")
-class CollectorSpendingTests(TestCase):
-    """From a renamed line to a pull request, with a stand-in for GitHub."""
+class CollectorBase(TestCase):
+    """A collector with a stand-in for GitHub."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -481,6 +482,9 @@ class CollectorSpendingTests(TestCase):
             patcher = patch.object(target, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
+        self.files()
+
+    def files(self):
         save(both(), "lfr_2023-24_05")
         save(renamed())
 
@@ -495,6 +499,10 @@ class CollectorSpendingTests(TestCase):
         (question,) = drafts.questions("lfr")
         name = {**ONE, "name": question["name"], "action": "same", "target": target}
         drafts.answer({"family": "lfr", "action": action, "answers": [name]})
+
+
+class CollectorSpendingTests(CollectorBase):
+    """From a renamed line to a pull request."""
 
     def test_nothing_is_offered_until_a_person_answers(self):
         draft = self.look()
@@ -577,6 +585,55 @@ class CollectorSpendingTests(TestCase):
             draft = self.look()
         self.assertEqual((draft.state, draft.problems), ("failed", ["ENV1 is wrong"]))
         self.assertEqual(self.github.pulls, [])
+
+
+class FormTests(CollectorBase):
+    """A new year's blank form, before its workbooks."""
+
+    def blank(self, support="Back office"):
+        rows = roads("2025-26", support=support)
+        rows[0] += ["Return to:", "Front Page"]
+        rows[4].append("Value from last year")
+        rows.insert(12, [None, "Check: Row 9 must equal Row 11", "PASS", "PASS"])
+        for row in rows[8:]:
+            if any(isinstance(value, int) for value in row[2:]):  # a blank line, and its check
+                row[2:] = [None if isinstance(value, int) else value for value in row[2:]]
+                row[-1] = "PASS"
+        rows[11][3] = 0  # a formula's total
+        return book({"LFR 05": rows, "Front Page": [["Choose your authority"]]})
+
+    def files(self):
+        save(both(), "lfr_2024-25_05")
+
+    def test_a_new_name_is_asked_about_before_any_workbook(self):
+        save(self.blank(), "lfr_2025-26_form")
+        draft = self.look()
+        (question,) = drafts_questions()
+        self.assertEqual(
+            (question["years"], question["label"]), (["2025-26"], "Expenditure > Back office")
+        )
+        self.assertEqual(question["place"]["sheet"], lfr_form.SHEET)
+        self.assertEqual(question["options"][0]["id"], "support")
+        self.assertIsNone(question["options"][0]["figures"])
+        self.assertEqual(draft.state, "waiting")
+
+    def test_a_form_the_rules_know_asks_nothing(self):
+        save(self.blank(support="Support Services"), "lfr_2025-26_form")
+        self.look()
+        self.assertEqual(drafts_questions(), [])
+
+    def test_its_workbook_replaces_it(self):
+        save(renamed(), days=1)
+        save(self.blank(), "lfr_2024-25_form")
+        self.look()
+        (question,) = drafts_questions()
+        self.assertNotEqual(question["place"]["sheet"], lfr_form.SHEET)
+
+
+def drafts_questions():
+    from . import drafts
+
+    return drafts.questions("lfr")
 
 
 class TrialTests(SimpleTestCase):

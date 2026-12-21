@@ -45,6 +45,12 @@ to ask, the collector tests the rules and opens the pull request, which a person
 **Ask Claude** (`ask_claude.py`): the page writes the questions and evidence as a prompt to copy. The reply is pasted back and only fills in
 the form, with its reasons. Nothing is saved until a person saves it, and only answers that were offered are taken. No key needed.
 
+**Blank forms** (`lfr_form.py`): each year's blank return comes out months before the workbooks. The collector reads every box as if it
+had a figure, and asks about names it doesn't know for returns with no workbook yet (`review.look_at_form`). A name counts only
+beside a known line or service, and not if it says "check" or "last year": that leaves out the form's own boxes. Without figures,
+the suggestions are by wording only. The workbook's own questions replace the form's when it arrives.
+2025-26 (checked 2026-12-21): rules no. 2 know every name. With the school meals names hidden, it found exactly those.
+
 **The same page lists everything else that waits**: files held back or unreadable, and rules waiting.
 
 ## The tests before a pull request

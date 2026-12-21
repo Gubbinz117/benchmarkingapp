@@ -93,7 +93,8 @@ whole heading, so the LGBF probably got its figure another way.
 - Capital: "other bodies' projects" is split by funding from 2019-20. Added up, with a break. Adult social care is the
   older client groups added up. Trading services were redrawn, so only their total compares.
 
-**Not in it:** LFR 09, 20 and the rest, and the other parts of the capital return. LFR 00 and 03 came in the second pack.
+**Not in it:** LFR 09, 20 and the rest, and the other parts of the capital return. They were left for later because no LGBF cost
+  or indicator uses them: saved whole, shown as "Not loaded" on the Data page. LFR 00 and 03 came in the second pack.
 
 ## The second rule pack (2026-12-21): `packs/lfr/2.json`
 Adds social work (LFR 03) and the summary of all services by type of spending (LFR 00). Needs engine 3. All 16 workbooks read with

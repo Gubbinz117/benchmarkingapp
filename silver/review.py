@@ -13,7 +13,7 @@ import openpyxl
 
 from bronze.models import Snapshot
 
-from . import lfr, lfr_names, packs, pdf_text
+from . import lfr, lfr_form, lfr_names, packs, pdf_text
 from .guidance import Guidance
 from .models import NameChoice, NameReview, NotFromGuidance
 
@@ -55,6 +55,27 @@ def look(snapshot: Snapshot, pack: dict, reading: lfr.Reading) -> None:
         NameReview.objects.filter(source=source).delete()
         return
     _, year, code = source.split("_", 2)
+    found = lfr_names.questions(reading, earlier_readings(source, code, pack), pack, code)
+    explain(found, lfr.Rules(pack, code), year)
+    NameReview.objects.update_or_create(source=source, defaults={"questions": found})
+
+
+def look_at_form(snapshot: Snapshot, pack: dict) -> None:
+    """Ask early about names in a new year's blank form, for returns with no workbook yet."""
+    year = snapshot.source.split("_")[1]
+    content = gzip.decompress(snapshot.original.content)
+    for code in pack["returns"]:
+        source = f"lfr_{year}_{code}"
+        if Snapshot.objects.filter(source=source, encoding="xlsx").exists():
+            continue  # its workbook says more
+        reading = lfr_form.read(content, code, year, pack)
+        if reading is None or not reading.unknown:
+            NameReview.objects.filter(source=source).delete()
+            continue
+        look(Snapshot(source=source), pack, reading)
+
+
+def earlier_readings(source: str, code: str, pack: dict) -> list[lfr.Reading]:
     earlier, seen = [], set()
     past = Snapshot.objects.filter(
         source__startswith="lfr_", source__endswith=f"_{code}", encoding="xlsx", source__lt=source
@@ -68,9 +89,7 @@ def look(snapshot: Snapshot, pack: dict, reading: lfr.Reading) -> None:
         earlier.append(lfr.read(content, code, old_year, pack, lfr.council_names(pack)))
         if len(earlier) == YEARS_BACK:
             break
-    found = lfr_names.questions(reading, earlier, pack, code)
-    explain(found, lfr.Rules(pack, code), year)
-    NameReview.objects.update_or_create(source=source, defaults={"questions": found})
+    return earlier
 
 
 def guidance(year: str, before: bool = False) -> tuple[str, Guidance] | None:

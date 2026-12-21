@@ -157,6 +157,14 @@ class Command(BaseCommand):
                 unread.append(snapshot.source)
                 continue
             read_before[snapshot.source] = mark
+        for snapshot in self.forms():
+            mark = [snapshot.sha256, rules, len(read_before)]
+            if read_before.get(snapshot.source) != mark:
+                try:
+                    review.look_at_form(snapshot, pack)
+                    read_before[snapshot.source] = mark
+                except Exception:
+                    logger.exception("Couldn't read %s", snapshot.source)
         if self.reviewed and review.settle_from_guidance(pack):
             review.settle_waiting(base)
             pack = review.effective(base)
@@ -206,6 +214,14 @@ class Command(BaseCommand):
                 seen.add(snapshot.source)
                 if snapshot.source.split("_", 2)[2] in pack["returns"]:
                     yield snapshot
+
+    def forms(self):
+        """The newest version of each year's blank form."""
+        seen = set()
+        for snapshot in Snapshot.objects.filter(source__endswith="_form", encoding="xlsx"):
+            if snapshot.source.startswith("lfr_") and snapshot.source not in seen:
+                seen.add(snapshot.source)
+                yield snapshot
 
     def test_names(self, draft, base: dict) -> list[str]:
         """Read every workbook with the finished rules, as an install would, and rebuild the

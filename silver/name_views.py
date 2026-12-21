@@ -10,7 +10,7 @@ from accounts.access import admin_required
 from bronze.lfr import RETURNS
 from bronze.models import Snapshot
 
-from . import ask_claude, collector_api, review
+from . import ask_claude, collector_api, lfr_form, review
 from .collector_api import CollectorError
 from .mappings import BY_SOURCE
 from .models import Build, NameChoice, RulePack
@@ -83,8 +83,14 @@ def add_links(shown: list[dict]) -> None:
             notes += [option.get("guidance") for option in item["options"]]
             item["notes"] = [note for note in notes if isinstance(note, dict)]
             wanted |= {f"lfr_{note.get('year')}_guidance" for note in item["notes"]}
-            if item.get("place") and item.get("years"):
-                item["book"] = f"lfr_{item.get('year') or item['years'][-1]}_{item['code']}"
+            if (place := item.get("place")) and item.get("years"):
+                year = item.get("year") or item["years"][-1]
+                blank = place.get("sheet") == lfr_form.SHEET
+                item["book"] = f"lfr_{year}_{'form' if blank else item['code']}"
+                item["book_title"] = f"{year} blank form" if blank else f"{year} workbook"
+                item["where"] = f"row {place.get('row')}" if blank else (
+                    f"sheet {place.get('sheet')}, row {place.get('row')}"
+                )  # fmt: skip
                 wanted.add(item["book"])
     saved = {}
     for pk, source, kind in (

@@ -44,6 +44,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `review.py`, `lfr_names.py` and `name_views.py`: the To settle page, where people settle names the rules lack (`docs/NAMES.md`).
     `collector_api.py` and `drafts.py` link it to the owner's collector. Its listening process must never get `GH_TOKEN` or serve anything
     unsigned. The collector makes its own key: never make, ask for or print it.
+    `lfr_form.py` reads the blank form early; never settle anything from it, as it has no figures.
     `guidance.py` finds what the PDFs say (read only by `pdf_kernel.py`, in the sandbox). Settle a name without a person only on
     the guidance's outright statement, never on likeness. `ask_claude.py` is the copy-and-paste prompt: a reply only fills in the form.
   - `spending.py` loads those figures into `CouncilSpending`, one workbook at a time, with its own checks and `Build`s

@@ -1,5 +1,12 @@
 # Changelog
 
+## Not released yet
+
+- **New: early warning from each year's blank form.** The government publishes the blank return months before the councils'
+  workbooks. The collector now reads it, and any line or service the rules don't know appears in To settle straight away, with the
+  guidance for its row. There are no figures yet, so nothing is ever settled from the form alone. The 2025-26 form has none: the
+  rules already know all of it.
+
 ## 0.9.1 (2026-12-21)
 
 - **New: the evidence for each new name.** The page shows what the government's guidance says about a line, with a link to that page
