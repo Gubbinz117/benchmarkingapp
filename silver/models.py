@@ -543,3 +543,66 @@ class RulePack(models.Model):
 
     def __str__(self):
         return f"{self.source} rules no. {self.number}"
+
+
+class NameChoice(models.Model):
+    """What someone said a name the rules don't know is. See review.py and docs/NAMES.md."""
+
+    family = models.CharField(max_length=10)  # "lfr" or "lgbf"
+    code = models.CharField(max_length=50)  # the return, or the LGBF's file
+    kind = models.CharField(max_length=10)  # "services", "lines", "column" or "council"
+    name = models.CharField(max_length=500)
+    action = models.CharField(max_length=10)  # "same", "new" or "ignore"
+    target = models.CharField(max_length=200, blank=True)  # what it is, or a new item's id
+    title = models.CharField(max_length=200, blank=True)  # for something new
+    totals = models.JSONField(default=list)  # the totals something new counts in
+    settled = models.BooleanField(default=False)  # completed from the files, so it's used
+    error = models.CharField(max_length=500, blank=True)
+    decided_by = models.CharField(max_length=150, blank=True)
+    decided_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["family", "code", "kind", "name"], name="silver_namechoice_once"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.name}: {self.action} {self.target}"
+
+
+class NameReview(models.Model):
+    """The names one council spending workbook raises, with what they might be."""
+
+    source = models.CharField(max_length=50, unique=True)
+    questions = models.JSONField()
+    made_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.source
+
+
+class RuleDraft(models.Model):
+    """Only in the collector: rules it has drafted, waiting for a person. See drafts.py."""
+
+    class State(models.TextChoices):
+        WAITING = "waiting"
+        ASKED = "asked"  # to make them
+        HANDED = "handed"  # to open a pull request as they are, for Claude to finish
+        FAILED = "failed"  # made, but the tests found problems
+        OFFERED = "offered"  # a pull request is open
+        CHANGED = "changed"  # a choice was undone, so look again
+
+    family = models.CharField(max_length=10, unique=True)
+    number = models.PositiveIntegerField()
+    signature = models.CharField(max_length=64)
+    state = models.CharField(max_length=10, choices=State.choices, default=State.WAITING)
+    findings = models.JSONField(default=list)
+    questions = models.JSONField(default=list)  # the LGBF's. Council spending's are NameReviews
+    problems = models.JSONField(default=list)
+    url = models.URLField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.family} no. {self.number}: {self.state}"

@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
-from . import cost_checks, lfr, packs, prices
+from . import cost_checks, lfr, packs, prices, review
 from .amendments import History, same
 from .models import Acceptance, Build, CouncilSpending
 
@@ -39,8 +39,9 @@ def rules_hash(pack: dict) -> str:
 
 
 def current_pack() -> dict | None:
-    pack = packs.active_pack("lfr")
-    return pack.content if pack else None
+    """The rules in use: the published ones, with this install's own choices of names."""
+    pack = review.published()
+    return review.effective(pack) if pack else None
 
 
 def last_builds() -> dict[str, Build]:
@@ -71,6 +72,8 @@ def is_current(last: Build, saved: list[Snapshot], rules: str) -> bool:
 def build_spending(only: str = "") -> list[Build]:
     """Build every workbook whose newest version or rules changed. `only` builds one anyway."""
     prices.refresh()
+    if rules := review.published():
+        review.settle_waiting(rules)
     pack = current_pack()
     if pack is None:
         return []
@@ -261,6 +264,8 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
             CouncilSpending.objects.bulk_create(items.values(), batch_size=2000)
             record.row_count = len(items)
         record.save()
+    if reading:
+        review.look(snapshot, pack, reading)
     if not record.ok:
         from .build import tell_admins
 

@@ -19,9 +19,10 @@ from bronze.models import Check
 from bronze.sources import SOURCES
 from bronze.tests import run
 
-from . import packs, propose, watch
+from . import drafts, packs, propose, watch
 from .github import GitHub, GitHubError
 from .management.commands import run_collector, watch_sources
+from .models import RuleDraft
 from .test_checks import COLUMNS, rows
 
 BASE = json.loads((packs.BUILT_IN / "lgbf" / "1.json").read_bytes())
@@ -342,6 +343,22 @@ class CommandTests(TestCase):
             self.watch()
         with override_settings(COLLECT_SPENDING=False):
             self.watch()
+
+    def test_linked_to_the_app_a_proved_rename_waits_for_a_person(self):
+        with override_settings(GH_TOKEN="t", COLLECTOR_KEY="k" * 32):
+            self.watch("--propose")
+            self.rename("Ratio")
+            self.watch("--propose")
+            draft = RuleDraft.objects.get()
+            self.assertEqual((draft.state, self.github.pulls), ("waiting", []))
+            (question,) = draft.questions
+            self.assertEqual((question["kind"], question["chosen"]), ("column", "Ratio"))
+            part = {name: question[name] for name in ("family", "code", "kind", "name")}
+            answer = part | {"action": "same", "target": "Ratio"}
+            drafts.answer({"family": "lgbf", "action": "make", "answers": [answer]})
+            self.watch("--propose", "--only=lgbf")
+        self.assertEqual(RuleDraft.objects.get().state, "offered")
+        self.assertIn("Chosen by a person", self.github.pulls[0]["body"])
 
     def test_a_change_is_offered_once_and_never_on_main(self):
         self.watch("--propose")

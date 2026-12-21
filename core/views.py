@@ -14,7 +14,7 @@ from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
-from silver import cost_checks, layer, prices, spending
+from silver import cost_checks, layer, name_views, prices, spending
 from silver.models import Build, CostCheck
 
 from . import updates, upkeep
@@ -187,6 +187,7 @@ def data(request):
     if request.user.is_staff:
         context |= {
             "disks": upkeep.disks(),
+            "new_names": name_views.waiting(),
             "backup": Backup.objects.first(),
             "good_backup": Backup.objects.filter(ok=True).first(),
             "backups_on": settings.BACKUP_DAILY,

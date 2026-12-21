@@ -47,6 +47,7 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `NTFY_URL` | empty | An ntfy topic for administrators' notices, such as `https://ntfy.sh/a-long-secret-name` |
 | `NTFY_TOKEN` | empty | An ntfy access token, if the topic needs one. A secret |
 | `PACKS_REPO` | `Gubbinz117/benchmarkingapp` | The public GitHub repo newer rule packs come from, checked daily without a token. `off` keeps the packs in the image |
+| `COLLECTOR_URL` | | Only if you run your own collector: its address, such as `http://192.0.2.1:8889` ([docs/NAMES.md](docs/NAMES.md)). Others leave it empty |
 | `HISTORY_REPO` | `Gubbinz117/benchmarkingapp` | Where the shared earlier versions of the published files come from ([docs/COLLECTOR.md](docs/COLLECTOR.md)). `off` hides them |
 | `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
 | `PORT` | `8000` | Port inside the container. Leave as is in the stack |
@@ -61,6 +62,8 @@ It uses `PACKS_REPO`, `NTFY_URL`, `NTFY_TOKEN` and `TZ` as above, and:
 |---|---|---|
 | `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests and add to the shared history. The app never needs one |
 | `SHARE_HISTORY` | empty | `lgbf`, `lfr` or `lgbf,lfr`: makes every saved version of the LGBF files, or council spending workbooks, public in the repo's releases. It can't be recalled |
+| `COLLECTOR_KEY` | | Links the app and its owner's collector: the same secret in both, at least 32 characters. See `docs/NAMES.md` |
+| `COLLECTOR_PORT` | `8889` | Collector only: the port on the server that the app reaches it on |
 | `COLLECT_SPENDING` | `true` | Also save every version of the council spending workbooks, about 67 MB to start with. `false` stops it |
 | `COLLECT_TIME` | `05:00` | When it checks each day |
 | `COLLECTOR_DRIVE` | `/mnt/data/app-backups` | The HDD's folder on the server. It must hold the `.devenv-backups` marker |

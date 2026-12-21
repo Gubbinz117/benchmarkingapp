@@ -37,7 +37,7 @@ from functools import cached_property
 
 import openpyxl
 
-from .lfr_sheet import figures, is_number, plain
+from .lfr_sheet import clean, figures, is_number, plain
 
 PLAIN = re.compile(r"^[a-z0-9]+(?: (?:> )?[a-z0-9]+)*$")
 ID = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$")
@@ -220,6 +220,9 @@ class Reading:
     totals: dict[tuple[str, str, str], float] = field(default_factory=dict)
     # Names the pack lacks that have figures, and how many. Councils type notes beside zeros.
     unknown: dict[tuple[str, str], int] = field(default_factory=lambda: defaultdict(int))
+    # Their figures, by council and the service or line they're beside, and their own spelling.
+    strange: dict[tuple[str, str], dict] = field(default_factory=lambda: defaultdict(dict))
+    labels: dict[tuple[str, str], str] = field(default_factory=dict)
     text: dict[tuple[str, str, str], str] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
@@ -299,7 +302,12 @@ def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) ->
             for kind, key in ids.items():
                 if key is None and not past and is_number(figure.value) and figure.value:
                     words = figure.service if kind == across else (figure.section, figure.line)
-                    reading.unknown[kind, " > ".join(filter(None, map(plain, words)))] += 1
+                    name = " > ".join(filter(None, map(plain, words)))
+                    reading.unknown[kind, name] += 1
+                    reading.labels[kind, name] = " > ".join(filter(None, map(clean, words)))[:400]
+                    other = ids[down if kind == across else across]
+                    if other and council not in TOTALS:
+                        reading.strange[kind, name].setdefault((council, other), figure.value)
             continue
         key = (ids["services"], ids["lines"])
         if not is_number(figure.value):

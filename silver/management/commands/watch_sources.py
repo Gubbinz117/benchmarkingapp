@@ -5,6 +5,8 @@ app, as it replaces the rule packs in use. Without --propose it only says what i
 found. See docs/datasets/rule-packs.md.
 """
 
+import copy
+import dataclasses
 import hashlib
 import json
 import logging
@@ -14,17 +16,20 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 
 from accounts.outbox import notify, send_waiting
 from bronze import lfr
 from bronze.ingest import fetch, fetch_resources, ingest_source
+from bronze.models import Snapshot
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
 from bronze.storage import compact
-from silver import packs, propose, share, watch
+from silver import lfr as lfr_rules
+from silver import lfr_names, packs, propose, review, share, spending, watch
 from silver.github import GitHub
-from silver.models import RulePack
+from silver.models import NameChoice, RuleDraft, RulePack
 
 logger = logging.getLogger(__name__)
 
@@ -52,19 +57,27 @@ class Command(BaseCommand):
         parser.add_argument(
             "--propose", action="store_true", help="push the draft and open a pull request"
         )
+        parser.add_argument("--only", choices=("lgbf", "lfr"), help="look at one family's rules")
 
-    def handle(self, *args, propose, **options):
+    def handle(self, *args, propose, only=None, **options):
         self.memory, self.now, self.told = Memory(), timezone.now(), False
         self.github = (
             GitHub(settings.PACKS_REPO, settings.GH_TOKEN) if settings.PACKS_REPO else None
         )
         if propose and not (self.github and settings.GH_TOKEN):
             raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
+        # With a link to the app, a person sees every draft before it's offered (docs/NAMES.md).
+        self.reviewed = propose and bool(settings.COLLECTOR_KEY)
         try:
+            if only:
+                failed = [] if self.look_at(only, propose) else [only]
+                return
             failed = [name for name in packs.WATCHED if not self.watch(name, propose)]
             compact()
             if settings.COLLECT_SPENDING and not self.save_spending():
                 failed.append("lfr")
+            if settings.COLLECT_SPENDING:
+                self.names(propose)
             if propose:
                 failed += [name for name in settings.SHARE_HISTORY if not self.share(name)]
             self.still_watching()
@@ -74,6 +87,9 @@ class Command(BaseCommand):
                 send_waiting()
         if failed:
             raise CommandError("Some files couldn't be read or shared. Trying again later.")
+
+    def look_at(self, name: str, propose_it: bool) -> bool:
+        return self.names(propose_it) if name == "lfr" else self.watch(name, propose_it)
 
     def tell(self, title: str, message: str) -> None:
         self.stdout.write(f"{title}: {message}")
@@ -85,7 +101,9 @@ class Command(BaseCommand):
         base = self.newest_rules(name)
         newest = base["number"]
 
-        draft = watch.draft_for(name, base)
+        chosen = NameChoice.objects.filter(family=name)
+        chosen = {(item.code, item.kind, item.name): item.target for item in chosen}
+        draft = watch.draft_for(name, base, chosen)
         reached = self.fetch_all(name, draft)
         for key in packs.SOURCES[name]:
             watch.compare_saved(draft, key)
@@ -93,16 +111,123 @@ class Command(BaseCommand):
             draft.add(packs.SOURCES[name][0], watch.plain(problem, 300), "", proved=False)
         if not draft.findings:
             self.stdout.write(f"{name}: rules no. {newest} cover every file")
+            if reached:
+                RuleDraft.objects.filter(family=name).delete()
+                NameChoice.objects.filter(family=name).delete()
             return reached
         watch.finish(draft, base, f"{self.now:%Y-%m-%d}")
+        self.report(draft)
+        if self.reviewed:
+            self.hold(name, draft)
+        elif propose_it:
+            self.offer(name, draft)
+        return reached
+
+    def report(self, draft) -> None:
         for finding in draft.findings:
             mark = "settled" if finding.proved else "NOT SETTLED"
             self.stdout.write(f"{finding.source}: {mark}: {finding.what}. {finding.evidence}")
         for problem in draft.problems:
             self.stdout.write(f"FAILED TEST: {problem}")
-        if propose_it:
-            self.offer(name, draft)
-        return reached
+
+    def names(self, propose_it: bool) -> bool:
+        """Look for names in the council spending workbooks that the newest rules don't know."""
+        base = self.newest_rules("lfr")
+        review.settle_waiting(base)
+        pack, unread = review.effective(base), []
+        read_before, rules = self.memory.setdefault("read", {}), packs.pack_hash(pack)
+        for snapshot in self.workbooks(pack):
+            mark = [snapshot.sha256, rules]
+            if read_before.get(snapshot.source) == mark:
+                continue
+            try:
+                review.look(snapshot, pack, spending.read_version(snapshot, pack))
+            except Exception:  # one workbook must not stop the others
+                logger.exception("Couldn't read %s", snapshot.source)
+                unread.append(snapshot.source)
+                continue
+            read_before[snapshot.source] = mark
+
+        draft = watch.Draft(copy.deepcopy(pack) | {"number": base["number"] + 1})
+        for choice in NameChoice.objects.filter(family="lfr").order_by("pk"):
+            what = f"{watch.quoted(choice.name.split(' > ')[-1])}"
+            if choice.error:
+                draft.add(choice.code, f"{what}: the answer can't be used", choice.error, False)
+            elif choice.action == lfr_names.SAME:
+                items = getattr(lfr_rules.Rules(pack, choice.code), choice.kind)
+                title = items.get(choice.target, {}).get("title", choice.target)
+                draft.add(choice.code, f"{what} is {watch.quoted(title)}", watch.CHOSEN)
+            elif choice.action == lfr_names.NEW:
+                draft.add(choice.code, f"{what} is new", watch.CHOSEN)
+            else:
+                draft.add(choice.code, f"{what} is left out", watch.CHOSEN)
+        for item in review.spending_questions(pack):
+            what = f"Not known: {watch.quoted(item['label'].split(' > ')[-1])}"
+            draft.add(item["code"], what, f"In {', '.join(item['years'])}.", proved=False)
+        for source in unread:
+            draft.add(source.split("_", 2)[2], f"{source} can't be read", "", proved=False)
+        if not draft.findings:
+            self.stdout.write(f"lfr: rules no. {base['number']} know every name")
+            RuleDraft.objects.filter(family="lfr").delete()
+            return True
+        watch.explain(draft, f"{self.now:%Y-%m-%d}")
+        if RuleDraft.objects.filter(family="lfr", state__in=("asked", "handed")).exists():
+            draft.problems = self.test_names(draft)
+        self.report(draft)
+        if self.reviewed:
+            self.hold("lfr", draft)
+        elif self.memory.get("names") != (sign := propose.signature(draft)):
+            self.memory["names"] = sign
+            self.tell("Council spending has new names", "Ask Claude to add them to the rules.")
+        return True
+
+    def workbooks(self, pack: dict):
+        seen = set()
+        for snapshot in Snapshot.objects.filter(source__startswith="lfr_", encoding="xlsx"):
+            if snapshot.source not in seen:
+                seen.add(snapshot.source)
+                if snapshot.source.split("_", 2)[2] in pack["returns"]:
+                    yield snapshot
+
+    def test_names(self, draft) -> list[str]:
+        """Read every workbook with the finished rules, as an install would."""
+        try:
+            packs.validate(draft.content)
+        except packs.PackError as error:
+            return [f"The draft isn't a valid pack: {watch.plain(str(error), 200)}"]
+        problems = []
+        for source, reading in lfr_rules.saved(draft.content):
+            _, year, code = source.split("_", 2)
+            found = reading.problems + lfr_rules.check(reading, draft.content, code, year)
+            if found:
+                more = f" (and {len(found) - 1} more)" if len(found) > 1 else ""
+                problems.append(f"{source}: {watch.plain(found[0], 250)}{more}")
+        return problems
+
+    def hold(self, name: str, draft) -> None:
+        """Keep the draft for the person who runs this collector, or do what they asked."""
+        state, sign = RuleDraft.State, propose.signature(draft)
+        row = RuleDraft.objects.filter(family=name).first() or RuleDraft(family=name)
+        label, before = f"{name.upper()} rules no. {draft.content['number']}", row.state
+        if row.pk and before == state.HANDED or (before == state.ASKED and draft.ready):
+            done = propose.offer(self.github, draft, self.memory.setdefault("proposals", {}))
+            self.stdout.write(f"Pull request: {done.state} {done.url}")
+            row.state, row.url = state.OFFERED, done.url if done.url.startswith("https://") else ""
+            if draft.ready:
+                self.tell(f"{label} are ready", "Merge the pull request on GitHub to publish them.")
+            else:
+                self.tell(f"{label} need Claude", "Ask Claude to finish the pull request.")
+        elif row.pk and before == state.ASKED:
+            row.state = state.FAILED
+            self.tell(f"{label} need another look", "See New names, from the app's Data page.")
+        elif not row.pk or before == state.CHANGED or row.signature != sign:
+            row.state = state.WAITING
+            if before != state.CHANGED:
+                self.tell(f"{label} wait for you", "See New names, from the app's Data page.")
+        row.number, row.signature = draft.content["number"], sign
+        row.findings = [dataclasses.asdict(finding) for finding in draft.findings]
+        row.problems, row.questions = draft.problems, list(draft.questions.values())
+        row.save()
 
     def save_spending(self) -> bool:
         """Keep every version of the council spending workbooks. Their rules aren't watched yet."""
@@ -144,11 +269,12 @@ class Command(BaseCommand):
                 self.memory["too_new"] = number
                 self.tell("The collector needs updating", "It can't read the newest rules.")
             raise CommandError(f"This version can't read {name} rules no. {number}")
-        RulePack.objects.filter(source=name).delete()
-        RulePack.objects.create(
-            source=name, number=number, content=base, sha256=packs.digest(content),
-            origin="collector", state=RulePack.State.ACTIVE,
-        )  # fmt: skip
+        with transaction.atomic():  # the web process reads these too
+            RulePack.objects.filter(source=name).delete()
+            RulePack.objects.create(
+                source=name, number=number, content=base, sha256=packs.digest(content),
+                origin="collector", state=RulePack.State.ACTIVE,
+            )  # fmt: skip
         return base
 
     def offer(self, name: str, draft) -> None:

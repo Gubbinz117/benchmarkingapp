@@ -14,6 +14,7 @@ from django.db import close_old_connections
 from django.utils import timezone
 
 from bronze.schedule import last_time
+from silver.models import RuleDraft
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,24 @@ class Command(BaseCommand):
                 except Exception:
                     logger.exception("The check failed. Trying again in 3 hours")
                     next_try = now + RETRY_AFTER
-            time.sleep(30)
+            if propose:
+                self.do_what_was_asked()
+            time.sleep(10)
+
+    def do_what_was_asked(self) -> None:
+        """Make rules someone asked for in the app (docs/NAMES.md)."""
+        state = RuleDraft.State
+        for family in RuleDraft.objects.filter(
+            state__in=(state.ASKED, state.HANDED, state.CHANGED)
+        ).values_list("family", flat=True):
+            try:
+                call_command("watch_sources", propose=True, only=family)
+            except Exception:
+                logger.exception("Couldn't make the rules")
+                RuleDraft.objects.filter(family=family).update(
+                    state=state.FAILED,
+                    problems=["The collector couldn't finish. Try again, or see its log."],
+                )
 
     def due(self, stamp: Path, now: datetime) -> bool:
         if not stamp.exists():

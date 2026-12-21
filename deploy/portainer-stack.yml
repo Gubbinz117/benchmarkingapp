@@ -44,6 +44,8 @@ services:
       NTFY_TOKEN: ${NTFY_TOKEN:-}
       PACKS_REPO: ${PACKS_REPO:-Gubbinz117/benchmarkingapp}
       HISTORY_REPO: ${HISTORY_REPO:-Gubbinz117/benchmarkingapp}
+      COLLECTOR_URL: ${COLLECTOR_URL:-}
+      COLLECTOR_KEY: ${COLLECTOR_KEY:-}
     volumes:
       - data:/data
       # Pre-migration backups go to the server's backup drive, not the system

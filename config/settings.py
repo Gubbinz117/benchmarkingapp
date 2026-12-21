@@ -174,6 +174,21 @@ if HISTORY_REPO.lower() in ("", "off", "none"):
     HISTORY_REPO = ""
 elif not re.match(r"^[\w.-]+/[\w.-]+$", HISTORY_REPO):
     raise ImproperlyConfigured("HISTORY_REPO must look like owner/repo, or be off")
+# The link between the app and its owner's collector (docs/NAMES.md). Both need the same key.
+# Installs without a collector leave them empty.
+COLLECTOR_URL = os.environ.get("COLLECTOR_URL", "").strip().rstrip("/")
+if COLLECTOR_URL and not re.match(r"^https?://[^/\s@]+$", COLLECTOR_URL):
+    raise ImproperlyConfigured("COLLECTOR_URL must look like http://192.0.2.1:8889")
+COLLECTOR_KEY = os.environ.get("COLLECTOR_KEY", "").strip()
+if COLLECTOR_KEY and len(COLLECTOR_KEY) < 32:
+    raise ImproperlyConfigured("COLLECTOR_KEY must have at least 32 characters.")
+if COLLECTOR_URL and not COLLECTOR_KEY:
+    raise ImproperlyConfigured("COLLECTOR_URL needs COLLECTOR_KEY, the same as the collector's.")
+# Set by deploy/collector.sh: this is the collector, so only its signed API is served.
+if env_bool("COLLECTOR"):
+    ROOT_URLCONF = "config.collector_urls"
+    ALLOWED_HOSTS = ["*"]  # every request must be signed, whatever address it uses
+
 # Only for the collector: whether it also saves the council spending workbooks.
 COLLECT_SPENDING = os.environ.get("COLLECT_SPENDING", "true").strip().lower() != "false"
 # Only for the collector: which files' versions it makes public there, such as "lgbf".

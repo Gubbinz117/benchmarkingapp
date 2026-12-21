@@ -29,6 +29,7 @@ PROVED = 0.95  # share of overlapping cells that must be the same
 MIN_ROWS = 10
 MIN_DIFFERENT = 3  # a column of one repeated value proves nothing
 MOST_CANDIDATES = 5
+CHOSEN = "Chosen by a person."
 
 
 @dataclass
@@ -44,10 +45,24 @@ class Draft:
     content: dict
     findings: list[Finding] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # failed tests of the finished draft
+    choices: dict = field(default_factory=dict)  # (file, kind, name) -> what a person said it is
+    questions: dict = field(default_factory=dict)  # what a person can settle or correct
 
     @property
     def ready(self) -> bool:
         return not self.problems and all(finding.proved for finding in self.findings)
+
+    def ask(self, source: str, kind: str, name: str, label: str, options, others=(), chosen=""):
+        """Something for a person to answer, or to correct if the figures already settled it."""
+
+        def listed(names):
+            return [{"id": option, "title": option} for option in names if option]
+
+        self.questions[source, kind, name] = {
+            "family": self.content["source"], "code": source, "area": BY_SOURCE[source].title,
+            "kind": kind, "name": name, "label": label, "answers": [], "chosen": chosen,
+            "options": listed(options), "others": listed(others),
+        }  # fmt: skip
 
     def add(self, source: str, what: str, evidence: str = "", proved: bool = True) -> None:
         self.findings.append(Finding(source, what, evidence, proved))
@@ -251,9 +266,26 @@ def compare(mapping: Mapping, draft: Draft, now: Table, before: Table | None) ->
                 "Its values are the same in the rows both versions have.",
             )
             placed.at[target] = positions[0]
+            question(target, name)
             placed.unknown.remove(positions[0])
 
     needed = {c.target for c in mapping.columns if c.if_missing == FAIL}
+    expected = [t for t in (old.at if before else needed) if t not in placed.at]
+    offered = [plain(now.columns[p], 200) for p in placed.unknown]
+
+    def question(target, chosen="") -> None:
+        was = f", which was {quoted(before.columns[old.at[target]])}" if before else ""
+        draft.ask(key, "column", target, f"Which column is {target}{was}?", offered, (), chosen)
+
+    for target in expected:
+        name = draft.choices.get((key, "column", target))
+        position = next((p for p in placed.unknown if plain(now.columns[p], 200) == name), None)
+        if position is not None and normalise(name) == normalise(now.columns[position]):
+            draft.content["files"][key]["columns"].setdefault(target, []).append(name)
+            draft.add(key, f"{quoted(name)} is {target}", CHOSEN)
+            placed.at[target] = position
+            placed.unknown.remove(position)
+            question(target, name)
     if before:
         missing = [t for t in old.at if t not in placed.at]
         keys = [t for t in missing if t in mapping.unique]
@@ -268,11 +300,12 @@ def compare(mapping: Mapping, draft: Draft, now: Table, before: Table | None) ->
     lost = [t for t in (old.at if before else needed) if t not in placed.at]
     unknown = [now.columns[p] for p in placed.unknown]
     if lost:
-        offered = ", ".join(quoted(name) for name in unknown[:20]) or "none"
+        shown = ", ".join(quoted(name) for name in unknown[:20]) or "none"
         for target in lost:
+            question(target)
             was = f" (was {quoted(before.columns[old.at[target]])})" if before else ""
             draft.add(
-                key, f"No column found for {target}{was}", f"Unknown columns: {offered}.", False
+                key, f"No column found for {target}{was}", f"Unknown columns: {shown}.", False
             )
     else:
         for position, name in zip(placed.unknown, unknown, strict=True):
@@ -309,13 +342,25 @@ def compare_values(mapping, draft: Draft, now: Table, at: dict, before, old_at: 
     known = {name: packs.council_name(draft.content, name) for name in names}
     absent = sorted(councils.keys() - set(known.values()))
     for name in sorted(n for n, council in known.items() if council not in councils):
+        safe = plain(name, 200)
+        usable = bool(normalise(safe)) and normalise(safe) == normalise(name)
+        label = f"Which council is {quoted(name)}?"
+        chosen = draft.choices.get((key, "council", safe))
+        if usable and chosen in councils:
+            councils[chosen].append(safe)
+            draft.add(key, f"{quoted(name)} is another spelling of {quoted(chosen)}", CHOSEN)
+            draft.ask(key, "council", safe, label, absent, sorted(councils.keys()), chosen)
+            absent = [council for council in absent if council != chosen]
+            continue
         proved = [
             council
             for council in absent
             if before and same_council(mapping, draft, council, name, before, old_at, now, at)
         ]
-        safe = plain(name, 200)
-        if len(proved) == 1 and normalise(safe) and normalise(safe) == normalise(name):
+        if usable:
+            settled = proved[0] if len(proved) == 1 else ""
+            draft.ask(key, "council", safe, label, absent, sorted(councils.keys()), settled)
+        if len(proved) == 1 and usable:
             councils[proved[0]].append(safe)
             absent.remove(proved[0])
             draft.add(
@@ -353,7 +398,7 @@ def same_council(mapping, draft, council, name, before, old_at, now, at) -> bool
 # The whole draft
 
 
-def draft_for(source_name: str, base: dict) -> Draft:
+def draft_for(source_name: str, base: dict, choices: dict | None = None) -> Draft:
     """An empty draft: the newest pack, numbered as the next."""
     content = copy.deepcopy(base)
     for key in packs.SOURCES[source_name]:
@@ -362,7 +407,7 @@ def draft_for(source_name: str, base: dict) -> Draft:
         )
         spec.setdefault("drop", [])
     content["number"] = base["number"] + 1
-    return Draft(content)
+    return Draft(content, choices=choices or {})
 
 
 def compare_saved(draft: Draft, source_key: str) -> None:
@@ -374,8 +419,8 @@ def compare_saved(draft: Draft, source_key: str) -> None:
             good = now
 
 
-def finish(draft: Draft, base: dict, made: str) -> Draft:
-    """Date and explain the draft, then test it on every saved version."""
+def explain(draft: Draft, made: str) -> None:
+    """Date the draft and say what changed."""
     changes = [finding.what for finding in draft.findings if finding.proved]
     waiting = sum(not finding.proved for finding in draft.findings)
     why = "; ".join(dict.fromkeys(changes)) or "The files changed in a way that needs a person"
@@ -383,6 +428,11 @@ def finish(draft: Draft, base: dict, made: str) -> Draft:
         why = f"{waiting} not settled yet. {why}"
     # Quotes and other marks are fine here: it's text, shown escaped, of at most 1,000 characters.
     draft.content["made"], draft.content["why"] = made, f"{why}."[:1000]
+
+
+def finish(draft: Draft, base: dict, made: str) -> Draft:
+    """Date and explain the draft, then test it on every saved version."""
+    explain(draft, made)
     try:
         packs.validate(draft.content)
     except packs.PackError as error:

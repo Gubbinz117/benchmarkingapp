@@ -1,6 +1,7 @@
 # The collector (docs/COLLECTOR.md): checks the published files daily and drafts new reading
 # rules as pull requests. A separate, optional stack: only the person who maintains the rules
-# needs it. It's the app's image with another start command. It listens on no port.
+# needs it. It's the app's image with another start command. It answers only its owner's app, and
+# only if COLLECTOR_KEY is set (docs/NAMES.md).
 # Portainer deploys this file from the `release` branch, like deploy/portainer-stack.yml.
 
 services:
@@ -11,6 +12,8 @@ services:
     environment:
       GH_TOKEN: ${GH_TOKEN:?set GH_TOKEN to a GitHub token for this repo only}
       PACKS_REPO: ${PACKS_REPO:-Gubbinz117/benchmarkingapp}
+      # Links it to your app: the same secret in both stacks, of at least 32 characters.
+      COLLECTOR_KEY: ${COLLECTOR_KEY:-}
       COLLECT_SPENDING: ${COLLECT_SPENDING:-true}
       SHARE_HISTORY: ${SHARE_HISTORY:-}
       NTFY_URL: ${NTFY_URL:-}
@@ -19,6 +22,8 @@ services:
       TZ: ${TZ:-Europe/London}
       BACKUP_KEEP: ${BACKUP_KEEP:-3}
       DATA_DIR: /drive/benchmarkingapp-collector/data
+    ports:
+      - "${COLLECTOR_PORT:-8889}:8000"
     volumes:
       # The HDD's folder, with its .devenv-backups marker. Without the marker the collector
       # stops, so it can never fill the system SSD. It uses only its own folder inside.

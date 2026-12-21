@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% load static humanize %}
+{% block title %}New names{% endblock %}
+{% block scripts %}<script src="{% static 'silver/names.js' %}" defer></script>{% endblock %}
+{% block content %}
+<p><a href="{% url 'data' %}">Data</a></p>
+<h1>New names</h1>
+<p>When a publisher renames or adds something, say here what it is. Nothing is guessed: until you choose, those figures stay out.
+  {% if linked %}Your choices load here, and the collector turns them into rules for everyone.{% else %}Your choices apply to this install only. Published rules replace them if they come later.{% endif %}</p>
+{% if done %}<div class="message success" role="status">{{ done }}</div>{% endif %}
+{% for error in errors %}<div class="message danger" role="alert">{{ error }}</div>{% endfor %}
+{% if collector_problem %}<div class="message warning" role="status">{{ collector_problem }} Choices you make now apply here only.</div>{% endif %}
+{% for draft in drafts %}
+<section aria-labelledby="d-{{ draft.family }}">
+<h2 id="d-{{ draft.family }}">{{ draft.title }}{% if draft.collector %} rules no. {{ draft.number }}{% endif %}
+  {% if draft.busy %}<span class="badge brand">Being made</span>{% elif draft.state == "offered" %}<span class="badge success">Pull request open</span>{% elif draft.state == "failed" %}<span class="badge danger">Needs another look</span>{% endif %}</h2>
+{% if draft.busy %}<p>The collector is working on these. Look again in a few minutes.</p>{% endif %}
+{% if draft.state == "offered" and draft.url %}<p><a class="button primary" href="{{ draft.url }}" rel="noopener">Open the pull request on GitHub</a></p>
+<p>Merging it publishes the rules. Installs pick them up within a day.</p>{% endif %}
+{% if draft.problems %}<div class="message danger"><p>The tests found problems:</p><ul>{% for problem in draft.problems %}<li>{{ problem }}</li>{% endfor %}</ul></div>{% endif %}
+{% if draft.findings %}<details class="card"{% if not draft.questions %} open{% endif %}><summary><strong>What changed</strong> <small>{{ draft.findings|length }}</small></summary>
+  <ul>{% for finding in draft.findings %}<li>{{ finding.what }}. <small>{{ finding.evidence }}</small>{% if not finding.proved %} <span class="badge warning">Not settled</span>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+{% if not draft.busy %}<form method="post">{% csrf_token %}
+  <input type="hidden" name="family" value="{{ draft.family }}"><input type="hidden" name="asked" value="{{ draft.questions|length }}">
+  {% if draft.collector %}<input type="hidden" name="collector" value="yes">{% endif %}
+  {% if draft.questions %}{% if draft.family == "lfr" %}<p class="actions"><button type="button" class="use-suggested" hidden>Fill in the best matches</button> <small>Then check each one. New lines can look very like old ones.</small></p>{% endif %}
+  {% for item in draft.questions %}{% with n=forloop.counter %}<div class="card name">
+    <input type="hidden" name="code:{{ n }}" value="{{ item.code }}"><input type="hidden" name="kind:{{ n }}" value="{{ item.kind }}"><input type="hidden" name="name:{{ n }}" value="{{ item.name }}">
+    <p><small>{{ item.area }}{% if item.years %}, {{ item.years|join:", " }}{% endif %}{% if item.parts|length > 1 %}<br>{% for part in item.parts %}{% if not forloop.last %}{% if not forloop.first %} &rsaquo; {% endif %}{{ part }}{% endif %}{% endfor %}{% endif %}</small><br>
+      <label for="{{ draft.family }}-{{ n }}"><strong>{{ item.parts|last }}</strong></label></p>
+    {% if item.total is not None %}<p><small>All councils: {{ item.total|intcomma }}</small></p>{% endif %}
+    {% if item.options and item.options.0.words is not None %}<ul class="matches">{% for option in item.options %}<li>{{ option.title }} <small>wording {{ option.words }}%{% if option.figures is not None %}, figures {{ option.figures }}% like the year before{% endif %}{% if option.total is not None %} ({{ option.total|intcomma }}){% endif %}</small></li>{% endfor %}</ul>{% endif %}
+    <select id="{{ draft.family }}-{{ n }}" name="answer:{{ n }}" data-suggested="{{ item.suggested }}">
+      <option value="">Choose</option>
+      {% if item.options %}<optgroup label="Most likely">{% for option in item.options %}{% with value="same:"|add:option.id %}<option value="{{ value }}"{% if item.selected == value %} selected{% endif %}>{{ option.title }}</option>{% endwith %}{% endfor %}</optgroup>{% endif %}
+      {% if item.answers %}<optgroup label="Something else"><option value="new"{% if item.selected == "new" %} selected{% endif %}>It's new</option><option value="ignore"{% if item.selected == "ignore" %} selected{% endif %}>Leave it out</option></optgroup>{% endif %}
+      {% if item.others %}<optgroup label="Everything else">{% for option in item.others %}{% with value="same:"|add:option.id %}<option value="{{ value }}"{% if item.selected == value %} selected{% endif %}>{{ option.title }}</option>{% endwith %}{% endfor %}</optgroup>{% endif %}
+    </select>
+    {% if item.answers %}<p class="new-title"><label for="{{ draft.family }}-t{{ n }}">If it's new, call it</label> <input id="{{ draft.family }}-t{{ n }}" name="title:{{ n }}" value="{{ item.new_title }}" maxlength="200"></p>{% endif %}
+  </div>{% endwith %}{% endfor %}{% endif %}
+  {% if draft.questions or draft.state != "offered" %}<p class="actions">
+    {% if draft.collector %}<button type="submit" name="action" value="make" class="primary">{% if draft.questions %}Save and make the rules{% else %}Make the rules{% endif %}</button>
+      {% if draft.questions %}<button type="submit" name="action" value="save">Save for later</button>{% endif %}
+      <button type="submit" name="action" value="hand over">Hand over to Claude</button>
+    {% else %}<button type="submit" name="action" value="save" class="primary">Save and load</button>{% endif %}</p>{% endif %}
+</form>{% endif %}
+</section>
+{% empty %}{% if not collector_problem %}<p class="card">Nothing to settle. The rules know every name.</p>{% endif %}
+{% endfor %}
+{% if choices %}<h2>Your choices</h2>
+<div class="card rows">{% for choice in choices %}<div><span>{{ choice.name }}<br><small>{% if choice.action == "same" %}Matched{% elif choice.action == "new" %}New{% else %}Left out{% endif %}{% if choice.error %}. <span class="badge danger">Can't be used</span> {{ choice.error }}{% endif %}</small></span>
+  <form method="post">{% csrf_token %}<input type="hidden" name="family" value="{{ choice.family }}"><input type="hidden" name="code" value="{{ choice.code }}"><input type="hidden" name="kind" value="{{ choice.kind }}"><input type="hidden" name="name" value="{{ choice.name }}">
+    <button type="submit" name="action" value="undo">Undo<span class="hidden"> {{ choice.name }}</span></button></form></div>{% endfor %}</div>{% endif %}
+{% endblock %}

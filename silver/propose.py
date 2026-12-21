@@ -55,6 +55,9 @@ def describe(draft: Draft) -> str:
     from bronze.sources import SOURCES
 
     titles = {source.key: source.title for source in SOURCES}
+    if draft.content["source"] == "lfr":
+        returns = draft.content["returns"].items()
+        titles = {code: f"Council spending, {spec['title']}" for code, spec in returns}
 
     def lines(findings):
         return [
