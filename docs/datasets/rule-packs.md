@@ -2,9 +2,9 @@
 
 The user's idea, 2026-12-18. **Agreed direction, not built.** For complex sources that change each year, LFR first.
 
-A **rule pack** is a data file saying how to read one source: for each year, which file, line and service holds what,
-its lasting identity, the reason for each change, breaks in the series, and the checks to pass. The app
-holds the engine that follows it. A new year then needs a new pack, not a new app version or a redeploy.
+A **rule pack** is a data file saying how to read one source: for each edition of each file, which line and service holds
+what, its lasting identity, the reason for each change, breaks in the series, and the checks to pass. The app
+holds the engine that follows it. A new year, or a reissued file, then needs a new pack, not a new app version or a redeploy.
 
 ## Rules, never code
 - Packs are JSON, checked against a strict schema. **Never download or run code, formulas, templates or SQL**: anyone who
@@ -13,20 +13,35 @@ holds the engine that follows it. A new year then needs a new pack, not a new ap
 - A pack may only use steps the engine knows: pick, rename, add, subtract, group, mark a break. A new kind of step needs
   an app release. Expect that for big redesigns, rarely for a normal year.
 
+## Identified by number, not by year
+The user's point, 2026-12-21: **a file can be revised within a year, and the revision can change the rules** (LFR
+workbooks are reissued, the Housing Regulator corrects returns, Nomis and NRS revise recent figures). So:
+- **Each pack has a plain running number per source**: 1, 2, 3 and so on. The highest number is the newest. The number
+  says nothing about years, and several packs may cover the same year.
+- **Each pack is complete**: every rule for every year the source has, not just the changes. The newest pack alone is
+  enough, and going back means choosing an older number.
+- **Rules belong to an edition of a file, not to a year.** An edition is recognised by a fingerprint: the publication it
+  came from, its published or modified date, and the layout (sheet names, headers, line codes). Never by checksum alone,
+  since a corrected figure must not need new rules. A year can have several editions: first release, revised,
+  corrected. A later edition with the same layout uses the same rules, and its changed figures become amendments.
+- **A file that matches no edition is never guessed at.** Its year keeps its last good figures, the file waits in bronze,
+  and the administrator is told "2025-26 was reissued with a new layout: rules needed".
+
 ## What a pack says
-- Source, pack version, **years covered**, and for each year: *ready* (checked against real figures) or *prepared*
-  (made from the blank form).
+- Source, pack number, the date it was made, and why (for example "LFR 2025-26 reissued 3 March: two lines merged").
+- Each edition it knows, with its fingerprint, the years it covers and its state: *ready* (checked against real figures)
+  or *prepared* (made from the blank form).
 - The lowest engine version it needs. An app too old for it keeps its current pack and says an app update is needed.
 
 ## Publishing
 - Packs live in this repo under `packs/lfr/`, tested by replaying every year and rebuilding the LGBF figures.
-- Each is a GitHub release with its own tag, such as `pack-lfr-2025.1`. It must never match the app's `v*` tags or
-  be marked as the latest release.
+- Each is a GitHub release with its own tag, `pack-<source>-<number>`, such as `pack-lfr-12`. It must never match the
+  app's `v*` tags or be marked as the latest release. The number only goes up; it is never reused.
 - **Published only when the user says so**, like app releases. Never change one once published: release a new number.
 
 ## In the app
 1. The image includes the newest pack at build time, so a new install, or one without internet, still works.
-2. The daily check looks for a newer pack for each source. The repo is public, so no token is needed, and nothing about the
+2. The daily check looks for a pack with a higher number for each source. The repo is public, so no token is needed, and nothing about the
    user is sent.
 3. Check the checksum, schema, source and engine version. Refuse the pack if any is wrong.
 4. Rebuild silver **beside** the current tables and run the checks. Only swap if they pass, otherwise keep the last good data.
@@ -34,8 +49,9 @@ holds the engine that follows it. A new year then needs a new pack, not a new ap
    only adds a year applies by itself.
 6. Keep old packs, so an administrator can go back with one click.
 
-The Data page shows for each source: "Rules 2025.1, covers 2017-18 to 2025-26", and "2026-27 is out, waiting for rules"
-when files are newer than the pack. Those files are kept in bronze and left out of silver.
+The Data page shows for each source: "Rules no. 12 (3 March 2027), covers 2017-18 to 2025-26", which edition each
+year was read from, and "2026-27 is out, waiting for rules" or "2025-26 reissued, waiting for rules" when a file matches
+no edition. Those files are kept in bronze and left out of silver.
 
 Choices made by the user on the mapping page still win over a pack. Show where they differ.
 
@@ -46,6 +62,7 @@ Asked for by the user on 2026-12-18. The daily check sends **one** notification 
 |---|---|
 | A new blank form or guidance is out (LFR: about July) | "The 2026-27 form is out. Ask Claude to prepare its rules." |
 | The form or guidance is reissued | The same, saying it changed |
+| A published file is reissued with a layout no rule knows | "2025-26 was reissued with a new layout. Ask Claude to update its rules." |
 | Still no rules a month before the figures are expected (LFR: early January) | Reminder |
 | New figures don't fit the rules, or fail the checks | "2026-27 needs a look. Your current figures haven't changed." |
 | New figures loaded | "2026-27 is in." |
