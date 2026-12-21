@@ -9,6 +9,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
@@ -105,6 +106,7 @@ def home(request):
     files = data_files()
     results = council_results(request.user) if request.user.council else []
     counts = Counter(group for result in results for group in result["groups"])
+    lfr_check = Check.objects.filter(source=lfr.SOURCE).first()
     names = layer.values(request.user).order_by("local_authority")
     return render(
         request,
@@ -113,6 +115,7 @@ def home(request):
             "database_ok": True,
             "last_check": Check.objects.first(),
             "check_time": settings.INGEST_TIME,
+            "lfr_failed": getattr(lfr_check, "outcome", "") == Check.Outcome.FAILED,
             "failed_files": [
                 f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
             ],
@@ -161,7 +164,12 @@ def data(request):
                 "refused": [p for p in stored if p.state == RulePack.State.REFUSED][:3],
             }
         )
-    context = {"files": data_files(), "rules": rules}
+    context = {
+        "files": data_files(),
+        "rules": rules,
+        "lfr_check": Check.objects.filter(source=lfr.SOURCE).first(),
+        "lfr_years": lfr.years(),
+    }
     if request.user.is_staff:
         context |= {
             "disks": upkeep.disks(),

@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- **New:** the app saves the Scottish Government's council spending workbooks (Local Financial Returns), every year from
+  2017-18, with the guidance and next year's blank form. It looks for new and reissued files daily and keeps every
+  version, listed on the Data page. They're only saved for now, and no figure uses them yet. About 70 MB in all.
+
 ## 0.5.1 (2026-12-21)
 
 - **New:** two-step sign-in can remember a device. After your code, choose "Remember it" and that browser needs only

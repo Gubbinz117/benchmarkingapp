@@ -5,7 +5,7 @@
   LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
 - 0.5.0 was live before that, the same day. It added flows in place of notebooks, account requests, email
   and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
-  compact old versions. Not confirmed yet: that Data says the nightly backup is "on the backup drive".
+  compact old versions. The user confirmed on 2026-12-21 that Data says the nightly backup is "on the backup drive".
 - 0.4.0 was live before that (from 2026-12-18). It added the new look and
   editable indicator table, the OData API, sign-in security, optional HTTPS through Tailscale, the
   condensed report and more snippets.
@@ -203,6 +203,10 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    Pushing `main` will publish `pack-lgbf-1` through `release-packs.yml` (needs the token's Workflows permission to
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    **The LGBF work is finished** (watcher, moved headers and sheets, damaged files, empty install): for 0.5.1. Next: the LFR.
+   **LFR stage 1 built 2026-12-21, not released:** `bronze/lfr.py` saves every workbook, guidance file and blank form
+   (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. Next is stage 2,
+   the LFR rule pack, then tidy tables (schools, roads and capital first), then the check against the LGBF's costs. The
+   collector doesn't watch the LFR yet: that needs the rule pack.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user
    showed its log: first check fine, on the HDD). ntfy works on their phone. No real pull request yet. After that: sharing historic files with new

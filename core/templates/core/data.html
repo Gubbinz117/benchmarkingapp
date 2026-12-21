@@ -48,6 +48,25 @@
   </tbody>
 </table>
 </div>
+<h2 id="lfr">Council spending returns (LFR)</h2>
+<p>The Scottish Government's workbooks of what each council spends, by service. For now they're only saved, not used
+  in any figures. Notes and guidance are saved too, as the government replaces some of them each year.</p>
+{% if lfr_check %}<p>Last checked {{ lfr_check.checked_at|date:"j M Y, H:i" }}
+  <span class="badge {% if lfr_check.outcome == 'failed' %}danger{% elif lfr_check.outcome == 'saved' %}brand{% endif %}">{% if lfr_check.outcome == 'failed' %}Problems found{% elif lfr_check.outcome == 'saved' %}New files saved{% else %}No change{% endif %}</span>
+  {% if lfr_check.detail %}<small>{{ lfr_check.detail }}</small>{% endif %}</p>{% else %}<p>Waiting for the first download.</p>{% endif %}
+{% for year in lfr_years %}
+<details class="card">
+  <summary><strong>{{ year.year }}</strong> {{ year.files|length }} file{{ year.files|length|pluralize }}, last saved {{ year.saved|date:"j M Y" }}
+    {% if not year.figures %}<span class="badge">Blank form only</span>{% endif %}
+    {% if year.unknown %}<span class="badge warning">{{ year.unknown }} not recognised</span>{% endif %}</summary>
+  <div class="table"><table class="stack">
+    <thead><tr><th>File</th><th>Saved versions</th></tr></thead>
+    <tbody>{% for file in year.files %}
+      <tr><th scope="row">{{ file.title }}</th>
+        <td data-label="Saved versions">{% for version in file.versions %}<div><a href="{% url 'original' version.pk %}">{{ version.ingested_at|date:"j M Y, H:i" }}<span class="hidden"> ({{ file.title }}, {{ year.year }})</span></a> <small>{{ version.encoding }}, {{ version.size|filesizeformat }}</small></div>{% endfor %}</td></tr>{% endfor %}
+    </tbody></table></div>
+</details>
+{% endfor %}
 <h2>Rules for reading the files</h2>
 <p>Rules say where each file is and what its columns and councils are called. New rules are released apart from
   the app, checked against every saved version, and used by themselves unless they'd change figures you already have.</p>

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from accounts.outbox import notify
 from accounts.views import clean_up_requests
+from bronze import lfr
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
 from bronze.storage import compact
@@ -33,6 +34,8 @@ class Command(BaseCommand):
                     ingest(due)
                     clean_up_requests()
                 build_stale()
+                if lfr.due(timezone.now(), settings.INGEST_TIME):
+                    lfr.ingest()
                 if due or tidy:
                     compact()
                     tidy = False

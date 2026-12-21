@@ -134,6 +134,16 @@ Extend the existing mapping page and `automap.py` (choice, known name, best gues
 Test by replaying history: load 2019-20, then each later year in turn, as if each had just been published.
 
 ## Bronze
+**Built 2026-12-21** (`bronze/lfr.py`), and simpler than first planned: only the original is saved, because every cell of
+every sheet would be millions of rows, and silver can read what it needs from the original.
+- Years come from the [collection page](https://www.gov.scot/collections/local-government-finance-statistics/), so a new
+  one needs no guessed address. Each year's `/documents/` page lists its files.
+- A file is known by its year and return (`lfr_2024-25_05`), taken from its name. Unknown files are saved too, under
+  their own name, and marked "not recognised".
+- gov.scot answers `If-Modified-Since`, so a quiet day is about 150 tiny requests and takes 12 seconds.
+- Returns 10 and 22 stop after 2018-19, AG exists only for 2020-21, and 01 ELC starts in 2022-23.
+
+First plan:
 - Keep each workbook as published. It needs two new things: finding files from a page's links, and
   workbooks with many sheets (the reader allows one).
 - Read every council sheet into cells: file, sheet, row, column, value. Keep it raw.

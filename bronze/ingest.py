@@ -23,26 +23,35 @@ MAX_BYTES = 200 * 1024 * 1024
 ATTEMPTS = 3
 
 
-def fetch(url: str) -> bytes:
+def download(url: str, host: str, since: str = "") -> tuple[bytes | None, str]:
+    """(content, when the site says it changed). No content if it hasn't changed `since` then."""
     parts = urlsplit(url)
-    if parts.scheme != "https" or parts.hostname != HOST:
+    if parts.scheme != "https" or parts.hostname != host:
         raise ValueError(f"Unexpected download address: {url}")
+    request = urllib.request.Request(url, headers={"If-Modified-Since": since} if since else {})
     for attempt in range(1, ATTEMPTS + 1):
         try:
-            with urllib.request.urlopen(url, timeout=60) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 content = response.read(MAX_BYTES + 1)
                 expected = response.headers.get("Content-Length")
+                modified = response.headers.get("Last-Modified") or ""
             if len(content) > MAX_BYTES:
                 raise ValueError("The file is larger than the 200 MB limit")
             if expected and len(content) != int(expected):
                 raise OSError(f"Download cut short: {len(content)} of {expected} bytes")
-            return content
+            return content, modified
         except OSError as error:
-            client_error = isinstance(error, urllib.error.HTTPError) and error.code < 500
-            if client_error or attempt == ATTEMPTS:
+            code = error.code if isinstance(error, urllib.error.HTTPError) else 500
+            if code == 304 and since:
+                return None, since
+            if code < 500 or attempt == ATTEMPTS:
                 raise
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+def fetch(url: str) -> bytes:
+    return download(url, HOST)[0]
 
 
 def fetch_resources() -> dict[str, dict]:
