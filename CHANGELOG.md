@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+- **New: the evidence for each new name.** The page shows what the government's guidance says about a line, with a link to that page
+  of the PDF, last year's description of the likeliest matches, some councils' figures for both years, where to find the line in
+  the workbook, and which LGBF costs it affects. It warns when a name may be only part of a bigger line.
+- **New: ask Claude by copy and paste.** Copy the questions, paste the reply, and the answers are filled in with their reasons for you to
+  check. No key or account link is needed, and nothing is saved until you save it.
+- **New: the collector settles a name by itself** when the guidance says outright what it replaced and the figures agree. You see
+  the sentence it relied on, can undo it, and still merge the pull request.
+- **Safer:** the collector rebuilds the LGBF's costs with new rules before it offers them to anyone.
+- **New names is now called To settle.** It also lists files held back and rules waiting, so everything that needs you is in one place.
+
 ## 0.9.0 (2026-12-21)
 
 - **New: say what a new name is.** When a publisher renames or adds a line, **Data > New names** shows it with its likeliest

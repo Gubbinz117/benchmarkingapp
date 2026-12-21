@@ -108,7 +108,7 @@
 <h2>Rules for reading the files</h2>
 <p>Rules say where each file is and what its columns and councils are called. New rules are released apart from
   the app, checked against every saved version, and used by themselves unless they'd change figures you already have.</p>
-{% if user.is_staff %}<p class="actions"><a class="button{% if new_names %} primary{% endif %}" href="{% url 'names' %}">New names{% if new_names %} <span class="badge warning">{{ new_names }}</span>{% endif %}</a></p>{% endif %}
+{% if user.is_staff %}<p class="actions"><a class="button{% if new_names %} primary{% endif %}" href="{% url 'names' %}">To settle{% if new_names %} <span class="badge warning">{{ new_names }}</span>{% endif %}</a></p>{% endif %}
 <div class="card rows">
 {% for rule in rules %}
   <div><span>{% if rule.active %}<strong>{{ rule.source|upper }} rules no. {{ rule.active.number }}</strong> ({{ rule.active.content.made }}, {{ rule.active.origin }})<br><small>{{ rule.active.content.why }}</small>{% else %}No rules for the {{ rule.source|upper }}.{% endif %}</span></div>

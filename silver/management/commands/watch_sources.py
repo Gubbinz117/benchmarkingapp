@@ -26,7 +26,17 @@ from bronze.models import Snapshot
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
 from bronze.storage import compact
-from silver import collector_api, lfr_names, packs, propose, review, share, spending, watch
+from silver import (
+    collector_api,
+    cost_checks,
+    lfr_names,
+    packs,
+    propose,
+    review,
+    share,
+    spending,
+    watch,
+)
 from silver import lfr as lfr_rules
 from silver.github import GitHub
 from silver.models import NameChoice, RuleDraft, RulePack
@@ -147,20 +157,24 @@ class Command(BaseCommand):
                 unread.append(snapshot.source)
                 continue
             read_before[snapshot.source] = mark
+        if self.reviewed and review.settle_from_guidance(pack):
+            review.settle_waiting(base)
+            pack = review.effective(base)
 
         draft = watch.Draft(copy.deepcopy(pack) | {"number": base["number"] + 1})
         for choice in NameChoice.objects.filter(family="lfr").order_by("pk"):
             what = f"{watch.quoted(choice.name.split(' > ')[-1])}"
+            why = watch.plain(choice.evidence, 600) or watch.CHOSEN
             if choice.error:
                 draft.add(choice.code, f"{what}: the answer can't be used", choice.error, False)
             elif choice.action == lfr_names.SAME:
                 items = getattr(lfr_rules.Rules(pack, choice.code), choice.kind)
                 title = items.get(choice.target, {}).get("title", choice.target)
-                draft.add(choice.code, f"{what} is {watch.quoted(title)}", watch.CHOSEN)
+                draft.add(choice.code, f"{what} is {watch.quoted(title)}", why)
             elif choice.action == lfr_names.NEW:
-                draft.add(choice.code, f"{what} is new", watch.CHOSEN)
+                draft.add(choice.code, f"{what} is new", why)
             else:
-                draft.add(choice.code, f"{what} is left out", watch.CHOSEN)
+                draft.add(choice.code, f"{what} is left out", why)
         for item in review.spending_questions(pack):
             what = f"Not known: {watch.quoted(item['label'].split(' > ')[-1])}"
             draft.add(item["code"], what, f"In {', '.join(item['years'])}.", proved=False)
@@ -171,11 +185,15 @@ class Command(BaseCommand):
             RuleDraft.objects.filter(family="lfr").delete()
             return True
         watch.explain(draft, f"{self.now:%Y-%m-%d}")
-        if RuleDraft.objects.filter(family="lfr", state__in=("asked", "handed")).exists():
-            draft.problems = self.test_names(draft)
+        asked = RuleDraft.objects.filter(family="lfr", state__in=("asked", "handed")).exists()
+        # Nothing to ask anyone: test it now. A person still merges the pull request.
+        choices = NameChoice.objects.filter(family="lfr")
+        by_itself = self.reviewed and draft.ready and not choices.filter(evidence="").exists()
+        if asked or by_itself:
+            draft.problems = self.test_names(draft, base)
         self.report(draft)
         if self.reviewed:
-            self.hold("lfr", draft)
+            self.hold("lfr", draft, by_itself)
         elif self.memory.get("names") != (sign := propose.signature(draft)):
             self.memory["names"] = sign
             self.tell("Council spending has new names", "Ask Claude to add them to the rules.")
@@ -189,27 +207,34 @@ class Command(BaseCommand):
                 if snapshot.source.split("_", 2)[2] in pack["returns"]:
                     yield snapshot
 
-    def test_names(self, draft) -> list[str]:
-        """Read every workbook with the finished rules, as an install would."""
+    def test_names(self, draft, base: dict) -> list[str]:
+        """Read every workbook with the finished rules, as an install would, and rebuild the
+        LGBF's costs with them and with the published rules."""
         try:
             packs.validate(draft.content)
         except packs.PackError as error:
             return [f"The draft isn't a valid pack: {watch.plain(str(error), 200)}"]
-        problems = []
+        problems, trial = [], cost_checks.Trial(draft.content)
         for source, reading in lfr_rules.saved(draft.content):
+            trial.add(source, reading)
             _, year, code = source.split("_", 2)
             found = reading.problems + lfr_rules.check(reading, draft.content, code, year)
             if found:
                 more = f" (and {len(found) - 1} more)" if len(found) > 1 else ""
                 problems.append(f"{source}: {watch.plain(found[0], 250)}{more}")
-        return problems
+        before = cost_checks.Trial(base)
+        for source, reading in lfr_rules.saved(base):
+            before.add(source, reading)
+        return problems + trial.problems(before)
 
-    def hold(self, name: str, draft) -> None:
+    def hold(self, name: str, draft, by_itself: bool = False) -> None:
         """Keep the draft for the person who runs this collector, or do what they asked."""
         state, sign = RuleDraft.State, propose.signature(draft)
         row = RuleDraft.objects.filter(family=name).first() or RuleDraft(family=name)
         label, before = f"{name.upper()} rules no. {draft.content['number']}", row.state
-        if row.pk and before == state.HANDED or (before == state.ASKED and draft.ready):
+        if by_itself and row.signature != sign:
+            before = state.ASKED
+        if before == state.HANDED or (before == state.ASKED and draft.ready):
             done = propose.offer(self.github, draft, self.memory.setdefault("proposals", {}))
             self.stdout.write(f"Pull request: {done.state} {done.url}")
             row.state, row.url = state.OFFERED, done.url if done.url.startswith("https://") else ""
@@ -217,13 +242,13 @@ class Command(BaseCommand):
                 self.tell(f"{label} are ready", "Merge the pull request on GitHub to publish them.")
             else:
                 self.tell(f"{label} need Claude", "Ask Claude to finish the pull request.")
-        elif row.pk and before == state.ASKED:
+        elif before == state.ASKED:
             row.state = state.FAILED
-            self.tell(f"{label} need another look", "See New names, from the app's Data page.")
+            self.tell(f"{label} need another look", "See To settle, from the app's Data page.")
         elif not row.pk or before == state.CHANGED or row.signature != sign:
             row.state = state.WAITING
             if before != state.CHANGED:
-                self.tell(f"{label} wait for you", "See New names, from the app's Data page.")
+                self.tell(f"{label} wait for you", "See To settle, from the app's Data page.")
         row.number, row.signature = draft.content["number"], sign
         row.findings = [dataclasses.asdict(finding) for finding in draft.findings]
         row.problems, row.questions = draft.problems, list(draft.questions.values())

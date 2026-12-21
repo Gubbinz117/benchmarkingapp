@@ -1,10 +1,14 @@
 import gzip
 from pathlib import PurePosixPath
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.csp import CSP
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_deny
+from django.views.decorators.csp import csp_override
 
 from .lfr import file_name
 from .models import Snapshot
@@ -28,6 +32,18 @@ def snapshot(request, pk):
             "page": page,
             "rows": item.cells(numbers.start, numbers.stop),
         },
+    )
+
+
+@csp_override({**settings.SECURE_CSP, "object-src": [CSP.SELF]})  # the browser's PDF viewer
+@xframe_options_deny
+def document(request, pk):
+    """A saved PDF, opened in the browser so a link can go to its page."""
+    item = get_object_or_404(Snapshot.objects.select_related("original"), pk=pk, encoding="pdf")
+    return HttpResponse(
+        gzip.decompress(item.original.content),
+        content_type="application/pdf",
+        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
     )
 
 

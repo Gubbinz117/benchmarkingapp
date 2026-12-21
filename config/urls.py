@@ -6,7 +6,7 @@ from django.views.generic import RedirectView
 
 from accounts import views as accounts
 from api import views as api
-from bronze.views import original, snapshot
+from bronze.views import document, original, snapshot
 from core import views
 from gold import views as gold
 from reports import views as reports
@@ -102,6 +102,7 @@ urlpatterns = [
     path("clean/", RedirectView.as_view(pattern_name="data")),
     path("raw/<int:pk>/", snapshot, name="snapshot"),
     path("raw/<int:pk>/file", original, name="original"),
+    path("raw/<int:pk>/document", document, name="document"),
     path("mapping/<slug:source>/", mapping_page, name="mapping"),
     path("data/<slug:source>/accept", accept, name="accept"),
     path("data/rules/<int:pk>", choose_pack, name="choose-pack"),

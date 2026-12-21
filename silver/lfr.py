@@ -223,6 +223,8 @@ class Reading:
     # Their figures, by council and the service or line they're beside, and their own spelling.
     strange: dict[tuple[str, str], dict] = field(default_factory=lambda: defaultdict(dict))
     labels: dict[tuple[str, str], str] = field(default_factory=dict)
+    # Where one is, so a person can find it: (sheet, row, column).
+    places: dict[tuple[str, str], tuple[str, int, int]] = field(default_factory=dict)
     text: dict[tuple[str, str, str], str] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
@@ -306,6 +308,9 @@ def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) ->
                     reading.unknown[kind, name] += 1
                     reading.labels[kind, name] = " > ".join(filter(None, map(clean, words)))[:400]
                     other = ids[down if kind == across else across]
+                    if council not in TOTALS:
+                        place = council, figure.row, figure.column
+                        reading.places.setdefault((kind, name), place)
                     if other and council not in TOTALS:
                         reading.strange[kind, name].setdefault((council, other), figure.value)
             continue

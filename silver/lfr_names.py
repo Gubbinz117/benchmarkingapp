@@ -16,6 +16,7 @@ KINDS = {"services": "service", "lines": "line"}
 SAME, NEW, IGNORE = "same", "new", "ignore"
 ENOUGH = 8  # figures to compare before they count as evidence
 SHOWN = 3
+COUNCILS = 4  # shown with their own figures
 ROUNDS = 4  # of reading again after learning names
 FITS = 0.95  # how much of a new item must be missing from a total for it to count in it
 SMALL = {"the", "of", "and", "or", "to", "for", "in", "by", "from", "only", "please",
@@ -48,6 +49,64 @@ def close(now: dict, before: dict) -> float | None:
     return max(0.0, 1 - sum(abs(a - b) for a, b in pairs) / size)
 
 
+def part_of(name: str, item: dict) -> bool:
+    """Whether this may be only part of a known line that is itself a total of parts.
+
+    "School meals, term time" isn't all of "School meals", however alike they look. Extra
+    words alone say too little: renamed lines often gain some.
+    """
+    if not item.get("sum_of") and not item.get("total_of"):
+        return False
+    mine = words(name.split(" > ")[-1])
+    known = [words(other.split(" > ")[-1]) for other in item["names"]]
+    return mine not in known and any(
+        other and not other - mine and set(mine - other) - {"total"} for other in known
+    )
+
+
+def used_in(pack: dict, code: str, kind: str, key: str) -> list[str]:
+    """The LGBF costs that this service or line is part of."""
+    part = KINDS[kind]
+    return [
+        indicator
+        for indicator, terms in pack["costs"].items()
+        if any(term["return"] == code and term[part] == key for term in terms)
+    ]
+
+
+def by_council(now: dict, options: list[dict], rules: lfr.Rules, position: int) -> dict:
+    """A few councils' own figures for both years, beside the biggest service or line."""
+    sizes = Counter()
+    for (_, other), value in now.items():
+        sizes[other] += abs(value)
+    if not sizes:
+        return {}
+    beside = sizes.most_common(1)[0][0]
+    mine = {council: value for (council, other), value in now.items() if other == beside}
+    before = [
+        {council: value for (council, other), value in option["before"].items() if other == beside}
+        for option in options
+    ]
+    shown = sorted(mine, key=lambda council: -abs(mine[council]))[: COUNCILS - 1]
+    if before and before[0]:  # and the one that fits the best match worst
+        gaps = {c: abs(value - before[0].get(c, 0)) for c, value in mine.items() if c not in shown}
+        shown += sorted(gaps, key=lambda council: -gaps[council])[:1]
+    title = getattr(rules, list(KINDS)[1 - position])[beside]["title"]
+    return {
+        "beside": title,
+        "rows": [
+            {
+                "council": council,
+                "now": round(mine[council]),
+                "before": [
+                    None if council not in found else round(found[council]) for found in before
+                ],
+            }
+            for council in shown
+        ],
+    }
+
+
 def questions(reading: lfr.Reading, earlier: list[lfr.Reading], pack: dict, code: str) -> list:
     """Each unknown name, with the most likely answers. `earlier` is the years before, newest
     first. Only lines this year doesn't have under a known name are suggested."""
@@ -74,9 +133,17 @@ def questions(reading: lfr.Reading, earlier: list[lfr.Reading], pack: dict, code
                     "words": round(wording * 100),
                     "figures": None if figures is None else round(figures * 100),
                     "total": round(sum(before.values())),
+                    "part": part_of(name, item),
+                    "used_in": used_in(pack, code, kind, key),
+                    "before": before,
                 }
             )
         options.sort(key=lambda option: -option["score"])
+        options = options[:SHOWN]
+        councils = by_council(now, options, rules, position)
+        for option in options:
+            del option["before"]
+        sheet, row, column = reading.places.get((kind, name), ("", 0, 0))
         found.append(
             {
                 "kind": kind,
@@ -84,7 +151,9 @@ def questions(reading: lfr.Reading, earlier: list[lfr.Reading], pack: dict, code
                 "label": reading.labels.get((kind, name), name),
                 "count": count,
                 "total": round(sum(now.values())),
-                "options": options[:SHOWN],
+                "options": options,
+                "councils": councils,
+                "place": {"sheet": sheet, "row": row, "column": column},
             }
         )
     return sorted(found, key=lambda item: (item["kind"] != "services", item["name"]))

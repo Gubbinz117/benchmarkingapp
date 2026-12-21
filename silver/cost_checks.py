@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 # Raise this when a change to the comparison should redo it.
 VERSION = 1
 CLOSE = 1  # £000. Matches are exact but for rounding: none were 0.01 to 50 apart in 2026
+FEW = 3  # councils that can differ in one cost and year without it being our mistake
 MANY = 0.5  # more councils than this differing means the reading is probably wrong
 
 
@@ -46,14 +47,22 @@ def compare(costs: dict[str, list[dict]]) -> tuple[dict, list[dict]]:
         spent[workbook, service, line][council] = amount
     loaded = set(CouncilSpending.objects.order_by().values_list("workbook", flat=True).distinct())
 
-    compared: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-    differences = []
     published = IndicatorValue.objects.filter(
         owner=None, price_basis="cash", code__in=costs, numerator__isnull=False
     ).order_by("code", "year", "local_authority")
-    for code, year, council, figure in published.values_list(
-        "code", "year", "local_authority", "numerator"
-    ):
+    figures = published.values_list("code", "year", "local_authority", "numerator")
+    return differ(costs, spent, loaded, figures)
+
+
+def differ(costs: dict, spent: dict, loaded: set[str], published) -> tuple[dict, list[dict]]:
+    """Rebuild each published cost: (council counts by cost and year, every difference).
+
+    `spent` is figures by council for each (workbook, service, line), and `published` gives
+    (indicator, year, council, figure).
+    """
+    compared: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    differences = []
+    for code, year, council, figure in published:
         if any(f"lfr_{year}_{term['return']}" not in loaded for term in costs[code]):
             continue
         parts = [
@@ -76,6 +85,74 @@ def compare(costs: dict[str, list[dict]]) -> tuple[dict, list[dict]]:
                 }
             )
     return {code: dict(years) for code, years in compared.items()}, differences
+
+
+def published_costs() -> list[tuple]:
+    """The LGBF's costs from its newest saved cash file. For the collector, which keeps the
+    files but builds no clean data."""
+    from bronze.models import Snapshot
+
+    from .automap import resolve
+    from .mappings import BY_SOURCE
+    from .read import MappingError, read_rows
+
+    mapping = BY_SOURCE["lgbf_cash"]
+    snapshot = Snapshot.objects.filter(source="lgbf_cash").first()
+    if snapshot is None:
+        return []
+    try:
+        items, _, _ = read_rows(mapping, resolve(mapping, snapshot, None), snapshot)
+    except MappingError:
+        logger.exception("Couldn't read the LGBF's costs")
+        return []
+    return [
+        (row.code, row.year, row.local_authority, row.numerator)
+        for row in items.values()
+        if row.numerator is not None
+    ]
+
+
+class Trial:
+    """Whether new rules still rebuild the LGBF's costs, before anyone else gets them."""
+
+    def __init__(self, pack: dict):
+        self.costs, self.spent, self.loaded = pack["costs"], defaultdict(dict), set()
+        terms = [term for found in self.costs.values() for term in found]
+        self.wanted = {(term["return"], term["service"], term["line"]) for term in terms}
+
+    def add(self, source: str, reading) -> None:
+        self.loaded.add(source)
+        code = source.split("_", 2)[2]
+        for (council, service, line), amount in reading.amounts.items():
+            if (code, service, line) in self.wanted:
+                self.spent[source, service, line][council] = float(amount.value)
+
+    def compare(self) -> tuple[dict, dict[tuple, int]]:
+        published = [row for row in published_costs() if row[0] in self.costs]
+        compared, differences = differ(self.costs, self.spent, self.loaded, published)
+        wrong: dict[tuple, int] = defaultdict(int)
+        for item in differences:
+            wrong[item["code"], item["year"]] += 1
+        return compared, wrong
+
+    def problems(self, before: Trial) -> list[str]:
+        """Costs that most likely are read wrongly now, though not with the rules `before`.
+
+        A few councils always differ, and some years' forms never asked for a cost's parts.
+        """
+        (compared, wrong), (compared_before, wrong_before) = self.compare(), before.compare()
+        found = [
+            f"{code} in {year} doesn't match the LGBF for {count} of "
+            f"{compared[code][year]} councils"
+            for (code, year), count in sorted(wrong.items())
+            if count > max(FEW, wrong_before.get((code, year), 0))
+        ]
+        lost = {(c, y) for c, years in compared_before.items() if c in self.costs for y in years}
+        return found + [
+            f"{code} in {year} can't be rebuilt any more"
+            for code, year in sorted(lost)
+            if year not in compared.get(code, {})
+        ]
 
 
 def identity(item: dict) -> tuple:

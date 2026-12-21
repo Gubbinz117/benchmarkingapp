@@ -41,12 +41,14 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     with their headings. Find things by their words, never a row or column. Unknown names are reported, never guessed.
     After any change run `check_packs` where the workbooks are saved (`ingest_lfr`): expect no unknown names or faults.
     Then run `replay_lfr` (about a minute): past years as if newly published. Expect no wrong figures.
-  - `review.py`, `lfr_names.py` and `name_views.py`: the New names page, where people settle names the rules lack (`docs/NAMES.md`).
+  - `review.py`, `lfr_names.py` and `name_views.py`: the To settle page, where people settle names the rules lack (`docs/NAMES.md`).
     `collector_api.py` and `drafts.py` link it to the owner's collector. Its listening process must never get `GH_TOKEN` or serve anything
     unsigned. The collector makes its own key: never make, ask for or print it.
+    `guidance.py` finds what the PDFs say (read only by `pdf_kernel.py`, in the sandbox). Settle a name without a person only on
+    the guidance's outright statement, never on likeness. `ask_claude.py` is the copy-and-paste prompt: a reply only fills in the form.
   - `spending.py` loads those figures into `CouncilSpending`, one workbook at a time, with its own checks and `Build`s
     (`lfr_<year>_<return>`). Raise its `VERSION` when its logic changes. The pack's `costs` say what makes up each LGBF cost.
-    `cost_checks.py` rebuilds those costs after each load and notes where they differ from the LGBF: a test of our reading.
+    `cost_checks.py` rebuilds those costs after each load and notes where they differ from the LGBF: a test of our reading. `Trial` does it for draft rules in the collector.
     Known ones stay quiet; a new one is told once. Expect 24 of 5,019 (December 2026, `to-review.md`).
     `prices.py` takes real terms' yearly factors from the LGBF's own files. Never use another index.
   - `watch.py`, `propose.py`, `github.py` and `watch_sources` run only in the collector, a separate optional stack

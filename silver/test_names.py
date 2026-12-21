@@ -19,7 +19,19 @@ from accounts.models import Outbox
 from accounts.testing import SignedIn
 from bronze.models import Check
 
-from . import collector_api, lfr, lfr_names, name_views, packs, review, spending
+from . import (
+    ask_claude,
+    collector_api,
+    cost_checks,
+    guidance,
+    lfr,
+    lfr_names,
+    name_views,
+    packs,
+    pdf_text,
+    review,
+    spending,
+)
 from .collector_api import CollectorError
 from .management.commands import run_collector, watch_sources
 from .models import CouncilSpending, NameChoice, NameReview, RuleDraft
@@ -103,6 +115,117 @@ class SuggestionTests(SimpleTestCase):
         self.assertEqual({k[3]: v for k, v in found.items()}, {"a": "same:y", "b": "same:x"})
 
 
+class GuidanceTests(SimpleTestCase):
+    PAGES = [
+        "1\nContents\n8. LFR 03: Social Work ............ 1\n",
+        "8. LFR 03: Social Work \n8.1 Expenditure (Rows 50 to 70) \nHome Care (Rows 64 & 85): "
+        "Care in the client's own home, not row \n53. Yes. "
+        "\n \nCare Homes (Rows \n59 & 76): Residential care. \n",
+        "9. LFR 05: Roads \nHome Care (Row 64): Not this one. \nRow 57 uses "
+        "\u2018Income from boards\u2019 (Row 57), replacing the \u2018Contributions\u2019 row in "
+        "previous returns. More. \n",
+    ]
+
+    def setUp(self):
+        self.guidance = guidance.Guidance(self.PAGES)
+
+    def test_a_line_is_found_by_its_row_in_its_own_return(self):
+        found = self.guidance.describe("03", "spending > home care", row=85)
+        self.assertEqual((found["by"], found["page"]), ("place", 2))
+        self.assertEqual(
+            found["text"],
+            "Home Care (Rows 64 & 85): Care in the client's own home, not row 53. Yes.",
+        )
+        found = self.guidance.describe("03", "care homes", row=76)
+        self.assertIn("Residential", found["text"])
+        self.assertNotIn("Roads", found["text"])
+
+    def test_words_alone_must_be_in_the_same_order(self):
+        found = self.guidance.describe("03", "home care")
+        self.assertIn("own home", found["text"])
+        self.assertIsNone(self.guidance.describe("03", "drones", row=300))
+
+    def test_abbreviations_are_spelled_out_as_the_document_does(self):
+        found = guidance.Guidance(["Paid to the Integration Joint Board (IJB) yearly."])
+        self.assertTrue(
+            found.same_name(
+                "Contributions from IJBs", "contributions from integration joint boards"
+            )
+        )
+        self.assertFalse(found.same_name("Contributions to IJBs", "contributions from ijbs"))
+
+    def test_only_a_plain_statement_says_what_was_replaced(self):
+        (said,) = self.guidance.replaced("income > income from boards")
+        self.assertEqual((said["old"], said["page"]), ("contributions", 3))
+        self.assertIn("replacing the", said["text"])
+        self.assertEqual(self.guidance.replaced("home care"), [])
+
+
+class PdfTests(TestCase):
+    def test_a_pdf_is_read_in_a_locked_process_once(self):
+        import pypdf
+
+        writer, made = pypdf.PdfWriter(), io.BytesIO()
+        writer.add_blank_page(100, 100)
+        writer.write(made)
+        self.assertEqual(pdf_text.text_of("a" * 64, made.getvalue), [""])
+        self.assertEqual(pdf_text.text_of("a" * 64, lambda: self.fail("read again")), [""])
+
+    def test_a_bad_pdf_is_only_a_missing_note(self):
+        with self.assertLogs("silver", "ERROR"):
+            self.assertEqual(pdf_text.text_of("b" * 64, lambda: b"%PDF-nonsense"), [])
+
+
+class AskClaudeTests(SimpleTestCase):
+    def setUp(self):
+        self.item = ONE | {
+            "name": "back office",
+            "label": "Costs > Back office",
+            "area": "Roads",
+            "years": ["2024-25"],
+            "options": [{"id": "support", "title": "Support"}],
+            "others": [{"id": "fees", "title": "Fees"}],
+            "answers": ["new", "ignore"],
+        }
+        self.other = self.item | {"name": "head office", "label": "Costs > Head office"}
+        self.id, self.second = ask_claude.code_of(self.item), ask_claude.code_of(self.other)
+
+    def reply(self, *answers):
+        text = json.dumps({"answers": list(answers)})
+        return ask_claude.read(
+            f"Here you are: ```json\n{text}\n``` Good luck", [self.item, self.other]
+        )
+
+    def test_the_questions_carry_their_ids_and_choices(self):
+        text = ask_claude.prompt("Council spending", [self.item])
+        for part in (self.id, "same:support = Support", "fees = Fees", "Back office"):
+            self.assertIn(part, text)
+
+    def test_a_reply_becomes_answers_to_check(self):
+        found, wrong = self.reply({"id": self.id, "answer": "same:support", "why": "Same money"})
+        self.assertEqual(
+            (found[self.id]["answer"], found[self.id]["why"], wrong),
+            ("same:support", "Same money", []),
+        )
+
+    def test_what_wasnt_offered_is_refused(self):
+        found, wrong = self.reply(
+            {"id": self.id, "answer": "same:secrets"},
+            {"id": "nobody", "answer": "new"},
+            "nonsense",
+        )
+        self.assertEqual(found[self.id]["answer"], "")
+        self.assertEqual(len(wrong), 2)
+        self.assertEqual(ask_claude.read("no", [self.item])[0], {})
+
+    def test_one_line_cant_answer_two_names(self):
+        found, wrong = self.reply(
+            {"id": self.id, "answer": "same:fees"}, {"id": self.second, "answer": "same:fees"}
+        )
+        self.assertEqual(found[self.second]["answer"], "")
+        self.assertEqual(len(wrong), 1)
+
+
 class PageTests(SignedIn, TestCase):
     """The page on an install without a collector."""
 
@@ -129,7 +252,7 @@ class PageTests(SignedIn, TestCase):
         self.assertContains(page, 'data-suggested="same:support"')
         self.assertContains(page, "figures 100% like the year before")
         self.assertNotContains(page, "selected")
-        self.assertContains(self.client.get("/data/"), "New names")
+        self.assertContains(self.client.get("/data/"), "To settle")
         self.assertFalse(CouncilSpending.objects.filter(year="2024-25").exists())
 
     def test_a_name_in_several_years_is_asked_once_with_the_first_years_evidence(self):
@@ -168,6 +291,23 @@ class PageTests(SignedIn, TestCase):
         made = lfr_names.apply(SMALL, [choice("expenditure > back office", "same", "support")])
         review.settle_waiting(made)
         self.assertFalse(NameChoice.objects.exists())
+
+    def test_a_pasted_reply_fills_the_form_and_saves_nothing(self):
+        (question,) = name_views.own_questions()
+        answer = {"id": ask_claude.code_of(question), "answer": "same:support", "why": "It fits"}
+        reply = json.dumps({"answers": [answer]})
+        page = self.client.post("/data/names/", {"family": "lfr", "action": "fill", "reply": reply})
+        self.assertContains(page, "1 of 1 filled in")
+        self.assertContains(page, "Claude: It fits")
+        self.assertContains(page, '<option value="same:support" selected>')
+        self.assertFalse(NameChoice.objects.exists())
+
+    def test_a_held_back_file_is_on_the_same_list(self):
+        build = spending.last_builds()["lfr_2024-25_05"]
+        type(build).objects.filter(pk=build.pk).update(ok=False, problems=["Lost a council"])
+        page = self.client.get("/data/names/")
+        self.assertContains(page, "Lost a council")
+        self.assertContains(page, "Accept and load it")
 
     def test_answers_nobody_asked_for_are_refused(self):
         for wrong in (
@@ -395,3 +535,66 @@ class CollectorSpendingTests(TestCase):
         self.look()
         self.assertFalse(RuleDraft.objects.exists())
         self.assertEqual(Outbox.objects.get().subject, "Council spending has new names")
+
+    def with_guidance(self, says):
+        pages = guidance.Guidance([says])
+        return patch.object(
+            review, "guidance", lambda year, before=False: None if before else (year, pages)
+        )
+
+    SAYS = "\u2018Back office\u2019 (Row 9), previously called \u2018Support services\u2019. "
+
+    def test_what_the_guidance_says_outright_goes_straight_to_the_tests(self):
+        with self.with_guidance(self.SAYS):
+            draft = self.look()
+        choice = NameChoice.objects.get()
+        self.assertEqual((choice.target, choice.decided_by), ("support", "The guidance"))
+        self.assertIn("previously called", choice.evidence)
+        self.assertEqual((draft.state, draft.problems), ("offered", []))
+        (pull,) = self.github.pulls
+        self.assertIn("previously called", pull["body"])
+
+    def test_a_person_can_take_back_what_the_guidance_settled(self):
+        from . import drafts
+
+        with self.with_guidance(self.SAYS):
+            self.look()
+            choice = NameChoice.objects.get()
+            drafts.answer({"forget": [ONE | {"name": choice.name}]})
+            draft = self.look()
+        self.assertFalse(NameChoice.objects.exists())
+        self.assertEqual(draft.state, "waiting")
+
+    def test_figures_that_dont_agree_arent_settled(self):
+        with self.with_guidance(self.SAYS), patch.object(review, "FITS", 101):
+            self.assertEqual(self.look().state, "waiting")
+        self.assertFalse(NameChoice.objects.exists())
+
+    def test_rules_that_break_a_cost_arent_offered(self):
+        self.look()
+        self.answer()
+        with patch.object(cost_checks.Trial, "problems", lambda trial, before: ["ENV1 is wrong"]):
+            draft = self.look()
+        self.assertEqual((draft.state, draft.problems), ("failed", ["ENV1 is wrong"]))
+        self.assertEqual(self.github.pulls, [])
+
+
+class TrialTests(SimpleTestCase):
+    def test_a_few_councils_may_differ_but_not_many(self):
+        term = {"return": "05", "service": "roads", "line": "gross", "sign": 1}
+        trial = cost_checks.Trial({"costs": {"ENV1": [term]}})
+        amounts = {(f"C{n}", "roads", "gross"): lfr.Amount(100, 100, 1, 1) for n in range(10)}
+        trial.add("lfr_2024-25_05", lfr.Reading(amounts=amounts))
+
+        def published(wrong):
+            return [("ENV1", "2024-25", f"C{n}", 500 if n < wrong else 100) for n in range(10)]
+
+        nothing = cost_checks.Trial({"costs": {"ENV1": [term]}})
+        nothing.add("lfr_2024-25_05", lfr.Reading())
+        with patch.object(cost_checks, "published_costs", lambda: published(3)):
+            self.assertEqual(trial.problems(nothing), [])
+            self.assertIn("any more", nothing.problems(trial)[0])
+            self.assertEqual(nothing.problems(nothing), [])  # that form never asked
+        with patch.object(cost_checks, "published_costs", lambda: published(4)):
+            self.assertIn("4 of 10", trial.problems(nothing)[0])
+            self.assertEqual(trial.problems(trial), [])  # not these rules' doing

@@ -150,4 +150,14 @@ done
 kill -TERM "$pid"
 wait "$pid" || { echo "unclean collector shutdown"; exit 1; }
 pid=
+# The guidance's PDFs are read in the sandbox, with the image's own Python.
+python - <<'PDF' || { echo "a PDF could not be read"; exit 1; }
+import io, json, subprocess, sys
+import pypdf
+writer, made = pypdf.PdfWriter(), io.BytesIO()
+writer.add_blank_page(100, 100)
+writer.write(made)
+done = subprocess.run([sys.executable, "-I", "silver/pdf_kernel.py"], input=made.getvalue(), capture_output=True)
+sys.exit(json.loads(done.stdout or "0") != [""])
+PDF
 echo "smoke test passed"

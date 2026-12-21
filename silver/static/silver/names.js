@@ -18,3 +18,18 @@ for (const button of document.querySelectorAll(".use-suggested")) {
     }
   });
 }
+for (const button of document.querySelectorAll(".copy")) {
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    const text = document.getElementById(button.dataset.copy);
+    text.select();
+    let done;
+    try {
+      await navigator.clipboard.writeText(text.value);
+      done = true;
+    } catch {
+      done = document.execCommand("copy"); // plain HTTP at home has no clipboard
+    }
+    button.nextElementSibling.textContent = done ? "Copied" : "Press and hold the text to copy it";
+  });
+}

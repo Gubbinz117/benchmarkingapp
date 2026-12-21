@@ -1,14 +1,19 @@
-"""The New names page: what the rules don't know yet, and what it might be (docs/NAMES.md)."""
+"""The To settle page: what the rules don't know yet, and what it might be (docs/NAMES.md)."""
 
+from django.db.models import Max
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from accounts.access import admin_required
+from bronze.lfr import RETURNS
+from bronze.models import Snapshot
 
-from . import collector_api, review
+from . import ask_claude, collector_api, review
 from .collector_api import CollectorError
-from .models import NameChoice
+from .mappings import BY_SOURCE
+from .models import Build, NameChoice, RulePack
 
 TITLES = {"lfr": "Council spending", "lgbf": "LGBF"}
 LIKELY = 0.5  # the least a match must score to be filled in
@@ -32,7 +37,7 @@ def own_questions() -> list[dict]:
 
 
 def waiting() -> int:
-    return len(own_questions())
+    return len(own_questions()) + len(others_waiting())
 
 
 def ask_collector() -> tuple[dict | None, str]:
@@ -42,6 +47,60 @@ def ask_collector() -> tuple[dict | None, str]:
         return collector_api.call(), ""
     except CollectorError as error:
         return None, str(error)
+
+
+def others_waiting() -> list[dict]:
+    """Everything else that needs an administrator, so it's all in one place."""
+    latest = Build.objects.values("source").annotate(last=Max("id")).values("last")
+    found = []
+    for build in Build.objects.filter(id__in=latest, ok=False).order_by("source"):
+        mapping = BY_SOURCE.get(build.source)
+        if mapping is None and not build.source.startswith("lfr_"):
+            continue
+        found.append(
+            {
+                "title": mapping.title if mapping else lfr_title(build.source),
+                "build": build,
+                "mapping": mapping is not None,
+            }
+        )
+    for pack in RulePack.objects.filter(state=RulePack.State.WAITING):
+        found.append({"title": f"{pack.source.upper()} rules no. {pack.number}", "pack": pack})
+    return found
+
+
+def lfr_title(source: str) -> str:
+    _, year, code = source.split("_", 2)
+    return f"Council spending, {RETURNS.get(code, code)}, {year}"
+
+
+def add_links(shown: list[dict]) -> None:
+    """Point the evidence at this install's own copies of the files."""
+    wanted = set()
+    for draft in shown:
+        for item in draft["questions"]:
+            notes = [item.get("guidance"), *item.get("said", [])]
+            notes += [option.get("guidance") for option in item["options"]]
+            item["notes"] = [note for note in notes if isinstance(note, dict)]
+            wanted |= {f"lfr_{note.get('year')}_guidance" for note in item["notes"]}
+            if item.get("place") and item.get("years"):
+                item["book"] = f"lfr_{item.get('year') or item['years'][-1]}_{item['code']}"
+                wanted.add(item["book"])
+    saved = {}
+    for pk, source, kind in (
+        Snapshot.objects.filter(source__in=wanted)
+        .order_by("ingested_at")
+        .values_list("pk", "source", "encoding")
+    ):
+        saved[source] = pk, kind
+    for draft in shown:
+        for item in draft["questions"]:
+            for note in item["notes"]:
+                pk, kind = saved.get(f"lfr_{note.get('year')}_guidance", (None, ""))
+                if pk and kind == "pdf":
+                    note["link"] = f"{reverse('document', args=[pk])}#page={int(note['page'])}"
+            if pk := saved.get(item.get("book"), (None,))[0]:
+                item["workbook"] = reverse("original", args=[pk])
 
 
 def drafts(own: list[dict], collector: dict | None) -> list[dict]:
@@ -72,6 +131,7 @@ def drafts(own: list[dict], collector: dict | None) -> list[dict]:
 
 def pair_up(questions: list[dict]) -> dict[tuple, str]:
     """A suggestion for each question: the surest pairs first, and no answer used twice."""
+    surest = {(key(q), str(o["id"])): o for q in questions for o in q["options"]}
     pairs = sorted(
         (
             (option["score"], key(item), str(option["id"]))
@@ -87,7 +147,12 @@ def pair_up(questions: list[dict]) -> dict[tuple, str]:
         if asked not in found and place not in used:
             found[asked] = f"same:{answer}"
             used.add(place)
-    return found
+    # A line that looks like part of a bigger one is for a person to settle.
+    return {
+        asked: answer
+        for asked, answer in found.items()
+        if not surest[asked, answer.removeprefix("same:")].get("part")
+    }
 
 
 def answers_in(post) -> list[dict]:
@@ -114,14 +179,23 @@ def answers_in(post) -> list[dict]:
 @require_http_methods(["GET", "POST"])
 def names_page(request):
     errors, posted = [], {}
-    if request.method == "POST":
+    pasted = request.POST.get("reply", "") if request.POST.get("action") == "fill" else None
+    if request.method == "POST" and pasted is None:
         errors, said = act(request)
         if not errors:
             return redirect(f"{request.path}?done={said}")
         posted = {key(item): item for item in answers_in(request.POST)}
     collector, problem = ask_collector()
-    shown = drafts(own_questions(), collector)
+    settled = {key(item) for item in (collector or {}).get("choices", []) if item.get("evidence")}
+    shown = drafts([item for item in own_questions() if key(item) not in settled], collector)
+    add_links(shown)
     for draft in shown:
+        reply = {}
+        if pasted is not None and draft["family"] == request.POST.get("family"):
+            reply, errors = ask_claude.read(pasted, draft["questions"])
+            draft["filled"] = sum(bool(answer["answer"]) for answer in reply.values())
+            draft["pasted"] = True
+        draft["prompt"] = ask_claude.prompt(draft["title"], draft["questions"])
         suggested = pair_up(draft["questions"])
         for item in draft["questions"]:
             item["suggested"] = suggested.get(key(item), "")
@@ -129,20 +203,28 @@ def names_page(request):
             chosen = f"same:{item['chosen']}" if item.get("chosen") else ""
             if before:
                 chosen = f"{before['action']}:{before['target']}".rstrip(":")
-            item["selected"] = chosen
-            item["new_title"] = (before or {}).get("title") or item["label"].split(" > ")[-1]
+            from_reply = reply.get(ask_claude.code_of(item), {})
+            item["why"] = from_reply.get("why", "")
+            item["selected"] = from_reply.get("answer") or chosen
+            title = (before or from_reply).get("title")
+            item["new_title"] = title or item["label"].split(" > ")[-1]
             item["parts"] = item["label"].split(" > ")
     choices = {
-        (c.family, c.code, c.kind, c.name): {"action": c.action, "error": c.error}
+        (c.family, c.code, c.kind, c.name): {
+            "action": c.action,
+            "error": c.error,
+            "evidence": c.evidence,
+        }
         for c in NameChoice.objects.order_by("-pk")
     }
     for item in (collector or {}).get("choices", []):
-        choices.setdefault(key(item), {"action": item.get("action"), "error": ""})
+        choices.setdefault(key(item), {**item, "error": ""})
     return render(
         request,
         "silver/names.html",
         {
             "drafts": shown,
+            "others": others_waiting(),
             "linked": collector_api.linked(),
             "collector_problem": problem,
             "errors": errors,
@@ -151,7 +233,7 @@ def names_page(request):
                 dict(zip(PARTS, found, strict=True)) | item for found, item in choices.items()
             ],
         },
-        status=400 if errors else 200,
+        status=400 if errors and pasted is None else 200,
     )
 
 

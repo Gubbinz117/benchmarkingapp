@@ -33,7 +33,9 @@ def state() -> dict:
             for draft in RuleDraft.objects.order_by("family")
         ],
         "choices": list(
-            NameChoice.objects.order_by("pk").values("family", "code", "kind", "name", "action")
+            NameChoice.objects.order_by("pk").values(
+                "family", "code", "kind", "name", "action", "evidence"
+            )
         ),
     }
 

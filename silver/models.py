@@ -560,6 +560,8 @@ class NameChoice(models.Model):
     error = models.CharField(max_length=500, blank=True)
     decided_by = models.CharField(max_length=150, blank=True)
     decided_at = models.DateTimeField(auto_now=True)
+    # The collector settled it, because the publisher's guidance says so in these words.
+    evidence = models.CharField(max_length=1000, blank=True)
 
     class Meta:
         constraints = [
@@ -570,6 +572,27 @@ class NameChoice(models.Model):
 
     def __str__(self):
         return f"{self.name}: {self.action} {self.target}"
+
+
+class NotFromGuidance(models.Model):
+    """A name someone took back after the guidance settled it, so a person decides it now."""
+
+    code = models.CharField(max_length=50)
+    kind = models.CharField(max_length=10)
+    name = models.CharField(max_length=500)
+
+    def __str__(self):
+        return self.name
+
+
+class PdfText(models.Model):
+    """The text of a saved PDF, by page. Kept because reading one takes seconds."""
+
+    sha256 = models.CharField(max_length=64, unique=True)
+    pages = models.JSONField()
+
+    def __str__(self):
+        return f"{self.sha256[:12]}: {len(self.pages)} pages"
 
 
 class NameReview(models.Model):

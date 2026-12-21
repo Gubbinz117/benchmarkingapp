@@ -1,15 +1,20 @@
 {% extends "core/base.html" %}
 {% load static humanize %}
-{% block title %}New names{% endblock %}
+{% block title %}To settle{% endblock %}
 {% block scripts %}<script src="{% static 'silver/names.js' %}" defer></script>{% endblock %}
 {% block content %}
 <p><a href="{% url 'data' %}">Data</a></p>
-<h1>New names</h1>
-<p>When a publisher renames or adds something, say here what it is. Nothing is guessed: until you choose, those figures stay out.
+<h1>To settle</h1>
+<p>Everything about the files that needs a person. When a publisher renames or adds something, say what it is: until you choose, those figures stay out.
   {% if linked %}Your choices load here, and the collector turns them into rules for everyone.{% else %}Your choices apply to this install only. Published rules replace them if they come later.{% endif %}</p>
 {% if done %}<div class="message success" role="status">{{ done }}</div>{% endif %}
 {% for error in errors %}<div class="message danger" role="alert">{{ error }}</div>{% endfor %}
 {% if collector_problem %}<div class="message warning" role="status">{{ collector_problem }} Choices you make now apply here only.</div>{% endif %}
+{% if others %}<h2>Files and rules</h2>
+<div class="card rows">{% for item in others %}<div>{% if item.pack %}<span><span class="badge warning">Waiting</span> <strong>{{ item.title }}</strong><br><small>{{ item.pack.content.why }}</small><br>{{ item.pack.reason }}</span>
+  <form method="post" action="{% url 'choose-pack' item.pack.pk %}">{% csrf_token %}<button type="submit" name="action" value="use" class="primary">Use them<span class="hidden"> ({{ item.title }})</span></button> <button type="submit" name="action" value="decline">Decline<span class="hidden"> ({{ item.title }})</span></button></form>
+  {% else %}<span><span class="badge danger">{% if item.build.held %}Held back{% else %}Can't be read{% endif %}</span> <strong>{{ item.title }}</strong><br>{% if item.build.problems %}<small>{% for problem in item.build.problems %}{{ problem }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</small>{% else %}<small>{{ item.build.error }}</small>{% endif %}</span>
+  {% if item.build.held %}<form method="post" action="{% url 'accept' item.build.source %}">{% csrf_token %}<input type="hidden" name="build" value="{{ item.build.pk }}"><button type="submit">Accept and load it<span class="hidden"> ({{ item.title }})</span></button></form>{% elif item.mapping %}<a class="button" href="{% url 'mapping' item.build.source %}">Choose columns<span class="hidden"> for {{ item.title }}</span></a>{% endif %}{% endif %}</div>{% endfor %}</div>{% endif %}
 {% for draft in drafts %}
 <section aria-labelledby="d-{{ draft.family }}">
 <h2 id="d-{{ draft.family }}">{{ draft.title }}{% if draft.collector %} rules no. {{ draft.number }}{% endif %}
@@ -20,16 +25,34 @@
 {% if draft.problems %}<div class="message danger"><p>The tests found problems:</p><ul>{% for problem in draft.problems %}<li>{{ problem }}</li>{% endfor %}</ul></div>{% endif %}
 {% if draft.findings %}<details class="card"{% if not draft.questions %} open{% endif %}><summary><strong>What changed</strong> <small>{{ draft.findings|length }}</small></summary>
   <ul>{% for finding in draft.findings %}<li>{{ finding.what }}. <small>{{ finding.evidence }}</small>{% if not finding.proved %} <span class="badge warning">Not settled</span>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+{% if not draft.busy and draft.questions %}<details class="card ask"{% if draft.pasted and not draft.filled %} open{% endif %}><summary><strong>Ask Claude</strong> <small>by copy and paste</small></summary>
+  <ol><li>Copy the questions. They hold only published names, figures and guidance.
+    <label class="hidden" for="{{ draft.family }}-prompt">Questions for Claude</label><textarea id="{{ draft.family }}-prompt" rows="4" readonly>{{ draft.prompt }}</textarea>
+    <button type="button" class="copy" data-copy="{{ draft.family }}-prompt" hidden>Copy for Claude</button> <span role="status"></span></li>
+  <li>Paste them to Claude, and copy its whole reply.</li>
+  <li><form method="post">{% csrf_token %}<input type="hidden" name="family" value="{{ draft.family }}">
+    <label for="{{ draft.family }}-reply">Paste the reply here</label><textarea id="{{ draft.family }}-reply" name="reply" rows="4" required></textarea>
+    <button type="submit" name="action" value="fill">Fill in the answers</button> <small>You check them before anything is saved.</small></form></li></ol></details>{% endif %}
 {% if not draft.busy %}<form method="post">{% csrf_token %}
   <input type="hidden" name="family" value="{{ draft.family }}"><input type="hidden" name="asked" value="{{ draft.questions|length }}">
   {% if draft.collector %}<input type="hidden" name="collector" value="yes">{% endif %}
   {% if draft.questions %}{% if draft.family == "lfr" %}<p class="actions"><button type="button" class="use-suggested" hidden>Fill in the best matches</button> <small>Then check each one: in past years about one in five was wrong, mostly new lines that look like old ones.</small></p>{% endif %}
+  {% if draft.pasted %}<div class="message {% if draft.filled %}success{% else %}warning{% endif %}" role="status">{{ draft.filled }} of {{ draft.questions|length }} filled in from the reply. Nothing is saved yet: check each one, then save.</div>{% endif %}
   {% for item in draft.questions %}{% with n=forloop.counter %}<div class="card name">
     <input type="hidden" name="code:{{ n }}" value="{{ item.code }}"><input type="hidden" name="kind:{{ n }}" value="{{ item.kind }}"><input type="hidden" name="name:{{ n }}" value="{{ item.name }}">
     <p><small>{{ item.area }}{% if item.years %}, {{ item.years|join:", " }}{% endif %}{% if item.parts|length > 1 %}<br>{% for part in item.parts %}{% if not forloop.last %}{% if not forloop.first %} &rsaquo; {% endif %}{{ part }}{% endif %}{% endfor %}{% endif %}</small><br>
       <label for="{{ draft.family }}-{{ n }}"><strong>{{ item.parts|last }}</strong></label></p>
-    {% if item.total is not None %}<p><small>All councils: {{ item.total|intcomma }}</small></p>{% endif %}
-    {% if item.options and item.options.0.words is not None %}<ul class="matches">{% for option in item.options %}<li>{{ option.title }} <small>wording {{ option.words }}%{% if option.figures is not None %}, figures {{ option.figures }}% like the year before{% endif %}{% if option.total is not None %} ({{ option.total|intcomma }}){% endif %}</small></li>{% endfor %}</ul>{% endif %}
+    {% if item.total is not None %}<p><small>All councils: {{ item.total|intcomma }}{% if item.workbook %}. <a href="{{ item.workbook }}">{{ item.year }} workbook</a>{% if item.place.sheet %}, sheet {{ item.place.sheet }}, row {{ item.place.row }}{% endif %}{% endif %}</small></p>{% endif %}
+    {% for said in item.said %}<p class="message">The guidance says it replaced <strong>{{ said.old }}</strong>: “{{ said.text }}” {% include "silver/guidance_link.html" with note=said %}</p>{% endfor %}
+    {% if item.guidance %}<details class="evidence" open><summary>What the {{ item.guidance.year }} guidance says</summary><p>{{ item.guidance.text }} {% include "silver/guidance_link.html" with note=item.guidance %}</p></details>
+    {% elif item.place %}<p><small>The guidance for {{ item.year }} doesn't describe this line, or isn't saved.</small></p>{% endif %}
+    {% if item.options and item.options.0.words is not None %}<ul class="matches">{% for option in item.options %}<li>{{ option.title }} <small>wording {{ option.words }}%{% if option.figures is not None %}, figures {{ option.figures }}% like the year before{% endif %}{% if option.total is not None %} ({{ option.total|intcomma }}){% endif %}{% if option.used_in is not None %}. {% if option.used_in %}Used in {% for code in option.used_in %}<a href="{% url 'indicator' code %}">{{ code }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}Not in any LGBF cost{% endif %}{% endif %}</small>
+      {% if option.part %}<br><span class="badge warning">May be only part of this</span> <small>This line is a total of smaller ones.</small>{% endif %}
+      {% if option.guidance %}<details class="evidence"><summary>What the {{ option.guidance.year }} guidance said</summary><p>{{ option.guidance.text }} {% include "silver/guidance_link.html" with note=option.guidance %}</p></details>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if item.councils.rows %}<details class="evidence"><summary>Some councils' figures{% if item.councils.beside %} for {{ item.councils.beside }}{% endif %}</summary>
+      <div class="table"><table class="years"><thead><tr><th>Council</th><th>This line</th>{% for option in item.options %}<th>{{ option.title }}, before</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in item.councils.rows %}<tr><th scope="row">{{ row.council }}</th><td>{{ row.now|intcomma }}</td>{% for value in row.before %}<td>{% if value is None %}–{% else %}{{ value|intcomma }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>{% endif %}
+    {% if item.why %}<p class="message">Claude: {{ item.why }}</p>{% endif %}
     <select id="{{ draft.family }}-{{ n }}" name="answer:{{ n }}" data-suggested="{{ item.suggested }}">
       <option value="">Choose</option>
       {% if item.options %}<optgroup label="Most likely">{% for option in item.options %}{% with value="same:"|add:option.id %}<option value="{{ value }}"{% if item.selected == value %} selected{% endif %}>{{ option.title }}</option>{% endwith %}{% endfor %}</optgroup>{% endif %}
@@ -45,10 +68,10 @@
     {% else %}<button type="submit" name="action" value="save" class="primary">Save and load</button>{% endif %}</p>{% endif %}
 </form>{% endif %}
 </section>
-{% empty %}{% if not collector_problem %}<p class="card">Nothing to settle. The rules know every name.</p>{% endif %}
+{% empty %}{% if not collector_problem and not others %}<p class="card">Nothing to settle. The rules know every name, and every file is loaded.</p>{% endif %}
 {% endfor %}
 {% if choices %}<h2>Your choices</h2>
-<div class="card rows">{% for choice in choices %}<div><span>{{ choice.name }}<br><small>{% if choice.action == "same" %}Matched{% elif choice.action == "new" %}New{% else %}Left out{% endif %}{% if choice.error %}. <span class="badge danger">Can't be used</span> {{ choice.error }}{% endif %}</small></span>
+<div class="card rows">{% for choice in choices %}<div><span>{{ choice.name }}<br><small>{% if choice.action == "same" %}Matched{% elif choice.action == "new" %}New{% else %}Left out{% endif %}{% if choice.error %}. <span class="badge danger">Can't be used</span> {{ choice.error }}{% endif %}{% if choice.evidence %} by the collector, from the {{ choice.evidence }}{% endif %}</small></span>
   <form method="post">{% csrf_token %}<input type="hidden" name="family" value="{{ choice.family }}"><input type="hidden" name="code" value="{{ choice.code }}"><input type="hidden" name="kind" value="{{ choice.kind }}"><input type="hidden" name="name" value="{{ choice.name }}">
     <button type="submit" name="action" value="undo">Undo<span class="hidden"> {{ choice.name }}</span></button></form></div>{% endfor %}</div>{% endif %}
 {% endblock %}

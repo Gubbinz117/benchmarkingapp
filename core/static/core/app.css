@@ -206,6 +206,12 @@ details.card, .card.name { margin: 0 0 1rem; }
 .name p { margin: 0 0 .5rem; }
 .name select { width: 100%; }
 .matches { margin: 0 0 .75rem; padding-left: 1.25rem; }
+.ask textarea { display: block; width: 100%; margin: .25rem 0 .5rem; font: .8rem monospace; }
+.ask li { margin: 0 0 1rem; }
+.evidence { margin: 0 0 .5rem; font-size: .9rem; }
+.evidence .years thead th:not(:first-child) { white-space: normal; }
+.evidence .years th, .evidence .years td { min-width: 0; padding: .35rem .5rem; white-space: normal; font-size: .85rem; }
+.evidence p { margin: .25rem 0; max-width: 70ch; }
 .new-title { margin-top: .75rem; }
 
 /* Reports */

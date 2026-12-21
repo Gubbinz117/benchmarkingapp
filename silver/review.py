@@ -13,13 +13,15 @@ import openpyxl
 
 from bronze.models import Snapshot
 
-from . import lfr, lfr_names, packs
-from .models import NameChoice, NameReview
+from . import lfr, lfr_names, packs, pdf_text
+from .guidance import Guidance
+from .models import NameChoice, NameReview, NotFromGuidance
 
 logger = logging.getLogger(__name__)
 
 YEARS_BACK = 3  # to compare figures with
 FAMILIES = ("lgbf", "lfr")
+FITS = 90  # how near the figures must be, of 100, to settle a name from the guidance
 
 
 class ChoiceError(Exception):
@@ -66,10 +68,99 @@ def look(snapshot: Snapshot, pack: dict, reading: lfr.Reading) -> None:
         earlier.append(lfr.read(content, code, old_year, pack, lfr.council_names(pack)))
         if len(earlier) == YEARS_BACK:
             break
-    NameReview.objects.update_or_create(
-        source=source,
-        defaults={"questions": lfr_names.questions(reading, earlier, pack, code)},
+    found = lfr_names.questions(reading, earlier, pack, code)
+    explain(found, lfr.Rules(pack, code), year)
+    NameReview.objects.update_or_create(source=source, defaults={"questions": found})
+
+
+def guidance(year: str, before: bool = False) -> tuple[str, Guidance] | None:
+    """The guidance for a year, or the newest from before it: (its year, what it says)."""
+    documents = Snapshot.objects.filter(
+        source__startswith="lfr_", source__endswith="_guidance", encoding="pdf"
     )
+    source = f"lfr_{year}_guidance"
+    documents = (
+        documents.filter(source__lt=source).order_by("-source", "-ingested_at")
+        if before
+        else documents.filter(source=source)
+    )
+    found = documents.select_related("original").first()
+    if found is None:
+        return None
+    pages = pdf_text.text_of(found.sha256, lambda: gzip.decompress(found.original.content))
+    return (found.source.split("_")[1], Guidance(pages)) if pages else None
+
+
+def explain(questions: list[dict], rules: lfr.Rules, year: str) -> None:
+    """Add what the guidance says: about each name, and about its likeliest matches before."""
+    now, before = guidance(year), guidance(year, before=True)
+    for item in questions:
+        place = item["place"]
+        across = (rules.spec["across"] == "services") == (item["kind"] == "services")
+        where = {"column": place["column"]} if across else {"row": place["row"]}
+        if now:
+            item["guidance"] = describe(now, rules.code, [item["name"]], **where)
+            said = [now[1].replaced(item["name"]), now[0]]
+            item["said"] = [found | {"year": said[1]} for found in said[0]]
+            for found in item["said"]:
+                found["ids"] = [
+                    key
+                    for key, spec in getattr(rules, item["kind"]).items()
+                    if any(
+                        now[1].same_name(name.split(" > ")[-1], found["old"])
+                        for name in spec["names"]
+                    )
+                ]
+        for option in item["options"]:
+            if before:
+                names = getattr(rules, item["kind"])[option["id"]]["names"]
+                option["guidance"] = describe(before, rules.code, names)
+
+
+def describe(found: tuple[str, Guidance], code: str, names: list[str], **where) -> dict | None:
+    year, document = found
+    for name in reversed(names):  # the newest name first
+        if text := document.describe(code, name, **where):
+            return text | {"year": year}
+    return None
+
+
+def settle_from_guidance(pack: dict) -> int:
+    """Settle a name only if the guidance says outright what it replaced, and the figures agree.
+
+    Similar words and figures aren't enough: replaying past years, they were often wrong.
+    Only the collector does this, and its tests and a person still come before anyone gets it.
+    """
+    wanted: dict[tuple, list] = {}
+    for item in spending_questions(pack):
+        for said in item.get("said", []):
+            if len(said["ids"]) == 1:
+                claims = wanted.setdefault((item["code"], item["kind"], said["ids"][0]), [])
+                if all(name != item["name"] for name, *_ in claims):
+                    claims.append((item["name"], item, said))
+    count = 0
+    for (code, kind, target), claims in wanted.items():
+        if len(claims) != 1:  # it can't be both
+            continue
+        name, item, said = claims[0]
+        match = next((option for option in item["options"] if option["id"] == target), None)
+        key = {"code": code, "kind": kind, "name": name}
+        if not match or (match["figures"] or 0) < FITS:
+            continue
+        if NotFromGuidance.objects.filter(**key).exists():
+            continue
+        NameChoice.objects.get_or_create(
+            family="lfr",
+            **key,
+            defaults={
+                "action": lfr_names.SAME,
+                "target": target,
+                "decided_by": "The guidance",
+                "evidence": f"{said['year']} guidance, page {said['page']}: {said['text']}"[:1000],
+            },
+        )
+        count += 1
+    return count
 
 
 def spending_questions(pack: dict) -> list[dict]:
@@ -99,6 +190,7 @@ def spending_questions(pack: dict) -> list[dict]:
                 if best(item) <= best(found[key]):
                     continue
                 item = item | {"years": found[key]["years"]}
+            item = item | {"year": year}  # whose evidence this is
             offered = {option["id"] for option in item["options"]}
             others = [
                 {"id": name, "title": spec["title"]}
@@ -152,6 +244,7 @@ def save(questions: list[dict], answers: list[dict], by: str = "") -> int:
                 "settled": family != "lfr",
                 "error": "",
                 "decided_by": by,
+                "evidence": "",
             },
         )
     return len(kept)
@@ -161,7 +254,11 @@ def forget(keys: list[dict]) -> int:
     count = 0
     for key in keys:
         wanted = {part: str(key.get(part, "")) for part in ("family", "code", "kind", "name")}
-        count += NameChoice.objects.filter(**wanted).delete()[0]
+        found = NameChoice.objects.filter(**wanted)
+        if found.exclude(evidence="").exists():
+            del wanted["family"]
+            NotFromGuidance.objects.get_or_create(**wanted)
+        count += found.delete()[0]
     return count
 
 
@@ -197,10 +294,14 @@ def settle_waiting(pack: dict) -> None:
             new.update(error=str(error)[:500])
             continue
         by = new.first().decided_by
+        why = {(item.kind, item.name.split(" > ")[-1]): item for item in new}
         for item in done:
             key = {part: item[part] for part in ("code", "kind", "name")}
             values = {part: item.get(part) or "" for part in ("action", "target", "title")}
-            values |= {"totals": item.get("totals", []), "settled": True, "decided_by": by}
+            said = why.get((item["kind"], item["name"].split(" > ")[-1]))
+            values |= {"totals": item.get("totals", []), "settled": True}
+            values |= {"decided_by": said.decided_by if said else by}
+            values |= {"evidence": said.evidence if said else ""}
             NameChoice.objects.update_or_create(family="lfr", **key, defaults=values)
 
 
