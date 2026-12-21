@@ -46,6 +46,7 @@ TABLES = {
     "indicators": "Indicators",
     "averages": "Averages",
     "expenditure": "Expenditure",
+    "council_spending": "Council spending in detail (LFR)",
     "dataset": "One of your datasets",
 }
 
@@ -76,6 +77,12 @@ BLOCKS = {
                 "type": "choice",
                 "choices": {"real": "Real terms", "cash": "Cash", "": "Both"},
                 "when": ["table", "indicator_values", "averages"],
+            },
+            {
+                "name": "service_area",
+                "label": "Return",
+                "type": "area",
+                "when": ["table", "council_spending"],
             },
         ],
     },
@@ -523,6 +530,8 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                 return {"out": dict(known["datasets"][name])}
             if table in ("indicator_values", "averages"):
                 choice(settings, "price_basis", ("real", "cash", ""), "the money basis")
+            if table == "council_spending" and settings.get("service_area"):
+                choice(settings, "service_area", known.get("areas", ()), "a return")
             return {"out": dict(known["tables"][table])}
         case "filter":
             choice(settings, "match", ("all", "any"), "how tests combine")
@@ -782,6 +791,8 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
                 "price_basis"
             ):
                 equal["price_basis"] = settings["price_basis"]
+            if settings["table"] == "council_spending" and settings.get("service_area"):
+                equal["service_area"] = settings["service_area"]
             return {"out": context.read_table(settings["table"], equal)}
         case "filter":
             tests = []

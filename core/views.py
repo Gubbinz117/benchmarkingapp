@@ -13,7 +13,7 @@ from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
-from silver import layer
+from silver import layer, spending
 from silver.models import Build
 
 from . import upkeep
@@ -115,6 +115,7 @@ def home(request):
             "database_ok": True,
             "last_check": Check.objects.first(),
             "check_time": settings.INGEST_TIME,
+            "spending_held": sum(not item.ok for item in spending.last_builds().values()),
             "lfr_failed": getattr(lfr_check, "outcome", "") == Check.Outcome.FAILED,
             "failed_files": [
                 f for f in files if f["check"] and f["check"].outcome == Check.Outcome.FAILED
@@ -164,11 +165,19 @@ def data(request):
                 "refused": [p for p in stored if p.state == RulePack.State.REFUSED][:3],
             }
         )
+    lfr_years = lfr.years()
+    builds = spending.last_builds()
+    for year in lfr_years:
+        for file in year["files"]:
+            file["build"] = builds.get(f"lfr_{year['year']}_{file['code']}")
+        loaded = [file["build"] for file in year["files"] if file["build"]]
+        year["rows"] = sum(item.row_count for item in loaded if item.ok)
+        year["to_check"] = sum(not item.ok or item.to_review for item in loaded)
     context = {
         "files": data_files(),
         "rules": rules,
         "lfr_check": Check.objects.filter(source=lfr.SOURCE).first(),
-        "lfr_years": lfr.years(),
+        "lfr_years": lfr_years,
     }
     if request.user.is_staff:
         context |= {

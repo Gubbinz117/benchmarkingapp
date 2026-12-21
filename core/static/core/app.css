@@ -66,6 +66,9 @@ main { padding: 2rem; min-width: 0; outline: none; }
 footer { margin-top: 2rem; font-size: .75rem; color: var(--fg-3); }
 .card { background: var(--bg-card); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; }
 .table { padding: 0; overflow-x: auto; }
+.years td, .years thead th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.years tbody th { min-width: 11rem; font-weight: normal; }
+.years .total th, .years .total td { font-weight: 600; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1.5rem; margin: 0 0 1.5rem; }
 .facts dt { color: var(--fg-3); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }

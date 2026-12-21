@@ -206,8 +206,12 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    **LFR stage 1 built 2026-12-21, not released:** `bronze/lfr.py` saves every workbook, guidance file and blank form
    (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. **Stage 2 built the same
    day:** the first rule pack (`packs/lfr/1.json`, `silver/lfr.py`) for education, culture, roads, environment, planning and
-   capital; it rebuilds 3,797 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
-   the summary (LFR 00) need pack 2. Next is stage 3, tidy tables (schools, roads and capital first), then the check against the LGBF's costs. The
+   capital; it rebuilds 3,796 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
+   the summary (LFR 00) need pack 2. **Stage 3 built the same day:**
+   `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI. The user
+   agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). Next is stage 4:
+   notes where the workbooks and the LGBF differ (seven cases, in `docs/datasets/02-lfr.md`). Held for release until then or when
+   the user asks. The database grows by about 140 MB in all for the LFR, and so does every backup. The
    collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user

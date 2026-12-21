@@ -14,6 +14,7 @@ from bronze.storage import compact
 from core import upkeep
 from silver import packs
 from silver.build import build_stale
+from silver.spending import build_spending
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class Command(BaseCommand):
                 build_stale()
                 if lfr.due(timezone.now(), settings.INGEST_TIME):
                     lfr.ingest()
+                build_spending()
                 if due or tidy:
                     compact()
                     tidy = False

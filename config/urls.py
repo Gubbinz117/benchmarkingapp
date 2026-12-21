@@ -15,6 +15,7 @@ from silver.indicator_views import (
     indicator_list,
     indicator_properties,
     indicator_results,
+    indicator_spending,
 )
 from silver.views import accept, choose_pack, mapping_page
 
@@ -23,6 +24,7 @@ urlpatterns = [
     path("indicators/", indicator_list, name="indicators"),
     path("indicators/edit", indicator_edit, name="indicator-edit"),
     path("indicators/<str:code>/", indicator_results, name="indicator"),
+    path("indicators/<str:code>/spending/", indicator_spending, name="indicator-spending"),
     path("indicators/<str:code>/properties/", indicator_properties, name="indicator-properties"),
     # allauth looks these up by name.
     path("login/", accounts.SignIn.as_view(), name="account_login"),

@@ -23,7 +23,17 @@ from django.utils import timezone
 
 from silver import layer
 from silver.enrich import is_current, layer_key
-from silver.models import Enrichment, Expenditure, Indicator, IndicatorAverage, IndicatorValue
+from silver.models import (
+    Build,
+    CouncilSpending,
+    Enrichment,
+    Expenditure,
+    Indicator,
+    IndicatorAverage,
+    IndicatorValue,
+)
+from silver.spending import current_pack
+from silver.spending import key as spending_key
 
 from .models import Dataset, Notebook, Run
 
@@ -43,6 +53,7 @@ FLOW_TABLES = {
     "indicators": Indicator,
     "averages": IndicatorAverage,
     "expenditure": Expenditure,
+    "council_spending": CouncilSpending,
 }  # columns that mean nothing to a notebook
 
 
@@ -62,8 +73,24 @@ def table_columns(model) -> list[str]:
     return sorted(names, key=lambda name: name in added)
 
 
-def write_extract(owner, path: Path) -> None:
-    """Copy the owner's silver layer, and nothing else, to a separate database."""
+def reads_spending(flow: dict | None) -> bool:
+    return any(
+        block["kind"] == "read" and block["settings"].get("table") == "council_spending"
+        for block in (flow or {}).get("blocks", [])
+    )
+
+
+def inputs_key(owner, flow: dict | None) -> str:
+    """Changes whenever the clean data this flow reads does."""
+    found = layer_key(owner)
+    return f"{found[:40]} {spending_key()}" if reads_spending(flow) else found
+
+
+def write_extract(owner, path: Path, spending: bool = False) -> None:
+    """Copy the owner's silver layer, and nothing else, to a separate database.
+
+    Council spending is by far the biggest table, so it's only copied for a flow that reads it.
+    """
     tables = {
         "indicator_values": layer.values(owner).order_by(
             "code", "price_basis", "local_authority", "year"
@@ -72,6 +99,8 @@ def write_extract(owner, path: Path) -> None:
         "averages": layer.averages(owner).order_by("code", "price_basis", "year", "group"),
         "expenditure": Expenditure.objects.order_by("local_authority", "year", "id"),
     }
+    if spending:
+        tables["council_spending"] = CouncilSpending.objects.order_by("id")
     with connection.cursor() as cursor:
         cursor.execute("ATTACH DATABASE %s AS extract", [str(path)])
         try:
@@ -292,8 +321,14 @@ def known_for(owner, notebook=None) -> dict:
         "tables": {name: table_kinds(model) for name, model in FLOW_TABLES.items()},
         "datasets": datasets,
         "councils": councils(),
+        "areas": spending_areas(),
         "last": last,
     }
+
+
+def spending_areas() -> list[str]:
+    pack = current_pack()
+    return [item["title"] for item in pack["returns"].values()] if pack else []
 
 
 def councils() -> list[str]:
@@ -345,7 +380,7 @@ def execute(run: Run) -> None:
     owner = run.notebook.owner
     results = Results()
     run.state, run.started_at = Run.State.RUNNING, timezone.now()
-    run.silver_key = layer_key(owner)
+    run.silver_key = inputs_key(owner, run.flow)
     run.save()
 
     def stopped() -> bool:
@@ -355,7 +390,7 @@ def execute(run: Run) -> None:
         if run.flow is None and not NOTEBOOKS_RUN:
             raise RunError("Notebooks no longer run. Rebuild this one as a flow.")
         with tempfile.TemporaryDirectory(prefix="flow-") as folder:
-            write_extract(owner, Path(folder, "silver.sqlite3"))
+            write_extract(owner, Path(folder, "silver.sqlite3"), reads_spending(run.flow))
             if run.flow is None:
                 Path(folder, "cells.json").write_text(json.dumps(run.cells), encoding="utf-8")
                 run_kernel(folder, results, stopped)
@@ -406,6 +441,9 @@ def queue_stale() -> int:
     # Cells save one by one, so wait for a pause rather than run after each of them.
     if Enrichment.objects.first().built_at > timezone.now() - SETTLE:
         return 0
+    # Workbooks load one by one too.
+    loaded = Build.objects.filter(source__startswith="lfr_").first()
+    loading = loaded is not None and loaded.built_at > timezone.now() - SETTLE
     count = 0
     notebooks = Notebook.objects.filter(
         keep_updated=True, owner__is_active=True, flow__isnull=False
@@ -413,7 +451,13 @@ def queue_stale() -> int:
     for notebook in notebooks.select_related("owner"):
         last = notebook.runs.filter(upto="").first()
         # Only after the owner has run it themselves, and once for each change.
-        if last is None or last.active or last.silver_key == layer_key(notebook.owner):
+        if (
+            last is None
+            or last.active
+            or last.silver_key == inputs_key(notebook.owner, notebook.flow)
+        ):
+            continue
+        if loading and reads_spending(notebook.flow):
             continue
         queue(notebook, automatic=True)
         count += 1

@@ -4,7 +4,12 @@
 
 - **New:** the app saves the Scottish Government's council spending workbooks (Local Financial Returns), every year from
   2017-18, with the guidance and next year's blank form. It looks for new and reissued files daily and keeps every
-  version, listed on the Data page. They're only saved for now, and no figure uses them yet. About 70 MB in all.
+  version, listed on the Data page. About 70 MB in all.
+- **New: council spending in detail.** Education, early learning, culture, roads, environment, planning and capital are read
+  from those workbooks, for every council from 2017-18. 15 cost indicators have a new **Spending** tab with what makes up
+  their cost. In flows, read "Council spending in detail"; in Power BI, `CouncilSpending`. The LGBF's figures don't change.
+  A workbook that doesn't add up, or lacks a council, is held back on the Data page. About 75 MB more, loaded by itself in a
+  minute or two after the first download.
 
 ## 0.5.1 (2026-12-21)
 

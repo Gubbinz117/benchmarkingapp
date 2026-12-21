@@ -222,6 +222,43 @@ class Expenditure(AmendedRow):
         return f"{self.service} {self.local_authority} {self.year}"
 
 
+class CouncilSpending(models.Model):
+    """What one council spent on one line of one service, from its LFR workbook.
+
+    See spending.py. `amount` is as returned, in the money of that year. `comparable_amount`
+    is as if the year had used today's form, by the government's own method. Figures from
+    `break_year` on can't be compared with those before it. The two flags mark rows that
+    add up others, so nothing is counted twice.
+    """
+
+    workbook = models.CharField(max_length=30)  # such as lfr_2024-25_05
+    local_authority = models.CharField(max_length=50)
+    year = models.CharField(max_length=20)
+    service_area = models.CharField(max_length=100)
+    service_code = models.CharField(max_length=60)
+    service = models.CharField(max_length=200)
+    measure_code = models.CharField(max_length=60)
+    measure = models.CharField(max_length=200)
+    unit = models.CharField(max_length=10)
+    amount = models.FloatField()
+    comparable_amount = models.FloatField()
+    service_is_total = models.BooleanField()
+    measure_is_total = models.BooleanField()
+    break_year = models.CharField(max_length=20, default="")
+    amendments = models.JSONField(null=True)  # as in AmendedRow
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workbook", "local_authority", "service_code", "measure_code"],
+                name="silver_councilspending_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.service}, {self.measure} {self.local_authority} {self.year}"
+
+
 class IndicatorInfo(SilverRow):
     """What each indicator is and how it's ranked."""
 

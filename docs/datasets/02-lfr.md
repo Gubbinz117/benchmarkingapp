@@ -68,9 +68,9 @@ contributions to capital (RCC).** The adjustment removes money passed between co
 Education, early learning, culture, roads, environment, planning and capital (Part D only), 2017-18 to 2024-25: 51
 workbooks, no unknown names, and every total equals its parts and the councils' total.
 
-**Proof:** 15 LGBF costs rebuilt for all eight years match in **3,797 of 3,803** cases, within £2,000: CHN01 to 03, C&L01 to
+**Proof:** 15 LGBF costs rebuilt for all eight years match in **3,796 of 3,803** cases, within £2,000 (first given as 3,797: that check was too loose for small sums): CHN01 to 03, C&L01 to
 04, ENV01a, 02a, 03a, 04a, 05a and 05b, ECON02 and ECON06. ENV04a adds the capital return's `roads` line and ECON06 its
-`economic_development` and `tourism`. The six that differ (£000, ours then the LGBF's) will be mismatch notes:
+`economic_development` and `tourism`. The seven that differ (£000, ours then the LGBF's) will be mismatch notes:
 
 | Indicator | Year | Council | Workbook | LGBF |
 |---|---|---|---|---|
@@ -80,9 +80,11 @@ workbooks, no unknown names, and every total equals its parts and the councils' 
 | CHN02 | 2018-19 | Edinburgh | 135,381 | 127,948 |
 | CHN02 | 2024-25 | Aberdeenshire | 147,794 | 149,984 |
 | ENV01a | 2024-25 | West Dunbartonshire | 2,744 | 2,244 |
+| ENV03a | 2022-23 | Clackmannanshire | 0 | 777 |
 
 Edinburgh is out by the same amount in both indicators each year, so probably one correction. Aberdeenshire's 2024-25
-return was revised in June 2026.
+return was revised in June 2026. Clackmannanshire gave zero for street cleaning in 2022-23, with £966,000 net for the
+whole heading, so the LGBF probably got its figure another way.
 
 **Judgements in it**, from the government's guidance and its notes on comparing years:
 - Planning's new names in 2020-21 are only new names (the notes say recording didn't change).
@@ -92,6 +94,17 @@ return was revised in June 2026.
   older client groups added up. Trading services were redrawn, so only their total compares.
 
 **Not in it yet:** LFR 00, 03 (social work, with two redesigns), 09, 20 and the rest, and the other parts of the capital return.
+
+## The tidy table, as built (2026-12-21)
+`CouncilSpending` (`silver/spending.py`): 320,650 rows for the 51 workbooks, one per workbook, council, service and line.
+What was zero for every council is left out. It adds about 74 MB to the database, and the first load takes about 45 seconds.
+- `amount` is as returned, `comparable_amount` as if on today's form, `break_year` the year a figure's meaning changed.
+  `service_is_total` and `measure_is_total` mark rows that add up others. The pack's `costs` say which lines make each LGBF cost.
+- Each workbook is built and checked by itself. It's held back if a council, or a line that had figures, is missing, or a
+  total doesn't match. An administrator can accept it on the Data page. Unknown names are left out, with a warning.
+- Reissued workbooks replace their rows, and `amendments` keeps what changed.
+- Shown on the **Spending** tab of 15 cost indicators. Read by flows ("Council spending in detail") and by Power BI (`CouncilSpending`).
+- Not done: real terms, and any marking of differences from the LGBF (the next stage).
 
 ## What it adds
 - **Why a cost is high:** staff or contracts, gross or income, teachers or other staff, and how much is
@@ -176,18 +189,6 @@ First plan:
 - Keep each workbook as published. It needs two new things: finding files from a page's links, and
   workbooks with many sheets (the reader allows one).
 - Read every council sheet into cells: file, sheet, row, column, value. Keep it raw.
-
-## Silver
-- `Spending`: council, year, return, service, line, amount (£000), is_total. One row for each cell with a
-  figure; about 60 lines by 10 services by 32 councils for each return, so roughly 100,000 rows a year
-  if blanks and zeros are dropped. Estimate, not measured.
-- **Find lines by their words, never their position:** rows and columns move between years (the social work
-  total was row 58 in 2019-20 and row 63 in 2024-25). The existing column mapping page can be extended
-  to lines and services.
-- `IndicatorPart`: for each indicator, the lines and signs in the table above. One general rule then
-  rebuilds all of them and explains each.
-- Load 2017-18 onwards first. Leave out the joint boards and the validation block, which repeats
-  **last year's** gross, income and net under nearly the same labels.
 
 ## What people could make
 - A breakdown of any unit cost into staff, other spending, income and capital, against the family group.

@@ -18,7 +18,7 @@ from django.db import DatabaseError, connection, models
 from gold.models import Dataset
 from gold.runner import table_columns
 from silver import layer
-from silver.models import Expenditure
+from silver.models import CouncilSpending, Expenditure
 
 TYPES = {
     models.BooleanField: "Edm.Boolean",
@@ -127,6 +127,12 @@ def tables(user) -> dict[str, Table]:
             "Expenditure",
             Expenditure.objects.all(),
             ["local_authority", "year", "service_area", "service"],
+        ),
+        silver_table(
+            "CouncilSpending",
+            "Council spending in detail (LFR)",
+            CouncilSpending.objects.all(),
+            ["workbook", "local_authority", "service_code", "measure_code"],
         ),
     ]
     taken = {table.name for table in found}

@@ -2052,5 +2052,355 @@
    "year": "2019-20",
    "why": "The trading services lines were redrawn in 2019-20. Only their total can be compared."
   }
- ]
+ ],
+ "costs": {
+  "C&L01": [
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L02": [
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L03": [
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L04": [
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN01": [
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN02": [
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN03": [
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ECON02": [
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "to_capital",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "to_capital",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ECON06": [
+   {
+    "return": "07",
+    "service": "economic_development",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "economic_development",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "tourism",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "tourism",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "cr",
+    "service": "economic_development",
+    "line": "capital",
+    "sign": 1
+   },
+   {
+    "return": "cr",
+    "service": "tourism",
+    "line": "capital",
+    "sign": 1
+   }
+  ],
+  "ENV01a": [
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV02a": [
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV03a": [
+   {
+    "return": "06",
+    "service": "waste.other",
+    "line": "street_cleaning_net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.other",
+    "line": "street_cleaning_support",
+    "sign": -1
+   }
+  ],
+  "ENV04a": [
+   {
+    "return": "05",
+    "service": "roads.maintenance",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "05",
+    "service": "roads.maintenance",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "cr",
+    "service": "roads",
+    "line": "capital",
+    "sign": 1
+   }
+  ],
+  "ENV05a": [
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV05b": [
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ]
+ }
 }

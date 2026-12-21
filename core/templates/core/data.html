@@ -49,8 +49,8 @@
 </table>
 </div>
 <h2 id="lfr">Council spending returns (LFR)</h2>
-<p>The Scottish Government's workbooks of what each council spends, by service. For now they're only saved, not used
-  in any figures. Notes and guidance are saved too, as the government replaces some of them each year.</p>
+<p>The Scottish Government's workbooks of what each council spends, by service. Education, culture,
+  roads, environment, planning and capital are loaded, and show behind the cost indicators on their Spending tab. Notes and guidance are saved too, as the government replaces some of them each year.</p>
 {% if lfr_check %}<p>Last checked {{ lfr_check.checked_at|date:"j M Y, H:i" }}
   <span class="badge {% if lfr_check.outcome == 'failed' %}danger{% elif lfr_check.outcome == 'saved' %}brand{% endif %}">{% if lfr_check.outcome == 'failed' %}Problems found{% elif lfr_check.outcome == 'saved' %}New files saved{% else %}No change{% endif %}</span>
   {% if lfr_check.detail %}<small>{{ lfr_check.detail }}</small>{% endif %}</p>{% else %}<p>Waiting for the first download.</p>{% endif %}
@@ -58,12 +58,22 @@
 <details class="card">
   <summary><strong>{{ year.year }}</strong> {{ year.files|length }} file{{ year.files|length|pluralize }}, last saved {{ year.saved|date:"j M Y" }}
     {% if not year.figures %}<span class="badge">Blank form only</span>{% endif %}
+    {% if year.rows %}<small>{{ year.rows|intcomma }} figures loaded</small>{% endif %}
+    {% if year.to_check %}<span class="badge warning">{{ year.to_check }} to check</span>{% endif %}
     {% if year.unknown %}<span class="badge warning">{{ year.unknown }} not recognised</span>{% endif %}</summary>
   <div class="table"><table class="stack">
-    <thead><tr><th>File</th><th>Saved versions</th></tr></thead>
+    <thead><tr><th>File</th><th>Saved versions</th><th>Clean data</th></tr></thead>
     <tbody>{% for file in year.files %}
       <tr><th scope="row">{{ file.title }}</th>
-        <td data-label="Saved versions">{% for version in file.versions %}<div><a href="{% url 'original' version.pk %}">{{ version.ingested_at|date:"j M Y, H:i" }}<span class="hidden"> ({{ file.title }}, {{ year.year }})</span></a> <small>{{ version.encoding }}, {{ version.size|filesizeformat }}</small></div>{% endfor %}</td></tr>{% endfor %}
+        <td data-label="Saved versions">{% for version in file.versions %}<div><a href="{% url 'original' version.pk %}">{{ version.ingested_at|date:"j M Y, H:i" }}<span class="hidden"> ({{ file.title }}, {{ year.year }})</span></a> <small>{{ version.encoding }}, {{ version.size|filesizeformat }}</small></div>{% endfor %}</td>
+        <td data-label="Clean data">{% with last=file.build %}{% if not last %}Not loaded{% else %}
+          {% if last.ok %}{{ last.row_count|intcomma }} figures{% else %}<span class="badge danger">{% if last.held %}Held back{% else %}Couldn't be read{% endif %}</span> {{ last.error }}{% endif %}
+          {% if last.problems %}<ul class="problems">{% for problem in last.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+          {% if user.is_staff %}<form method="post" action="{% url 'accept' last.source %}">{% csrf_token %}<input type="hidden" name="build" value="{{ last.pk }}">
+            <button type="submit">Accept and load it<span class="hidden"> ({{ file.title }}, {{ year.year }})</span></button></form>{% endif %}{% endif %}
+          {% if last.accepted_by %}<div>Loaded despite the checks, accepted by {{ last.accepted_by }}.</div>{% endif %}
+          {% for warning in last.warnings %}<div>{{ warning }}</div>{% endfor %}
+          {% if last.amended_rows %}<div>{{ last.amended_rows|intcomma }} figure{{ last.amended_rows|pluralize }} amended in this version</div>{% endif %}{% endif %}{% endwith %}</td></tr>{% endfor %}
     </tbody></table></div>
 </details>
 {% endfor %}

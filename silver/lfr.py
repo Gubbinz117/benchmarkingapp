@@ -15,6 +15,7 @@ Shape of a pack, besides the parts all packs have:
 - `sections` are headings even with a figure beside them. `last_year` starts the headings of
   figures that repeat the year before, which are only used as evidence.
 - `adjustments`: lines to add or take away in some years to make them comparable with now.
+- `costs`: the lines that add up to each of the LGBF's costs, by indicator code.
 - `breaks`: where a figure can't be compared with the years before, and why.
 """
 
@@ -120,6 +121,18 @@ def validate(data: dict) -> None:
         need(item.get("line") in {None, *rules.lines}, "A break is for an unknown line")
         texts([item["year"]], "break", YEAR)
         prose(item["why"], "break")
+    need(isinstance(data["costs"], dict) and len(data["costs"]) <= 100, "costs must be an object")
+    parts = ("return", "service", "line", "sign")
+    for code, terms in data["costs"].items():
+        need(re.fullmatch(r"[A-Z&]{2,8}\d{1,3}[a-z]?", code), "costs has an unknown indicator")
+        need(isinstance(terms, list) and 0 < len(terms) <= 30, f"costs.{code} must be a list")
+        for term in terms:
+            keys(term, parts, parts, f"costs.{code}")
+            need(term["return"] in data["returns"], f"costs.{code} has an unknown return")
+            rules = Rules(data, term["return"])
+            need(term["service"] in rules.services, f"costs.{code} has an unknown service")
+            need(term["line"] in rules.lines, f"costs.{code} has an unknown line")
+            need(term["sign"] in (1, -1), f"costs.{code} must add or take away")
 
 
 class Rules:
@@ -205,17 +218,24 @@ def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Read
     return reading
 
 
-def saved(pack: dict) -> Iterator[tuple[str, Reading]]:
-    """Read the latest saved version of every workbook the pack covers: (its key, what it says)."""
-    from bronze.models import Snapshot
-
+def council_names(pack: dict):
+    """Gives the LGBF's name for a sheet's council, or "" if it isn't a council's sheet."""
     from .packs import council_name, councils
 
-    known, seen = councils(pack), set()
+    known = councils(pack)
 
     def name(sheet: str) -> str:
         found = council_name(pack, sheet)
         return found if found in known else ""
+
+    return name
+
+
+def saved(pack: dict) -> Iterator[tuple[str, Reading]]:
+    """Read the latest saved version of every workbook the pack covers: (its key, what it says)."""
+    from bronze.models import Snapshot
+
+    name, seen = council_names(pack), set()
 
     for snapshot in Snapshot.objects.filter(source__startswith="lfr_", encoding="xlsx"):
         _, year, code = snapshot.source.split("_", 2)

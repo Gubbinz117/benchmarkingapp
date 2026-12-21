@@ -64,7 +64,7 @@ def validate(data) -> dict:
         raise PackError("The pack is for an unknown source")
     top = {"source", "number", "made", "engine", "why", "councils"}
     if data["source"] == "lfr":
-        top |= {"sections", "last_year", "lines", "returns", "adjustments", "breaks"}
+        top |= {"sections", "last_year", "lines", "returns", "adjustments", "breaks", "costs"}
     else:
         top |= {"files", "expected"}
     exact_keys(data, top, top, "The pack")
@@ -335,12 +335,9 @@ def consider(source: str, number: int, content: bytes, origin: str):
 def try_pack(data: dict) -> tuple[str, list[str]]:
     """Read every saved version with the pack. Return (why it can't be used, what it changes)."""
     if data["source"] == "lfr":
-        from . import lfr
+        from . import spending
 
-        # Nothing is loaded from the LFR yet, so there are no figures to change.
-        return next(
-            (problem for _, reading in lfr.saved(data) for problem in reading.problems), ""
-        ), []
+        return spending.changes(data)
 
     from bronze.models import Snapshot
 

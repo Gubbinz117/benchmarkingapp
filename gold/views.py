@@ -147,6 +147,7 @@ def notebook_page(request, pk):
         "blocks": blocks_for_page(),
         "datasets": sorted(known["datasets"]),
         "councils": known["councils"],
+        "areas": known["areas"],
         "functions": HELP,
         "state": page_state(notebook),
     }

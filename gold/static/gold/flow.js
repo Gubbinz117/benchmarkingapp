@@ -251,7 +251,7 @@ function connect(from, port, to, slot = null) {
 function title(item) {
   const settings = item.settings;
   switch (item.kind) {
-    case "read": return settings.table === "dataset" ? settings.dataset || "A dataset" : ({ indicator_values: "Indicator values", indicators: "Indicators", averages: "Averages", expenditure: "Expenditure" })[settings.table] || "Read";
+    case "read": return settings.table === "dataset" ? settings.dataset || "A dataset" : ({ indicator_values: "Indicator values", indicators: "Indicators", averages: "Averages", expenditure: "Expenditure", council_spending: settings.service_area || "Council spending" })[settings.table] || "Read";
     case "save": return settings.name || "Save dataset";
     case "calculate": return settings.name ? `${settings.name} = ${settings.formula || "…"}` : "Calculate";
     case "report_data": return settings.council || "Ready-made report data";
@@ -651,6 +651,9 @@ function control_for(item, definition) {
     case "council":
       return field(definition.label, options(make("select", { onchange: (event) => update(event.target.value, true) }),
         [["", "Choose…"], ...start.councils.map((value) => [value, value])], settings[key]));
+    case "area":
+      return field(definition.label, options(make("select", { onchange: (event) => update(event.target.value, true) }),
+        [["", "All"], ...start.areas.map((value) => [value, value])], settings[key]));
     case "text":
       return field(definition.label, make("input", { value: settings[key] ?? "", maxLength: 200, oninput: (event) => typing(event.target.value) }));
     case "number":

@@ -1,0 +1,232 @@
+"""Council spending: loading the workbooks, holding back bad ones, and where it shows."""
+
+import gzip
+import json
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.test import TestCase
+from django.utils import timezone
+
+from accounts.testing import SignedIn
+from bronze.models import OriginalFile, Snapshot
+
+from . import packs, spending
+from .models import Build, CouncilSpending, Indicator, IndicatorValue, RulePack
+from .test_lfr import PACK, book, capital, roads
+
+SMALL = {**PACK, "councils": {"Fife": [], "Moray": []}}
+
+
+def use_small_pack():
+    RulePack.objects.create(
+        source="lfr", number=1, content=SMALL, sha256="", state=RulePack.State.ACTIVE
+    )
+
+
+def save(content, source="lfr_2024-25_05", days=0):
+    snapshot = Snapshot.objects.create(
+        source=source, ingested_at=timezone.now() + timedelta(days=days), url="https://x",
+        sha256=str(len(content)), size=1, encoding="xlsx", columns=[], row_count=0,
+    )  # fmt: skip
+    OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content))
+    return snapshot
+
+
+def both(fife=None, moray=None):
+    return book({"Fife": fife or roads(), "Moray": moray or roads()})
+
+
+def amount(service, line, council="Fife", **more):
+    return CouncilSpending.objects.get(
+        local_authority=council, service_code=service, measure_code=line, **more
+    )
+
+
+def more_support():
+    """The same roads form with £9k more support for construction, and totals to match."""
+    rows = roads()
+    for row in (8, 11, 16):
+        rows[row][2] += 9
+    return rows
+
+
+class LoadTests(TestCase):
+    def setUp(self):
+        use_small_pack()
+
+    def test_loads_a_workbook_once(self):
+        save(both())
+        self.assertEqual([b.ok for b in spending.build_spending()], [True])
+        row = amount("roads.lighting", "gross")
+        self.assertEqual((row.amount, row.year, row.unit), (44, "2024-25", "£000"))
+        self.assertEqual((row.service_area, row.service_is_total), ("Roads and transport", False))
+        self.assertTrue(row.measure_is_total)
+        self.assertTrue(amount("roads.maintenance", "gross").service_is_total)
+        self.assertEqual(spending.build_spending(), [])
+
+    def test_leaves_out_what_is_zero_for_everyone_but_keeps_other_zeros(self):
+        fife = roads()
+        for column, net in ((4, 33), (5, 55)):
+            fife[14][column] = fife[15][column] = 0
+            fife[16][column] = net
+        save(both(fife))
+        spending.build_spending()
+        income = CouncilSpending.objects.filter(measure_code="other_income")
+        self.assertFalse(income.filter(service_code="roads.construction").exists())
+        self.assertEqual(amount("roads.other", "other_income").amount, 0)
+
+    def test_a_reissued_workbook_replaces_it_and_shows_what_changed(self):
+        save(both())
+        spending.build_spending()
+        save(both(more_support()), days=1)
+        (build,) = spending.build_spending()
+        self.assertEqual((build.ok, build.amended_rows), (True, 3))
+        row = amount("roads.construction", "support")
+        self.assertEqual(row.amount, 10)
+        self.assertEqual(row.amendments[0]["changes"], {"amount": {"from": 1.0, "to": 10.0}})
+        self.assertIsNone(amount("roads.lighting", "gross").amendments)
+
+    def test_a_workbook_with_problems_is_held_back(self):
+        save(both())
+        spending.build_spending()
+        wrong = roads()
+        wrong[10][3] = 60
+        with patch("accounts.outbox.notify") as notify:
+            for content in (both(wrong), book({"Fife": roads()}), b"not a workbook"):
+                save(content, days=1)
+                with self.assertLogs("silver.spending", "ERROR"):
+                    (build,) = spending.build_spending()
+                self.assertFalse(build.ok)
+                self.assertEqual(amount("roads.winter", "other_spending").amount, 20)
+                self.assertEqual(amount("roads.lighting", "gross", "Moray").amount, 44)
+        self.assertEqual(notify.call_count, 3)
+        self.assertNotIn("Fife", str(notify.call_args_list))
+
+    def test_a_line_that_disappears_is_held_back(self):
+        save(both())
+        spending.build_spending()
+        gone = [row for row in roads() if row[1:2] != ["All other income"]]
+        save(both(gone, gone), days=1)
+        with self.assertLogs("silver.spending", "ERROR"):
+            (build,) = spending.build_spending()
+        self.assertTrue(any("No longer there" in problem for problem in build.problems))
+
+    def test_an_unknown_name_is_only_a_warning(self):
+        # The services it's part of are totals, so leave those out too.
+        odd = [[*row[:6], *([None] * 3)] for row in roads()]
+        odd[4][8], odd[8][8], odd[10][8] = "Drones", 5, 6
+        save(both(odd, odd))
+        (build,) = spending.build_spending()
+        self.assertTrue(build.ok, build.problems)
+        self.assertIn("drones", build.warnings[0])
+
+    def test_newer_rules_rebuild_and_say_what_they_change(self):
+        save(both())
+        spending.build_spending()
+        self.assertEqual(spending.changes(SMALL), ("", []))
+        other = json.loads(json.dumps(SMALL))
+        lines = other["returns"]["05"]["services"]
+        names = lines["roads.lighting"]["names"]
+        lines["roads.lighting"]["names"] = lines["parking"]["names"]
+        lines["parking"]["names"] = names
+        problem, changes = spending.changes(other)
+        self.assertEqual(problem, "")
+        self.assertIn("figures would change", changes[0])
+        RulePack.objects.update(content=other)
+        self.assertEqual(len(spending.build_spending()), 1)
+        self.assertEqual(amount("roads.lighting", "gross").amount, 77)
+
+    def test_rules_that_no_longer_cover_a_return_remove_its_rows(self):
+        save(both())
+        spending.build_spending()
+        less = json.loads(json.dumps(SMALL))
+        del less["returns"]["05"]
+        RulePack.objects.update(content=less)
+        spending.build_spending()
+        self.assertFalse(CouncilSpending.objects.exists())
+        self.assertEqual(spending.build_spending(), [])
+
+    def test_a_held_file_does_not_block_new_rules(self):
+        save(book({"Fife": roads()}))
+        with self.assertLogs("silver.spending", "ERROR"):
+            spending.build_spending()
+        self.assertEqual(spending.changes(SMALL), ("", []))
+
+    def test_breaks_and_older_years(self):
+        rows = [[*row] for row in capital()]
+        save(book({"Fife": rows, "Moray": rows}), "lfr_2018-19_cr")
+        spending.build_spending()
+        self.assertEqual(amount("roads", "land").break_year, "")
+        (item,) = (b for b in PACK["breaks"] if b.get("service") == "trading.harbours")
+        self.assertEqual(item["year"], "2019-20")
+
+
+class PageTests(SignedIn, TestCase):
+    def setUp(self):
+        super().setUp()
+        use_small_pack()
+        for code in ("ENV04a", "CHN04"):
+            Indicator.objects.create(code=code, sort_code=code, title=code, aim="lower")
+        IndicatorValue.objects.create(
+            source_row=1, price_basis="cash", code="ENV04a", local_authority="Fife",
+            year="2024-25", family_group="", numerator=61, value=1,
+        )  # fmt: skip
+
+    def load(self):
+        save(both())
+        rows = capital()
+        rows[4].append("Capital Expenditure")
+        rows[5] += [None, "Total"]
+        rows[8].append(6)
+        save(book({"Fife": rows, "Moray": rows}), "lfr_2024-25_cr")
+        spending.build_spending()
+
+    def test_the_spending_tab_adds_up_the_cost(self):
+        url = "/indicators/ENV04a/spending/"
+        self.assertContains(self.client.get(url), "aren't loaded yet", html=False)
+        self.load()
+        page = self.client.get(url + "?council=Fife")
+        found = page.context
+        # Gross isn't adjusted on this small form, so only support and capital count.
+        self.assertEqual(found["sums"], [-5 + 6])
+        self.assertEqual(found["published"], [61])
+        self.assertContains(page, "Less Road maintenance: Support services")
+        self.assertContains(page, "Winter maintenance", 0)
+
+    def test_an_indicator_without_a_breakdown_has_no_tab(self):
+        self.assertNotContains(self.client.get("/indicators/CHN04/"), "/spending/")
+        self.assertContains(self.client.get("/indicators/ENV04a/"), "/indicators/ENV04a/spending/")
+        page = self.client.get("/indicators/CHN04/spending/")
+        self.assertContains(page, "no spending breakdown")
+        self.assertEqual(self.client.get("/indicators/none/spending/").status_code, 404)
+
+    def test_an_administrator_can_accept_a_held_workbook(self):
+        save(book({"Fife": roads()}))
+        with self.assertLogs("silver.spending", "ERROR"):
+            (held,) = spending.build_spending()
+        self.assertContains(self.client.get("/data/"), "No sheet for Moray")
+        self.assertContains(self.client.get("/"), "Council spending")
+        url = "/data/lfr_2024-25_05/accept"
+        self.user.is_staff = False
+        self.user.save()
+        self.client.post(url, {"build": held.pk})
+        self.assertFalse(CouncilSpending.objects.exists())
+        self.user.is_staff = True
+        self.user.save()
+        self.client.post(url, {"build": held.pk})
+        self.assertEqual(amount("roads.lighting", "gross").amount, 44)
+        self.assertEqual(Build.objects.first().accepted_by, self.user.username)
+        self.assertEqual(spending.build_spending(), [])
+
+    def test_power_bi_can_read_it(self):
+        self.load()
+        query = "$filter=measure_code eq 'gross' and service_code eq 'parking'&$select=amount"
+        page = self.client.get(f"/api/odata/CouncilSpending?{query}")
+        self.assertEqual([row["amount"] for row in page.json()["value"]], [77, 77])
+
+    def test_costs_only_name_known_lines(self):
+        pack = json.loads(json.dumps(PACK))
+        pack["costs"]["ENV04a"][0]["line"] = "nothing"
+        with self.assertRaises(packs.PackError):
+            packs.validate(pack)

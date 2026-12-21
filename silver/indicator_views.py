@@ -7,7 +7,7 @@ from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import layer
+from . import layer, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
 from .models import Indicator, IndicatorEdit
@@ -95,6 +95,7 @@ def neighbours(request, indicator) -> dict:
     place = next(i for i, item in enumerate(everything) if item.code == indicator.code)
     return {
         "everything": everything,
+        "has_spending": bool(spending.costs(indicator.code)),
         "before": everything[place - 1] if place else None,
         "after": everything[place + 1] if place + 1 < len(everything) else None,
     }
@@ -129,6 +130,27 @@ def indicator_results(request, code):
             "averages": averages,
             **neighbours(request, indicator),
         },
+    )
+
+
+@never_cache
+def indicator_spending(request, code):
+    """What makes up the cost: the spending lines behind it, for one council."""
+    indicator = get_object_or_404(layer.indicators(request.user), code=code)
+    around = neighbours(request, indicator)
+    results = layer.values(request.user).filter(code=code, price_basis="cash")
+    councils = sorted(results.values_list("local_authority", flat=True).distinct())
+    asked = request.GET.get("council", request.user.council)
+    council = asked if asked in councils else (councils[0] if councils else "")
+    found = {}
+    if around["has_spending"] and council:
+        found = spending.breakdown(code, council)
+        numerators = dict(results.filter(local_authority=council).values_list("year", "numerator"))
+        found["published"] = [numerators.get(year) for year in found["years"]]
+    return render(
+        request,
+        "silver/indicator_spending.html",
+        {"indicator": indicator, "councils": councils, "council": council, **found, **around},
     )
 
 

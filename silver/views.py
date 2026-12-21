@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from accounts.access import admin_required
 from bronze.models import Snapshot
 
+from . import spending
 from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
 from .build import build_stale, rebuild
 from .mappings import BY_SOURCE, FAIL, MAPPINGS, Mapping
@@ -179,7 +180,8 @@ def accept(request, source):
     """Load a version the checks held back. Only the version shown, and only as it was then."""
     mapping = BY_SOURCE.get(source)
     last = Build.objects.filter(source=source).first()
-    if mapping is None or last is None:
+    is_spending = source.startswith("lfr_")
+    if (mapping is None and not is_spending) or last is None:
         raise Http404
     if last.held and request.POST.get("build") == str(last.pk):
         Acceptance.objects.create(
@@ -189,7 +191,10 @@ def accept(request, source):
             problems=last.problems,
             accepted_by=request.user.username,
         )
-        rebuild(mapping, last.snapshot)
+        if is_spending:
+            spending.build_spending(only=source)
+        else:
+            rebuild(mapping, last.snapshot)
     return redirect("data")
 
 

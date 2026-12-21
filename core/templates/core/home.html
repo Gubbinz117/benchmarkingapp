@@ -24,6 +24,9 @@
 {% if lfr_failed %}
 <div class="message danger"><strong>Council spending returns</strong> could not all be checked. The app tries again every hour. <a href="{% url 'data' %}#lfr">See data</a></div>
 {% endif %}
+{% if spending_held %}
+<div class="message danger"><strong>Council spending</strong> {{ spending_held }} file{{ spending_held|pluralize }} couldn't be loaded. <a href="{% url 'data' %}#lfr">See data</a></div>
+{% endif %}
 {% for file in attention %}
 <div class="message {{ file.state }}"><strong>{{ file.title }}:</strong>
   {% if file.state == "danger" %}the latest version can't be used until you choose its columns.{% else %}the source changed and was mapped automatically. Please check it.{% endif %}

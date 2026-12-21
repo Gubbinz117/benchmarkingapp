@@ -220,6 +220,48 @@ class FlowRunTests(SignedIn, TransactionTestCase):
         run.refresh_from_db()
         return run
 
+    def test_council_spending_is_read_only_by_flows_that_ask_for_it(self):
+        from silver.models import CouncilSpending
+
+        for area, amount in (("Education", 5), ("Roads and transport", 7)):
+            CouncilSpending.objects.create(
+                workbook="lfr_2024-25_05", local_authority="Fife", year="2024-25",
+                service_area=area, service_code=area, service=area, measure_code="gross",
+                measure="Gross", unit="£000", amount=amount, comparable_amount=amount,
+                service_is_total=False, measure_is_total=True,
+            )  # fmt: skip
+
+        def flow(**settings):
+            return {
+                "blocks": [
+                    {"id": "b1", "kind": "read", "settings": settings, "x": 0, "y": 0},
+                    {"id": "b2", "kind": "save", "settings": {"name": "Out"}, "x": 0, "y": 0},
+                ],
+                "lines": [{"from": "b1", "port": "out", "to": "b2", "input": "in"}],
+            }
+
+        for area, expected in (("", 2), ("Education", 1)):
+            run = self.run_flow(flow(table="council_spending", service_area=area))
+            self.assertEqual(run.state, "done", (run.error, run.outputs))
+            self.assertEqual(run.notebook.datasets.get().row_count, expected)
+        run = self.run_flow(flow(table="council_spending", service_area="Nothing"))
+        self.assertEqual(run.state, "failed")
+        with patch.object(runner, "write_extract", wraps=runner.write_extract) as wrote:
+            self.run_flow(flow(table="indicators"))
+        self.assertFalse(wrote.call_args.args[2])
+
+    def test_new_spending_reruns_only_flows_that_read_it(self):
+        def flow(table):
+            return {"blocks": [{"id": "b1", "kind": "read", "settings": {"table": table}}]}
+
+        reads, other = flow("council_spending"), flow("indicators")
+        before = [runner.inputs_key(self.user, item) for item in (reads, other)]
+        with patch.object(runner, "spending_key", return_value="99"):
+            after = [runner.inputs_key(self.user, item) for item in (reads, other)]
+        self.assertNotEqual(before[0], after[0])
+        self.assertEqual(before[1], after[1])
+        self.assertLessEqual(len(after[0]), 64)
+
     def test_notebooks_no_longer_run(self):
         notebook = Notebook.objects.create(
             owner=self.user, name="Old", cells=[{"kind": "code", "source": "1"}]
