@@ -93,7 +93,22 @@ whole heading, so the LGBF probably got its figure another way.
 - Capital: "other bodies' projects" is split by funding from 2019-20. Added up, with a break. Adult social care is the
   older client groups added up. Trading services were redrawn, so only their total compares.
 
-**Not in it yet:** LFR 00, 03 (social work, with two redesigns), 09, 20 and the rest, and the other parts of the capital return.
+**Not in it:** LFR 09, 20 and the rest, and the other parts of the capital return. LFR 00 and 03 came in the second pack.
+
+## The second rule pack (2026-12-21): `packs/lfr/2.json`
+Adds social work (LFR 03) and the summary of all services by type of spending (LFR 00). Needs engine 3. All 16 workbooks read with
+no unknown names. The summary agrees with the six other returns' totals, except staff costs in environmental services in 2017-18.
+The first pack's 412,501 figures read the same.
+- **Three designs of social work.** Lines are joined where the name and meaning stayed (fostering, care homes, home care, day
+  care, direct payments), with a break at 2021-22. The older net spending section breaks at 2019-20 and ends in 2020-21. Everything else
+  is kept as its own line for the years it was asked.
+- The five adult client groups of 2017-18 and 2018-19 add up to adult social care, as the government says they should.
+- **The government warns** that the detailed split isn't reliable enough for close comparisons between councils. The pack's
+  `caveat` holds this, and the Spending tab shows it.
+- **Income from joint boards moved:** until 2018-19 some councils put it under service strategy. Marked as breaks on income and net.
+- **A correction to the first pack:** comparable gross income for 2017-18 and 2018-19 left out income from integration joint boards.
+  35 figures change (`comparable_amount` only). So this pack **waits for an administrator** on servers that have the first.
+- Payments to joint boards stay in the older years' totals (social work, all services), because today's totals count them.
 
 ## The tidy table, as built (2026-12-21)
 `CouncilSpending` (`silver/spending.py`): 320,650 rows for the 51 workbooks, one per workbook, council, service and line.

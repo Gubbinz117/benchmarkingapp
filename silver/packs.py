@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 2  # raise when the app learns something new that packs may use
+ENGINE = 3  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
            "lfr": ()}  # fmt: skip
@@ -291,6 +291,29 @@ def consider_built_in(source: str) -> list:
     ]
 
 
+def needs_newer_app(content: bytes) -> bool:
+    """Asked before checking its shape, which a newer engine may have added to."""
+    try:
+        engine = json.loads(content)["engine"]
+    except ValueError, KeyError, TypeError:
+        return False
+    return isinstance(engine, int) and engine > ENGINE
+
+
+def forget_outgrown(source: str) -> None:
+    """Forget a downloaded pack an older app refused, if this app brings it, so it's tried again.
+
+    Tried again it's "built in", so one that still can't be used is only refused once more.
+    """
+    from .models import RulePack
+
+    stored = RulePack.objects.filter(source=source)
+    refused = RulePack.State.REFUSED
+    used = max(stored.exclude(state=refused).values_list("number", flat=True), default=0)
+    ours = [number for number, _ in built_in(source) if number > used]
+    stored.filter(state=refused, origin="downloaded", decided_by="", number__in=ours).delete()
+
+
 def refuse(source, number, content, origin, reason):
     from .accounts_notice import tell
     from .models import RulePack
@@ -309,11 +332,11 @@ def consider(source: str, number: int, content: bytes, origin: str):
     from .models import RulePack
 
     try:
+        if needs_newer_app(content):
+            return refuse(source, number, content, origin, "It needs a newer version of the app.")
         data = load(content, source, number)
     except PackError as error:
         return refuse(source, number, content, origin, f"It isn't a valid pack: {error}")
-    if data["engine"] > ENGINE:
-        return refuse(source, number, content, origin, "It needs a newer version of the app.")
     problem, changes = try_pack(data)
     if problem:
         return refuse(source, number, content, origin, problem)
@@ -402,6 +425,7 @@ def update_all(fetch: bool) -> None:
     """Install or try packs in the image, then, if asked, look for newer ones. Never raises."""
     for source in SOURCES:
         try:
+            forget_outgrown(source)
             consider_built_in(source)
             if fetch:
                 fetch_new(source)

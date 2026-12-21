@@ -42,9 +42,9 @@ class Command(BaseCommand):
         """Whether the newest LFR pack misses a name, or a saved workbook doesn't add up."""
         failed = False
         for key, reading in lfr.saved(data):
-            code = key.split("_", 2)[2]
+            _, year, code = key.split("_", 2)
             faults = [f"unknown {kind[:-1]}: {name}" for kind, name in reading.unknown]
-            faults += lfr.check(reading, data, code)
+            faults += lfr.check(reading, data, code, year)
             for fault in faults[:10]:
                 self.stderr.write(f"{key}: {fault}")
             failed |= bool(faults)

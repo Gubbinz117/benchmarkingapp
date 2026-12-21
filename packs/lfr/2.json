@@ -1,0 +1,4932 @@
+{
+ "source": "lfr",
+ "number": 2,
+ "made": "2026-12-21",
+ "engine": 3,
+ "why": "Adds social work and the summary of all services. Corrects comparable income for 2017-18 and 2018-19, and how joint board payments are treated in totals.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "sections": [
+  "income"
+ ],
+ "last_year": [
+  "validation checks"
+ ],
+ "lines": {
+  "support": {
+   "title": "Support services",
+   "names": [
+    "support services"
+   ]
+  },
+  "joint_boards": {
+   "title": "Payments to joint boards",
+   "names": [
+    "third party payments to joint boards requisitions only",
+    "third party payments to rtps and vjbs councils only"
+   ]
+  },
+  "to_ijb": {
+   "title": "Payments to integration joint boards",
+   "names": [
+    "contributions to integration joint boards"
+   ]
+  },
+  "recharges": {
+   "title": "Recharged to other services",
+   "names": [
+    "recharge income from other services"
+   ]
+  },
+  "other_spending": {
+   "title": "All other spending",
+   "names": [
+    "all other expenditure"
+   ]
+  },
+  "gross": {
+   "title": "Gross spending",
+   "names": [
+    "gross expenditure on a funding basis"
+   ],
+   "total_of": [
+    "support",
+    "joint_boards",
+    "to_ijb",
+    "recharges",
+    "other_spending"
+   ]
+  },
+  "net_to_ijb": {
+   "title": "Net payments to integration joint boards",
+   "names": [
+    "net contribution to integration joint boards"
+   ]
+  },
+  "gross_adjusted": {
+   "title": "Gross spending, without money passed between councils",
+   "names": [
+    "gross expenditure adjusted for lfr purposes",
+    "gross expenditure adjusted for lfr puposes"
+   ]
+  },
+  "from_councils": {
+   "title": "Income from other councils",
+   "names": [
+    "income > contributions from other local authorities"
+   ]
+  },
+  "requisitions": {
+   "title": "Income requested from councils",
+   "names": [
+    "requisitions from constituent councils",
+    "requisitions from constituent councils vjbs and rtps only"
+   ]
+  },
+  "from_ijb": {
+   "title": "Income from integration joint boards",
+   "names": [
+    "contributions from integration joint boards",
+    "income from ijb to commission services"
+   ]
+  },
+  "other_income": {
+   "title": "All other income",
+   "names": [
+    "income > all other income"
+   ]
+  },
+  "income": {
+   "title": "Gross income",
+   "names": [
+    "gross income on a funding basis"
+   ],
+   "total_of": [
+    "from_councils",
+    "requisitions",
+    "from_ijb",
+    "other_income"
+   ]
+  },
+  "net_from_ijb": {
+   "title": "Net income from integration joint boards",
+   "names": [
+    "net contributions from integration joint boards"
+   ]
+  },
+  "income_adjusted": {
+   "title": "Gross income, without money passed between councils",
+   "names": [
+    "gross income adjusted for lfr purposes"
+   ]
+  },
+  "net": {
+   "title": "Net spending",
+   "names": [
+    "net revenue expenditure on a funding basis"
+   ],
+   "total_of": [
+    "gross",
+    "income"
+   ]
+  },
+  "to_capital": {
+   "title": "Paid from revenue towards capital",
+   "names": [
+    "revenue contribution to capital rcc",
+    "revenue contributions to capital rcc"
+   ]
+  },
+  "covid_grants": {
+   "title": "COVID-19 grants",
+   "names": [
+    "covid 19 specific grants"
+   ]
+  }
+ },
+ "returns": {
+  "01": {
+   "title": "Education",
+   "across": "services",
+   "common": true,
+   "stop": "school meals validation",
+   "services": {
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "school budgets > pre primary education"
+     ]
+    },
+    "education.primary": {
+     "title": "Primary",
+     "names": [
+      "school budgets > primary education"
+     ]
+    },
+    "education.secondary": {
+     "title": "Secondary",
+     "names": [
+      "school budgets > secondary education"
+     ]
+    },
+    "education.special": {
+     "title": "Special",
+     "names": [
+      "school budgets > special education"
+     ]
+    },
+    "education.schools": {
+     "title": "All schools",
+     "names": [
+      "school budgets > total schools"
+     ],
+     "total_of": [
+      "education.pre_primary",
+      "education.primary",
+      "education.secondary",
+      "education.special"
+     ]
+    },
+    "education.community": {
+     "title": "Community learning",
+     "names": [
+      "community learning"
+     ]
+    },
+    "education.other": {
+     "title": "Other education outside schools",
+     "names": [
+      "other non school funding"
+     ]
+    },
+    "education.not_schools": {
+     "title": "All education outside schools",
+     "names": [
+      "total non school funding"
+     ],
+     "total_of": [
+      "education.community",
+      "education.other"
+     ]
+    },
+    "education": {
+     "title": "Education",
+     "names": [
+      "total education"
+     ],
+     "total_of": [
+      "education.schools",
+      "education.not_schools"
+     ]
+    },
+    "education.devolved": {
+     "title": "Schools budgets run by schools",
+     "names": [
+      "devolved"
+     ]
+    },
+    "education.central": {
+     "title": "Schools budgets run centrally",
+     "names": [
+      "centrally managed"
+     ]
+    }
+   },
+   "lines": {
+    "teachers": {
+     "title": "Teachers",
+     "names": [
+      "employee costs teachers"
+     ]
+    },
+    "other_staff": {
+     "title": "All other staff",
+     "names": [
+      "employee costs all other employees"
+     ]
+    },
+    "repairs": {
+     "title": "Building repairs and maintenance",
+     "names": [
+      "repairs alterations and maintenance of buildings"
+     ]
+    },
+    "transport": {
+     "title": "School transport",
+     "names": [
+      "school transport incurred under section 50 51"
+     ]
+    },
+    "meals": {
+     "title": "School meals",
+     "names": [
+      "school meals"
+     ],
+     "sum_of": [
+      "meals_term",
+      "meals_remote",
+      "meals_holidays"
+     ]
+    },
+    "meals_term": {
+     "title": "School meals in term time",
+     "names": [
+      "school meals schools open",
+      "school meals term time"
+     ]
+    },
+    "meals_remote": {
+     "title": "School meals while learning at home",
+     "names": [
+      "school meals remote learning"
+     ]
+    },
+    "meals_holidays": {
+     "title": "School meals in the holidays",
+     "names": [
+      "school meals during school holidays",
+      "school meals school holidays"
+     ]
+    },
+    "additional_support": {
+     "title": "Additional support for learning",
+     "names": [
+      "additional support for learning"
+     ]
+    },
+    "private_companies": {
+     "title": "Paid to private companies",
+     "names": [
+      "third party payments gross payments to private companies"
+     ]
+    },
+    "voluntary_bodies": {
+     "title": "Paid to voluntary bodies",
+     "names": [
+      "third party payments gross payments to voluntary bodies"
+     ]
+    },
+    "clothing": {
+     "title": "School clothing",
+     "names": [
+      "school clothing"
+     ]
+    },
+    "hostels": {
+     "title": "School hostels",
+     "names": [
+      "school hostels"
+     ]
+    },
+    "further_education": {
+     "title": "Further education travel and bursaries",
+     "names": [
+      "transfer payments further education residual travel and bursaries"
+     ]
+    },
+    "youth_work": {
+     "title": "Youth work",
+     "names": [
+      "youth work"
+     ]
+    },
+    "adult_learning": {
+     "title": "Adult learning",
+     "names": [
+      "adult learning"
+     ]
+    },
+    "customer_receipts": {
+     "title": "Customer and client receipts",
+     "names": [
+      "customer and client receipts"
+     ]
+    },
+    "meals_income": {
+     "title": "School meals income",
+     "names": [
+      "income > school meals",
+      "school meals customer and client receipts only"
+     ]
+    },
+    "clothing_grants": {
+     "title": "School clothing grants",
+     "names": [
+      "number of school clothing grants units"
+     ],
+     "unit": "count"
+    },
+    "clothing_grant_average": {
+     "title": "Average school clothing grant",
+     "names": [
+      "average school clothing grant p",
+      "average school clothing grant"
+     ],
+     "unit": "pounds"
+    },
+    "meals_free": {
+     "title": "Free school meals served in term time",
+     "names": [
+      "number of free school meals units",
+      "number of free school meals schools open units",
+      "number of free school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_paid": {
+     "title": "Paid-for school meals served in term time",
+     "names": [
+      "number of paid for school meals units",
+      "number of paid for school meals schools open units",
+      "number of paid for school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_served": {
+     "title": "School meals served in term time",
+     "names": [
+      "total number of school meals units",
+      "total number of school meals schools open units",
+      "total number of school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_remote_number": {
+     "title": "School meals while learning at home, number",
+     "names": [
+      "number of school meals remote learning delivered units"
+     ],
+     "unit": "count"
+    },
+    "meals_holidays_number": {
+     "title": "School meals in the holidays, number",
+     "names": [
+      "number of school meals during school holidays delivered units",
+      "number of school meals school holidays units"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference",
+     "total schools",
+     "schools expenditure check",
+     "extra checks on additional information"
+    ],
+    "lines": [
+     "cost per school meal p",
+     "cost per school meal",
+     "cost per school meal schools open",
+     "cost per school meal remote learning delivered",
+     "cost per school meal during school holidays delivered",
+     "cost per school meal term time",
+     "cost per school meal school holidays",
+     "delivery method for school meal school holidays",
+     "additional information funding basis > income",
+     "additional information funding basis > gross expenditure on a funding basis"
+    ]
+   }
+  },
+  "01elc": {
+   "title": "Early learning and childcare",
+   "across": "services",
+   "common": true,
+   "services": {
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "pre primary education"
+     ]
+    },
+    "education.elc_1140": {
+     "title": "Funded early learning (1,140 hours)",
+     "names": [
+      "of which elc 1140"
+     ]
+    }
+   },
+   "lines": {
+    "teachers": {
+     "title": "Teachers",
+     "names": [
+      "employee costs teachers"
+     ]
+    },
+    "other_staff": {
+     "title": "All other staff",
+     "names": [
+      "employee costs all other employees"
+     ]
+    },
+    "repairs": {
+     "title": "Building repairs and maintenance",
+     "names": [
+      "repairs alterations and maintenance of buildings"
+     ]
+    },
+    "transport": {
+     "title": "School transport",
+     "names": [
+      "school transport incurred under section 50 51"
+     ]
+    },
+    "meals": {
+     "title": "School meals",
+     "names": [
+      "school meals"
+     ],
+     "sum_of": [
+      "meals_term",
+      "meals_remote",
+      "meals_holidays"
+     ]
+    },
+    "meals_term": {
+     "title": "School meals in term time",
+     "names": [
+      "school meals schools open",
+      "school meals term time"
+     ]
+    },
+    "meals_remote": {
+     "title": "School meals while learning at home",
+     "names": [
+      "school meals remote learning"
+     ]
+    },
+    "meals_holidays": {
+     "title": "School meals in the holidays",
+     "names": [
+      "school meals during school holidays",
+      "school meals school holidays"
+     ]
+    },
+    "additional_support": {
+     "title": "Additional support for learning",
+     "names": [
+      "additional support for learning"
+     ]
+    },
+    "private_companies": {
+     "title": "Paid to private companies",
+     "names": [
+      "third party payments gross payments to private companies"
+     ]
+    },
+    "voluntary_bodies": {
+     "title": "Paid to voluntary bodies",
+     "names": [
+      "third party payments gross payments to voluntary bodies"
+     ]
+    },
+    "clothing": {
+     "title": "School clothing",
+     "names": [
+      "school clothing"
+     ]
+    },
+    "hostels": {
+     "title": "School hostels",
+     "names": [
+      "school hostels"
+     ]
+    },
+    "further_education": {
+     "title": "Further education travel and bursaries",
+     "names": [
+      "transfer payments further education residual travel and bursaries"
+     ]
+    },
+    "youth_work": {
+     "title": "Youth work",
+     "names": [
+      "youth work"
+     ]
+    },
+    "adult_learning": {
+     "title": "Adult learning",
+     "names": [
+      "adult learning"
+     ]
+    },
+    "customer_receipts": {
+     "title": "Customer and client receipts",
+     "names": [
+      "customer and client receipts"
+     ]
+    },
+    "meals_income": {
+     "title": "School meals income",
+     "names": [
+      "income > school meals",
+      "school meals customer and client receipts only"
+     ]
+    },
+    "clothing_grants": {
+     "title": "School clothing grants",
+     "names": [
+      "number of school clothing grants units"
+     ],
+     "unit": "count"
+    },
+    "clothing_grant_average": {
+     "title": "Average school clothing grant",
+     "names": [
+      "average school clothing grant p",
+      "average school clothing grant"
+     ],
+     "unit": "pounds"
+    },
+    "meals_free": {
+     "title": "Free school meals served in term time",
+     "names": [
+      "number of free school meals units",
+      "number of free school meals schools open units",
+      "number of free school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_paid": {
+     "title": "Paid-for school meals served in term time",
+     "names": [
+      "number of paid for school meals units",
+      "number of paid for school meals schools open units",
+      "number of paid for school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_served": {
+     "title": "School meals served in term time",
+     "names": [
+      "total number of school meals units",
+      "total number of school meals schools open units",
+      "total number of school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_remote_number": {
+     "title": "School meals while learning at home, number",
+     "names": [
+      "number of school meals remote learning delivered units"
+     ],
+     "unit": "count"
+    },
+    "meals_holidays_number": {
+     "title": "School meals in the holidays, number",
+     "names": [
+      "number of school meals during school holidays delivered units",
+      "number of school meals school holidays units"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "cost per school meal p",
+     "cost per school meal",
+     "cost per school meal schools open",
+     "cost per school meal remote learning delivered",
+     "cost per school meal during school holidays delivered",
+     "cost per school meal term time",
+     "cost per school meal school holidays",
+     "delivery method for school meal school holidays",
+     "additional information funding basis > income",
+     "additional information funding basis > gross expenditure on a funding basis"
+    ]
+   }
+  },
+  "02": {
+   "title": "Culture, sport and parks",
+   "across": "services",
+   "common": true,
+   "services": {
+    "culture.museums": {
+     "title": "Museums and galleries",
+     "names": [
+      "museums and galleries"
+     ]
+    },
+    "culture.other": {
+     "title": "Other culture and heritage",
+     "names": [
+      "other cultural and heritage",
+      "other culture and heritage"
+     ]
+    },
+    "culture.heritage": {
+     "title": "Culture and heritage",
+     "names": [
+      "total cultural and heritage",
+      "total culture and heritage"
+     ],
+     "total_of": [
+      "culture.museums",
+      "culture.other"
+     ]
+    },
+    "culture.libraries": {
+     "title": "Libraries",
+     "names": [
+      "library service"
+     ]
+    },
+    "culture.heritage_libraries": {
+     "title": "Culture, heritage and libraries",
+     "names": [
+      "total culture and heritage and libraries"
+     ],
+     "total_of": [
+      "culture.heritage",
+      "culture.libraries"
+     ]
+    },
+    "tourism.events": {
+     "title": "Promotional events",
+     "names": [
+      "promotional events"
+     ]
+    },
+    "tourism.other": {
+     "title": "Other tourism",
+     "names": [
+      "other tourism"
+     ]
+    },
+    "tourism": {
+     "title": "Tourism",
+     "names": [
+      "total tourism"
+     ],
+     "total_of": [
+      "tourism.events",
+      "tourism.other"
+     ]
+    },
+    "sport.countryside": {
+     "title": "Countryside recreation",
+     "names": [
+      "countryside recreation and management"
+     ]
+    },
+    "sport.facilities": {
+     "title": "Sport facilities",
+     "names": [
+      "sport facilities"
+     ]
+    },
+    "sport.parks": {
+     "title": "Parks and open spaces",
+     "names": [
+      "community parks and open spaces"
+     ]
+    },
+    "sport.other": {
+     "title": "Other recreation and sport",
+     "names": [
+      "other recreation and sport"
+     ]
+    },
+    "sport": {
+     "title": "Recreation and sport",
+     "names": [
+      "total recreation and sport"
+     ],
+     "total_of": [
+      "sport.countryside",
+      "sport.facilities",
+      "sport.parks",
+      "sport.other"
+     ]
+    },
+    "culture": {
+     "title": "Culture and related services",
+     "names": [
+      "total culture and related services"
+     ],
+     "total_of": [
+      "culture.heritage",
+      "culture.libraries",
+      "tourism",
+      "sport"
+     ]
+    }
+   },
+   "lines": {},
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "05": {
+   "title": "Roads and transport",
+   "across": "services",
+   "common": true,
+   "services": {
+    "roads.construction": {
+     "title": "Road construction",
+     "names": [
+      "roads > construction"
+     ]
+    },
+    "roads.winter": {
+     "title": "Winter maintenance",
+     "names": [
+      "winter maintenance"
+     ]
+    },
+    "roads.other": {
+     "title": "Other road maintenance",
+     "names": [
+      "maintenance > other",
+      "structural environmental and safety maintenance and routine repairs"
+     ]
+    },
+    "roads.maintenance": {
+     "title": "Road maintenance",
+     "names": [
+      "total maintenance"
+     ],
+     "total_of": [
+      "roads.winter",
+      "roads.other"
+     ]
+    },
+    "roads.lighting": {
+     "title": "Lighting",
+     "names": [
+      "lighting"
+     ]
+    },
+    "roads": {
+     "title": "Roads",
+     "names": [
+      "total roads"
+     ],
+     "total_of": [
+      "roads.construction",
+      "roads.maintenance",
+      "roads.lighting"
+     ]
+    },
+    "network.crossings": {
+     "title": "School crossing patrols",
+     "names": [
+      "school crossing patrols"
+     ]
+    },
+    "network.other": {
+     "title": "Other network and traffic management",
+     "names": [
+      "network and traffic management > other"
+     ]
+    },
+    "network": {
+     "title": "Network and traffic management",
+     "names": [
+      "total network and traffic management"
+     ],
+     "total_of": [
+      "network.crossings",
+      "network.other"
+     ]
+    },
+    "parking": {
+     "title": "Parking",
+     "names": [
+      "parking services"
+     ]
+    },
+    "transport.fares": {
+     "title": "Concessionary fares",
+     "names": [
+      "concessionary fares"
+     ]
+    },
+    "transport.operators": {
+     "title": "Support to operators and voluntary groups",
+     "names": [
+      "support to operators and voluntary groups"
+     ]
+    },
+    "transport.coordination": {
+     "title": "Co-ordination",
+     "names": [
+      "co ordination"
+     ]
+    },
+    "transport": {
+     "title": "Public transport run by others",
+     "names": [
+      "total non la public transport"
+     ],
+     "total_of": [
+      "transport.fares",
+      "transport.operators",
+      "transport.coordination"
+     ]
+    },
+    "own_transport.buses": {
+     "title": "Council buses",
+     "names": [
+      "local authority transport undertakings > buses"
+     ]
+    },
+    "own_transport.ferries": {
+     "title": "Council ferries",
+     "names": [
+      "local authority transport undertakings > ferries"
+     ]
+    },
+    "own_transport.other": {
+     "title": "Other council transport",
+     "names": [
+      "local authority transport undertakings > other"
+     ]
+    },
+    "own_transport": {
+     "title": "Transport run by councils",
+     "names": [
+      "la transport undertakings",
+      "total local authority transport undertakings"
+     ]
+    },
+    "roads_transport": {
+     "title": "Roads and transport",
+     "names": [
+      "total roads and transport"
+     ],
+     "total_of": [
+      "roads",
+      "network",
+      "parking",
+      "transport",
+      "own_transport"
+     ]
+    }
+   },
+   "lines": {
+    "bus_subsidy": {
+     "title": "Buses, with subsidy for tendered mileage",
+     "names": [
+      "buses including annual bus subsidy for tendered mileage"
+     ]
+    },
+    "bus_subsidy_only": {
+     "title": "Bus subsidy for tendered mileage",
+     "names": [
+      "buses annual bus subsidy for tendered mileage"
+     ]
+    },
+    "bus_other": {
+     "title": "Other bus costs",
+     "names": [
+      "buses other costs"
+     ]
+    },
+    "rail": {
+     "title": "Rail",
+     "names": [
+      "rail"
+     ]
+    },
+    "air": {
+     "title": "Air",
+     "names": [
+      "air"
+     ]
+    },
+    "underground": {
+     "title": "Underground",
+     "names": [
+      "underground"
+     ]
+    },
+    "spt": {
+     "title": "Strathclyde Partnership for Transport, not included above",
+     "names": [
+      "spt not included above"
+     ]
+    },
+    "other_transport": {
+     "title": "Other transport",
+     "names": [
+      "gross expenditure on a funding basis excluding loan and leasing charges > other",
+      "gross expenditure on a funding basis excluding loans and leasing charges > other"
+     ]
+    },
+    "ferries_no_loans": {
+     "title": "Ferries, without loans and leasing",
+     "names": [
+      "ferries excluding loans and leasing charges",
+      "gross expenditure on a funding basis excluding loan and leasing charges > ferries",
+      "gross expenditure on a funding basis excluding loans and leasing charges > ferries"
+     ]
+    },
+    "ferries_with_loans": {
+     "title": "Ferries, with loans and leasing",
+     "names": [
+      "ferries including loans and leasing charges",
+      "gross expenditure on a funding basis including loan and leasing charges > ferries"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "gross expenditure on a funding basis excluding loan and leasing charges > total",
+     "gross expenditure on a funding basis excluding loans and leasing charges > total"
+    ]
+   }
+  },
+  "06": {
+   "title": "Environment",
+   "across": "services",
+   "common": true,
+   "services": {
+    "environment.burial": {
+     "title": "Burial and cremation",
+     "names": [
+      "cemetery cremation and mortuary services"
+     ]
+    },
+    "environment.coast": {
+     "title": "Coast protection",
+     "names": [
+      "coast protection"
+     ]
+    },
+    "environment.flood": {
+     "title": "Flood defence and land drainage",
+     "names": [
+      "flood defence and land drainage"
+     ]
+    },
+    "environment.health": {
+     "title": "Environmental health",
+     "names": [
+      "environmental health"
+     ]
+    },
+    "environment.trading_standards": {
+     "title": "Trading standards",
+     "names": [
+      "trading standards"
+     ]
+    },
+    "waste.collection": {
+     "title": "Waste collection",
+     "names": [
+      "waste collection"
+     ]
+    },
+    "waste.disposal": {
+     "title": "Waste disposal",
+     "names": [
+      "waste disposal"
+     ]
+    },
+    "waste.other": {
+     "title": "Other waste management",
+     "names": [
+      "other waste management not chargeable to roads"
+     ]
+    },
+    "waste": {
+     "title": "Waste management",
+     "names": [
+      "total waste management"
+     ],
+     "total_of": [
+      "waste.collection",
+      "waste.disposal",
+      "waste.other"
+     ]
+    },
+    "environment": {
+     "title": "Environmental services",
+     "names": [
+      "total environmental services"
+     ],
+     "total_of": [
+      "environment.burial",
+      "environment.coast",
+      "environment.flood",
+      "environment.health",
+      "environment.trading_standards",
+      "waste"
+     ]
+    }
+   },
+   "lines": {
+    "staff": {
+     "title": "Staff",
+     "names": [
+      "employee costs"
+     ]
+    },
+    "running_costs": {
+     "title": "Running costs",
+     "names": [
+      "operating costs"
+     ]
+    },
+    "street_cleaning_support": {
+     "title": "Street cleaning support costs",
+     "names": [
+      "street cleaning support costs must be included in the net expenditure figures below",
+      "street cleaning support costs must be included in net expenditure figure below",
+      "support costs > street cleaning"
+     ]
+    },
+    "trading_standards_support": {
+     "title": "Trading standards support costs",
+     "names": [
+      "trading standards support costs must be included in the net expenditure figures below",
+      "trading standards support costs must be included in net expenditure figure below",
+      "support costs > trading standards"
+     ]
+    },
+    "advice_support": {
+     "title": "Citizens advice and money advice support costs",
+     "names": [
+      "support costs > citizens advice bureau cab and money advice services"
+     ]
+    },
+    "conveniences_net": {
+     "title": "Public toilets, net",
+     "names": [
+      "public conveniences"
+     ]
+    },
+    "street_cleaning_net": {
+     "title": "Street cleaning, net",
+     "names": [
+      "net expenditure > street cleaning",
+      "net revenue expenditure > street cleaning"
+     ]
+    },
+    "trading_standards_net": {
+     "title": "Trading standards without advice services, net",
+     "names": [
+      "trading standards excl citizens advice bureaux money advice",
+      "trading standards excluding citizens advice bureau money advice",
+      "trading standards excluding cab money advice"
+     ]
+    },
+    "trading_standards_only_net": {
+     "title": "Trading standards without advice services or animal health, net",
+     "names": [
+      "trading standards excluding cab money advice and animal health"
+     ]
+    },
+    "advice_net": {
+     "title": "Citizens advice and money advice, net",
+     "names": [
+      "net revenue expenditure > citizens advice bureau cab and money advice services"
+     ]
+    },
+    "animal_health_net": {
+     "title": "Animal health, net",
+     "names": [
+      "animal health services"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "07": {
+   "title": "Planning and economic development",
+   "across": "services",
+   "common": true,
+   "services": {
+    "planning.building_standards": {
+     "title": "Building standards",
+     "names": [
+      "building control",
+      "building standards"
+     ]
+    },
+    "planning.development": {
+     "title": "Development management",
+     "names": [
+      "development control",
+      "development management"
+     ]
+    },
+    "planning.policy": {
+     "title": "Planning policy",
+     "names": [
+      "planning policy"
+     ]
+    },
+    "planning.environment": {
+     "title": "Environmental initiatives",
+     "names": [
+      "environmental initiatives"
+     ]
+    },
+    "planning": {
+     "title": "Planning",
+     "names": [
+      "total planning"
+     ]
+    },
+    "economic_development": {
+     "title": "Economic development",
+     "names": [
+      "economic development"
+     ]
+    },
+    "planning_development": {
+     "title": "Planning and development",
+     "names": [
+      "total planning and development",
+      "total building planning and development"
+     ],
+     "total_of": [
+      "planning.building_standards",
+      "planning.development",
+      "planning.policy",
+      "planning.environment",
+      "economic_development"
+     ]
+    }
+   },
+   "lines": {
+    "applications_staff": {
+     "title": "Planning applications, staff",
+     "names": [
+      "direct staff costs exclude establishment overheads"
+     ]
+    },
+    "applications_indirect": {
+     "title": "Planning applications, indirect costs",
+     "names": [
+      "indirect costs see guidance note"
+     ]
+    },
+    "applications_fees": {
+     "title": "Planning fees",
+     "names": [
+      "income from planning fees for applications and deemed applications"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "cr": {
+   "title": "Capital spending",
+   "across": "lines",
+   "common": false,
+   "start": "part d service breakdown",
+   "stop": "part e",
+   "services": {
+    "housing.grants": {
+     "title": "Grants to housing associations",
+     "names": [
+      "grants to registered social landlords",
+      "grants to rsls"
+     ]
+    },
+    "housing.loans": {
+     "title": "Loans to housing associations",
+     "names": [
+      "loans to registered social landlords or their subsidiaries finance circular 5 2014",
+      "loans to rsls or their subsidiaries finance circular 5 2014"
+     ]
+    },
+    "housing.trust_main": {
+     "title": "National Housing Trust, main scheme",
+     "names": [
+      "national housing trust main scheme"
+     ]
+    },
+    "housing.trust_council": {
+     "title": "National Housing Trust, council scheme",
+     "names": [
+      "national housing trust council variant"
+     ]
+    },
+    "housing.trust_rsl": {
+     "title": "National Housing Trust, housing association scheme",
+     "names": [
+      "national housing trust registered social landlords variant",
+      "national housing trust rsl variant"
+     ]
+    },
+    "housing.trust": {
+     "title": "National Housing Trust",
+     "names": [
+      "national housing trust schemes"
+     ],
+     "sum_of": [
+      "housing.trust_main",
+      "housing.trust_council",
+      "housing.trust_rsl"
+     ]
+    },
+    "housing.private": {
+     "title": "Private housing renewal",
+     "names": [
+      "private sector housing renewal"
+     ]
+    },
+    "housing.other": {
+     "title": "Other housing outside the housing account",
+     "names": [
+      "other non hra housing"
+     ]
+    },
+    "housing": {
+     "title": "Housing outside the housing account",
+     "names": [
+      "total non hra housing"
+     ],
+     "total_of": [
+      "housing.grants",
+      "housing.loans",
+      "housing.trust",
+      "housing.private",
+      "housing.other"
+     ]
+    },
+    "roads": {
+     "title": "Roads",
+     "names": [
+      "roads and transport > roads"
+     ]
+    },
+    "network": {
+     "title": "Network and traffic management",
+     "names": [
+      "network and traffic management"
+     ]
+    },
+    "roads.bridges": {
+     "title": "Bridges",
+     "names": [
+      "bridges"
+     ]
+    },
+    "parking": {
+     "title": "Parking",
+     "names": [
+      "parking services"
+     ]
+    },
+    "transport.rail": {
+     "title": "Rail",
+     "names": [
+      "public transport rail"
+     ]
+    },
+    "transport.not_rail": {
+     "title": "Other public transport",
+     "names": [
+      "other public transport"
+     ]
+    },
+    "roads_transport": {
+     "title": "Roads and transport",
+     "names": [
+      "total roads and transport"
+     ],
+     "total_of": [
+      "roads",
+      "network",
+      "roads.bridges",
+      "parking",
+      "transport.rail",
+      "transport.not_rail"
+     ]
+    },
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "pre primary"
+     ]
+    },
+    "education.primary": {
+     "title": "Primary",
+     "names": [
+      "primary schools"
+     ]
+    },
+    "education.secondary": {
+     "title": "Secondary",
+     "names": [
+      "secondary schools"
+     ]
+    },
+    "education.special": {
+     "title": "Special",
+     "names": [
+      "special schools"
+     ]
+    },
+    "education.community": {
+     "title": "Community learning",
+     "names": [
+      "community education"
+     ]
+    },
+    "education": {
+     "title": "Education",
+     "names": [
+      "total education"
+     ],
+     "total_of": [
+      "education.pre_primary",
+      "education.primary",
+      "education.secondary",
+      "education.special",
+      "education.community"
+     ]
+    },
+    "social_work.children": {
+     "title": "Children and families",
+     "names": [
+      "social work > children",
+      "children and families"
+     ]
+    },
+    "social_work.older": {
+     "title": "Older people",
+     "names": [
+      "older people"
+     ]
+    },
+    "social_work.mental_health": {
+     "title": "Adults with mental health needs",
+     "names": [
+      "adults with mental health needs"
+     ]
+    },
+    "social_work.learning": {
+     "title": "Adults with learning disabilities",
+     "names": [
+      "adults with learning disabilities"
+     ]
+    },
+    "social_work.other_adults": {
+     "title": "Other adults",
+     "names": [
+      "other adults services"
+     ]
+    },
+    "social_work.adults": {
+     "title": "Adult social care",
+     "names": [
+      "adult social care"
+     ],
+     "sum_of": [
+      "social_work.older",
+      "social_work.mental_health",
+      "social_work.learning",
+      "social_work.other_adults"
+     ]
+    },
+    "social_work.other": {
+     "title": "Other social work",
+     "names": [
+      "other social work services"
+     ]
+    },
+    "social_work": {
+     "title": "Social work",
+     "names": [
+      "total social work"
+     ],
+     "total_of": [
+      "social_work.children",
+      "social_work.adults",
+      "social_work.other"
+     ]
+    },
+    "environment.burial": {
+     "title": "Burial and cremation",
+     "names": [
+      "crematoria and burial grounds"
+     ]
+    },
+    "environment.coast_schemes": {
+     "title": "Coast protection, approved schemes",
+     "names": [
+      "coast protection approved schemes"
+     ]
+    },
+    "environment.coast_other": {
+     "title": "Coast protection, other",
+     "names": [
+      "coast protection other expenditure"
+     ]
+    },
+    "environment.flood_schemes": {
+     "title": "Flood prevention, approved schemes",
+     "names": [
+      "flood prevention approved schemes"
+     ]
+    },
+    "environment.flood_other": {
+     "title": "Flood prevention, other",
+     "names": [
+      "flood prevention other expenditure"
+     ]
+    },
+    "environment.health": {
+     "title": "Environmental health",
+     "names": [
+      "environmental health"
+     ]
+    },
+    "waste": {
+     "title": "Waste management",
+     "names": [
+      "waste collection and disposal"
+     ]
+    },
+    "environment": {
+     "title": "Environmental services",
+     "names": [
+      "total environmental services"
+     ],
+     "total_of": [
+      "environment.burial",
+      "environment.coast_schemes",
+      "environment.coast_other",
+      "environment.flood_schemes",
+      "environment.flood_other",
+      "environment.health",
+      "waste"
+     ]
+    },
+    "tourism": {
+     "title": "Tourism",
+     "names": [
+      "tourism"
+     ]
+    },
+    "sport": {
+     "title": "Recreation and sport",
+     "names": [
+      "recreation and sport"
+     ]
+    },
+    "culture.libraries": {
+     "title": "Libraries",
+     "names": [
+      "libraries"
+     ]
+    },
+    "culture.museums": {
+     "title": "Museums and galleries",
+     "names": [
+      "museums and art galleries"
+     ]
+    },
+    "culture.other": {
+     "title": "Other culture and heritage",
+     "names": [
+      "other culture and heritage"
+     ]
+    },
+    "culture": {
+     "title": "Culture and related services",
+     "names": [
+      "total culture and related services"
+     ],
+     "total_of": [
+      "tourism",
+      "sport",
+      "culture.libraries",
+      "culture.museums",
+      "culture.other"
+     ]
+    },
+    "planning": {
+     "title": "Planning",
+     "names": [
+      "planning and economic development > planning",
+      "building planning and development > planning"
+     ]
+    },
+    "planning.environment": {
+     "title": "Environmental initiatives",
+     "names": [
+      "environmental initiatives"
+     ]
+    },
+    "economic_development": {
+     "title": "Economic development",
+     "names": [
+      "economic development"
+     ]
+    },
+    "planning_development": {
+     "title": "Planning and development",
+     "names": [
+      "total planning and economic development",
+      "total building planning and development"
+     ],
+     "total_of": [
+      "planning",
+      "planning.environment",
+      "economic_development"
+     ]
+    },
+    "trading.harbours_markets": {
+     "title": "Harbours, markets and ports",
+     "names": [
+      "fishery harbours markets commercial ports piers and harbours"
+     ]
+    },
+    "trading.shipping_airports": {
+     "title": "Shipping, airports and ferry terminals",
+     "names": [
+      "shipping airports transport piers and ferry terminals"
+     ]
+    },
+    "trading.toll_bridges": {
+     "title": "Toll bridges",
+     "names": [
+      "toll bridges"
+     ]
+    },
+    "trading.harbours": {
+     "title": "Statutory harbours",
+     "names": [
+      "statutory harbour accounts"
+     ]
+    },
+    "trading.other": {
+     "title": "Other trading services",
+     "names": [
+      "all other trading services"
+     ]
+    },
+    "trading": {
+     "title": "Trading services",
+     "names": [
+      "total trading services"
+     ],
+     "total_of": [
+      "trading.harbours_markets",
+      "trading.shipping_airports",
+      "trading.toll_bridges",
+      "trading.harbours",
+      "trading.other"
+     ]
+    },
+    "other.central": {
+     "title": "Central services",
+     "names": [
+      "central services"
+     ]
+    },
+    "other.climate": {
+     "title": "Climate change mitigation",
+     "names": [
+      "climate change mitigation"
+     ]
+    },
+    "other.other": {
+     "title": "Other services",
+     "names": [
+      "other services please specify below",
+      "other services please specify in line 148a",
+      "other services please specify in the comments box at row 303",
+      "other services please specify in the comments box at row 314"
+     ]
+    },
+    "other": {
+     "title": "Other services in all",
+     "names": [
+      "total other services"
+     ],
+     "sum_of": [
+      "other.central",
+      "other.climate",
+      "other.other"
+     ]
+    },
+    "general_fund": {
+     "title": "All services outside the housing account",
+     "names": [
+      "total general fund services"
+     ],
+     "total_of": [
+      "housing",
+      "roads_transport",
+      "education",
+      "social_work",
+      "environment",
+      "culture",
+      "planning_development",
+      "trading",
+      "other"
+     ]
+    },
+    "council_housing.quality": {
+     "title": "Council homes, housing quality standard",
+     "names": [
+      "enhancements to existing buildings to maintain shqs"
+     ]
+    },
+    "council_housing.energy": {
+     "title": "Council homes, energy standard",
+     "names": [
+      "enhancements to existing buildings to meet eessh in 2020"
+     ]
+    },
+    "council_housing.improvements": {
+     "title": "Council homes, other improvements",
+     "names": [
+      "all other enhancements to existing buildings"
+     ]
+    },
+    "council_housing.new": {
+     "title": "New council homes",
+     "names": [
+      "new construction and conversion"
+     ]
+    },
+    "council_housing.other": {
+     "title": "Council housing, other",
+     "names": [
+      "other capital expenditure"
+     ]
+    },
+    "council_housing.right_to_buy": {
+     "title": "Right to Buy sales",
+     "names": [
+      "right to buy sales"
+     ]
+    },
+    "council_housing.land_sales": {
+     "title": "Council housing, other sales",
+     "names": [
+      "capital receipts from sales of other land fixed assets"
+     ]
+    },
+    "council_housing": {
+     "title": "Council housing",
+     "names": [
+      "total hra"
+     ],
+     "total_of": [
+      "council_housing.quality",
+      "council_housing.energy",
+      "council_housing.improvements",
+      "council_housing.new",
+      "council_housing.other",
+      "council_housing.right_to_buy",
+      "council_housing.land_sales"
+     ]
+    },
+    "everything": {
+     "title": "All services",
+     "names": [
+      "total all services general fund hra",
+      "total general fund and hra"
+     ],
+     "total_of": [
+      "general_fund",
+      "council_housing"
+     ]
+    }
+   },
+   "lines": {
+    "land": {
+     "title": "Buying land and buildings",
+     "names": [
+      "acquisition of land leases existing buildings or works",
+      "acquisition of land existing buildings or works"
+     ]
+    },
+    "building": {
+     "title": "New building and improvements",
+     "names": [
+      "new construction conversions and enhancement to existing buildings"
+     ]
+    },
+    "vehicles": {
+     "title": "Vehicles, plant and equipment",
+     "names": [
+      "vehicles plant machinery and equipment"
+     ]
+    },
+    "intangible": {
+     "title": "Intangible assets",
+     "names": [
+      "intangible assets"
+     ]
+    },
+    "capital": {
+     "title": "Capital spending",
+     "names": [
+      "total gross capital expenditure",
+      "capital expenditure > total"
+     ],
+     "total_of": [
+      "land",
+      "building",
+      "vehicles",
+      "intangible"
+     ]
+    },
+    "third_party_all": {
+     "title": "Other bodies' projects, from any capital money",
+     "names": [
+      "revenue expenditure funded from capital resources > third party capital projects",
+      "revenue expenditure funded from capital resources > third capital party projects"
+     ],
+     "sum_of": [
+      "third_party_borrowing",
+      "third_party_grant"
+     ]
+    },
+    "third_party_borrowing": {
+     "title": "Other bodies' projects, from borrowing",
+     "names": [
+      "revenue expenditure funded from borrowing > third party capital projects"
+     ]
+    },
+    "third_party_grant": {
+     "title": "Other bodies' projects, from capital grant",
+     "names": [
+      "third party capital projects funded from capital grant"
+     ]
+    },
+    "lending": {
+     "title": "Borrowing to lend on, with consent",
+     "names": [
+      "consented borrowing"
+     ]
+    },
+    "revenue_from_capital": {
+     "title": "Revenue spending paid from capital money",
+     "names": [
+      "total revenue expenditure funded from capital resources"
+     ],
+     "sum_of": [
+      "third_party_borrowing",
+      "third_party_grant",
+      "lending"
+     ],
+     "total_of": [
+      "third_party_all",
+      "lending"
+     ]
+    },
+    "revenue_from_borrowing": {
+     "title": "Revenue spending paid from borrowing",
+     "names": [
+      "revenue expenditure funded from borrowing > total"
+     ]
+    },
+    "capital_all": {
+     "title": "All spending met from capital money",
+     "names": [
+      "total expenditure to be met from capital resources"
+     ],
+     "total_of": [
+      "capital",
+      "revenue_from_capital"
+     ]
+    },
+    "sales_property": {
+     "title": "Sales of property and equipment",
+     "names": [
+      "sale and disposal of tangible fixed assets"
+     ]
+    },
+    "sales_intangible": {
+     "title": "Sales of intangible assets",
+     "names": [
+      "sale and disposal of intangible fixed assets",
+      "sale and disposal of intangible assets"
+     ]
+    },
+    "sales": {
+     "title": "All sales",
+     "names": [
+      "total receipts"
+     ],
+     "total_of": [
+      "sales_property",
+      "sales_intangible"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "148a",
+     "147a"
+    ],
+    "lines": []
+   }
+  },
+  "03": {
+   "title": "Social work",
+   "across": "services",
+   "common": true,
+   "subheadings": [
+    "accommodation based services",
+    "community based services"
+   ],
+   "services": {
+    "social_work.strategy": {
+     "title": "Service strategy",
+     "names": [
+      "service strategy"
+     ]
+    },
+    "social_work.hearings": {
+     "title": "Children's hearings",
+     "names": [
+      "childrens panel",
+      "childrens hearings"
+     ]
+    },
+    "social_work.children": {
+     "title": "Children and families",
+     "names": [
+      "children and families"
+     ]
+    },
+    "social_work.older": {
+     "title": "Older people",
+     "names": [
+      "older persons aged over 65"
+     ]
+    },
+    "social_work.physical": {
+     "title": "Adults with physical or sensory disabilities",
+     "names": [
+      "adults with physical or sensory disabilities aged 18 64"
+     ]
+    },
+    "social_work.learning": {
+     "title": "Adults with learning disabilities",
+     "names": [
+      "adults with learning disabilities aged 18 64"
+     ]
+    },
+    "social_work.mental_health": {
+     "title": "Adults with mental health needs",
+     "names": [
+      "adults with mental health needs aged 18 64"
+     ]
+    },
+    "social_work.other_adults": {
+     "title": "Other adults",
+     "names": [
+      "adults with other needs aged 18 64"
+     ]
+    },
+    "social_work.adults": {
+     "title": "Adult social care",
+     "names": [
+      "adult social care"
+     ],
+     "sum_of": [
+      "social_work.older",
+      "social_work.physical",
+      "social_work.learning",
+      "social_work.mental_health",
+      "social_work.other_adults"
+     ]
+    },
+    "social_work.criminal_justice": {
+     "title": "Criminal justice social work",
+     "names": [
+      "criminal justice social work services"
+     ]
+    },
+    "social_work.ijb": {
+     "title": "Payments to integration joint boards",
+     "names": [
+      "integration joint boards ijbs"
+     ]
+    },
+    "social_work": {
+     "title": "Social work",
+     "names": [
+      "total social work"
+     ],
+     "total_of": [
+      "social_work.strategy",
+      "social_work.hearings",
+      "social_work.children",
+      "social_work.adults",
+      "social_work.criminal_justice",
+      "social_work.ijb"
+     ]
+    },
+    "social_work.disabled_children": {
+     "title": "Children with a disability (also in children and families)",
+     "names": [
+      "children with a disability",
+      "memorandum only > children with a disability"
+     ],
+     "memo": true
+    }
+   },
+   "lines": {
+    "care_homes_nursing_both": {
+     "title": "Care homes: free personal and nursing care, aged 65 and over",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > care homes personal and nursing care for people receiving both free personal care and free nursing care",
+      "services by client group gross expenditure please break row 16 down by service > care homes personal and nursing care for people aged 65 receiving both free personal care and free nursing care"
+     ]
+    },
+    "sds1": {
+     "title": "Direct payments (self-directed support option 1)",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > direct payments sds1",
+      "gross expenditure by type of self directed support sds exclude support services and recharges include contributions from other local authorities > sds 1 direct payments"
+     ]
+    },
+    "sds2": {
+     "title": "Managed personal budgets (self-directed support option 2)",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > managed personalised budgets sds2",
+      "gross expenditure by type of self directed support sds exclude support services and recharges include contributions from other local authorities > sds 2 managed personalised budget"
+     ]
+    },
+    "group_older": {
+     "title": "Spending on older people",
+     "names": [
+      "gross expenditure by adult social care subservices include contributions from other local authorities > older persons aged over 65"
+     ]
+    },
+    "group_physical": {
+     "title": "Spending on adults with physical or sensory disabilities",
+     "names": [
+      "gross expenditure by adult social care subservices include contributions from other local authorities > adults with physical or sensory disabilities aged 18 64"
+     ]
+    },
+    "group_learning": {
+     "title": "Spending on adults with learning disabilities",
+     "names": [
+      "gross expenditure by adult social care subservices include contributions from other local authorities > adults with learning disabilities aged 18 64"
+     ]
+    },
+    "group_mental_health": {
+     "title": "Spending on adults with mental health needs",
+     "names": [
+      "gross expenditure by adult social care subservices include contributions from other local authorities > adults with mental health needs aged 18 64"
+     ]
+    },
+    "group_other": {
+     "title": "Spending on other adults",
+     "names": [
+      "gross expenditure by adult social care subservices include contributions from other local authorities > adults with other needs aged 18 64"
+     ]
+    },
+    "staff": {
+     "title": "Staff",
+     "names": [
+      "expenditure > employee costs",
+      "gross expenditure by expenditure type > employee costs"
+     ]
+    },
+    "private_companies": {
+     "title": "Paid to private companies",
+     "names": [
+      "gross payments to private companies",
+      "third party payments to private companies",
+      "total third party payments to private companies"
+     ],
+     "total_of": [
+      "private_companies_accommodation",
+      "private_companies_other"
+     ],
+     "total_except": [
+      "2020-21"
+     ]
+    },
+    "private_companies_accommodation": {
+     "title": "Paid to private companies for accommodation",
+     "names": [
+      "of which relates to third party payments to private companies for accommodation based services",
+      "third party payments to private companies for accommodation based services only"
+     ]
+    },
+    "private_companies_other": {
+     "title": "Paid to private companies for other services",
+     "names": [
+      "third party payments to private companies for non accommodation based services only"
+     ]
+    },
+    "care_homes_personal": {
+     "title": "Care homes: free personal care only, aged 65 and over",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > care homes personal care for people receiving only free personal care",
+      "services by client group gross expenditure please break row 16 down by service > care homes personal care for people aged 65 receiving only free personal care"
+     ]
+    },
+    "care_homes_nursing_18": {
+     "title": "Care homes: free nursing care, aged 18 to 64",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > care homes free nursing care for people aged 18 64"
+     ]
+    },
+    "care_homes_rest": {
+     "title": "Care homes: everything else",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > care homes other"
+     ]
+    },
+    "home_care_personal": {
+     "title": "Care at home: personal care",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > home care personal care"
+     ]
+    },
+    "home_care_rest": {
+     "title": "Care at home: everything else",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > home care other"
+     ]
+    },
+    "net_free_both_65": {
+     "title": "Free personal and nursing care, aged 65 and over: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > care homes free personal and nursing care for people aged 65 receiving both free personal care and free nursing care",
+      "services by client group net expenditure please break row 28 down by service > care homes personal and nursing care for people aged 65 receiving both free personal care and free nursing care",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fpnc adults aged 65 receiving both free personal and nursing care",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to fpnc adults aged 65 receiving both free personal and nursing care"
+     ]
+    },
+    "net_free_personal_65": {
+     "title": "Free personal care only, aged 65 and over: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > care homes free personal care for people aged 65 receiving only free personal care",
+      "services by client group net expenditure please break row 28 down by service > care homes personal care for people aged 65 receiving only free personal care",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fpnc adults aged 65 receiving free personal care only",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to fpnc adults aged 65 receiving free personal care only"
+     ]
+    },
+    "net_free_both_18": {
+     "title": "Free personal and nursing care, aged 18 to 64: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fpnc adults aged 18 64 receiving both free personal and nursing care",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to fpnc adults aged 18 64 receiving both free personal and nursing care"
+     ]
+    },
+    "net_free_personal_18": {
+     "title": "Free personal care only, aged 18 to 64: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fpnc adults aged 18 64 receiving free personal care only",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to fpnc adults aged 18 64 receiving free personal care only"
+     ]
+    },
+    "net_free_nursing_18": {
+     "title": "Free nursing care only, aged 18 to 64: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > care homes free nursing care for people aged 18 64",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fpnc adults aged 18 64 receiving free nursing care only",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to fpnc adults aged 18 64 receiving free nursing care only"
+     ]
+    },
+    "net_care_homes_rest": {
+     "title": "Care homes: everything else: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > care homes other"
+     ]
+    },
+    "net_home_personal": {
+     "title": "Care at home: free personal care: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > home care free personal care aged 65",
+      "services by client group net expenditure please break row 28 down by service > home care free personal care"
+     ]
+    },
+    "net_home_personal_65": {
+     "title": "Personal care at home, aged 65 and over: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > personal care for people aged 65",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to personal care for people aged 65"
+     ]
+    },
+    "net_home_personal_18": {
+     "title": "Personal care at home, aged 18 to 64: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > personal care for people aged 18 64",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to personal care for people aged 18 64"
+     ]
+    },
+    "net_home_rest": {
+     "title": "Care at home: everything else: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > home care other"
+     ]
+    },
+    "net_sds1": {
+     "title": "Direct payments: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > direct payments sds1"
+     ]
+    },
+    "net_sds2": {
+     "title": "Managed personal budgets: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > managed personalised budgets sds2"
+     ]
+    },
+    "charges_sds1": {
+     "title": "Direct payments: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > direct payments sds1"
+     ]
+    },
+    "charges_sds2": {
+     "title": "Managed personal budgets: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > managed personalised budgets sds2 expenditure"
+     ]
+    },
+    "protection": {
+     "title": "Adult support and protection",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > adult support and protection"
+     ]
+    },
+    "net_protection": {
+     "title": "Adult support and protection: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > adult support and protection"
+     ]
+    },
+    "respite": {
+     "title": "Respite care and support for carers",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > respite care support for carers"
+     ]
+    },
+    "client_contributions": {
+     "title": "Paid by clients straight to providers",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > client contributions paid directly to private or voluntary sector providers"
+     ]
+    },
+    "charges_total": {
+     "title": "All charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > total income from charges to service users",
+      "customer and client receipts by service type > total customer and client receipts"
+     ],
+     "total_of": [
+      "charges_assessment",
+      "charges_direct",
+      "charges_accommodation",
+      "charges_community",
+      "charges_sds_unallocated",
+      "charges_other"
+     ],
+     "total_except": [
+      "2017-18",
+      "2018-19"
+     ]
+    },
+    "after_charges_total": {
+     "title": "All spending after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > gross expenditure net of customer and client receipts",
+      "gross expenditure net of customer and client receipts by service type > gross expenditure net of customer client receipts"
+     ],
+     "sum_of": [
+      "after_charges_assessment",
+      "after_charges_direct",
+      "after_charges_accommodation",
+      "after_charges_community",
+      "after_charges_sds_unallocated",
+      "after_charges_other"
+     ]
+    },
+    "third_party": {
+     "title": "Payments to other bodies",
+     "names": [
+      "expenditure > third party payments"
+     ],
+     "total_of": [
+      "private_persons",
+      "private_companies",
+      "voluntary_bodies",
+      "health_authorities",
+      "other_councils",
+      "third_party_rest"
+     ]
+    },
+    "private_persons": {
+     "title": "Paid to private individuals",
+     "names": [
+      "gross payments to private persons"
+     ]
+    },
+    "voluntary_bodies": {
+     "title": "Paid to voluntary bodies",
+     "names": [
+      "gross payments to voluntary bodies"
+     ]
+    },
+    "health_authorities": {
+     "title": "Paid to health boards",
+     "names": [
+      "gross payments to health authorities"
+     ]
+    },
+    "other_councils": {
+     "title": "Paid to other councils",
+     "names": [
+      "gross payments to other local authorities"
+     ]
+    },
+    "third_party_rest": {
+     "title": "Paid to other bodies, everything else",
+     "names": [
+      "all other third party payments"
+     ]
+    },
+    "from_health": {
+     "title": "Income from health boards",
+     "names": [
+      "income > contributions from health authorities"
+     ]
+    },
+    "assessment": {
+     "title": "Assessment, casework and care management",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > assessment casework care management occupational therapy and criminal justice field work",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > assessment casework care management and occupational therapy",
+      "gross expenditure by service type include contributions from other local authorities > assessment casework care management and occupational therapy"
+     ]
+    },
+    "direct": {
+     "title": "Direct payments to people",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > direct payments to individuals via sds"
+     ]
+    },
+    "bought_or_provided": {
+     "title": "Services bought or provided by the council",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > services purchased or provided directly by councils"
+     ]
+    },
+    "accommodation": {
+     "title": "Accommodation-based services",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > accommodation based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total accommodation based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total accommodation based services sum of rows 57 59 60 and 61",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total accommodation based services sum of rows 76 83 84 and 85",
+      "gross expenditure by service type include contributions from other local authorities > total accommodation based services"
+     ],
+     "total_of": [
+      "care_homes",
+      "supported_living",
+      "secure",
+      "residential_schools",
+      "other_accommodation"
+     ],
+     "total_except": [
+      "2019-20"
+     ]
+    },
+    "accommodation_physical": {
+     "title": "Accommodation-based services for disabled people aged 18 to 64",
+     "names": [
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > accommodation based services for people aged 18 64 with physical or sensory disabilities",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to accommodation based services for people aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "accommodation_65": {
+     "title": "Accommodation-based services for people aged 65 and over",
+     "names": [
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > accommodation based services for people aged 65",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to accommodation based services for people aged 65"
+     ]
+    },
+    "care_homes": {
+     "title": "Care homes",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > care homes",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > care homes",
+      "gross expenditure by service type include contributions from other local authorities > total care homes"
+     ],
+     "total_of": [
+      "care_homes_council",
+      "care_homes_bought"
+     ]
+    },
+    "care_homes_council": {
+     "title": "Care homes run by the council",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > care homes run directly by the council"
+     ]
+    },
+    "care_homes_bought": {
+     "title": "Care homes not run by the council",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > care homes not run directly by the council"
+     ]
+    },
+    "care_homes_65": {
+     "title": "Care homes for people aged 65 and over",
+     "names": [
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > care homes for adults aged 65",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to care homes for adults aged 65"
+     ]
+    },
+    "supported_living": {
+     "title": "Supported living",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > supported living services"
+     ]
+    },
+    "secure": {
+     "title": "Secure accommodation",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > secure accommodation",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > secure accommodation",
+      "gross expenditure by service type include contributions from other local authorities > secure accommodation"
+     ]
+    },
+    "residential_schools": {
+     "title": "Residential schools",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > residential schools",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > residential schools",
+      "gross expenditure by service type include contributions from other local authorities > residential schools"
+     ]
+    },
+    "other_accommodation": {
+     "title": "Other accommodation-based services",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > other accommodation based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > all other accommodation based services",
+      "gross expenditure by service type include contributions from other local authorities > all other accommodation based services"
+     ]
+    },
+    "community": {
+     "title": "Community-based services",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > community based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total community based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total community based services sum of rows 63 65 66 67 and 68",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > total community based services sum of rows 87 and 92 to 98",
+      "gross expenditure by service type include contributions from other local authorities > total community based services"
+     ],
+     "total_of": [
+      "home_care",
+      "day_care",
+      "equipment",
+      "carers",
+      "employment",
+      "adoption",
+      "fostering",
+      "other_community"
+     ],
+     "total_except": [
+      "2019-20"
+     ]
+    },
+    "home_care": {
+     "title": "Care at home",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > homecare",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > home care",
+      "gross expenditure by service type include contributions from other local authorities > total care at home"
+     ],
+     "total_of": [
+      "home_care_council",
+      "home_care_bought"
+     ]
+    },
+    "home_care_council": {
+     "title": "Care at home run by the council",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > care at home run directly by the council"
+     ]
+    },
+    "home_care_bought": {
+     "title": "Care at home not run by the council",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > care at home not run directly by the council"
+     ]
+    },
+    "home_care_65": {
+     "title": "Care at home for people aged 65 and over",
+     "names": [
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > home care for adults aged 65",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to home care for adults aged 65"
+     ]
+    },
+    "home_care_physical": {
+     "title": "Care at home for disabled people aged 18 to 64",
+     "names": [
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > home care for adults aged 18 64 with physical or sensory disabilities",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to home care for adults aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "day_care": {
+     "title": "Day care",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > day care",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > day care",
+      "gross expenditure by service type include contributions from other local authorities > day care"
+     ]
+    },
+    "equipment": {
+     "title": "Equipment and adaptations",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > equipment and adaptations",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > equipment and adaptations",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to equipment and adaptations",
+      "gross expenditure by service type include contributions from other local authorities > equipment and adaptations"
+     ]
+    },
+    "carers": {
+     "title": "Services to support carers",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > services to support carers",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > services to support carers",
+      "gross expenditure by service type include contributions from other local authorities > services to support carers"
+     ]
+    },
+    "employment": {
+     "title": "Supported employment",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > supported employment",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > supported employment",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > of which relates to supported employment",
+      "gross expenditure by service type include contributions from other local authorities > supported employment"
+     ]
+    },
+    "adoption": {
+     "title": "Adoption",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > adoption services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > adoption services",
+      "gross expenditure by service type include contributions from other local authorities > adoption services"
+     ]
+    },
+    "fostering": {
+     "title": "Fostering and family placement",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > fostering family placement",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > fostering family placement",
+      "gross expenditure by service type include contributions from other local authorities > fostering family placement"
+     ]
+    },
+    "other_community": {
+     "title": "Other community-based services",
+     "names": [
+      "services by client group gross expenditure please break row 16 down by service > other community based services",
+      "gross expenditure for services purchased or provided directly by the council exclude support services and recharges include contributions from other local authorities > all other community based services",
+      "gross expenditure by service type include contributions from other local authorities > all other community based services"
+     ]
+    },
+    "sds_unallocated": {
+     "title": "Self-directed support not split by service",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > sds expenditure that cannot be allocated to a specific service",
+      "gross expenditure by service type include contributions from other local authorities > sds income that cannot be allocated to a specific service"
+     ]
+    },
+    "other": {
+     "title": "Other care spending",
+     "names": [
+      "gross expenditure by service type include contributions from other local authorities > other please provide an explanation in the comments box"
+     ]
+    },
+    "charges_assessment": {
+     "title": "Assessment, casework and care management: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > assessment casework care management occupational therapy and criminal justice field work",
+      "income from charges to service users for services purchased or provided directly by the council > assessment casework care management and occupational therapy",
+      "customer and client receipts by service type > assessment casework care management and occupational therapy"
+     ]
+    },
+    "charges_direct": {
+     "title": "Direct payments to people: charges to service users",
+     "names": [
+      "customer and client receipts by service type > direct payments to individuals via sds"
+     ]
+    },
+    "charges_bought_or_provided": {
+     "title": "Services bought or provided by the council: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > services purchased or provided directly by councils"
+     ]
+    },
+    "charges_accommodation": {
+     "title": "Accommodation-based services: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > accommodation based services",
+      "income from charges to service users for services purchased or provided directly by the council > total accommodation based services",
+      "income from charges to service users for services purchased or provided directly by the council > total accommodation based services sum of rows 57 59 60 and 61",
+      "income from charges to service users for services purchased or provided directly by the council > total accommodation based services sum of rows 76 83 84 and 85",
+      "customer and client receipts by service type > total accommodation based services"
+     ],
+     "total_of": [
+      "charges_care_homes",
+      "charges_supported_living",
+      "charges_secure",
+      "charges_residential_schools",
+      "charges_other_accommodation"
+     ]
+    },
+    "charges_accommodation_physical": {
+     "title": "Accommodation-based services for disabled people aged 18 to 64: charges to service users",
+     "names": [
+      "income from charges to service users for services purchased or provided directly by the council > accommodation based services for people aged 18 64 with physical or sensory disabilities",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to accommodation based services for people aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "charges_accommodation_65": {
+     "title": "Accommodation-based services for people aged 65 and over: charges to service users",
+     "names": [
+      "income from charges to service users for services purchased or provided directly by the council > accommodation based services for people aged 65",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to accommodation based services for people aged 65"
+     ]
+    },
+    "charges_care_homes": {
+     "title": "Care homes: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > care homes",
+      "income from charges to service users for services purchased or provided directly by the council > care homes",
+      "customer and client receipts by service type > total care homes"
+     ],
+     "total_of": [
+      "charges_care_homes_council",
+      "charges_care_homes_bought"
+     ]
+    },
+    "charges_care_homes_council": {
+     "title": "Care homes run by the council: charges to service users",
+     "names": [
+      "customer and client receipts by service type > care homes run directly by the council"
+     ]
+    },
+    "charges_care_homes_bought": {
+     "title": "Care homes not run by the council: charges to service users",
+     "names": [
+      "customer and client receipts by service type > care homes not run directly by the council"
+     ]
+    },
+    "charges_care_homes_65": {
+     "title": "Care homes for people aged 65 and over: charges to service users",
+     "names": [
+      "income from charges to service users for services purchased or provided directly by the council > care homes for adults aged 65",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to care homes for adults aged 65"
+     ]
+    },
+    "charges_supported_living": {
+     "title": "Supported living: charges to service users",
+     "names": [
+      "customer and client receipts by service type > supported living services"
+     ]
+    },
+    "charges_secure": {
+     "title": "Secure accommodation: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > secure accommodation",
+      "income from charges to service users for services purchased or provided directly by the council > secure accommodation",
+      "customer and client receipts by service type > secure accommodation"
+     ]
+    },
+    "charges_residential_schools": {
+     "title": "Residential schools: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > residential schools",
+      "income from charges to service users for services purchased or provided directly by the council > residential schools",
+      "customer and client receipts by service type > residential schools"
+     ]
+    },
+    "charges_other_accommodation": {
+     "title": "Other accommodation-based services: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > other accommodation based services",
+      "income from charges to service users for services purchased or provided directly by the council > all other accommodation based services",
+      "customer and client receipts by service type > all other accommodation based services"
+     ]
+    },
+    "charges_community": {
+     "title": "Community-based services: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > community based services",
+      "income from charges to service users for services purchased or provided directly by the council > total community based services",
+      "income from charges to service users for services purchased or provided directly by the council > total community based services sum of rows 63 65 66 67 and 68",
+      "income from charges to service users for services purchased or provided directly by the council > total community based services sum of rows 87 and 92 to 98",
+      "customer and client receipts by service type > total community based services"
+     ],
+     "total_of": [
+      "charges_home_care",
+      "charges_day_care",
+      "charges_equipment",
+      "charges_carers",
+      "charges_employment",
+      "charges_adoption",
+      "charges_fostering",
+      "charges_other_community"
+     ],
+     "total_except": [
+      "2019-20",
+      "2020-21"
+     ]
+    },
+    "charges_home_care": {
+     "title": "Care at home: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > homecare",
+      "income from charges to service users for services purchased or provided directly by the council > home care",
+      "customer and client receipts by service type > total care at home"
+     ],
+     "total_of": [
+      "charges_home_care_council",
+      "charges_home_care_bought"
+     ]
+    },
+    "charges_home_care_council": {
+     "title": "Care at home run by the council: charges to service users",
+     "names": [
+      "customer and client receipts by service type > care at home run directly by the council"
+     ]
+    },
+    "charges_home_care_bought": {
+     "title": "Care at home not run by the council: charges to service users",
+     "names": [
+      "customer and client receipts by service type > care at home not run directly by the council"
+     ]
+    },
+    "charges_home_care_65": {
+     "title": "Care at home for people aged 65 and over: charges to service users",
+     "names": [
+      "income from charges to service users for services purchased or provided directly by the council > home care for adults aged 65",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to home care for adults aged 65"
+     ]
+    },
+    "charges_home_care_physical": {
+     "title": "Care at home for disabled people aged 18 to 64: charges to service users",
+     "names": [
+      "income from charges to service users for services purchased or provided directly by the council > home care for adults aged 18 64 with physical or sensory disabilities",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to home care for adults aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "charges_day_care": {
+     "title": "Day care: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > day care",
+      "income from charges to service users for services purchased or provided directly by the council > day care",
+      "customer and client receipts by service type > day care"
+     ]
+    },
+    "charges_equipment": {
+     "title": "Equipment and adaptations: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > equipment and adaptations",
+      "income from charges to service users for services purchased or provided directly by the council > equipment and adaptations",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to equipment and adaptations",
+      "customer and client receipts by service type > equipment and adaptations"
+     ]
+    },
+    "charges_carers": {
+     "title": "Services to support carers: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > services to support carers",
+      "income from charges to service users for services purchased or provided directly by the council > services to support carers",
+      "customer and client receipts by service type > services to support carers"
+     ]
+    },
+    "charges_employment": {
+     "title": "Supported employment: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > supported employment",
+      "income from charges to service users for services purchased or provided directly by the council > supported employment",
+      "income from charges to service users for services purchased or provided directly by the council > of which relates to supported employment",
+      "customer and client receipts by service type > supported employment"
+     ]
+    },
+    "charges_adoption": {
+     "title": "Adoption: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > adoption services",
+      "income from charges to service users for services purchased or provided directly by the council > adoption services",
+      "customer and client receipts by service type > adoption services"
+     ]
+    },
+    "charges_fostering": {
+     "title": "Fostering and family placement: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > fostering family placement",
+      "income from charges to service users for services purchased or provided directly by the council > fostering family placement",
+      "customer and client receipts by service type > fostering family placement"
+     ]
+    },
+    "charges_other_community": {
+     "title": "Other community-based services: charges to service users",
+     "names": [
+      "services by client group income from charges to service users please break cell f71 of lfr 00 down by service and client group > other community based services",
+      "income from charges to service users for services purchased or provided directly by the council > all other community based services",
+      "customer and client receipts by service type > all other community based services"
+     ]
+    },
+    "charges_sds_unallocated": {
+     "title": "Self-directed support not split by service: charges to service users",
+     "names": [
+      "customer and client receipts by service type > sds expenditure that cannot be allocated to a specific service",
+      "customer and client receipts by service type > sds income that cannot be allocated to a specific service"
+     ]
+    },
+    "charges_other": {
+     "title": "Other care spending: charges to service users",
+     "names": [
+      "customer and client receipts by service type > other please provide an explanation in the comments box"
+     ]
+    },
+    "after_charges_assessment": {
+     "title": "Assessment, casework and care management: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > assessment casework care management and occupational therapy"
+     ]
+    },
+    "after_charges_direct": {
+     "title": "Direct payments to people: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > direct payments to individuals via sds"
+     ]
+    },
+    "after_charges_accommodation": {
+     "title": "Accommodation-based services: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > total accommodation based services"
+     ],
+     "total_of": [
+      "after_charges_care_homes",
+      "after_charges_supported_living",
+      "after_charges_secure",
+      "after_charges_residential_schools",
+      "after_charges_other_accommodation"
+     ]
+    },
+    "after_charges_care_homes": {
+     "title": "Care homes: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > total care homes"
+     ],
+     "total_of": [
+      "after_charges_care_homes_council",
+      "after_charges_care_homes_bought"
+     ]
+    },
+    "after_charges_care_homes_council": {
+     "title": "Care homes run by the council: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > care homes run directly by the council"
+     ]
+    },
+    "after_charges_care_homes_bought": {
+     "title": "Care homes not run by the council: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > care homes not run directly by the council"
+     ]
+    },
+    "after_charges_supported_living": {
+     "title": "Supported living: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > supported living services"
+     ]
+    },
+    "after_charges_secure": {
+     "title": "Secure accommodation: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > secure accommodation"
+     ]
+    },
+    "after_charges_residential_schools": {
+     "title": "Residential schools: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > residential schools"
+     ]
+    },
+    "after_charges_other_accommodation": {
+     "title": "Other accommodation-based services: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > all other accommodation based services"
+     ]
+    },
+    "after_charges_community": {
+     "title": "Community-based services: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > total community based services"
+     ],
+     "total_of": [
+      "after_charges_home_care",
+      "after_charges_day_care",
+      "after_charges_equipment",
+      "after_charges_carers",
+      "after_charges_employment",
+      "after_charges_adoption",
+      "after_charges_fostering",
+      "after_charges_other_community"
+     ]
+    },
+    "after_charges_home_care": {
+     "title": "Care at home: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > total care at home"
+     ],
+     "total_of": [
+      "after_charges_home_care_council",
+      "after_charges_home_care_bought"
+     ]
+    },
+    "after_charges_home_care_council": {
+     "title": "Care at home run by the council: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > care at home run directly by the council"
+     ]
+    },
+    "after_charges_home_care_bought": {
+     "title": "Care at home not run by the council: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > care at home not run directly by the council"
+     ]
+    },
+    "after_charges_day_care": {
+     "title": "Day care: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > day care"
+     ]
+    },
+    "after_charges_equipment": {
+     "title": "Equipment and adaptations: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > equipment and adaptations"
+     ]
+    },
+    "after_charges_carers": {
+     "title": "Services to support carers: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > services to support carers"
+     ]
+    },
+    "after_charges_employment": {
+     "title": "Supported employment: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > supported employment"
+     ]
+    },
+    "after_charges_adoption": {
+     "title": "Adoption: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > adoption services"
+     ]
+    },
+    "after_charges_fostering": {
+     "title": "Fostering and family placement: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > fostering family placement"
+     ]
+    },
+    "after_charges_other_community": {
+     "title": "Other community-based services: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > all other community based services"
+     ]
+    },
+    "after_charges_sds_unallocated": {
+     "title": "Self-directed support not split by service: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > sds expenditure that cannot be allocated to a specific service",
+      "gross expenditure net of customer and client receipts by service type > sds income that cannot be allocated to a specific service"
+     ]
+    },
+    "after_charges_other": {
+     "title": "Other care spending: after charges",
+     "names": [
+      "gross expenditure net of customer and client receipts by service type > other please provide an explanation in the comments box"
+     ]
+    },
+    "net_assessment": {
+     "title": "Assessment, casework and care management: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > assessment casework care management occupational therapy and criminal justice field work",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > assessment casework care management and occupational therapy"
+     ]
+    },
+    "net_bought_or_provided": {
+     "title": "Services bought or provided by the council: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > services purchased or provided directly by councils"
+     ]
+    },
+    "net_accommodation": {
+     "title": "Accommodation-based services: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > accommodation based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total accommodation based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total accommodation based services sum of rows 57 59 60 and 61",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total accommodation based services sum of rows 76 83 84 and 85"
+     ],
+     "total_of": [
+      "net_care_homes",
+      "net_secure",
+      "net_residential_schools",
+      "net_other_accommodation"
+     ],
+     "total_except": [
+      "2019-20"
+     ]
+    },
+    "net_accommodation_physical": {
+     "title": "Accommodation-based services for disabled people aged 18 to 64: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > accommodation based services for people aged 18 64 with physical or sensory disabilities",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to accommodation based services for people aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "net_accommodation_65": {
+     "title": "Accommodation-based services for people aged 65 and over: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > accommodation based services for people aged 65",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to accommodation based services for people aged 65"
+     ]
+    },
+    "net_care_homes": {
+     "title": "Care homes: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > care homes",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > care homes"
+     ]
+    },
+    "net_care_homes_65": {
+     "title": "Care homes for people aged 65 and over: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > care homes for adults aged 65",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to care homes for adults aged 65"
+     ]
+    },
+    "net_secure": {
+     "title": "Secure accommodation: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > secure accommodation",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > secure accommodation"
+     ]
+    },
+    "net_residential_schools": {
+     "title": "Residential schools: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > residential schools",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > residential schools"
+     ]
+    },
+    "net_other_accommodation": {
+     "title": "Other accommodation-based services: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > other accommodation based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > all other accommodation based services"
+     ]
+    },
+    "net_community": {
+     "title": "Community-based services: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > community based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total community based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total community based services sum of rows 63 65 66 67 and 68",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > total community based services sum of rows 87 and 92 to 98"
+     ],
+     "total_of": [
+      "net_home_care",
+      "net_day_care",
+      "net_equipment",
+      "net_carers",
+      "net_employment",
+      "net_adoption",
+      "net_fostering",
+      "net_other_community"
+     ],
+     "total_except": [
+      "2019-20"
+     ]
+    },
+    "net_home_care": {
+     "title": "Care at home: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > homecare",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > home care"
+     ]
+    },
+    "net_home_care_65": {
+     "title": "Care at home for people aged 65 and over: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > home care for adults aged 65",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to home care for adults aged 65"
+     ]
+    },
+    "net_home_care_physical": {
+     "title": "Care at home for disabled people aged 18 to 64: net spending",
+     "names": [
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > home care for adults aged 18 64 with physical or sensory disabilities",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to home care for adults aged 18 64 with physical or sensory disabilities"
+     ]
+    },
+    "net_day_care": {
+     "title": "Day care: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > day care",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > day care"
+     ]
+    },
+    "net_equipment": {
+     "title": "Equipment and adaptations: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > equipment and adaptations",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > equipment and adaptations",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to equipment and adaptations"
+     ]
+    },
+    "net_carers": {
+     "title": "Services to support carers: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > services to support carers",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > services to support carers"
+     ]
+    },
+    "net_employment": {
+     "title": "Supported employment: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > supported employment",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > supported employment",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > of which relates to supported employment"
+     ]
+    },
+    "net_adoption": {
+     "title": "Adoption: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > adoption services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > adoption services"
+     ]
+    },
+    "net_fostering": {
+     "title": "Fostering and family placement: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > fostering family placement",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > fostering family placement"
+     ]
+    },
+    "net_other_community": {
+     "title": "Other community-based services: net spending",
+     "names": [
+      "services by client group net expenditure please break row 28 down by service > other community based services",
+      "net revenue expenditure for services purchased or provided directly by the council exclude support services and income from ijbs > all other community based services"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "services by client group gross expenditure please break row 16 down by service > support services",
+     "services by client group gross expenditure please break row 16 down by service > gross expenditure",
+     "services by client group gross expenditure please break row 16 down by service > gross expenditure check",
+     "services by client group net expenditure please break row 28 down by service > support services",
+     "services by client group net expenditure please break row 28 down by service > net expenditure",
+     "services by client group net expenditure please break row 28 down by service > net expenditure check",
+     "gross expenditure by adult social care subservices include contributions from other local authorities > total adult social care",
+     "gross expenditure by service type include contributions from other local authorities > support services",
+     "gross expenditure by service type include contributions from other local authorities > recharge income from other services",
+     "gross expenditure net of customer and client receipts by service type > support services",
+     "gross expenditure net of customer and client receipts by service type > recharge income from other services",
+     "gross expenditure by service type include contributions from other local authorities > gross expenditure adjusted for lfr purposes"
+    ]
+   },
+   "caveat": "The Scottish Government warns that the detail of social work spending isn't reliable enough for close comparisons between councils, because councils split their costs in different ways."
+  },
+  "00": {
+   "title": "All services: what the money was spent on",
+   "across": "services",
+   "common": false,
+   "known_differences": {
+    "2018-19": [
+     "Councils: council_housing, net_to_ijb is 84 but the councils add up to 163",
+     "Councils: everything, net_to_ijb is 23,441 but the councils add up to 23,520",
+     "Councils: council_housing, gross_adjusted is 709,195 but the councils add up to 709,274",
+     "Councils: everything, gross_adjusted is 16,274,975 but the councils add up to 16,275,054",
+     "Councils: council_housing, net_from_ijb is 0 but the councils add up to -79",
+     "Councils: everything, net_from_ijb is -51,724 but the councils add up to -51,803",
+     "Councils: council_housing, income_adjusted is -1,230,285 but the councils add up to -1,230,364",
+     "Councils: everything, income_adjusted is -6,030,188 but the councils add up to -6,030,267"
+    ]
+   },
+   "services": {
+    "education": {
+     "title": "Education",
+     "names": [
+      "education services",
+      "lfr 01 education services"
+     ]
+    },
+    "culture": {
+     "title": "Culture and related services",
+     "names": [
+      "culture and related services",
+      "lfr 02 culture and related services"
+     ]
+    },
+    "social_work": {
+     "title": "Social work",
+     "names": [
+      "social work services",
+      "lfr 03 social work services"
+     ]
+    },
+    "roads_transport": {
+     "title": "Roads and transport",
+     "names": [
+      "roads and transport",
+      "lfr 05 roads and transport"
+     ]
+    },
+    "road_bridges": {
+     "title": "Road bridges",
+     "names": [
+      "road bridges"
+     ]
+    },
+    "environment": {
+     "title": "Environmental services",
+     "names": [
+      "environmental services",
+      "lfr 06 environmental services"
+     ]
+    },
+    "planning_development": {
+     "title": "Planning and development",
+     "names": [
+      "planning and development services",
+      "building planning and development",
+      "lfr 07 building planning and development"
+     ]
+    },
+    "central": {
+     "title": "Central services",
+     "names": [
+      "central services",
+      "lfr 09 central services"
+     ]
+    },
+    "housing": {
+     "title": "Housing outside the housing account",
+     "names": [
+      "housing services non hra",
+      "non hra housing",
+      "lfr 20 non hra housing"
+     ]
+    },
+    "trading": {
+     "title": "Trading services",
+     "names": [
+      "trading services"
+     ]
+    },
+    "general_fund": {
+     "title": "All services outside the housing account",
+     "names": [
+      "total general fund services"
+     ],
+     "total_of": [
+      "education",
+      "culture",
+      "social_work",
+      "roads_transport",
+      "road_bridges",
+      "environment",
+      "planning_development",
+      "central",
+      "housing",
+      "trading"
+     ]
+    },
+    "council_housing": {
+     "title": "Council housing",
+     "names": [
+      "hra housing services",
+      "hra"
+     ]
+    },
+    "everything": {
+     "title": "All services",
+     "names": [
+      "total general fund services inc hra",
+      "total services"
+     ],
+     "total_of": [
+      "general_fund",
+      "council_housing"
+     ]
+    },
+    "memo.common_good": {
+     "title": "Common good fund (not in the totals)",
+     "names": [
+      "common good",
+      "common good memorandum only",
+      "memorandum only > common good"
+     ]
+    },
+    "memo.harbours": {
+     "title": "Statutory harbour accounts (not in the totals)",
+     "names": [
+      "statutory harbour accounts"
+     ]
+    }
+   },
+   "lines": {
+    "teachers": {
+     "title": "Teachers",
+     "names": [
+      "teachers"
+     ]
+    },
+    "teacher_pensions": {
+     "title": "Teachers' pension costs",
+     "names": [
+      "teacher pension costs",
+      "teacher pension costs statutory cost"
+     ]
+    },
+    "other_staff": {
+     "title": "All other staff",
+     "names": [
+      "non teachers"
+     ]
+    },
+    "other_pensions": {
+     "title": "Other staff's pension costs",
+     "names": [
+      "non teacher pension costs",
+      "non teacher pension costs statutory cost"
+     ]
+    },
+    "staff": {
+     "title": "Staff",
+     "names": [
+      "total employee costs on a funding basis"
+     ],
+     "total_of": [
+      "teachers",
+      "teacher_pensions",
+      "other_staff",
+      "other_pensions"
+     ]
+    },
+    "premises": {
+     "title": "Buildings",
+     "names": [
+      "premises related costs"
+     ]
+    },
+    "rates": {
+     "title": "Of which rates",
+     "names": [
+      "rates",
+      "rates if no rates paid please enter a 0 to resolve the error"
+     ]
+    },
+    "premises_rest": {
+     "title": "Buildings, everything but rates",
+     "names": [
+      "all other premises related costs"
+     ]
+    },
+    "vehicles_travel": {
+     "title": "Transport",
+     "names": [
+      "transport related expenditure"
+     ]
+    },
+    "supplies": {
+     "title": "Supplies and services",
+     "names": [
+      "supplies and services"
+     ]
+    },
+    "third_party": {
+     "title": "Payments to other bodies",
+     "names": [
+      "third party payments"
+     ],
+     "sum_of": [
+      "joint_boards",
+      "other_councils",
+      "health_authorities",
+      "third_party_rest"
+     ]
+    },
+    "joint_boards": {
+     "title": "Payments to joint boards",
+     "names": [
+      "joint authorities requisitions only",
+      "third party payments to rtps and vjbs requisitions only councils only",
+      "third party payments to rtps and vjbs"
+     ]
+    },
+    "other_councils": {
+     "title": "Paid to other councils",
+     "names": [
+      "other local authorities",
+      "third party payments to other local authorities"
+     ]
+    },
+    "health_authorities": {
+     "title": "Paid to health boards",
+     "names": [
+      "health authorities",
+      "third party payments to nhs boards direct payments only"
+     ]
+    },
+    "third_party_rest": {
+     "title": "Paid to other bodies, everything else",
+     "names": [
+      "all other third party payments",
+      "third party payments other"
+     ]
+    },
+    "operating": {
+     "title": "Running costs",
+     "names": [
+      "total operating costs on a funding basis"
+     ],
+     "total_of": [
+      "premises",
+      "vehicles_travel",
+      "supplies",
+      "joint_boards",
+      "other_councils",
+      "health_authorities",
+      "third_party_rest"
+     ]
+    },
+    "to_students": {
+     "title": "Payments to school children and students",
+     "names": [
+      "school children and students"
+     ]
+    },
+    "to_clients": {
+     "title": "Payments to social work clients",
+     "names": [
+      "social work clients"
+     ]
+    },
+    "housing_benefits": {
+     "title": "Housing benefits",
+     "names": [
+      "housing benefits"
+     ]
+    },
+    "to_ijb": {
+     "title": "Payments to integration joint boards",
+     "names": [
+      "contributions to integrated joint boards",
+      "transfer payment to ijb"
+     ]
+    },
+    "third_party_capital_grant": {
+     "title": "Other bodies' capital projects, from capital grant",
+     "names": [
+      "capital grants to third parties funded from capital grant",
+      "third party capital projects funded from capital grant"
+     ]
+    },
+    "third_party_capital_revenue": {
+     "title": "Other bodies' capital projects, from revenue",
+     "names": [
+      "third party capital projects funded from revenue"
+     ]
+    },
+    "soft_loan_costs": {
+     "title": "Cost of soft loans",
+     "names": [
+      "debits resulting from soft loans to clients etc"
+     ]
+    },
+    "other_transfers": {
+     "title": "Other transfer payments",
+     "names": [
+      "other transfer payments",
+      "other transfer payments please specify in comments box below"
+     ]
+    },
+    "transfers": {
+     "title": "Transfer payments",
+     "names": [
+      "total transfer payments on a funding basis"
+     ],
+     "total_of": [
+      "to_students",
+      "to_clients",
+      "housing_benefits",
+      "to_ijb",
+      "third_party_capital_grant",
+      "third_party_capital_revenue",
+      "soft_loan_costs",
+      "other_transfers"
+     ]
+    },
+    "support": {
+     "title": "Support services",
+     "names": [
+      "total support services on a funding basis",
+      "support services"
+     ]
+    },
+    "recharges": {
+     "title": "Recharged to other services",
+     "names": [
+      "recharge income from other services"
+     ]
+    },
+    "gross": {
+     "title": "Gross spending",
+     "names": [
+      "gross expenditure on a funding basis"
+     ],
+     "total_of": [
+      "staff",
+      "operating",
+      "transfers",
+      "support",
+      "recharges"
+     ]
+    },
+    "net_to_ijb": {
+     "title": "Net payments to integration joint boards",
+     "names": [
+      "net contribution to integration joint boards"
+     ]
+    },
+    "gross_adjusted": {
+     "title": "Gross spending, without money passed between councils",
+     "names": [
+      "gross expenditure adjusted for lfr purposes",
+      "gross expenditure adjusted for lfr puposes"
+     ]
+    },
+    "ring_fenced": {
+     "title": "Ring-fenced government grants",
+     "names": [
+      "ring fenced revenue grants"
+     ]
+    },
+    "covid_grants": {
+     "title": "COVID-19 grants",
+     "names": [
+      "covid 19 specific grants"
+     ]
+    },
+    "capital_grant": {
+     "title": "General capital grant for other bodies' projects",
+     "names": [
+      "general capital grant used to fund capital grants to third parties",
+      "general capital grant used to fund third party capital projects"
+     ]
+    },
+    "other_capital_grants": {
+     "title": "Other capital grants for other bodies' projects",
+     "names": [
+      "other central government capital grants used to fund capital grants to third parties",
+      "other central government capital grants used to fund third party capital projects"
+     ]
+    },
+    "other_grants": {
+     "title": "Other government grants",
+     "names": [
+      "other central government grants excl grg"
+     ]
+    },
+    "government_grants": {
+     "title": "Government grants",
+     "names": [
+      "total government grants"
+     ],
+     "total_of": [
+      "ring_fenced",
+      "covid_grants",
+      "capital_grant",
+      "other_capital_grants",
+      "other_grants"
+     ]
+    },
+    "from_councils": {
+     "title": "Income from other councils",
+     "names": [
+      "contributions from other local authorities"
+     ]
+    },
+    "requisitions": {
+     "title": "Income requested from councils",
+     "names": [
+      "requisitions from constituent councils",
+      "requisitions from constituent councils vjbs and rtps only"
+     ]
+    },
+    "from_health": {
+     "title": "Income from health boards",
+     "names": [
+      "contributions from health authorities",
+      "contributions from nhs boards excluding amounts received via ijbs"
+     ]
+    },
+    "from_ijb": {
+     "title": "Income from integration joint boards",
+     "names": [
+      "contributions from integrated joint boards",
+      "income from ijb to commission services"
+     ]
+    },
+    "other_contributions": {
+     "title": "Other grants and contributions",
+     "names": [
+      "all other grants reimbursements and contributions"
+     ]
+    },
+    "contributions": {
+     "title": "Grants and contributions",
+     "names": [
+      "total grants reimbursements and contributions"
+     ],
+     "total_of": [
+      "from_councils",
+      "requisitions",
+      "from_health",
+      "from_ijb",
+      "other_contributions"
+     ]
+    },
+    "charges": {
+     "title": "Charges to service users",
+     "names": [
+      "income from charges to service users",
+      "income from fees or charges to service users"
+     ]
+    },
+    "rent": {
+     "title": "Rent",
+     "names": [
+      "rent income"
+     ]
+    },
+    "other_receipts": {
+     "title": "Other sales, fees and charges",
+     "names": [
+      "other sales fees and charges",
+      "other customer and client receipts"
+     ]
+    },
+    "receipts": {
+     "title": "Money from customers and clients",
+     "names": [
+      "total customer and client receipts"
+     ],
+     "total_of": [
+      "charges",
+      "rent",
+      "other_receipts"
+     ]
+    },
+    "soft_loan_income": {
+     "title": "Income from soft loans",
+     "names": [
+      "credits resulting from soft loans"
+     ]
+    },
+    "income": {
+     "title": "Gross income",
+     "names": [
+      "total income",
+      "gross income on a funding basis"
+     ],
+     "total_of": [
+      "government_grants",
+      "contributions",
+      "receipts",
+      "soft_loan_income"
+     ]
+    },
+    "net_from_ijb": {
+     "title": "Net income from integration joint boards",
+     "names": [
+      "net contributions from integration joint boards"
+     ]
+    },
+    "income_adjusted": {
+     "title": "Gross income, without money passed between councils",
+     "names": [
+      "gross income adjusted for lfr purposes"
+     ]
+    },
+    "net": {
+     "title": "Net spending",
+     "names": [
+      "net revenue expenditure on a funding basis"
+     ],
+     "total_of": [
+      "gross",
+      "income"
+     ]
+    },
+    "to_capital": {
+     "title": "Paid from revenue towards capital",
+     "names": [
+      "total revenue contribution to capital",
+      "total revenue contributions to capital rcc"
+     ]
+    },
+    "ijb_commissioned": {
+     "title": "Spent on services commissioned by integration joint boards",
+     "names": [
+      "expenditure on services commissioned by ijb included in rows 8 to 43"
+     ]
+    },
+    "third_sector_services": {
+     "title": "Paid to third sector bodies for services",
+     "names": [
+      "payment for the provision of services by third sector bodies"
+     ]
+    },
+    "third_sector_grants": {
+     "title": "Grants to third sector bodies",
+     "names": [
+      "grants to third sector bodies"
+     ]
+    },
+    "third_sector": {
+     "title": "Paid to third sector bodies",
+     "names": [
+      "total gross grants and payments to third sector bodies"
+     ],
+     "total_of": [
+      "third_sector_services",
+      "third_sector_grants"
+     ]
+    },
+    "third_sector_services_income": {
+     "title": "Grants received to pay third sector bodies for services",
+     "names": [
+      "grants from any source used to fund gross payments to third sector bodies"
+     ]
+    },
+    "third_sector_grants_income": {
+     "title": "Grants received to pass on to third sector bodies",
+     "names": [
+      "grants from any source used to fund grants to third sector bodies"
+     ]
+    },
+    "third_sector_income": {
+     "title": "Grants received for third sector bodies",
+     "names": [
+      "total income to fund grants and payments to third sector bodies"
+     ],
+     "total_of": [
+      "third_sector_services_income",
+      "third_sector_grants_income"
+     ]
+    },
+    "third_sector_net": {
+     "title": "Paid to third sector bodies, after grants received",
+     "names": [
+      "total net grants and payments to third sector bodies"
+     ],
+     "total_of": [
+      "third_sector",
+      "third_sector_income"
+     ]
+    },
+    "covid_spending": {
+     "title": "Extra spending because of COVID-19",
+     "names": [
+      "additional gross expenditure directly incurred by covid 19"
+     ]
+    },
+    "lease_principal": {
+     "title": "Operating leases: repayments",
+     "names": [
+      "operating leases principal repayments"
+     ]
+    },
+    "lease_interest": {
+     "title": "Operating leases: interest",
+     "names": [
+      "operating leases interest"
+     ]
+    },
+    "leases": {
+     "title": "Operating leases",
+     "names": [
+      "total operating leases"
+     ],
+     "total_of": [
+      "lease_principal",
+      "lease_interest"
+     ]
+    },
+    "recharged_staff": {
+     "title": "Recharged: staff",
+     "names": [
+      "expenditure recharged to other services > employee costs"
+     ]
+    },
+    "recharged_running": {
+     "title": "Recharged: running costs",
+     "names": [
+      "expenditure recharged to other services > operating costs"
+     ]
+    },
+    "recharged_transfers": {
+     "title": "Recharged: transfer payments",
+     "names": [
+      "expenditure recharged to other services > transfer payments"
+     ]
+    },
+    "recharged": {
+     "title": "Recharged to other services, in all",
+     "names": [
+      "total expenditure recharged"
+     ],
+     "total_of": [
+      "recharged_staff",
+      "recharged_running",
+      "recharged_transfers"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "step 1 statutory accounts adjusted to funding basis > gross expenditure from cies",
+     "step 1 statutory accounts adjusted to funding basis > gross expenditure on funding basis",
+     "step 1 statutory accounts adjusted to funding basis > gross income from cies",
+     "step 1 statutory accounts adjusted to funding basis > statutory adjustments to net cost of services",
+     "step 1 statutory accounts adjusted to funding basis > sercop net cost of services on a funding basis",
+     "step 1 statutory accounts adjusted to funding basis > gross expenditure on funding basis c8 c9",
+     "step 1 statutory accounts adjusted to funding basis > gross income from cies funding basis lfr a0 cell f23",
+     "step 1 statutory accounts adjusted to funding basis > gross income from cies funding basis",
+     "control totals for individual lfrs > employee costs",
+     "control totals for individual lfrs > individual lfr total",
+     "control totals for individual lfrs > difference with individual lfr",
+     "control totals for individual lfrs > third party payments",
+     "control totals for individual lfrs > third party payments health authorities",
+     "control totals for individual lfrs > contributions from health authorities",
+     "control totals for individual lfrs > housing benefits",
+     "control totals for individual lfrs > total revenue contribution to capital rcc",
+     "control totals for individual lfrs > third party payments to joint boards requisitions only",
+     "control totals for individual lfrs > gross expenditure",
+     "control totals for individual lfrs > contributions from other local authorities",
+     "control totals for individual lfrs > requisitions from constituent councils",
+     "control totals for individual lfrs > recharges income from other accounts within the authority",
+     "control totals for individual lfrs > net revenue expenditure",
+     "gross expenditure on funding basis c8 c9",
+     "gross income from cies funding basis lfr a0 cell f23",
+     "sercop net cost of services on a funding basis",
+     "integration joint boards ijbs councils only > transfer payment to ijb",
+     "integration joint boards ijbs councils only > income from ijb to commission services",
+     "integration joint boards ijbs councils only > additional expenditure income relating to transfer payment with ijb",
+     "joint boards bridges and rtps only > requisitions from constituent authorities",
+     "joint boards bridges and rtps only > central government grant not allocated to services in statutory accounts",
+     "joint boards bridges and rtps only > total non service income"
+    ]
+   }
+  }
+ },
+ "adjustments": [
+  {
+   "line": "gross",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19.",
+   "except": [
+    "social_work",
+    "general_fund",
+    "everything"
+   ]
+  },
+  {
+   "line": "gross_adjusted",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "net_to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19.",
+   "except": [
+    "social_work",
+    "general_fund",
+    "everything"
+   ]
+  },
+  {
+   "line": "net",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19.",
+   "except": [
+    "social_work",
+    "general_fund",
+    "everything"
+   ]
+  },
+  {
+   "line": "income_adjusted",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "net_from_ijb": -1,
+    "from_ijb": 1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: income from integration joint boards has been counted here in full since 2019-20."
+  },
+  {
+   "line": "gross_adjusted",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "services": [
+    "social_work",
+    "general_fund",
+    "everything"
+   ],
+   "add": {
+    "gross_adjusted": -1,
+    "gross": 1,
+    "from_councils": 1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards are counted in social work's total since 2019-20, so earlier totals keep them."
+  }
+ ],
+ "breaks": [
+  {
+   "return": "01",
+   "line": "meals",
+   "year": "2020-21",
+   "why": "Holiday meals and meals during lockdown were asked for separately from 2020-21. This adds them up, but earlier years may leave holiday meals out."
+  },
+  {
+   "return": "01",
+   "line": "meals_served",
+   "year": "2020-21",
+   "why": "Counts only meals served when schools were open. Dundee City and East Lothian couldn't split theirs in 2020-21."
+  },
+  {
+   "return": "05",
+   "service": "own_transport.buses",
+   "year": "2019-20",
+   "why": "From 2019-20 the form asks for council buses, ferries and other transport as one figure."
+  },
+  {
+   "return": "05",
+   "line": "bus_subsidy",
+   "year": "2019-20",
+   "why": "From 2019-20 the form asks for one bus figure. Before, the subsidy and other bus costs were separate."
+  },
+  {
+   "return": "06",
+   "line": "trading_standards_net",
+   "year": "2021-22",
+   "why": "From 2021-22 the form asks for advice services and animal health separately, not trading standards without them."
+  },
+  {
+   "return": "cr",
+   "line": "third_party_all",
+   "year": "2019-20",
+   "why": "From 2019-20 the form splits other bodies' projects by whether borrowing or capital grant paid for them. This adds both up."
+  },
+  {
+   "return": "cr",
+   "service": "social_work.adults",
+   "year": "2019-20",
+   "why": "Adult client groups became one figure in 2019-20. Before, this adds up older people, mental health, learning disabilities and other adults."
+  },
+  {
+   "return": "cr",
+   "service": "social_work.other",
+   "year": "2019-20",
+   "why": "New in 2019-20. Before, this spending was recorded in the other social work lines."
+  },
+  {
+   "return": "cr",
+   "service": "trading.harbours",
+   "year": "2019-20",
+   "why": "The trading services lines were redrawn in 2019-20. Only their total can be compared."
+  },
+  {
+   "return": "03",
+   "line": "assessment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "accommodation",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "accommodation_physical",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "accommodation_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "care_homes",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "care_homes_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "secure",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "residential_schools",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "other_accommodation",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "community",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "home_care",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "home_care_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "home_care_physical",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "day_care",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "equipment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "carers",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "employment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "adoption",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "fostering",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "other_community",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "sds_unallocated",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_assessment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_accommodation",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_accommodation_physical",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_accommodation_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_care_homes",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_care_homes_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_secure",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_residential_schools",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_other_accommodation",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_community",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_home_care",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_home_care_65",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_home_care_physical",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_day_care",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_equipment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_carers",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_employment",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_adoption",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_fostering",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_other_community",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "line": "charges_sds_unallocated",
+   "year": "2021-22",
+   "why": "The form was redesigned in 2021-22 with new kinds of care and clearer definitions. The government says councils' recording may have changed."
+  },
+  {
+   "return": "03",
+   "service": "social_work.strategy",
+   "line": "income",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.strategy",
+   "line": "income_adjusted",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.strategy",
+   "line": "net",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.strategy",
+   "line": "from_ijb",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.adults",
+   "line": "income",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.adults",
+   "line": "income_adjusted",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.adults",
+   "line": "net",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "service": "social_work.adults",
+   "line": "from_ijb",
+   "year": "2019-20",
+   "why": "Until 2018-19 some councils recorded income from integration joint boards under service strategy. It has been under adult social care since."
+  },
+  {
+   "return": "03",
+   "line": "net_assessment",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_accommodation",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_accommodation_physical",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_accommodation_65",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_care_homes",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_care_homes_65",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_secure",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_residential_schools",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_other_accommodation",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_community",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_home_care",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_home_care_65",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_home_care_physical",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_day_care",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_equipment",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_carers",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_employment",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_adoption",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_fostering",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_other_community",
+   "year": "2019-20",
+   "why": "From 2019-20 this leaves out support services and income from integration joint boards."
+  },
+  {
+   "return": "03",
+   "line": "net_free_both_65",
+   "year": "2019-20",
+   "why": "From 2019-20 this counts only the standard payments to people who pay for their own care."
+  },
+  {
+   "return": "03",
+   "line": "net_free_personal_65",
+   "year": "2019-20",
+   "why": "From 2019-20 this counts only the standard payments to people who pay for their own care."
+  },
+  {
+   "return": "03",
+   "line": "net_free_nursing_18",
+   "year": "2019-20",
+   "why": "From 2019-20 this counts only the standard payments to people who pay for their own care."
+  }
+ ],
+ "costs": {
+  "C&L01": [
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "sport.facilities",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L02": [
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "culture.libraries",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L03": [
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "culture.museums",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "C&L04": [
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "sport.parks",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN01": [
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.primary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN02": [
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.secondary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN03": [
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "01",
+    "service": "education.pre_primary",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "CHN08a": [
+   {
+    "return": "03",
+    "service": "social_work.children",
+    "line": "accommodation",
+    "sign": 1
+   }
+  ],
+  "CHN08b": [
+   {
+    "return": "03",
+    "service": "social_work.children",
+    "line": "fostering",
+    "sign": 1
+   }
+  ],
+  "CORP01": [
+   {
+    "return": "00",
+    "service": "general_fund",
+    "line": "support",
+    "sign": 1
+   }
+  ],
+  "ECON02": [
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.building_standards",
+    "line": "to_capital",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.development",
+    "line": "to_capital",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "07",
+    "service": "planning.policy",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ECON06": [
+   {
+    "return": "07",
+    "service": "economic_development",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "07",
+    "service": "economic_development",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "02",
+    "service": "tourism",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "02",
+    "service": "tourism",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "cr",
+    "service": "economic_development",
+    "line": "capital",
+    "sign": 1
+   },
+   {
+    "return": "cr",
+    "service": "tourism",
+    "line": "capital",
+    "sign": 1
+   }
+  ],
+  "ENV01a": [
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "waste.collection",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV02a": [
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "waste.disposal",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV03a": [
+   {
+    "return": "06",
+    "service": "waste.other",
+    "line": "street_cleaning_net",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "waste.other",
+    "line": "street_cleaning_support",
+    "sign": -1
+   }
+  ],
+  "ENV04a": [
+   {
+    "return": "05",
+    "service": "roads.maintenance",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "05",
+    "service": "roads.maintenance",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "cr",
+    "service": "roads",
+    "line": "capital",
+    "sign": 1
+   }
+  ],
+  "ENV05a": [
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "environment.trading_standards",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "ENV05b": [
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "gross_adjusted",
+    "sign": 1
+   },
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "support",
+    "sign": -1
+   },
+   {
+    "return": "06",
+    "service": "environment.health",
+    "line": "to_capital",
+    "sign": 1
+   }
+  ],
+  "SW01": [
+   {
+    "return": "03",
+    "service": "social_work.older",
+    "line": "home_care",
+    "sign": 1
+   },
+   {
+    "return": "03",
+    "service": "social_work.adults",
+    "line": "home_care_65",
+    "sign": 1
+   }
+  ],
+  "SW02": [
+   {
+    "return": "03",
+    "service": "social_work.adults",
+    "line": "sds1",
+    "sign": 1
+   },
+   {
+    "return": "03",
+    "service": "social_work.adults",
+    "line": "sds2",
+    "sign": 1
+   }
+  ],
+  "SW05": [
+   {
+    "return": "03",
+    "service": "social_work.older",
+    "line": "care_homes",
+    "sign": 1
+   },
+   {
+    "return": "03",
+    "service": "social_work.older",
+    "line": "charges_care_homes",
+    "sign": 1
+   }
+  ]
+ }
+}

@@ -48,7 +48,10 @@ def is_heading(cells: dict[int, object], label: int) -> bool:
 
 
 def services(headings: list[dict[int, str]], width: int) -> dict[int, tuple[str, ...]]:
-    """Each column's headings. A wide heading covers the columns after it, until the next one."""
+    """Each column's headings. A wide heading covers the columns after it, until the next one.
+
+    A column with no heading of its own isn't a second figure for the one before: it's a check.
+    """
     open_names = [""] * len(headings)
     found = {}
     for column in range(1, width + 1):
@@ -56,7 +59,8 @@ def services(headings: list[dict[int, str]], width: int) -> dict[int, tuple[str,
             if column in names:
                 open_names[level] = names[column]
                 open_names[level + 1 :] = [""] * (len(headings) - level - 1)
-        found[column] = tuple(name for name in open_names if name)
+        own = any(column in names for names in headings)
+        found[column] = tuple(name for name in open_names if name) if own else ()
     return found
 
 

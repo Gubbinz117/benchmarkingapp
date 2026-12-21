@@ -100,6 +100,22 @@ class ChoosingTests(TestCase):
         self.assertIn("newer version of the app", too_new.reason)
         self.assertEqual(packs.current("lgbf_real")["number"], 1)
 
+    def test_a_pack_an_older_app_refused_is_tried_again_after_an_update(self):
+        content = pack(2)
+        with patch("silver.packs.ENGINE", 0):
+            self.assertEqual(
+                packs.consider("lgbf", 2, content, "downloaded").state, RulePack.State.REFUSED
+            )
+        with patch("silver.packs.built_in", return_value=[(2, content)]):
+            packs.forget_outgrown("lgbf")
+            packs.consider_built_in("lgbf")
+        self.assertEqual(packs.current("lgbf_real")["number"], 2)
+        # One that still can't be used is refused once, not every time.
+        RulePack.objects.filter(number=2).update(state=RulePack.State.REFUSED)
+        with patch("silver.packs.built_in", return_value=[(2, content)]):
+            packs.forget_outgrown("lgbf")
+        self.assertTrue(RulePack.objects.filter(number=2).exists())
+
     def test_only_administrators_choose(self):
         waiting = packs.consider("lgbf", 2, pack(2, lambda d: d["councils"].pop("Angus")), "x")
         self.client.force_login(User.objects.create(username="someone"))

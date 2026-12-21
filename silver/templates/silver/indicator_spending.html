@@ -25,7 +25,7 @@
   </tbody>
 </table>
 </div>
-<p><small>The indicator always uses the LGBF’s figure. This is the detail behind it.</small></p>
+<p><small>The indicator always uses the LGBF’s figure. This is the detail behind it.{% for caveat in caveats %} {{ caveat }}{% endfor %}</small></p>
 {% for service in detail %}
 <h2>{{ service.title }} <small>{{ service.area }}</small></h2>
 <div class="card table">

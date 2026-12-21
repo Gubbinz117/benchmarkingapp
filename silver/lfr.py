@@ -12,9 +12,17 @@ Shape of a pack, besides the parts all packs have:
   to read; `services`, `lines` and `ignore` hold names.
 - A service or line: `title`, `names`, `unit` (thousands of pounds unless given), `total_of`
   (ids it should equal the sum of), `sum_of` (ids to add up in years it wasn't asked for).
+- `total_except` (engine 3): years when it can't be checked, as some parts weren't asked for.
+- `memo` (engine 3): a side column, not in any total, whose own totals often don't add up.
+- `returns.<code>.caveat` (engine 3): the publisher's own warning, shown beside the figures.
+- `returns.<code>.known_differences` (engine 3): by year, what `check` finds in the publisher's
+  own file, word for word. If a figure in one changes, it's no longer known and is found again.
+- `returns.<code>.subheadings` (engine 3): headings to read past, because they repeat inside
+  bigger sections, whose own heading is the one that tells their lines apart.
 - `sections` are headings even with a figure beside them. `last_year` starts the headings of
   figures that repeat the year before, which are only used as evidence.
 - `adjustments`: lines to add or take away in some years to make them comparable with now.
+  From engine 3 they can apply to some `services` only, or to all `except` some.
 - `costs`: the lines that add up to each of the LGBF's costs, by indicator code.
 - `breaks`: where a figure can't be compared with the years before, and why.
 """
@@ -59,7 +67,7 @@ def validate(data: dict) -> None:
     def texts(value, where, pattern, limit=100):
         need(isinstance(value, list) and len(value) <= limit, f"{where} must be a short list")
         for item in value:
-            ok = isinstance(item, str) and len(item) <= 250 and pattern.match(item)
+            ok = isinstance(item, str) and len(item) <= 400 and pattern.match(item)
             need(ok, f"{where}: {str(item)[:60]!r} isn't allowed")
 
     def prose(value, where):
@@ -70,11 +78,14 @@ def validate(data: dict) -> None:
         for key, spec in value.items():
             here = f"{where}.{key}"
             need(ID.match(key), f"{here} isn't an allowed id")
-            keys(spec, ("title", "names", "unit", "total_of", "sum_of"), ("title", "names"), here)
+            parts = ("title", "names", "unit", "total_of", "sum_of", "total_except", "memo")
+            keys(spec, parts, ("title", "names"), here)
             prose(spec["title"], here)
             texts(spec["names"], here, PLAIN)
             texts(spec.get("total_of", []), here, ID)
             texts(spec.get("sum_of", []), here, ID)
+            texts(spec.get("total_except", []), here, YEAR)
+            need(spec.get("memo", False) in (True, False), f"{here}.memo must be true or false")
             need(spec.get("unit", "thousand") in UNITS, f"{here} has an unknown unit")
 
     specs(data["lines"], "lines")
@@ -84,10 +95,20 @@ def validate(data: dict) -> None:
     for code, spec in data["returns"].items():
         need(RETURN.match(code), "A return has an unknown code")
         parts = ("title", "across", "start", "stop", "services", "lines", "ignore", "common")
+        parts += ("caveat", "subheadings", "known_differences")
         keys(spec, parts, ("title", "across", "services", "lines", "ignore", "common"), code)
         prose(spec["title"], code)
+        prose(spec.get("caveat", "-"), f"{code}.caveat")
         need(spec["across"] in ("services", "lines"), f"{code}.across is unknown")
         need(isinstance(spec["common"], bool), f"{code}.common must be true or false")
+        known = spec.get("known_differences", {})
+        need(isinstance(known, dict), f"{code}.known_differences must be an object")
+        texts(list(known), f"{code}.known_differences", YEAR)
+        for items in known.values():
+            need(isinstance(items, list) and len(items) <= 100, f"{code}: too many differences")
+            for item in items:
+                prose(item, f"{code}.known_differences")
+        texts(spec.get("subheadings", []), f"{code}.subheadings", PLAIN)
         texts([spec[k] for k in ("start", "stop") if k in spec], code, PLAIN)
         specs(spec["services"], f"{code}.services")
         specs(spec["lines"], f"{code}.lines")
@@ -104,7 +125,12 @@ def validate(data: dict) -> None:
             need(len(claimed) == len(set(claimed)), f"{code}: two {kind} share a name")
     need(isinstance(data["adjustments"], list), "adjustments must be a list")
     for item in data["adjustments"]:
-        keys(item, ("line", "years", "add", "why"), ("line", "years", "add", "why"), "adjustments")
+        needed = ("line", "years", "add", "why")
+        keys(item, (*needed, "services", "except"), needed, "adjustments")
+        for name in ("services", "except"):
+            texts(item.get(name, []), f"adjustments.{name}", ID)
+            known = {key for spec in data["returns"].values() for key in spec["services"]}
+            need(set(item.get(name, [])) <= known, "An adjustment names an unknown service")
         need(item["line"] in data["lines"], "An adjustment is for an unknown line")
         texts(item["years"], "adjustments.years", YEAR)
         need(isinstance(item["add"], dict), "adjustments.add must be an object")
@@ -167,6 +193,8 @@ class Rules:
 
     def is_line(self, name: str) -> bool:
         """Whether this is the name of a row we know, so one left blank isn't a heading."""
+        if name in self.spec.get("subheadings", ()):
+            return True
         kind = "lines" if self.spec["across"] == "services" else "services"
         return any(
             known.split(" > ")[-1] == name
@@ -314,13 +342,14 @@ def adjust(values: dict, pack: dict, year: str) -> None:
         if year not in item["years"]:
             continue
         for (service, line), amount in values.items():
-            if line == item["line"]:
+            only, left_out = item.get("services"), item.get("except", ())
+            if line == item["line"] and service not in left_out and (not only or service in only):
                 for other, sign in item["add"].items():
                     if (service, other) in values:
                         amount.comparable += sign * values[service, other].value
 
 
-def check(reading: Reading, pack: dict, code: str) -> list[str]:
+def check(reading: Reading, pack: dict, code: str, year: str = "") -> list[str]:
     """Differences between the sheets' own totals and the sums of what was read."""
     rules, found = Rules(pack, code), []
     by_place: dict[str, dict] = defaultdict(dict)
@@ -331,7 +360,9 @@ def check(reading: Reading, pack: dict, code: str) -> list[str]:
         for service, line in values:
             for position, kind in enumerate(("services", "lines")):
                 item = getattr(rules, kind)[(service, line)[position]]
-                if not item.get("total_of") or line not in money:
+                if not item.get("total_of") or year in item.get("total_except", ()):
+                    continue
+                if line not in money or rules.services[service].get("memo"):
                     continue
                 pairs = [(p, line) if position == 0 else (service, p) for p in item["total_of"]]
                 parts = [values[pair] for pair in pairs if pair in values]
@@ -352,4 +383,5 @@ def check(reading: Reading, pack: dict, code: str) -> list[str]:
                 f"{sheet}: {service}, {line} is {total:,.0f} "
                 f"but the councils add up to {sums[service, line]:,.0f}"
             )
-    return found
+    known = rules.spec.get("known_differences", {}).get(year, ())
+    return [item for item in found if item not in known]

@@ -209,12 +209,11 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. **Stage 2 built the same
    day:** the first rule pack (`packs/lfr/1.json`, `silver/lfr.py`) for education, culture, roads, environment, planning and
    capital; it rebuilds 3,796 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
-   the summary (LFR 00) need pack 2. **Stage 3 built the same day:**
+   the summary (LFR 00) are in pack 2 (built 2026-12-21, **not released**; it waits for an administrator, as it corrects 35 figures. Release it with the app: 0.6.0 refuses it). **Stage 3 built the same day:**
    `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
    the LGBF's real terms. The user
    agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). **Small differences wait for the end**
-   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. Next: social
-   work (LFR 03) and the summary (LFR 00) in pack 2, then history sharing and the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
+   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. Next: history sharing and the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
    collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user

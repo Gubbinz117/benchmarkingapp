@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+- **New: social work spending**, and a summary of what every service spent its money on (staff, buildings, supplies, grants and so
+  on), for every council from 2017-18. Six more indicators have a **Spending** tab: children in residential and community
+  care, home care, direct payments, care homes and support services. Home care's cost can be rebuilt up to 2020-21, and care homes' up to 2018-19,
+  because later forms don't publish that detail. The Scottish Government warns that the detailed split isn't
+  reliable enough for close comparisons between councils, so the tab says so.
+- **Fixed:** in council spending, the "comparable" gross income for 2017-18 and 2018-19 left out income from
+  integration joint boards. 35 figures change. Indicators and the Spending tab weren't affected.
+- **To do after updating:** on the Data page, choose **Use them** beside "LFR rules no. 2". They wait for you because they
+  correct those 35 figures. Social work appears a minute or two later.
+
 ## 0.6.0 (2026-12-21)
 
 - **New:** the app saves the Scottish Government's council spending workbooks (Local Financial Returns), every year from

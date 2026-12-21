@@ -143,7 +143,8 @@ pack or touches `release`.
 - A figure under a name the pack doesn't know is left out and reported, never guessed. A line typed in by a council with
   only zeros beside it is ignored.
 - `manage.py check_packs` reads every saved workbook with the newest pack and lists unknown names and sums that don't add up.
-- Packs need engine 2. The collector doesn't watch the LFR yet (`packs.WATCHED`).
+- LFR pack 2 needs engine 3 (app after 0.6.0). An older app refuses it, and tries again once updated.
+- Other packs need engine 2. The collector doesn't watch the LFR yet (`packs.WATCHED`).
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

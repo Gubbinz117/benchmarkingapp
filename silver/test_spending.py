@@ -314,8 +314,19 @@ class PageTests(SignedIn, TestCase):
             ("Net cost per Waste collection per premises", "Per premises"),
             ("Cost of parks per 1,000 population", "Per 1,000 population"),
             ("Cost of parks", "As the indicator"),
+            ("Cost per child per Week", "Per child per Week"),
+            ("Costs per week per resident aged 65", "Per week per resident aged 65"),
+            ("Spend on adults as a % of total spend", "Percentage of total spend"),
         ):
             self.assertEqual(per_what(title), expected)
+
+    def test_a_year_the_form_stopped_asking_is_blank_not_nothing(self):
+        self.load()
+        CouncilSpending.objects.filter(local_authority="Fife").update(year="2023-24")
+        term = {"return": "05", "service": "roads.lighting", "line": "nothing", "sign": 1}
+        with patch("silver.spending.costs", return_value=[term]):
+            found = spending.breakdown("ENV04a", "Fife")
+        self.assertEqual((found["years"], found["sums"]), (["2023-24"], [None]))
 
     def test_an_indicator_without_a_breakdown_has_no_tab(self):
         self.assertNotContains(self.client.get("/indicators/CHN04/"), "/spending/")

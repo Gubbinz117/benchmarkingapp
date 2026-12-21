@@ -5,7 +5,7 @@ while building each dataset. Once all the datasets are in, go through every item
 Until then, leave the LGBF's figures as they are. For each item, say what differs, the likely reason, and the choices.
 
 ## LFR council spending
-Costs rebuilt from the returns that differ from the LGBF's (cash, £000). The other 3,796 of 3,803 match.
+Costs rebuilt from the returns that differ from the LGBF's (cash, £000). The other 3,796 of 3,803 match in the first seven returns.
 
 | Indicator | Year | Council | Return | LGBF | Likely reason (none confirmed) |
 |---|---|---|---|---|---|
@@ -17,6 +17,23 @@ Costs rebuilt from the returns that differ from the LGBF's (cash, £000). The ot
 | ENV01a | 2024-25 | West Dunbartonshire | 2,744 | 2,244 | Exactly 500 apart: perhaps a typing slip |
 | ENV03a | 2022-23 | Clackmannanshire | 0 | 777 | The return gives zero for street cleaning |
 
+
+Social work and the summary, added 2026-12-21. CHN08a, CHN08b and CORP01 match for all 32 councils in all 8 years.
+
+| Indicator | Year | Council | Return | LGBF | Likely reason (none confirmed) |
+|---|---|---|---|---|---|
+| SW01, SW02, SW05 | Every year | Highland | 0 (SW05 66 in 2018-19) | Its own figures | NHS Highland runs adult care there, so the council's return has none |
+| SW02 | 2018-19 | Aberdeenshire | 11,531 | 5,881 | The return has nearly the same sum under both kinds of payment: perhaps entered twice |
+| SW05 | 2017-18 | East Lothian | 15,441 | 16,270 | Unknown |
+| SW05 | 2017-18 | Fife | 56,355 | 57,006 | Unknown |
+
+- SW01 can only be rebuilt to 2020-21 and SW05 to 2018-19: the later detail for older people isn't published. The Spending
+  tab shows a blank "Adds up to" for those years. Should SW05 keep its tab for just two years?
+- 2017-18: staff costs for environmental services differ between LFR 06 and the summary in 20 councils (Fife 9,842 and 16,388).
+  The form had no check on it then. Which should people see?
+- 2018-19: the summary's all-councils sheet is £79,000 below its councils (South Ayrshire's council housing). Listed as
+  known in the pack, so it doesn't hold the workbook back.
+- "Children with a disability" (2017-18 and 2018-19) is a side column whose own totals often don't add up. Shown as published.
 - Whether "Total planning" kept its meaning when building standards moved out of that heading in 2020-21.
 
 ## Datasets not built yet

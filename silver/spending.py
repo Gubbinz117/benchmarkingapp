@@ -194,7 +194,8 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
                     for (_, name), count in reading.unknown.items()
                 ]
             )
-            faults = lfr.check(reading, pack, source.split("_", 2)[2])
+            _, year, code = source.split("_", 2)
+            faults = lfr.check(reading, pack, code, year)
             problems = some(reading.problems) + some(faults) + some(lost(source, items))
             if problems:
                 accepted = Acceptance.objects.filter(
@@ -346,4 +347,9 @@ def breakdown(code: str, council: str, basis: str = "cash", rates: dict | None =
     if rates is not None:
         known &= rates.keys()
     sums = [total if year in known else None for year, total in zip(years, sums, strict=True)]
-    return {"years": years, "parts": parts, "sums": sums, "detail": detail}
+    # A form that stopped asking isn't a cost of nothing either.
+    asked = [any(part["cells"][at] is not None for part in parts) for at in range(len(years))]
+    sums = [total if there else None for there, total in zip(asked, sums, strict=True)]
+    forms = [pack["returns"][name] for name in dict.fromkeys(name for name, _ in services)]
+    caveats = [form["caveat"] for form in forms if "caveat" in form]
+    return {"years": years, "parts": parts, "sums": sums, "detail": detail, "caveats": caveats}

@@ -23,7 +23,11 @@ TOTALS = "#,##0"
 
 def per_what(title: str) -> str:
     """What a cost is divided by, from its title: "Cost per Primary School Pupil"."""
-    found = re.search(r".*\bper (.+)$", title, re.IGNORECASE)
+    if found := re.search(r"\bas a (?:%|percentage) of (.+)$", title, re.IGNORECASE):
+        return f"Percentage of {found[1]}"
+    # The last "per", or two in a row, as in "per child per week".
+    found = re.search(r"\bper (\w+ per .+)$", title, re.IGNORECASE)
+    found = found or re.search(r".*\bper (.+)$", title, re.IGNORECASE)
     return f"Per {found[1]}" if found else "As the indicator"
 
 
@@ -147,8 +151,11 @@ def indicator_spending(request, code):
     indicator = get_object_or_404(layer.indicators(request.user), code=code)
     around = neighbours(request, indicator)
     basis = request.GET.get("basis")
-    basis = basis if basis in BASES else "real"
-    results = layer.values(request.user).filter(code=code, price_basis=basis)
+    results = layer.values(request.user).filter(code=code)
+    there = set(results.values_list("price_basis", flat=True).distinct())
+    bases = {name: label for name, label in BASES.items() if name in there} or BASES
+    basis = basis if basis in bases else next(iter(bases))
+    results = results.filter(price_basis=basis)
     councils = sorted(results.values_list("local_authority", flat=True).distinct())
     asked = request.GET.get("council", request.user.council)
     council = asked if asked in councils else (councils[0] if councils else "")
@@ -177,11 +184,11 @@ def indicator_spending(request, code):
             "indicator": indicator,
             "councils": councils,
             "council": council,
-            "bases": BASES.items(),
+            "bases": bases.items(),
             "basis": basis,
             "base_year": prices.base_year(),
             "show": show,
-            "money": "£" if show == "each" else "£000",
+            "money": "£000" if show == "total" else "%" if "%" in indicator.number_format else "£",
             "number_format": indicator.number_format if show == "each" else TOTALS,
             **found,
             **around,

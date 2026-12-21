@@ -14,7 +14,7 @@ from bronze.models import OriginalFile, Snapshot
 from . import lfr, packs
 from .lfr_sheet import figures, plain
 
-PACK = json.loads(packs.built_in("lfr")[-1][1])  # no. 1
+PACK = json.loads(packs.built_in("lfr")[0][1])  # the newest
 FIFE = {"Fife": []}
 
 
@@ -59,6 +59,35 @@ def capital(typed="Community hubs", amount=0):
         [None, "PART E: Financing"],
         [None, 200, "Roads", 888, 888, 888],
     ]  # fmt: skip
+
+
+GROSS = "Gross Expenditure by Service Type (include contributions from other Local Authorities)"
+OLD_GROSS = "Services by Client Group - Gross Expenditure (please break Row 16 down by service)"
+OLDER = "Older Persons (aged over 65)"
+
+
+def social(year="2024-25", check=None):
+    """Social work's form: from 2021-22 the same sub-headings repeat under each main heading."""
+    if year < "2019-20":
+        return [
+            [None, "LFR 03: Social Work"],
+            [None, "£ thousands", OLDER, "Children with a Disability", "Total Social Work"],
+            [None, OLD_GROSS],
+            [None, "Care Homes", 30, 4, 30, check],
+            [None, "Accommodation-based Services", 30, 0, 30, check],
+        ]
+    return [
+        [None, "LFR 03: Social Work"],
+        [None, "£ thousands", "Adult Social Care", "Total Social Work"],
+        [None, GROSS],
+        [None, "Accommodation-based Services"],
+        [None, "Secure Accommodation", 5, 5],
+        [None, "Total Accommodation-based Services", 5, 5],
+        [None, "Customer and Client Receipts by Service Type"],
+        [None, "Accommodation-based Services"],
+        [None, "Secure Accommodation", -2, -2],
+        [None, "Total Accommodation-based Services", -2, -2],
+    ]
 
 
 def book(sheets: dict) -> bytes:
@@ -171,6 +200,63 @@ class ReadTests(SimpleTestCase):
         now = read(rows, year="2024-25").amounts["Fife", "roads.construction", "gross"]
         self.assertEqual((now.value, now.comparable), (11, 11))
 
+    def test_the_same_line_under_two_main_headings_is_kept_apart(self):
+        reading = read(social(), "03")
+        got = values(reading)
+        self.assertEqual(got["social_work.adults", "secure"], 5)
+        self.assertEqual(got["social_work.adults", "charges_secure"], -2)
+        self.assertFalse(reading.unknown or reading.problems)
+
+    def test_older_client_groups_add_up_to_adult_social_care(self):
+        reading = read(social("2018-19"), "03", "2018-19")
+        self.assertEqual(values(reading)["social_work.adults", "care_homes"], 30)
+        # The side column's total is blank in many councils, and in no other total.
+        self.assertEqual(lfr.check(reading, PACK, "03", "2018-19"), [])
+
+    def test_a_check_beside_the_last_column_is_not_a_second_figure(self):
+        reading = read(social("2018-19", check=0), "03", "2018-19")
+        self.assertEqual(reading.problems, [])
+        self.assertEqual(values(reading)["social_work", "care_homes"], 30)
+
+    def test_income_from_joint_boards_counts_in_full_in_older_years(self):
+        rows = roads("2018-19")
+        amounts = [6, 0, 0, 0, 0, 0, 0]
+        income = [None, None, "Income"]
+        extra = [
+            [None, "Contributions from Integration Joint Boards", *[-x for x in amounts]],
+            [None, "Net Contributions from Integration Joint Boards", *[-x // 3 for x in amounts]],
+            [None, "Gross Income adjusted for LFR Purposes", -10, 0, 0, 0, 0, 0, 0],
+        ]
+        found = read([*rows, income[:1] + ["Income"], *extra], year="2018-19").amounts
+        amount = found["Fife", "roads.construction", "income_adjusted"]
+        self.assertEqual((amount.value, amount.comparable), (-10, -10 + 2 - 6))
+
+    def test_totals_keep_the_payments_to_joint_boards(self):
+        """They're counted in social work's total now, but in none of its services."""
+        change = next(
+            item for item in PACK["adjustments"]
+            if item["line"] == "gross_adjusted" and "services" in item
+        )  # fmt: skip
+        self.assertEqual(set(change["add"]), {"gross_adjusted", "gross", "from_councils"})
+        values = {
+            ("social_work", "gross_adjusted"): lfr.Amount(318, 318, 1, 1),
+            ("social_work", "gross"): lfr.Amount(464, 464, 1, 1),
+            ("social_work", "from_councils"): lfr.Amount(-1, -1, 1, 1),
+        }
+        lfr.adjust(values, PACK, "2017-18")
+        self.assertEqual(values["social_work", "gross_adjusted"].comparable, 463)
+
+    def test_a_known_difference_is_found_again_if_it_changes(self):
+        rows = roads()
+        rows[10][3] = 60
+        found = lfr.check(read(rows), PACK, "05", "2024-25")
+        pack = copy.deepcopy(PACK)
+        pack["returns"]["05"]["known_differences"] = {"2024-25": found}
+        packs.validate(pack)
+        self.assertEqual(lfr.check(read(rows), pack, "05", "2024-25"), [])
+        rows[10][3] = 61
+        self.assertTrue(lfr.check(read(rows), pack, "05", "2024-25"))
+
     def test_two_different_figures_for_one_thing_are_a_problem(self):
         rows = roads()
         rows.insert(9, [None, "Support services", 50, 2, 3, 5, 4, 7, 99])
@@ -219,6 +305,9 @@ class PackTests(TestCase):
             lambda p: p["adjustments"][0]["add"].update(gross=5),
             lambda p: p["breaks"][0].update(line="nothing"),
             lambda p: p.update(returns=[]),
+            lambda p: p["adjustments"][0].update(services=["nothing"]),
+            lambda p: p["returns"]["03"].update(subheadings=["<b>"]),
+            lambda p: p["returns"]["03"].update(known_differences={"2018": ["x"]}),
         ):
             with self.assertRaises(packs.PackError):
                 packs.validate(changed(change))
