@@ -14,8 +14,8 @@ The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025, and 
 | Indicator | From | Match |
 |---|---|---|
 | CHN09 looked after in the community | Additional tables `Table 24`: at home, with friends or relatives, both kinds of foster carers, other community ÷ total | 31 of 32 in 2024-25. East Lothian 82.7% here, 82.3% in the LGBF, probably a later revision |
-| CHN22 child protection re-registrations within 18 months | Not published by council | Keep the LGBF's figures |
-| CHN23 more than one placement in the year | Placements by council aren't published (only by age, `Table 1`) | Keep the LGBF's figures |
+| CHN22 child protection re-registrations within 18 months | Not published by council | No public source to check against |
+| CHN23 more than one placement in the year | Placements by council aren't published (only by age, `Table 1`) | No public source to check against |
 
 - `Table 24` is one year per file, so the series needs every year's workbook.
 

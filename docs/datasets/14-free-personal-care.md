@@ -1,6 +1,6 @@
 # 14. Free personal and nursing care
 
-Studied 2026-12-21. **Verdict: build it, but our SW03a will differ slightly from the LGBF's from 2021-22.** The rule is
+Studied 2026-12-21. **Verdict: build it. From 2021-22 the check differs slightly from the LGBF's SW03a, which stays as published.** The rule is
 found and exact for earlier years; since 2021-22 the published counts are rounded to the nearest 10 and the LGBF uses
 the unrounded ones.
 
@@ -20,7 +20,7 @@ SW03a = **people 65+ getting personal care at home ÷ (that + long-stay care hom
 | 2017-18 to 2020-21 | 32 of 32 exactly |
 | 2021-22 to 2025-26 | 19 to 26 of 32 within one percentage point, the rest a little further. Published counts are rounded to 10 |
 
-So our own SW03a from 2021-22 will be close but not identical. Show the LGBF's figure beside ours, and say why.
+So the check from 2021-22 is close but not identical: record mismatch notes saying the published counts are rounded.
 
 ## Watch out for
 - `Table 1a` starts in 2016-17 and `Table 6a` in 2017-18: **match columns by year heading, never by position.** (The first

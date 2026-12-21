@@ -18,7 +18,7 @@ Studied 2026-12-21. **Verdict: easy and exact. Build early.** Both climate indic
 
 - **Calendar year 2024 is the LGBF's 2024-25.**
 - **Each release revises every year back to 2005**, and the LGBF takes the whole series again from the latest release.
-  So replace the series each June, and record the changes as amendments.
+  So reload the source series each June and record the changes as amendments. The LGBF's figures stay as published; differences become mismatch notes.
 - Per person uses DESNZ's own population column, in the same table. Don't divide by ours.
 - The area-wide figure includes land use and forestry, which can be negative. That's why CLIM02 can be higher than CLIM01.
 
@@ -38,7 +38,7 @@ Studied 2026-12-21. **Verdict: easy and exact. Build early.** Both climate indic
 - Silver: `Emissions`: council code, calendar year, LGBF year, scope (territorial, within influence), gas, sector, kt, plus the
   population and area DESNZ used. Scottish councils only at first: about 32 × 20 years × 3 tables × 50 columns, roughly
   100,000 rows.
-- Rebuild CLIM01 and CLIM02 after each load.
+- Check (rebuild and compare) CLIM01 and CLIM02 after each load. Mismatches become notes; the LGBF's figures are never changed.
 
 ## Size and effort
 About 26 MB a year, replaced each year, so only the latest needs its rows. Effort: small.

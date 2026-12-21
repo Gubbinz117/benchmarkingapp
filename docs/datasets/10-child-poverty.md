@@ -1,7 +1,7 @@
 # 10. Child poverty (DWP)
 
 Studied 2026-12-21. **Verdict: easy and exact from 2023-24, with no Stat-Xplore key.** Earlier years come from a
-different, unofficial method: keep the LGBF's own figures for them and mark the break.
+different, unofficial method: they can't be checked, so note the break.
 
 ## Where
 - DWP's [Children in low income families: local area statistics](https://www.gov.uk/government/collections/children-in-low-income-families-local-area-statistics),

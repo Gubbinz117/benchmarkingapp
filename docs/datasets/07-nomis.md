@@ -40,7 +40,7 @@ to 2024-25, and the living wage percentages match every council the LGBF has a f
 - Bronze: the Nomis CSV for each month, saved as fetched, so revisions show. The ASHE workbook each autumn.
 - Silver: `Claimants`: council code, month, sex, age band, count. `LowPay`: council, survey year, employees below, percent,
   status (provisional, revised, suppressed).
-- Rebuild ECON12a, ECON12b and ECON07 after each load.
+- Check (rebuild and compare) ECON12a, ECON12b and ECON07 after each load. Mismatches become notes; the LGBF's figures are never changed.
 
 ## Size and effort
 Tiny: under 1 MB a year. Effort: small. Nomis is the simplest source yet: a fixed address and a CSV.

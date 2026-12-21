@@ -24,7 +24,7 @@ Each publication's `/documents/` page lists the workbook; the file address carri
 - **CHN04 to CHN07 before 2016-17** came from the older National Qualifications measure, which isn't the same. Keep the
   LGBF's own figures for those years and mark the break.
 - **CHN12a to f (tariff scores) aren't public.** They come from the Insight tool, which only schools and councils can
-  use. Keep the LGBF's own figures.
+  use. No check is possible; the LGBF's figures stand.
 - Exclusions were every two years until 2024-25, and are yearly from 2025-26. The looked-after tables give one year per
   file, so the series needs every year's file.
 - Pupil numbers for CHN01 and CHN02 (cost per pupil) come from the pupil census in *Summary statistics for schools*.
@@ -51,7 +51,7 @@ persistent absence; exclusion reasons; looked-after children's attainment and de
 - Silver: `Leavers` (council, year, SIMD quintile, measure, count, leavers), `CurriculumLevels` (council, year, stage,
   organiser, SIMD, percent), `Attendance` (council, year, sector, percent), `Exclusions` (council, year, cases, rate),
   `LookedAfterEducation` (council, year, measure, value).
-- Rebuild the 15 indicators after each load. Percentages from counts where the counts are given.
+- Check (rebuild and compare) the 15 indicators after each load. Percentages from counts where the counts are given. Mismatches become notes; the LGBF's figures are never changed.
 
 ## Size and effort
 About 11 MB a year. Effort: medium: five publications and messy layouts, but every number checks out.

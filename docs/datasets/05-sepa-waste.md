@@ -48,7 +48,7 @@ file if one appears.
 - Bronze: each workbook as published, checked weekly. New years come out around October.
 - Silver: `HouseholdWaste`: council, calendar year, LGBF year, measure (generated, recycled, other diversion, landfilled,
   carbon), tonnes. `WasteByMaterial` from the later tables once a rule pack covers them.
-- Rebuild ENV06 after each load.
+- Check (rebuild and compare) ENV06 after each load. Mismatches become notes; the LGBF's figures are never changed.
 
 ## Size and effort
 Under 2 MB for all years. Effort: small, but each year's tables need a rule pack entry.

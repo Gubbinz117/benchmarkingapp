@@ -40,9 +40,9 @@ Sources whose files change each year get their rules from [rule packs](rule-pack
   broadband (with the LGBF's own rule changes), child poverty from 2023-24, 15 school indicators, participation, looked
   after in the community, readmissions, Welfare Fund and DHP spending, planning times, library, museum, sport and school
   satisfaction, council climate reports (sampled), most cost indicators (LFR), housing, household waste.
-- **Close, not exact** (rounding or later revisions; show the LGBF's figure beside ours): free personal care since 2021-22,
+- **Close, not exact** (rounding or later revisions; mismatch notes): free personal care since 2021-22,
   Welfare Fund processing times, Council Tax collection.
-- **Not published, keep the LGBF's figures:** tariff scores (CHN12), child protection re-registrations (CHN22), placements
+- **Not published, so no check is possible:** tariff scores (CHN12), child protection re-registrations (CHN22), placements
   (CHN23), parks, refuse and street cleaning satisfaction, CORP04's dwellings, CORP08 invoices, CHN18 and SW07 rebuilt.
 
 ## What the engine must handle
@@ -69,10 +69,15 @@ Gathered from the real files, for [building blocks](../TRANSFORMS.md) and [rule 
    size, open questions.
 
 ## Decisions that apply to all of them
+**The LGBF's own figures are never overridden** (user's rule, 2026-12-21). The indicators always show what the LGBF
+published. Source data is kept as the detail **behind** the indicators: breakdowns, wards, counts, context. Figures
+rebuilt from sources are only checks: where one differs from the LGBF's, the app records a **mismatch note** (indicator,
+council, year, both values, the likely reason) and shows it beside the LGBF figure. It never swaps the values.
+
 Proposed, not yet agreed with the user:
 - **Bronze** keeps every original, gzipped, and parsed rows only for the latest version (see the
   storage estimate in DATA_SOURCES.md).
 - **Silver** tables are tidy: one row per council, period and breakdown, with the council's LGBF
   name and `S12` code, the source's own period, and the LGBF year it belongs to.
-- **A check for each source** rebuilds its LGBF indicator after every update and reports
-  differences, so a silent change at the publisher shows up.
+- **A check for each source** rebuilds its LGBF indicator after every update and records mismatch
+  notes, so a silent change at the publisher (or a correction the LGBF hasn't caught up with) shows up.

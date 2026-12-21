@@ -32,7 +32,7 @@ Added to as each source shows what it needs.
 | SEPA waste | calendar year `2024` | `2024-25` |
 | Claimants (Nomis) | month `2025-03` | March is the year's end: `2024-25` |
 | DESNZ emissions | calendar year `2024` | `2024-25` |
-| Ofcom broadband | data month `202607` | `2025-26` (our rule; the LGBF varies) |
+| Ofcom broadband | data month `202607` | `2025-26` (the LGBF's choice varies; see 09) |
 | School statistics | school or leaver year `2024-25`, or `2024/25` | the same year |
 | ASHE low pay | survey year `2025` (April) | `2024-25` |
 | NRS population | mid-year `2025` | `2025-26`, using the latest revision |

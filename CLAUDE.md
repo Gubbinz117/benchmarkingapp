@@ -27,6 +27,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `enrich.py` runs after `build.py` and fills in ranks, changes and averages
     (`calculate.py`). Raise `BUILD_VERSION` or `ENRICH_VERSION` when their logic changes.
   - The user wants all of this in silver. Gold is only for what people make themselves.
+  - **Never override the LGBF's own figures.** Other sources sit behind the indicators as detail; figures rebuilt from
+    them are checks, and differences become mismatch notes (`docs/datasets/README.md`).
 - `gold/`: people's own datasets, made by Python notebooks from their own silver layer.
   - **Planned:** notebooks give way to building blocks, with no user Python (`docs/TRANSFORMS.md`). Until then, keep
     the notebook sandbox exactly as strict.

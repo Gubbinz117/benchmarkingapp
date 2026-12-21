@@ -1,7 +1,7 @@
 # 17. Planning applications and Council Tax
 
-Studied 2026-12-21. **Verdict: build planning (exact). Council Tax collection is close, not exact: use the published
-figures as our own series and show the LGBF's beside them.** CORP04's dwellings count is still not found.
+Studied 2026-12-21. **Verdict: build planning (exact). Council Tax collection is close, not exact: keep the published
+table as detail behind CORP07 and record mismatch notes; the LGBF's figures stay.** CORP04's dwellings count is still not found.
 
 ## Planning: ECON03
 - [Planning Application Statistics 2025/26](https://www.gov.scot/publications/planning-application-statistics-2025-2026-annual-and-quarterly-october-2025-to-march-2026/),
@@ -29,7 +29,7 @@ figures as our own series and show the LGBF's beside them.** CORP04's dwellings 
 - Not chargeable dwellings from [Council Tax datasets](https://www.gov.scot/publications/council-tax-datasets/): Stirling had 41,387 in
   September 2026, and the LGBF's 2025-26 denominator is 43,683. Not NRS household estimates either.
 - CORP04 is "provided directly" to the Improvement Service, so councils probably send their own count of dwellings on
-  the valuation list. **Keep the LGBF's own figures.** The chargeable dwellings by band are still worth loading for context.
+  the valuation list. No check is possible for its denominator. The chargeable dwellings by band are still worth loading for context.
 
 ## Bronze and silver
 - Bronze: the planning ODS each December (and quarterly), the collection workbook each June, chargeable dwellings each year.

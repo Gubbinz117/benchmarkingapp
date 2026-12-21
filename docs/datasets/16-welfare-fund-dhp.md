@@ -19,7 +19,7 @@ Studied 2026-12-21. **Verdict: worth building. Spending indicators exact; proces
 
 - The council processing tables cover **only the latest quarter**, so a year needs all four files. Counts are rounded to 5,
   and councils revise earlier quarters, so our sums differ a little from the LGBF's (Stirling's crisis grants: 3,875 of
-  3,950 here, 3,895 of 3,965 in the LGBF). Show the LGBF's figure beside ours.
+  3,950 here, 3,895 of 3,965 in the LGBF). Record mismatch notes; the LGBF's figure stays.
 - DHP and `T40` hold one year (DHP) or the whole series (`T40`).
 
 ## Watch out for

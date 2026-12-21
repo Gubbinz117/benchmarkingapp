@@ -22,7 +22,7 @@ latest survey years.** Survey year 2024 (with 2023 and 2022) is the LGBF's `2024
 | C&L05c museums and galleries | `9_1`, same for museums | 32 of 32 | 30 to 32 for 2014-15 to 2017-18 |
 | C&L05d sport and leisure | Sport sheet `1` | 28 of 32 | 27 to 29 |
 | CHN10 schools | Schools `Table 1` (already excludes no opinion) | 29 of 32 | Unrounded averages matched 24 a year before 2018 |
-| C&L05b parks, ENV07a refuse, ENV07b street cleaning | **Not in any published table.** A 2025 FOI answer said these were supplied separately | Keep the LGBF's figures |
+| C&L05b parks, ENV07a refuse, ENV07b street cleaning | **Not in any published table.** A 2025 FOI answer said these were supplied separately | No public source to check against |
 
 - 2018-19 and 2019-20 don't fit the rule (1 or 2 councils): the LGBF probably shifted its windows around the COVID gap.
   Keep its figures for those two years.

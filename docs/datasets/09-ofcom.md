@@ -23,8 +23,8 @@ Using counts, not the rounded percentage columns. That matches all 32 councils, 
 The July 2024 release matches no year. So the LGBF has switched both the release and the kind of premises between years.
 The published `SFBB availability` percentage column doesn't match: it excludes some technologies the LGBF counts.
 
-**For our own series, pick one rule and keep it:** all premises, data from July at the end of the financial year
-(2025-26 is July 2026). Show the LGBF's own figures beside ours where they differ, and say why.
+**The indicator keeps the LGBF's own figures.** For the check, try the rules above in turn (the release and premises
+type each year used) and note which one matched; where none does, record a mismatch note.
 
 ## What it adds
 - Gigabit, full fibre and 100 Mbit/s coverage, premises that can't get decent broadband, speed bands, and full fibre take-up.
@@ -40,7 +40,7 @@ The published `SFBB availability` percentage column doesn't match: it excludes s
 - Bronze: the coverage zip each year (about 32 MB). Keeping only the council and nation files would cut that to under 1 MB,
   but bronze keeps originals whole. **Decide with the bronze-versions question** whether large originals may be trimmed.
 - Silver: `Broadband`: council code, data month, premises type, measure, premises count, all premises.
-- Rebuild ECON08 under our rule, and report where the LGBF differs.
+- Check ECON08 after each load and record mismatch notes.
 
 ## Size and effort
 32 MB a year whole, under 1 MB if trimmed. Effort: small.

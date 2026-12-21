@@ -164,7 +164,8 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
 1. Confirm the first daily check (06:00) ran on the server.
 2. Ask how the new table feels to use, and how connecting Power BI went.
 3. **Done 2026-12-21: an in-depth strategy for every public dataset (all 19).** Results and what the engine must
-   handle are summed up in `docs/datasets/README.md`. Child poverty turned out not to need a Stat-Xplore key. The user
+   handle are summed up in `docs/datasets/README.md`. **User's rule: never override the LGBF's own figures**; other
+   sources are detail behind the indicators, and differences are recorded as mismatch notes. Child poverty turned out not to need a Stat-Xplore key. The user
    decided to keep the names and contact details in the Care Inspectorate files, as they're already public.
    They also want administrators to be able to remove someone's details: design in
    `docs/datasets/03-care-inspectorate.md`, to build before that source is loaded.

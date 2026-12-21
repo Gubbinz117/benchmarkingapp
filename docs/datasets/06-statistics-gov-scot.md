@@ -28,7 +28,7 @@ females by single year of age, 0 to 89, then "90 and over", for Scotland, counci
 
 - **Each LGBF year uses the latest estimate for that mid-year, revised ones included.** 2024-25 uses the *revised* mid-2024
   figure (Stirling 94,620), which is only in the mid-2025 workbook's `Table 2` (population at the start of the year), not the
-  original mid-2024 one (94,210). So revisions must replace earlier figures, and keep the old ones as amendments.
+  original mid-2024 one (94,210). So the source's own revisions replace its earlier figures in silver (old ones kept as amendments); the LGBF's figures are untouched.
 - Revised totals are by council only, not by age. SW08 probably uses a revised or earlier age breakdown. Check with
   NRS's time series before relying on it.
 - **Health boards share names with councils** (Highland, Fife). Match on the `S12` code or the area type, never the name.
@@ -49,7 +49,7 @@ Check each one's last year before using it.
   one comes each summer, with revisions to the year before.
 - Silver: `Population`: council code, mid-year, sex, age, people, and which release it came from. About 32 × 3 × 91 rows a
   year. Age bands such as 16 to 64 are built from it.
-- Rebuild the population denominators after each load.
+- Check (rebuild and compare) the population denominators after each load. Mismatches become notes; the LGBF's figures are never changed.
 
 ## Size and effort
 Under 1 MB a year. Effort: small. The engine needs one rule for "revised figures in another table".

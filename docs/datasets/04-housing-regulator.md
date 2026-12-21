@@ -64,7 +64,7 @@ The all-years CSV, checked daily by `ETag`. The two current correction logs and 
   cells, roughly 1 million rows before dropping blanks, fewer after. Measure on loading.
 - `HousingCorrection`: from the logs, linked to the measure.
 - `SocialLandlord`: id, name, type, council areas from the stock data.
-- Rebuild HSN01b, 02, 03 and 04b after every load. Report differences, explaining each from the corrections log.
+- Check (rebuild and compare) HSN01b, 02, 03 and 04b after every load. Report differences, explaining each from the corrections log. Mismatches become notes; the LGBF's figures are never changed.
 
 ## What people could make
 - Rent arrears and repairs with every housing association in the same council area.
