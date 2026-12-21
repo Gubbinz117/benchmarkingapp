@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
+  `history-lgbf` and `history-lfr` releases appear on GitHub.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.
 - In 0.9.0: the New names page and its link to the collector (`docs/NAMES.md`), tried as two real processes in a browser.
   A real pull request from it is still unproven.
