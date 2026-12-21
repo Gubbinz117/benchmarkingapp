@@ -8,6 +8,8 @@
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
 - **Built, not released:** the collector reads each year's blank form early (`docs/NAMES.md`). The 2025-26 form needs no new rules.
+- **Next (user, 2026-12-21): read every source whole**, starting with the remaining LFR returns, then the other 18 sources.
+  The app's layout will then change: the LGBF becomes one source among many (`docs/datasets/README.md`).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.

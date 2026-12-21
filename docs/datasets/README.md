@@ -69,6 +69,10 @@ Gathered from the real files, for [building blocks](../TRANSFORMS.md) and [rule 
    size, open questions.
 
 ## Decisions that apply to all of them
+**Every source is read whole** (user's decision, 2026-12-21): all of each dataset, not only the parts behind LGBF indicators.
+The other sources hold much the LGBF doesn't, so the app will become a home for all of them with the LGBF as one part, and its
+layout will change to match (proposed once a few sources are in). For the LFR this means every return, not only the eight
+behind the LGBF's costs.
 **The LGBF's own figures are never overridden** (user's rule, 2026-12-21). The indicators always show what the LGBF
 published. Source data is kept as the detail **behind** the indicators: breakdowns, wards, counts, context. Figures
 rebuilt from sources are only checks: where one differs from the LGBF's, the app records a **mismatch note** (indicator,
