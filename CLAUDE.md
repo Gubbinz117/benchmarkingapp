@@ -40,6 +40,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     After any change run `check_packs` where the workbooks are saved (`ingest_lfr`): expect no unknown names or faults.
   - `spending.py` loads those figures into `CouncilSpending`, one workbook at a time, with its own checks and `Build`s
     (`lfr_<year>_<return>`). Raise its `VERSION` when its logic changes. The pack's `costs` say what makes up each LGBF cost.
+    `prices.py` takes real terms' yearly factors from the LGBF's own files. Never use another index.
   - `watch.py`, `propose.py`, `github.py` and `watch_sources` run only in the collector, a separate optional stack
     (`docs/COLLECTOR.md`), and draft a new pack as a pull request from a `pack/...` branch when a file's layout changes.
     They must never write elsewhere, force, merge or publish. Never run `watch_sources` on the app's own database.

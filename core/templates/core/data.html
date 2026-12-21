@@ -50,7 +50,9 @@
 </div>
 <h2 id="lfr">Council spending returns (LFR)</h2>
 <p>The Scottish Government's workbooks of what each council spends, by service. Education, culture,
-  roads, environment, planning and capital are loaded, and show behind the cost indicators on their Spending tab. Notes and guidance are saved too, as the government replaces some of them each year.</p>
+  roads, environment, planning and capital are loaded, and show behind the cost indicators on their Spending tab.
+  {% if price_base %}Real terms are in {{ price_base }} prices, with the LGBF's own inflation adjustment.{% endif %}{% if unpriced %} None yet for {{ unpriced|join:", " }}, as the LGBF has no adjustment for {{ unpriced|pluralize:"it,them" }}.{% endif %}
+  Notes and guidance are saved too, as the government replaces some of them each year.</p>
 {% if lfr_check %}<p>Last checked {{ lfr_check.checked_at|date:"j M Y, H:i" }}
   <span class="badge {% if lfr_check.outcome == 'failed' %}danger{% elif lfr_check.outcome == 'saved' %}brand{% endif %}">{% if lfr_check.outcome == 'failed' %}Problems found{% elif lfr_check.outcome == 'saved' %}New files saved{% else %}No change{% endif %}</span>
   {% if lfr_check.detail %}<small>{{ lfr_check.detail }}</small>{% endif %}</p>{% else %}<p>Waiting for the first download.</p>{% endif %}

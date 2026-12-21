@@ -13,7 +13,7 @@ from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
-from silver import layer, spending
+from silver import layer, prices, spending
 from silver.models import Build
 
 from . import upkeep
@@ -178,6 +178,8 @@ def data(request):
         "rules": rules,
         "lfr_check": Check.objects.filter(source=lfr.SOURCE).first(),
         "lfr_years": lfr_years,
+        "price_base": prices.base_year(),
+        "unpriced": sorted({y["year"] for y in lfr_years if y["rows"]} - prices.factors().keys()),
     }
     if request.user.is_staff:
         context |= {

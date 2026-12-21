@@ -104,7 +104,13 @@ What was zero for every council is left out. It adds about 74 MB to the database
   total doesn't match. An administrator can accept it on the Data page. Unknown names are left out, with a warning.
 - Reissued workbooks replace their rows, and `amendments` keeps what changed.
 - Shown on the **Spending** tab of 15 cost indicators. Read by flows ("Council spending in detail") and by Power BI (`CouncilSpending`).
-- Not done: real terms, and any marking of differences from the LGBF (the next stage).
+- **Real terms** (`silver/prices.py`, user's request): the LGBF uses one inflation factor a year for every council and cost, so
+  real divided by cash in its own files gives it exactly. `real_amount` and `real_comparable_amount` use it, and all 3,803 costs
+  line up in real terms just as in cash. When the LGBF's figures change, factors are worked out and spending repriced (under a
+  second). A year the LGBF doesn't cover, or whose costs don't agree on a factor, stays blank.
+- **Per pupil, premises, 1,000 people and so on** (user's request): the Spending tab starts this way, with the indicator's own
+  divisor, so the lines add up to its value. "Totals" shows £000. The tables for flows and Power BI hold totals only.
+- Not done: any marking of differences from the LGBF (the next stage).
 
 ## What it adds
 - **Why a cost is high:** staff or contracts, gross or income, teachers or other staff, and how much is

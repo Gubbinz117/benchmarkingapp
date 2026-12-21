@@ -7,7 +7,8 @@
   version, listed on the Data page. About 70 MB in all.
 - **New: council spending in detail.** Education, early learning, culture, roads, environment, planning and capital are read
   from those workbooks, for every council from 2017-18. 15 cost indicators have a new **Spending** tab with what makes up
-  their cost. In flows, read "Council spending in detail"; in Power BI, `CouncilSpending`. The LGBF's figures don't change.
+  their cost: per pupil, per premises and so on, so it adds up to the indicator's value, or as totals. It's in real terms with
+  the LGBF's own inflation adjustment, or in cash. In flows, read "Council spending in detail"; in Power BI, `CouncilSpending`. The LGBF's figures don't change.
   A workbook that doesn't add up, or lacks a council, is held back on the Data page. About 75 MB more, loaded by itself in a
   minute or two after the first download.
 

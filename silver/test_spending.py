@@ -11,8 +11,16 @@ from django.utils import timezone
 from accounts.testing import SignedIn
 from bronze.models import OriginalFile, Snapshot
 
-from . import packs, spending
-from .models import Build, CouncilSpending, Indicator, IndicatorValue, RulePack
+from . import packs, prices, spending
+from .indicator_views import per_what
+from .models import (
+    Build,
+    CouncilSpending,
+    Indicator,
+    IndicatorValue,
+    PriceFactor,
+    RulePack,
+)
 from .test_lfr import PACK, book, capital, roads
 
 SMALL = {**PACK, "councils": {"Fife": [], "Moray": []}}
@@ -162,6 +170,74 @@ class LoadTests(TestCase):
         self.assertEqual(item["year"], "2019-20")
 
 
+def lgbf(year, factor, code="ENV04a", council="Fife", cash=1000.0):
+    for basis, numerator in (("cash", cash), ("real", cash * factor)):
+        IndicatorValue.objects.create(
+            source_row=1, price_basis=basis, code=code, local_authority=council,
+            year=year, family_group="", numerator=numerator, value=1,
+        )  # fmt: skip
+
+
+class PriceTests(TestCase):
+    def setUp(self):
+        use_small_pack()
+        lgbf("2023-24", 1.25)
+        lgbf("2024-25", 1.0)
+        lgbf("2023-24", 1.0, code="CHN04")  # pupils, not money
+        lgbf("2023-24", 1.3, code="ENV01a", cash=10)  # too small to show the factor
+
+    def rebased(self, number):
+        """Say the LGBF has a new version."""
+        return patch.object(prices, "lgbf_key", return_value=str(number))
+
+    def test_takes_each_years_factor_from_the_lgbf(self):
+        self.assertEqual(prices.work_out(), {"2023-24": 1.25, "2024-25": 1.0})
+
+    def test_a_year_whose_costs_disagree_has_no_factor(self):
+        lgbf("2023-24", 1.4, code="ENV02a")
+        with self.assertLogs("silver.prices", "ERROR"):
+            self.assertEqual(prices.work_out(), {"2024-25": 1.0})
+
+    def test_one_corrected_figure_does_not_spoil_the_year(self):
+        for number in range(12):
+            lgbf("2023-24", 1.25, council=f"Council {number}")
+        lgbf("2023-24", 1.4, council="Moray")
+        self.assertEqual(prices.work_out()["2023-24"], 1.25)
+
+    def test_spending_follows_the_lgbf_when_its_base_year_moves(self):
+        save(both(), "lfr_2023-24_05")
+        save(both())
+        save(both(), "lfr_2022-23_05")
+        spending.build_spending()
+        self.assertEqual(prices.base_year(), "2024-25")
+        old = {"council": "Fife", "service": "roads.lighting", "line": "gross"}
+        row = amount(**old, year="2023-24")
+        self.assertEqual((row.amount, row.real_amount, row.real_comparable_amount), (44, 55, 55))
+        self.assertIsNone(amount(**old, year="2022-23").real_amount)
+        self.assertFalse(prices.refresh())
+        IndicatorValue.objects.filter(price_basis="real", code="ENV04a").update(
+            numerator=IndicatorValue.objects.filter(price_basis="cash").first().numerator * 2
+        )
+        with self.rebased(2):
+            self.assertEqual(spending.build_spending(), [])
+            self.assertFalse(prices.refresh())
+        self.assertEqual(amount(**old, year="2023-24").real_amount, 88)
+        self.assertEqual(amount(**old, year="2023-24").amount, 44)
+
+    def test_a_factor_that_goes_leaves_a_blank_not_an_old_figure(self):
+        save(both())
+        spending.build_spending()
+        IndicatorValue.objects.filter(year="2024-25").delete()
+        with self.rebased(2):
+            prices.refresh()
+        self.assertIsNone(amount("roads.lighting", "gross").real_amount)
+
+    def test_counts_are_not_adjusted(self):
+        row = CouncilSpending(unit="Number", amount=5, comparable_amount=5)
+        prices.set_real(row, 1.25)
+        self.assertEqual(row.real_amount, 5)
+
+
 class PageTests(SignedIn, TestCase):
     def setUp(self):
         super().setUp()
@@ -186,13 +262,60 @@ class PageTests(SignedIn, TestCase):
         url = "/indicators/ENV04a/spending/"
         self.assertContains(self.client.get(url), "aren't loaded yet", html=False)
         self.load()
-        page = self.client.get(url + "?council=Fife")
+        page = self.client.get(url + "?council=Fife&basis=cash")
         found = page.context
         # Gross isn't adjusted on this small form, so only support and capital count.
         self.assertEqual(found["sums"], [-5 + 6])
         self.assertEqual(found["published"], [61])
         self.assertContains(page, "Less Road maintenance: Support services")
         self.assertContains(page, "Winter maintenance", 0)
+
+    def test_the_spending_tab_starts_in_real_terms(self):
+        self.load()
+        url = "/indicators/ENV04a/spending/?council=Fife"
+        IndicatorValue.objects.create(
+            source_row=1, price_basis="real", code="ENV04a", local_authority="Fife",
+            year="2024-25", family_group="", numerator=122, value=1,
+        )  # fmt: skip
+        page = self.client.get(url)
+        self.assertEqual(page.context["sums"], [None])  # no factor yet
+        PriceFactor.objects.create(year="2024-25", factor=2, key="x")
+        for row in CouncilSpending.objects.all():
+            prices.set_real(row, 2)
+            row.save()
+        page = self.client.get(url)
+        self.assertEqual((page.context["sums"], page.context["published"]), ([2], [122]))
+        self.assertContains(page, "same inflation adjustment")
+        self.assertContains(self.client.get("/data/"), "lfr")
+
+    def test_shows_the_cost_per_unit_so_it_adds_up_to_the_indicators_value(self):
+        self.load()
+        Indicator.objects.filter(code="ENV04a").update(
+            title="Cost of roads per kilometre", numerator_multiplier=1000, number_format="£0.00"
+        )
+        IndicatorValue.objects.update(value=12.5, denominator=80, scaled_denominator=80)
+        url = "/indicators/ENV04a/spending/?council=Fife&basis=cash"
+        page = self.client.get(url)
+        self.assertEqual((page.context["sums"], page.context["published"]), ([12.5], [12.5]))
+        self.assertContains(page, "Per kilometre")
+        self.assertContains(page, "£687.50")  # £55k of road maintenance over 80 km
+        page = self.client.get(url + "&show=total")
+        self.assertEqual((page.context["sums"], page.context["published"]), ([1], [61]))
+        # Without a divisor it can only show totals.
+        IndicatorValue.objects.create(
+            source_row=2, price_basis="cash", code="ENV04a", local_authority="Moray",
+            year="2024-25", family_group="", numerator=5,
+        )  # fmt: skip
+        page = self.client.get(url.replace("Fife", "Moray"))
+        self.assertEqual(page.context["show"], "total")
+
+    def test_what_a_cost_is_per_comes_from_its_title(self):
+        for title, expected in (
+            ("Net cost per Waste collection per premises", "Per premises"),
+            ("Cost of parks per 1,000 population", "Per 1,000 population"),
+            ("Cost of parks", "As the indicator"),
+        ):
+            self.assertEqual(per_what(title), expected)
 
     def test_an_indicator_without_a_breakdown_has_no_tab(self):
         self.assertNotContains(self.client.get("/indicators/CHN04/"), "/spending/")

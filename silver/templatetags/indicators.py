@@ -6,12 +6,6 @@ register = template.Library()
 register.filter("as_format", format_number)
 
 
-@register.filter
-def amended_from(amendment):
-    """The figure an amendment replaced."""
-    return amendment["changes"]["amount"]["from"]
-
-
 @register.simple_tag
 def change(indicator, result, since):
     """The change since the previous or first year, e.g. "-3.2%" or "1.4 pp"."""

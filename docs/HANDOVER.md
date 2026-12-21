@@ -208,7 +208,8 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    day:** the first rule pack (`packs/lfr/1.json`, `silver/lfr.py`) for education, culture, roads, environment, planning and
    capital; it rebuilds 3,796 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
    the summary (LFR 00) need pack 2. **Stage 3 built the same day:**
-   `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI. The user
+   `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
+   the LGBF's real terms. The user
    agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). Next is stage 4:
    notes where the workbooks and the LGBF differ (seven cases, in `docs/datasets/02-lfr.md`). Held for release until then or when
    the user asks. The database grows by about 140 MB in all for the LFR, and so does every backup. The

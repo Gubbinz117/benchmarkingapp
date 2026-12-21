@@ -8,18 +8,20 @@
 {% else %}
 <form class="filters">
   <label>Council <select name="council" data-submit>{% for option in councils %}<option{% if option == council %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Prices <select name="basis" data-submit>{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  {% if shows %}<label>Show <select name="show" data-submit>{% for key, label in shows %}<option value="{{ key }}"{% if key == show %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
   <noscript><button type="submit">Show</button></noscript>
 </form>
-<p>What {{ council }} told the Scottish Government it spent (Local Financial Returns). £000, in the money of each year.</p>
+<p>What {{ council }} told the Scottish Government it spent (Local Financial Returns), {% if show == "each" %}divided as the indicator is{% else %}in £000{% endif %}, {% if basis == "cash" %}in the money of each year.{% else %}in {{ base_year }} prices, with the same inflation adjustment as the LGBF’s figures.{% endif %}</p>
 <h2>What makes up the cost</h2>
 <div class="card table">
 <table class="years">
-  <thead><tr><th>£000</th>{% for year in years %}<th>{{ year }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>{{ money }}</th>{% for year in years %}<th>{{ year }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for part in parts %}<tr><th scope="row">{% if part.minus %}Less {% endif %}{{ part.title }}</th>
-    {% for cell in part.cells %}<td>{% if cell is not None %}{{ cell|floatformat:0|intcomma }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
-  <tr class="total"><th scope="row">Adds up to</th>{% for cell in sums %}<td>{{ cell|floatformat:0|intcomma }}</td>{% endfor %}</tr>
-  <tr class="total"><th scope="row">The LGBF’s figure</th>{% for cell in published %}<td>{% if cell is not None %}{{ cell|floatformat:0|intcomma }}{% endif %}</td>{% endfor %}</tr>
+    {% for cell in part.cells %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  <tr class="total"><th scope="row">Adds up to</th>{% for cell in sums %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
+  <tr class="total"><th scope="row">The LGBF’s figure</th>{% for cell in published %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
   </tbody>
 </table>
 </div>
@@ -28,10 +30,10 @@
 <h2>{{ service.title }} <small>{{ service.area }}</small></h2>
 <div class="card table">
 <table class="years">
-  <thead><tr><th>£000 unless it says otherwise</th>{% for year in years %}<th>{{ year }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>{{ money }} unless it says otherwise</th>{% for year in years %}<th>{{ year }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for line in service.lines %}<tr{% if line.total %} class="total"{% endif %}><th scope="row">{{ line.title }}{% if line.unit != "£000" %} ({{ line.unit }}){% endif %}{% if line.break %}<br><small>Asked differently from {{ line.break }}</small>{% endif %}</th>
-    {% for row in line.cells %}<td>{% if row %}{{ row.amount|floatformat:0|intcomma }}{% if row.amendments %}<br><small>Was {{ row.amendments|last|amended_from|floatformat:0|intcomma }}</small>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+    {% for cell in line.cells %}<td>{% if cell.value is not None %}{% if line.unit == "£000" %}{{ cell.value|as_format:number_format }}{% else %}{{ cell.value|floatformat:0|intcomma }}{% endif %}{% if cell.was is not None %}<br><small>Was {% if line.unit == "£000" %}{{ cell.was|as_format:number_format }}{% else %}{{ cell.was|floatformat:0|intcomma }}{% endif %}</small>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
   </tbody>
 </table>
 </div>

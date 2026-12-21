@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
-from . import lfr, packs
+from . import lfr, packs, prices
 from .amendments import History, same
 from .models import Acceptance, Build, CouncilSpending
 
@@ -63,6 +63,7 @@ def last_builds() -> dict[str, Build]:
 
 def build_spending(only: str = "") -> list[Build]:
     """Build every workbook whose newest version or rules changed. `only` builds one anyway."""
+    prices.refresh()
     pack = current_pack()
     if pack is None:
         return []
@@ -175,7 +176,7 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
     record = Build(
         source=source, snapshot=snapshot, mapping_hash=rules, built_at=timezone.now(), ok=True
     )
-    items = {}
+    items, factor = {}, prices.factors().get(source.split("_", 2)[1])
     # Read before the transaction: it takes a second or more, and others may be saving.
     try:
         if covered:
@@ -186,6 +187,7 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
             record.amended_rows = history.add_version(items, snapshot.ingested_at)
             for key, item in items.items():
                 item.amendments = history.amendments.get(key)
+                prices.set_real(item, factor)
             record.warnings = some(
                 [
                     f"Not recognised, so left out: {name} ({count} figures)"
@@ -269,8 +271,13 @@ def costs(code: str) -> list[dict]:
     return pack["costs"].get(code, []) if pack else []
 
 
-def breakdown(code: str, council: str) -> dict:
-    """An indicator's cost for one council: what adds up to it, and each service in full."""
+def breakdown(code: str, council: str, basis: str = "cash", rates: dict | None = None) -> dict:
+    """An indicator's cost for one council: what adds up to it, and each service in full.
+
+    `rates` turns £000 into the indicator's own terms, such as £ per pupil: what to multiply
+    each year's money by. A year without one is blank.
+    """
+    factors = prices.factors()
     pack, terms = current_pack(), costs(code)
     services = list(dict.fromkeys((term["return"], term["service"]) for term in terms))
     titles = {name: spec["title"] for name, spec in pack["returns"].items()}
@@ -285,14 +292,32 @@ def breakdown(code: str, council: str) -> dict:
     years = sorted({year for name in wanted for year in found[name]}, reverse=True)
 
     def amounts(name):
-        return [found[name].get(year) for year in years]
+        return [value(found[name].get(year)) for year in years]
+
+    def value(row):
+        """The figure to show, with what it was before an amendment."""
+        if row is None:
+            return None
+        amount = row.amount if basis == "cash" else row.real_amount
+        was = row.amendments[-1]["changes"]["amount"]["from"] if row.amendments else None
+        if was is not None and basis == "real" and row.unit != prices.COUNT:
+            was = was * factors[row.year] if row.year in factors else None
+        if rates is not None and row.unit == UNITS["thousand"]:
+            rate = rates.get(row.year)
+            amount, was = (
+                None if rate is None or item is None else item * rate for item in (amount, was)
+            )
+        return {"value": amount, "was": was}
 
     parts, sums = [], [0.0] * len(years)
     for term in terms:
         name = term["return"], term["service"], term["line"]
         if name not in found:
             continue
-        cells = [row and term["sign"] * row.amount for row in amounts(name)]
+        cells = [
+            None if cell is None or cell["value"] is None else term["sign"] * cell["value"]
+            for cell in amounts(name)
+        ]
         sums = [total + (cell or 0) for total, cell in zip(sums, cells, strict=True)]
         spec = lfr.Rules(pack, term["return"])
         title = f"{spec.services[term['service']]['title']}: {spec.lines[term['line']]['title']}"
@@ -314,4 +339,11 @@ def breakdown(code: str, council: str) -> dict:
         if lines:
             title = spec.services[service]["title"]
             detail.append({"title": title, "area": titles[name], "lines": lines})
+    # Without a factor or a rate there's no figure, which isn't the same as nothing spent.
+    known = set(years)
+    if basis == "real":
+        known &= factors.keys()
+    if rates is not None:
+        known &= rates.keys()
+    sums = [total if year in known else None for year, total in zip(years, sums, strict=True)]
     return {"years": years, "parts": parts, "sums": sums, "detail": detail}

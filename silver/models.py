@@ -226,7 +226,8 @@ class CouncilSpending(models.Model):
     """What one council spent on one line of one service, from its LFR workbook.
 
     See spending.py. `amount` is as returned, in the money of that year. `comparable_amount`
-    is as if the year had used today's form, by the government's own method. Figures from
+    is as if the year had used today's form, by the government's own method. `real_` is the
+    same in the LGBF's real terms (see prices.py), empty for a year it doesn't cover. Figures from
     `break_year` on can't be compared with those before it. The two flags mark rows that
     add up others, so nothing is counted twice.
     """
@@ -242,6 +243,8 @@ class CouncilSpending(models.Model):
     unit = models.CharField(max_length=10)
     amount = models.FloatField()
     comparable_amount = models.FloatField()
+    real_amount = models.FloatField(null=True)
+    real_comparable_amount = models.FloatField(null=True)
     service_is_total = models.BooleanField()
     measure_is_total = models.BooleanField()
     break_year = models.CharField(max_length=20, default="")
@@ -257,6 +260,17 @@ class CouncilSpending(models.Model):
 
     def __str__(self):
         return f"{self.service}, {self.measure} {self.local_authority} {self.year}"
+
+
+class PriceFactor(models.Model):
+    """What to multiply a year's cash by for real terms, taken from the LGBF. See prices.py."""
+
+    year = models.CharField(max_length=20, unique=True)
+    factor = models.FloatField()
+    key = models.CharField(max_length=50)  # the LGBF builds it came from
+
+    def __str__(self):
+        return f"{self.year}: {self.factor}"
 
 
 class IndicatorInfo(SilverRow):

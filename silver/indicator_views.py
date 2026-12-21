@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.db import transaction
 from django.http import JsonResponse
@@ -7,7 +8,7 @@ from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import layer, spending
+from . import layer, prices, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
 from .models import Indicator, IndicatorEdit
@@ -17,6 +18,13 @@ BASES = {"real": "Real terms", "cash": "Cash"}
 BY_NAME = {item.name: item for item in PROPERTIES}
 VIEWS = {slugify(title): (title, items) for title, items in SECTIONS.items()}
 MAX_CHANGES = 5000
+TOTALS = "#,##0"
+
+
+def per_what(title: str) -> str:
+    """What a cost is divided by, from its title: "Cost per Primary School Pupil"."""
+    found = re.search(r".*\bper (.+)$", title, re.IGNORECASE)
+    return f"Per {found[1]}" if found else "As the indicator"
 
 
 def as_text(value) -> str:
@@ -138,19 +146,46 @@ def indicator_spending(request, code):
     """What makes up the cost: the spending lines behind it, for one council."""
     indicator = get_object_or_404(layer.indicators(request.user), code=code)
     around = neighbours(request, indicator)
-    results = layer.values(request.user).filter(code=code, price_basis="cash")
+    basis = request.GET.get("basis")
+    basis = basis if basis in BASES else "real"
+    results = layer.values(request.user).filter(code=code, price_basis=basis)
     councils = sorted(results.values_list("local_authority", flat=True).distinct())
     asked = request.GET.get("council", request.user.council)
     council = asked if asked in councils else (councils[0] if councils else "")
-    found = {}
+    found, show = {}, "each"
     if around["has_spending"] and council:
-        found = spending.breakdown(code, council)
-        numerators = dict(results.filter(local_authority=council).values_list("year", "numerator"))
-        found["published"] = [numerators.get(year) for year in found["years"]]
+        rows = {row.year: row for row in results.filter(local_authority=council)}
+        multiplier = indicator.numerator_multiplier or 1
+        rates = {
+            year: multiplier / row.scaled_denominator
+            for year, row in rows.items()
+            if row.scaled_denominator
+        }
+        if not rates or request.GET.get("show") == "total":
+            show = "total"
+        found = spending.breakdown(code, council, basis, rates if show == "each" else None)
+        found["published"] = [
+            (rows[year].value if show == "each" else rows[year].numerator) if year in rows else None
+            for year in found["years"]
+        ]
+        if rates:
+            found["shows"] = [("each", per_what(indicator.title)), ("total", "Totals (£000)")]
     return render(
         request,
         "silver/indicator_spending.html",
-        {"indicator": indicator, "councils": councils, "council": council, **found, **around},
+        {
+            "indicator": indicator,
+            "councils": councils,
+            "council": council,
+            "bases": BASES.items(),
+            "basis": basis,
+            "base_year": prices.base_year(),
+            "show": show,
+            "money": "£" if show == "each" else "£000",
+            "number_format": indicator.number_format if show == "each" else TOTALS,
+            **found,
+            **around,
+        },
     )
 
 
