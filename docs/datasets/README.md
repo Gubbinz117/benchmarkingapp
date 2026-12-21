@@ -4,8 +4,7 @@ One file for each public source in [DATA_SOURCES.md](../DATA_SOURCES.md), in its
 Each is based on downloading the real files and, where possible, rebuilding the LGBF's own figures
 from them. If they match, we know exactly which rows and which rule the LGBF uses.
 
-**Picking this up again:** take the first source below that isn't done, follow "How each is
-studied", write its file, update this table, and commit. One source at a time.
+**All 19 studied (2026-12-21).** For a new source, follow "How each is studied", write its file and add a row.
 
 | # | Source | Indicators | Status | Result |
 |---|---|---|---|---|
@@ -19,7 +18,7 @@ studied", write its file, update this table, and commit. One source at a time.
 | 7 | [Nomis and ASHE](07-nomis.md) | ECON12a/b, ECON07 | **Done** | All three match exactly |
 | 8 | [DESNZ emissions](08-desnz-emissions.md) | CLIM01, CLIM02 | **Done** | Both match exactly, every year |
 | 9 | [Ofcom Connected Nations](09-ofcom.md) | ECON08 | **Done** | Matches, but the LGBF changes its rule between years |
-| 10 | DWP Stat-Xplore | CHN24 | Waiting for a key | |
+| 10 | [Child poverty (DWP)](10-child-poverty.md) | CHN24 | **Done** | Exact from 2023-24; no key needed |
 | 11 | [School statistics](11-school-statistics.md) | CHN04-07, 11-14, 19-20 | **Done** | 15 of 17 exact; tariff scores aren't public |
 | 12 | [SDS participation](12-sds-participation.md) | CHN21 | **Done** | Exact, every year |
 | 13 | [Children's social work](13-childrens-social-work.md) | CHN09, 22, 23 | **Done** | CHN09 matches; CHN22 and CHN23 aren't published by council |
@@ -35,6 +34,31 @@ studied", write its file, update this table, and commit. One source at a time.
 
 The LGBF files need the same care: see [the LGBF itself](lgbf.md), the first rule pack.
 Sources whose files change each year get their rules from [rule packs](rule-packs.md), released separately from the app.
+
+## What the studies found, in short
+- **Rebuilt exactly from public files** (every council the LGBF has): PHS, population (NRS), claimants, low pay, emissions,
+  broadband (with the LGBF's own rule changes), child poverty from 2023-24, 15 school indicators, participation, looked
+  after in the community, readmissions, Welfare Fund and DHP spending, planning times, library, museum, sport and school
+  satisfaction, council climate reports (sampled), most cost indicators (LFR), housing, household waste.
+- **Close, not exact** (rounding or later revisions; show the LGBF's figure beside ours): free personal care since 2021-22,
+  Welfare Fund processing times, Council Tax collection.
+- **Not published, keep the LGBF's figures:** tariff scores (CHN12), child protection re-registrations (CHN22), placements
+  (CHN23), parks, refuse and street cleaning satisfaction, CORP04's dwellings, CORP08 invoices, CHN18 and SW07 rebuilt.
+
+## What the engine must handle
+Gathered from the real files, for [building blocks](../TRANSFORMS.md) and [rule packs](rule-packs.md):
+- **Formats:** Excel, **ODS** (planning, child poverty, household survey), CSV, zip, JSON APIs (CKAN, Nomis).
+- **Finding things:** headers below notes (row 5 to 15), several tables on one sheet (stacked or side by side), years as
+  column headings or as rows above them, wide tables with councils as columns, long tidy tables.
+- **Names:** footnote letters and notes in names and headings (`Angus (c-n)`, `[note 9]`), trailing spaces, line breaks,
+  changing case, `&` for `and`, `Orkney`, `Edinburgh`, `Western Isles`, old council codes (390), health boards and national
+  parks beside councils, one partnership for two councils.
+- **No-figure symbols:** `[c]`, `[w]`, `[z]`, `[u]`, `[low]`, `low`, `*`, `-`, `na`, `#N/A`. Never zero.
+- **Calculations:** ratios from counts, sums of chosen lines, three-year averages of rounded shares, sums over four
+  quarterly files, one year per file versus whole series per file, calendar and financial years mixed in one series.
+- **Finding files:** pages whose file names change with every release (`corrected_tables_for_publication_march.xlsx`), one
+  file per council (climate reports), GOV.UK's content API, CKAN.
+- **Series breaks** to mark: CHN04 to 07 in 2016-17, child poverty in 2023-24, care hours in 2025-26, broadband's rule.
 
 ## How each is studied
 1. Find the real download addresses, the licence, how often it changes and whether history is reissued.
