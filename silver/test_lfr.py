@@ -196,6 +196,52 @@ class EngineFourTests(SimpleTestCase):
         self.assertEqual(reading.amounts["Fife", "hra", "other"].value, 2)
 
 
+class BodyTests(SimpleTestCase):
+    """Pension funds: sheets for bodies, not councils (engine 4)."""
+
+    spec = {
+        "title": "Pension funds", "across": "services", "common": False,
+        "bodies": {"Fife Pension Fund": ["fife pf", "fife"], "Two funds": ["aberdeen city"],
+                   "Fund A": ["fund a"], "Fund B": ["fund b"]},
+        "within": {"Two funds": ["Fund A", "Fund B"]},
+        "services": {"total": {"title": "Total", "names": ["total"]},
+                     "fte": {"title": "Staff", "names": ["fte"], "unit": "count"}},
+        "lines": {"paid": {"title": "Paid", "names": ["paid"]}},
+        "ignore": {"services": [], "lines": []},
+    }  # fmt: skip
+
+    def pack(self):
+        return {"lines": {}, "sections": [], "last_year": [], "adjustments": [],
+                "councils": ["Fife"], "returns": {"24": copy.deepcopy(self.spec)}}  # fmt: skip
+
+    def book(self, sheets):
+        book = openpyxl.Workbook()
+        book.remove(book.active)
+        for title, value in sheets.items():
+            sheet = book.create_sheet(title)
+            for row in ([None, None, "Total", "FTE"], [None, "Paid", value, 2]):
+                sheet.append(row)
+        out = io.BytesIO()
+        book.save(out)
+        return out.getvalue()
+
+    def test_sheets_are_read_by_body(self):
+        content = self.book({"Scotland": 10, "Fife PF": 10})
+        reading = lfr.read(content, "24", "2024-25", self.pack(), lambda name: "")
+        self.assertEqual(reading.problems, [])
+        self.assertEqual(reading.amounts["Fife Pension Fund", "total", "paid"].value, 10)
+        self.assertEqual(lfr.unit(lfr.Rules(self.pack(), "24"), "fte", "paid"), "count")
+        self.assertEqual(lfr.check(reading, self.pack(), "24"), [])
+
+    def test_a_sheet_that_covers_others_is_not_counted_twice(self):
+        content = self.book({"Scotland": 10, "Aberdeen City": 10, "Fund A": 4, "Fund B": 6})
+        reading = lfr.read(content, "24", "2017-18", self.pack(), lambda name: "")
+        self.assertEqual(lfr.check(reading, self.pack(), "24"), [])
+        content = self.book({"Scotland": 10, "Aberdeen City": 10})
+        reading = lfr.read(content, "24", "2018-19", self.pack(), lambda name: "")
+        self.assertEqual(lfr.check(reading, self.pack(), "24"), [])
+
+
 class RepeatedHeadingTests(SimpleTestCase):
     """The statutory accounts repeat their column headings above each block (2017-18, 2018-19)."""
 

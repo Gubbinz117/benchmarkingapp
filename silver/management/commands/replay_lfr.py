@@ -18,6 +18,7 @@ import openpyxl
 from django.core.management.base import BaseCommand, CommandError
 
 from silver import lfr
+from silver.lfr_sheet import plain
 
 KINDS = ("services", "lines")
 
@@ -90,8 +91,10 @@ class Command(BaseCommand):
 
         def read(year, code, rules) -> lfr.Reading:
             reading = lfr.Reading()
+            bodies = lfr.body_names(pack["returns"][code])
             for title, rows in books[year, code]:
-                if name := council(" ".join(title.split())):
+                title = " ".join(title.split())
+                if name := (bodies.get(plain(title), "") if bodies else council(title)):
                     lfr.read_sheet(rows, name, rules, year, reading)
             reading.drop_doubtful_sums()
             return reading

@@ -6943,6 +6943,755 @@
     "services": [],
     "lines": []
    }
+  },
+  "24": {
+   "title": "Pension funds",
+   "across": "services",
+   "common": false,
+   "units": true,
+   "repeats": true,
+   "caveat": "One sheet for each pension fund, not each council. Before 2020-21 the sheets were named by the council that runs the fund; Aberdeen City's and Glasgow City's then covered both their funds.",
+   "headings": [
+    "contributions receivable",
+    "benefits payable",
+    "number of pensioners",
+    "pensions",
+    "lump sums"
+   ],
+   "within": {
+    "Aberdeen City Council's funds": [
+     "Aberdeen City Council Transport Fund",
+     "North East Scotland Pension Fund"
+    ]
+   },
+   "bodies": {
+    "Aberdeen City Council Transport Fund": [
+     "aberdeen cc transport fund",
+     "aberdeen acctf"
+    ],
+    "North East Scotland Pension Fund": [
+     "north east scotland pf",
+     "aberdeen nespf"
+    ],
+    "Dumfries and Galloway Pension Fund": [
+     "dumfries and galloway pf",
+     "dumfries and galloway"
+    ],
+    "Falkirk Pension Fund": [
+     "falkirk pf",
+     "falkirk"
+    ],
+    "Fife Pension Fund": [
+     "fife pf",
+     "fife"
+    ],
+    "Highland Pension Fund": [
+     "highland pf",
+     "highland"
+    ],
+    "Lothian Pension Fund": [
+     "lothian pf",
+     "city of edinburgh",
+     "edinburgh city of"
+    ],
+    "Orkney Islands Pension Fund": [
+     "orkney island pf",
+     "orkney islands"
+    ],
+    "Scottish Borders Pension Fund": [
+     "scottish borders pf",
+     "scottish borders"
+    ],
+    "Scottish Homes Pension Fund": [
+     "scottish homes pf"
+    ],
+    "Shetland Islands Pension Fund": [
+     "shetland islands pf",
+     "shetland islands"
+    ],
+    "Strathclyde Pension Fund": [
+     "strathclyde pf"
+    ],
+    "Glasgow City Council's funds": [
+     "glasgow city"
+    ],
+    "Tayside Pension Fund": [
+     "tayside pf",
+     "dundee city"
+    ],
+    "Aberdeen City Council's funds": [
+     "aberdeen city"
+    ]
+   },
+   "services": {
+    "total": {
+     "title": "Total",
+     "names": [
+      "total",
+      "thousands > total",
+      "thousands"
+     ]
+    },
+    "scheduled.local_authorities": {
+     "title": "Scheduled bodies: local authorities",
+     "names": [
+      "local authorities",
+      "scheduled bodies > local authorities"
+     ]
+    },
+    "scheduled.administering": {
+     "title": "Scheduled bodies: administering authority",
+     "names": [
+      "scheduled bodies > administering authority"
+     ]
+    },
+    "scheduled.other": {
+     "title": "Scheduled bodies: other",
+     "names": [
+      "other",
+      "scheduled bodies > other"
+     ]
+    },
+    "admitted": {
+     "title": "Admission bodies",
+     "names": [
+      "admission bodies",
+      "admitted bodies"
+     ]
+    },
+    "full_time.local_authorities": {
+     "title": "Full time: local authorities",
+     "names": [
+      "local authorities > full time"
+     ]
+    },
+    "full_time.other": {
+     "title": "Full time: other scheduled bodies",
+     "names": [
+      "other > full time"
+     ]
+    },
+    "full_time.admitted": {
+     "title": "Full time: admission bodies",
+     "names": [
+      "admission bodies > full time"
+     ]
+    },
+    "full_time.total": {
+     "title": "Full time: total",
+     "names": [
+      "total > full time"
+     ]
+    },
+    "part_time.local_authorities": {
+     "title": "Part time: local authorities",
+     "names": [
+      "local authorities > part time"
+     ]
+    },
+    "part_time.other": {
+     "title": "Part time: other scheduled bodies",
+     "names": [
+      "other > part time"
+     ]
+    },
+    "part_time.admitted": {
+     "title": "Part time: admission bodies",
+     "names": [
+      "admission bodies > part time"
+     ]
+    },
+    "part_time.total": {
+     "title": "Part time: total",
+     "names": [
+      "total > part time"
+     ]
+    },
+    "staff.fte": {
+     "title": "Staff (full-time equivalent)",
+     "names": [
+      "fte number",
+      "number of fte staff",
+      "number of fte staff at 31 march"
+     ],
+     "unit": "count"
+    },
+    "staff.cost": {
+     "title": "Spending",
+     "names": [
+      "expenditure 000",
+      "expenditure thousands"
+     ]
+    },
+    "retirements.pensions": {
+     "title": "Pensions awarded",
+     "names": [
+      "pensions 000",
+      "pensions thousands",
+      "pensions 000 > 000"
+     ]
+    },
+    "retirements.number": {
+     "title": "Number of retirements",
+     "names": [
+      "retirements number",
+      "number of retirements",
+      "retirements number > number"
+     ],
+     "unit": "count"
+    }
+   },
+   "lines": {
+    "account.opening": {
+     "title": "Opening net assets at 1 April",
+     "names": [
+      "1 fund account > opening net assets of the fund at 1 april"
+     ]
+    },
+    "account.contributions": {
+     "title": "Contributions receivable",
+     "names": [
+      "1 fund account > contributions receivable"
+     ]
+    },
+    "account.benefits": {
+     "title": "Benefits payable",
+     "names": [
+      "1 fund account > benefits payable"
+     ]
+    },
+    "account.leavers": {
+     "title": "Payments to and on account of leavers",
+     "names": [
+      "1 fund account > payments to and on account of leavers"
+     ]
+    },
+    "account.dealings": {
+     "title": "Net additions or withdrawals from dealings with members",
+     "names": [
+      "1 fund account > net additions withdrawals from dealings with members"
+     ]
+    },
+    "account.management": {
+     "title": "Management expenses",
+     "names": [
+      "1 fund account > management expenses"
+     ]
+    },
+    "account.return": {
+     "title": "Net return on investments",
+     "names": [
+      "1 fund account > net return on investments"
+     ]
+    },
+    "account.buy_in": {
+     "title": "Revaluation of insurance buy-in contract",
+     "names": [
+      "1 fund account > revaluation of insurance buy in contract"
+     ]
+    },
+    "account.change": {
+     "title": "Net increase or decrease in the fund in year",
+     "names": [
+      "1 fund account > net increase decrease in the fund in year"
+     ]
+    },
+    "account.closing": {
+     "title": "Closing net assets at 31 March",
+     "names": [
+      "1 fund account > closing net assets of the fund at 31 march"
+     ]
+    },
+    "contributions.employees": {
+     "title": "Contributions: employees",
+     "names": [
+      "contributions receivable > employees"
+     ]
+    },
+    "contributions.employers": {
+     "title": "Contributions: employers",
+     "names": [
+      "contributions receivable > employers"
+     ]
+    },
+    "contributions.total": {
+     "title": "Contributions: total",
+     "names": [
+      "contributions receivable > total contributions receivable"
+     ],
+     "total_of": [
+      "contributions.employees",
+      "contributions.employers"
+     ]
+    },
+    "pensions.retired": {
+     "title": "Pensions: retired members",
+     "names": [
+      "pensions > i retired",
+      "expenditure > i retired",
+      "benefits payable > pensions retired"
+     ]
+    },
+    "pensions.dependants": {
+     "title": "Pensions: dependants",
+     "names": [
+      "pensions > ii dependants",
+      "expenditure > ii dependants",
+      "benefits payable > pensions dependents",
+      "benefits payable > pension dependents"
+     ]
+    },
+    "pensions.total": {
+     "title": "Pensions: total",
+     "names": [
+      "expenditure > pensions",
+      "benefits payable > total pensions"
+     ],
+     "total_of": [
+      "pensions.retired",
+      "pensions.dependants"
+     ]
+    },
+    "lump_sums.retirement": {
+     "title": "Lump sums on retirement",
+     "names": [
+      "lump sums > i on retirement including deferred",
+      "expenditure > i on retirement including deferred",
+      "benefits payable > lump sums on retirement"
+     ]
+    },
+    "lump_sums.death": {
+     "title": "Lump sums on death",
+     "names": [
+      "lump sums > ii on death",
+      "expenditure > ii on death",
+      "benefits payable > lump sums on death"
+     ]
+    },
+    "lump_sums.total": {
+     "title": "Lump sums: total",
+     "names": [
+      "expenditure > lump sums",
+      "benefits payable > total lump sums"
+     ],
+     "total_of": [
+      "lump_sums.retirement",
+      "lump_sums.death"
+     ]
+    },
+    "benefits.other": {
+     "title": "Other benefits",
+     "names": [
+      "lump sums > other benefits",
+      "expenditure > other benefits",
+      "benefits payable > other benefits",
+      "benefits payable > other benefits please provide an explanation in the box at row 94"
+     ]
+    },
+    "benefits.total": {
+     "title": "Benefits payable: total",
+     "names": [
+      "benefits payable > total benefits payable"
+     ]
+    },
+    "benefits.increase_act": {
+     "title": "Payments under the Pensions (Increase) Acts",
+     "names": [
+      "lump sums > payments under the pensions increase acts",
+      "expenditure > payments under the pensions increase acts"
+     ]
+    },
+    "benefits.increase_act_in_pensions": {
+     "title": "Part of pensions paid under the Pensions (Increase) Act",
+     "names": [
+      "benefits payable > element of total pensions relating to payments under the pensions increase act"
+     ]
+    },
+    "benefits.overseas": {
+     "title": "Paid overseas (included above)",
+     "names": [
+      "lump sums > payments made overseas included above",
+      "expenditure > payments made overseas included above",
+      "benefits payable > element of total pensions relating to payments made overseas"
+     ]
+    },
+    "leavers.refunds": {
+     "title": "Refunds of contributions to leavers",
+     "names": [
+      "lump sums > refund of contributions etc",
+      "expenditure > refund of contributions etc",
+      "payments relating to leavers and transfers > refunds to members leaving service"
+     ]
+    },
+    "leavers.premiums": {
+     "title": "Contributions equivalent premiums",
+     "names": [
+      "lump sums > contributions equivalent premiums less any recoveries from employees included above",
+      "expenditure > contributions equivalent premiums less any recoveries from employees included above",
+      "payments relating to leavers and transfers > contributions equivalent premiums"
+     ]
+    },
+    "leavers.transfer_values": {
+     "title": "Transfer values",
+     "names": [
+      "lump sums > transfer values including apportionments",
+      "expenditure > transfer values including apportionments"
+     ]
+    },
+    "leavers.transfers_in": {
+     "title": "Transfers in",
+     "names": [
+      "payments relating to leavers and transfers > transfers in"
+     ]
+    },
+    "leavers.transfers_out": {
+     "title": "Transfers out",
+     "names": [
+      "payments relating to leavers and transfers > transfers out"
+     ]
+    },
+    "leavers.other": {
+     "title": "Other payments for leavers",
+     "names": [
+      "payments relating to leavers and transfers > other please provide an explanation in the box at row 94"
+     ]
+    },
+    "leavers.total": {
+     "title": "Payments for leavers and transfers: total",
+     "names": [
+      "payments relating to leavers and transfers > total payments relating to leavers and transfers"
+     ]
+    },
+    "expenditure.other": {
+     "title": "Other expenditure",
+     "names": [
+      "lump sums > other expenditure",
+      "expenditure > other expenditure"
+     ]
+    },
+    "expenditure.total": {
+     "title": "Total expenditure",
+     "names": [
+      "lump sums > total expenditure",
+      "expenditure > total expenditure"
+     ]
+    },
+    "income.employees": {
+     "title": "Income: employees' contributions",
+     "names": [
+      "contributions including those from other employing bodies > i employees"
+     ]
+    },
+    "income.employers": {
+     "title": "Income: employers' contributions",
+     "names": [
+      "contributions including those from other employing bodies > ii employers"
+     ]
+    },
+    "income.investment_income": {
+     "title": "Income: investment income",
+     "names": [
+      "gain or loss on investments > i investment income"
+     ]
+    },
+    "income.market_value": {
+     "title": "Income: change in market value of investments",
+     "names": [
+      "gain or loss on investments > ii changes in market value of investments"
+     ]
+    },
+    "income.management": {
+     "title": "Income: management expenses",
+     "names": [
+      "gain or loss on investments > iii management expenses"
+     ]
+    },
+    "income.other": {
+     "title": "Income: other",
+     "names": [
+      "gain or loss on investments > iv other"
+     ]
+    },
+    "income.total": {
+     "title": "Total income",
+     "names": [
+      "gain or loss on investments > total income"
+     ]
+    },
+    "investments.income": {
+     "title": "Investment income",
+     "names": [
+      "3 investments > investment income"
+     ]
+    },
+    "investments.market_value": {
+     "title": "Increase or decrease in market value of investments",
+     "names": [
+      "3 investments > increase decrease in market value of investments"
+     ]
+    },
+    "investments.taxes": {
+     "title": "Taxes on investments",
+     "names": [
+      "3 investments > taxes"
+     ]
+    },
+    "investments.other": {
+     "title": "Other investment return",
+     "names": [
+      "3 investments > other please provide an explanation in the box at row 94"
+     ]
+    },
+    "investments.total": {
+     "title": "Net return on investments: total",
+     "names": [
+      "3 investments > total net return on investments"
+     ]
+    },
+    "value.start": {
+     "title": "Market value of the fund at the start of the year",
+     "names": [
+      "market value of fund 000 > i at beginning of year",
+      "market value of fund > i at beginning of year",
+      "additional information 1 market value of fund > at 1 april"
+     ]
+    },
+    "value.end": {
+     "title": "Market value of the fund at the end of the year",
+     "names": [
+      "market value of fund 000 > ii at end of year",
+      "market value of fund > ii at end of year",
+      "additional information 1 market value of fund > at 31 march"
+     ]
+    },
+    "members.active": {
+     "title": "Active members",
+     "names": [
+      "membership information as at 31 march 2018 > number of contributing members"
+     ],
+     "unit": "count"
+    },
+    "members.active_full_time": {
+     "title": "Active members, full time",
+     "names": [
+      "membership information as at 31 march 2019 > number of contributing members full time",
+      "additional information 2 number of contributing members at 31 march > number of full time contributing members",
+      "5 membership details at 31 march > active members full time"
+     ],
+     "unit": "count"
+    },
+    "members.active_part_time": {
+     "title": "Active members, part time",
+     "names": [
+      "membership information as at 31 march 2019 > number of contributing members part time",
+      "additional information 2 number of contributing members at 31 march > number of part time contributing members",
+      "5 membership details at 31 march > active members part time"
+     ],
+     "unit": "count"
+    },
+    "members.active_total": {
+     "title": "Active members: total",
+     "names": [
+      "5 membership details at 31 march > total active members"
+     ],
+     "unit": "count"
+    },
+    "members.pensioners_retired": {
+     "title": "Pensioners: retired",
+     "names": [
+      "number of pensioners > i retired",
+      "membership information as at 31 march 2019 > i retired",
+      "additional information 3 number of pensioners at 31 march > i retired",
+      "5 membership details at 31 march > pensioners retired"
+     ],
+     "unit": "count"
+    },
+    "members.pensioners_dependants": {
+     "title": "Pensioners: dependants",
+     "names": [
+      "number of pensioners > ii dependants",
+      "membership information as at 31 march 2019 > ii dependants",
+      "additional information 3 number of pensioners at 31 march > ii dependants",
+      "5 membership details at 31 march > pensioners dependents"
+     ],
+     "unit": "count"
+    },
+    "members.pensioners": {
+     "title": "Pensioners: total",
+     "names": [
+      "membership information as at 31 march 2019 > number of pensioners",
+      "additional information 3 number of pensioners at 31 march > number of pensioners",
+      "5 membership details at 31 march > total pensioners"
+     ],
+     "unit": "count"
+    },
+    "members.deferred": {
+     "title": "Deferred members",
+     "names": [
+      "number of pensioners > number of deferred pensioners",
+      "membership information as at 31 march 2019 > number of deferred pensioners",
+      "additional information 3 number of pensioners at 31 march > number of deferred pensioners",
+      "5 membership details at 31 march > number of deferred members"
+     ],
+     "unit": "count"
+    },
+    "members.opted_out": {
+     "title": "Employees who have opted out",
+     "names": [
+      "5 membership details at 31 march > number of employees who have opted out"
+     ],
+     "unit": "count"
+    },
+    "members.total": {
+     "title": "Members: total",
+     "names": [
+      "5 membership details at 31 march > total members"
+     ],
+     "unit": "count"
+    },
+    "employers.scheduled": {
+     "title": "Scheduled bodies",
+     "names": [
+      "information as at 31 march 2018 > number of scheduled bodies",
+      "employer type information as at 31 march 2019 > number of scheduled bodies",
+      "additional information 4 number of employers by type at 31 march > number of scheduled bodies",
+      "5 membership details at 31 march > number of scheduled bodies"
+     ],
+     "unit": "count"
+    },
+    "employers.admitted": {
+     "title": "Admission bodies",
+     "names": [
+      "information as at 31 march 2018 > number of admission bodies",
+      "employer type information as at 31 march 2019 > number of admission bodies",
+      "additional information 4 number of employers by type at 31 march > number of admission bodies",
+      "5 membership details at 31 march > number of admission bodies"
+     ],
+     "unit": "count"
+    },
+    "costs.benefits_administration": {
+     "title": "Benefits administration",
+     "names": [
+      "administration and management staff > benefits administration staff",
+      "administration and management costs > benefits administration",
+      "additional information 5 administration and management costs > benefits administration"
+     ]
+    },
+    "costs.investments_administration": {
+     "title": "Investments administration",
+     "names": [
+      "administration and management staff > investments administration staff",
+      "administration and management costs > investments administration",
+      "additional information 5 administration and management costs > investments administration"
+     ]
+    },
+    "costs.administration": {
+     "title": "Administration",
+     "names": [
+      "4 management expenses > administration costs"
+     ]
+    },
+    "costs.investment_management": {
+     "title": "Investment management",
+     "names": [
+      "administration and management staff > investment management staff",
+      "administration and management costs > investment management",
+      "additional information 5 administration and management costs > investment management",
+      "4 management expenses > investment management expenses"
+     ]
+    },
+    "costs.oversight": {
+     "title": "Oversight and governance",
+     "names": [
+      "4 management expenses > oversight and governance costs"
+     ]
+    },
+    "costs.total": {
+     "title": "Administration and management: total",
+     "names": [
+      "administration and management staff > total fund admin and management staff",
+      "administration and management costs > total fund administration and management",
+      "additional information 5 administration and management costs > total fund administration and management costs",
+      "4 management expenses > total fund administration and management costs"
+     ]
+    },
+    "retirements.early": {
+     "title": "Early retirements",
+     "names": [
+      "retirements during costs and numbers > early retirement",
+      "additional information 6 retirements in year > early retirement",
+      "6 retirements in year > early retirement"
+     ]
+    },
+    "retirements.ill_health": {
+     "title": "Ill-health retirements",
+     "names": [
+      "retirements during costs and numbers > ill health retirement",
+      "additional information 6 retirements in year > ill health retirement",
+      "6 retirements in year > ill health retirement"
+     ]
+    },
+    "retirements.deferred": {
+     "title": "Early payment of deferred benefits",
+     "names": [
+      "retirements during costs and numbers > early payment of deferred benefits",
+      "additional information 6 retirements in year > early payment of deferred benefits",
+      "6 retirements in year > early payment of deferred benefits"
+     ]
+    },
+    "retirements.early_total": {
+     "title": "Early or ill-health retirements: total",
+     "names": [
+      "retirements during costs and numbers > sub total",
+      "additional information 6 retirements in year > sub total",
+      "6 retirements in year > total early or ill health related retirements"
+     ],
+     "total_of": [
+      "retirements.early",
+      "retirements.ill_health",
+      "retirements.deferred"
+     ]
+    },
+    "retirements.normal": {
+     "title": "Normal retirements",
+     "names": [
+      "retirements during costs and numbers > normal retirements",
+      "additional information 6 retirements in year > normal retirements",
+      "6 retirements in year > normal retirements"
+     ]
+    },
+    "retirements.total": {
+     "title": "Retirements: total",
+     "names": [
+      "retirements during costs and numbers > totals",
+      "additional information 6 retirements in year > total retirements in year",
+      "6 retirements in year > total retirements in year"
+     ],
+     "total_of": [
+      "retirements.early_total",
+      "retirements.normal"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "local authority",
+     "error checks",
+     "formula1",
+     "formula2",
+     "operator > c",
+     "operator num",
+     "type > b",
+     "wrong signage"
+    ],
+    "lines": [
+     "cell must be 0",
+     "either ve or ve",
+     "failed validations 0",
+     "pass fail check fail",
+     "lfr 24 pension fund"
+    ]
+   }
   }
  },
  "adjustments": [

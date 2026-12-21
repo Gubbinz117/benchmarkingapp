@@ -23,6 +23,11 @@ Shape of a pack, besides the parts all packs have:
   columns.
   `returns.<code>.headings`: names that head a section when their row has no figures, though a
   line of the same name (the section's total) has them.
+  `returns.<code>.bodies`: for a return whose sheets aren't councils' (pension funds), each
+  body's name and its sheets' names. Their figures are stored under the body's name.
+  `returns.<code>.within`: a body whose sheet, where its parts' sheets are there too, covers
+  them all (2017-18 Aberdeen City's funds), so it is left out of the sum checked against Scotland.
+  A service's `unit` (engine 4) is used for its column in place of the line's.
   `returns.<code>.subtotals`: "section > line" names that come again below as a subtotal of
   that one line, whose second figure is skipped.
   `returns.<code>.repeats`: headings repeated above each block keep the wider ones above them.
@@ -104,7 +109,7 @@ def validate(data: dict) -> None:
         need(RETURN.match(code), "A return has an unknown code")
         parts = ("title", "across", "start", "stop", "services", "lines", "ignore", "common")
         parts += ("caveat", "subheadings", "known_differences", "units", "headings", "repeats")
-        parts += ("subtotals",)
+        parts += ("subtotals", "bodies", "within")
         keys(spec, parts, ("title", "across", "services", "lines", "ignore", "common"), code)
         prose(spec["title"], code)
         prose(spec.get("caveat", "-"), f"{code}.caveat")
@@ -120,6 +125,12 @@ def validate(data: dict) -> None:
         texts(spec.get("subheadings", []), f"{code}.subheadings", PLAIN)
         texts(spec.get("headings", []), f"{code}.headings", PLAIN)
         texts(spec.get("subtotals", []), f"{code}.subtotals", PLAIN)
+        for body, names in spec.get("bodies", {}).items():
+            need(isinstance(body, str) and 0 < len(body) <= 60, f"{code}.bodies has a bad name")
+            texts(names, f"{code}.bodies", PLAIN)
+        for body, parts_ in spec.get("within", {}).items():
+            need(body in spec.get("bodies", {}), f"{code}.within names an unknown body")
+            need(set(parts_) <= set(spec.get("bodies", {})), f"{code}.within names an unknown body")
         texts([spec[k] for k in ("start", "stop") if k in spec], code, PLAIN)
         specs(spec["services"], f"{code}.services")
         specs(spec["lines"], f"{code}.lines")
@@ -247,14 +258,23 @@ class Reading:
             self.amounts = {key: item for key, item in self.amounts.items() if item.row}
 
 
+def body_names(spec: dict) -> dict[str, str]:
+    """For a return whose sheets are bodies' (engine 4): each sheet's plain name and its body."""
+    return {plain(n): body for body, names in spec.get("bodies", {}).items() for n in names}
+
+
 def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Reading:
     """Read a whole workbook. `council_name` gives the LGBF's name for a sheet, or ""."""
     rules, reading = Rules(pack, code), Reading()
+    bodies = body_names(rules.spec)
     book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
     found, seen = {}, set()
     for sheet in book.worksheets:
         title = " ".join(sheet.title.split())
-        council = title if title in TOTALS else council_name(title)
+        if title in TOTALS:
+            council = title
+        else:
+            council = bodies.get(plain(title), "") if bodies else council_name(title)
         if council:
             if council in seen:
                 reading.problems.append(f"Two sheets are for {council}")
@@ -263,7 +283,7 @@ def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Read
             found[council] = sheet
     for council, sheet in found.items():
         read_sheet(sheet.values, council, rules, year, reading)
-    missing = sorted(set(pack["councils"]) - seen)
+    missing = [] if bodies else sorted(set(pack["councils"]) - seen)
     if missing:
         reading.problems.append(f"No sheet for {', '.join(missing)}")
     reading.drop_doubtful_sums()
@@ -386,6 +406,11 @@ def adjust(values: dict, pack: dict, year: str) -> None:
                         amount.comparable += sign * values[service, other].value
 
 
+def unit(rules: Rules, service: str, line: str) -> str:
+    """A column's own unit (engine 4), else its line's."""
+    return rules.services[service].get("unit") or rules.lines[line].get("unit", "thousand")
+
+
 def check(reading: Reading, pack: dict, code: str, year: str = "") -> list[str]:
     """Differences between the sheets' own totals and the sums of what was read."""
     rules, found = Rules(pack, code), []
@@ -401,6 +426,8 @@ def check(reading: Reading, pack: dict, code: str, year: str = "") -> list[str]:
                     continue
                 if line not in money or rules.services[service].get("memo"):
                     continue
+                if unit(rules, service, line) != "thousand":
+                    continue
                 pairs = [(p, line) if position == 0 else (service, p) for p in item["total_of"]]
                 parts = [values[pair] for pair in pairs if pair in values]
                 # Some details are only asked for in total. Missing names are reported as unknown.
@@ -411,9 +438,12 @@ def check(reading: Reading, pack: dict, code: str, year: str = "") -> list[str]:
                     )
     # Scotland includes joint boards, so the councils' own total is better if there is one.
     sheet = "Councils" if any(key[0] == "Councils" for key in reading.totals) else "Scotland"
+    read = {key[0] for key in reading.amounts}
+    covered = {b for b, parts in rules.spec.get("within", {}).items() if read & set(parts)}
     sums: dict[tuple[str, str], float] = defaultdict(float)
-    for (_, service, line), amount in reading.amounts.items():
-        sums[service, line] += amount.value
+    for (body, service, line), amount in reading.amounts.items():
+        if body not in covered:
+            sums[service, line] += amount.value
     for (place, service, line), total in reading.totals.items():
         if place == sheet and line in money and abs(sums[service, line] - total) > 20:
             found.append(

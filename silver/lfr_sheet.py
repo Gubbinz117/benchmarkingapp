@@ -134,7 +134,9 @@ def figures(
                 if (
                     repeats
                     and columns
-                    and all(plain(columns.get(c, ("",))[-1]) == plain(v) for c, v in names.items())
+                    and all(
+                        plain((columns.get(c) or ("",))[-1]) == plain(v) for c, v in names.items()
+                    )
                 ):
                     section = name or section  # only the same headings again
                     continue

@@ -37,7 +37,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     or codes, cut short, unit changes, swapped columns, unproved guessed number columns) until an admin accepts it.
   - `packs.py` reads the rule packs in `packs/<source>/<number>.json`: data only, never code. A change of names,
     ids or spellings is a **new pack number**, never an edit to a published one; run `manage.py check_packs`.
-  - `lfr.py` reads council spending from the LFR workbooks by `packs/lfr/`, and `lfr_sheet.py` turns a form into figures
+  - `lfr.py` reads council spending from the LFR workbooks by `packs/lfr/` (every return since pack 3; pension funds are `bodies`, not councils), and `lfr_sheet.py` turns a form into figures
     with their headings. Find things by their words, never a row or column. Unknown names are reported, never guessed.
     After any change run `check_packs` where the workbooks are saved (`ingest_lfr`): expect no unknown names or faults.
     Then run `replay_lfr` (about a minute): past years as if newly published. Expect no wrong figures.

@@ -122,7 +122,7 @@ def rows_of(source: str, reading: lfr.Reading, pack: dict) -> dict[tuple, Counci
             "service": rules.services[service]["title"],
             "measure_code": line,
             "measure": rules.lines[line]["title"],
-            "unit": UNITS[rules.lines[line].get("unit", "thousand")],
+            "unit": UNITS[lfr.unit(rules, service, line)],
             "service_is_total": is_total(rules.services[service]),
             "measure_is_total": is_total(rules.lines[line]),
             "break_year": break_year(service, line),

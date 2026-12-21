@@ -9,6 +9,9 @@
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
 - **Built, not released:** the collector reads each year's blank form early (`docs/NAMES.md`). The 2025-26 form needs no new rules.
 - **Next (user, 2026-12-21): read every source whole**, starting with the remaining LFR returns, then the other 18 sources.
+  **The LFR is done (2026-12-21, not released):** `packs/lfr/3.json` (engine 4) reads all ten remaining returns, 128 workbooks
+  with no unknown names or faults (`docs/datasets/02-lfr.md`, "The third rule pack"). Pushing `main` publishes it as `pack-lfr-3`,
+  but only apps with engine 4 can use it: release the app with it. Next: the other 18 sources, each read whole.
   The app's layout will then change to the user's chosen "council first" design (`docs/datasets/README.md`).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.

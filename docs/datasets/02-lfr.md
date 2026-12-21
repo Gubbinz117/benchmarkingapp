@@ -94,7 +94,8 @@ whole heading, so the LGBF probably got its figure another way.
   older client groups added up. Trading services were redrawn, so only their total compares.
 
 **Not in it:** LFR 09, 20 and the rest, and the other parts of the capital return. They were left for later because no LGBF cost
-  or indicator uses them: saved whole, shown as "Not loaded" on the Data page. LFR 00 and 03 came in the second pack.
+  or indicator uses them: saved whole, shown as "Not loaded" on the Data page. LFR 00 and 03 came in the second pack, and
+  every other return in the third.
 
 ## The second rule pack (2026-12-21): `packs/lfr/2.json`
 Adds social work (LFR 03) and the summary of all services by type of spending (LFR 00). Needs engine 3. All 16 workbooks read with
@@ -110,6 +111,47 @@ The first pack's 412,501 figures read the same.
 - **A correction to the first pack:** comparable gross income for 2017-18 and 2018-19 left out income from integration joint boards.
   35 figures change (`comparable_amount` only). So this pack **waits for an administrator** on servers that have the first.
 - Payments to joint boards stay in the older years' totals (social work, all services), because today's totals count them.
+
+## The third rule pack (2026-12-21, draft): `packs/lfr/3.json`
+The user's decision: **read every source whole**, not only what the LGBF uses. This pack reads every return that is left, so no
+LFR workbook shows "Not loaded" any more (the guidance and blank forms still do: they have no figures). Needs **engine 4**, so it
+only works with the app release that brings engine 4; older apps refuse it. Its 128 workbooks read with no unknown names and no
+faults, and what packs 1 and 2 read is unchanged (`check_packs`).
+
+| Return | What | Years | Notes |
+|---|---|---|---|
+| 09 | Central services: Council Tax and benefits administration, elections, licensing, valuation, and more | all | |
+| ss | Support services: finance, HR, IT, legal, property and so on, by type of cost | all | |
+| 20 | Housing outside the housing account: private sector, benefits, homelessness, welfare | all | |
+| 22 | Trading services: fisheries, harbours, other | all | |
+| 12 | Council Tax account, and the affordable housing account fed by second homes and empty homes | all | One column ("£ thousands") |
+| 10 | Memorandum items: publicity, and grants and payments to third sector bodies | 2017-19 | Only asked those years |
+| 23 | Reserves: usable and unusable, and their movements, 24 columns | all | |
+| a0 | Statutory accounts and funding basis: the accounts' statements and the adjustments between them | all | |
+| ag | COVID-19 grants paid out as the government's agent | 2020-21 | Not the council's own spending (`caveat`) |
+| 24 | Pension funds: fund account, contributions, benefits, investments, members, costs, retirements | all | One sheet per fund, not per council |
+
+- **Lines are joined across years only where the meaning and sign stayed the same.** The pension funds' layout changed in 2020-21:
+  the old income side (positive numbers) and the new fund account (income negative) are kept apart, though members, benefits,
+  costs and retirements carry on as one series.
+- **Pension funds are bodies, not councils** (`bodies` in the pack). Until 2019-20 the sheets were named by the council that runs
+  the fund; they're stored under the fund's name (Fife → Fife Pension Fund, City of Edinburgh → Lothian, Dundee → Tayside).
+  Aberdeen City's and Glasgow City's sheets then covered both their funds, so they're stored as "Aberdeen City Council's funds"
+  and "Glasgow City Council's funds". In 2017-18 Aberdeen also had a sheet for each fund (`within`). In the API's
+  `CouncilSpending`, these rows carry the fund's name in `local_authority`.
+- **One judgement call in the Council Tax account:** "unoccupied property additional income" (older years) is joined with the later
+  "additional council tax income from reducing discounts on second homes and long term empty properties".
+- **Reserves 2017-18:** the publisher's "total after statutory adjustments" doesn't add up for every council that year (a different
+  layout), and Falkirk's gain or loss on disposals differs from its parts. Both are known differences, logged in `to-review.md`.
+
+**What engine 4 adds** (all opt-in for a return, so earlier packs read the same):
+- A row of "n/a" is never taken for headings.
+- `units`: a column headed only "£ thousands" is read, for returns with one column.
+- `headings`: names that are always section headings, where a section shares its name with a total line.
+- `repeats`: a heading repeated above a later block keeps the wider heading above it ("General Fund" under "Funding basis" stays
+  apart from the one under "Statutory accounts"), and a row of text names the block below it.
+- `subtotals`: a line given again below as a subtotal of itself, whose second figure is skipped.
+- `bodies` and `within`: sheets for bodies other than councils (above). A service's own `unit` (staff numbers, retirements).
 
 ## The tidy table, as built (2026-12-21)
 `CouncilSpending` (`silver/spending.py`): 320,650 rows for the 51 workbooks, one per workbook, council, service and line.

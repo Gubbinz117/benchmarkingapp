@@ -36,6 +36,13 @@ Social work and the summary, added 2026-12-21. CHN08a, CHN08b and CORP01 match f
 - "Children with a disability" (2017-18 and 2018-19) is a side column whose own totals often don't add up. Shown as published.
 - Whether "Total planning" kept its meaning when building standards moved out of that heading in 2020-21.
 
+The other returns, read whole (rules no. 3, added 2026-12-21). These are the publisher's own sums, not LGBF figures:
+
+| Return | Year | Council | What | Likely reason (none confirmed) |
+|---|---|---|---|---|
+| 23 Reserves | 2017-18 | All 32 | "Total after statutory adjustments" doesn't equal its parts in the statutory accounts column | That year's layout defined the total differently |
+| 23 Reserves | 2017-18 | Falkirk | Gain or loss on disposal of assets is 747, its parts add up to 1,047 | Unknown: perhaps a typing slip |
+
 ## Datasets not built yet
 Their pages in this folder already note some differences (housing regulator, Ofcom, free personal care, welfare fund, council
 tax and others). Copy each one here when its dataset is built.

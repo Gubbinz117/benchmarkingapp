@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- **New: every council spending return is read.** Central and support services, housing outside the housing account, trading
+  services, the Council Tax account, memorandum items, reserves, the statutory accounts, COVID-19 grants paid as agent and pension
+  funds now load as figures too, for every year since 2017-18 (LFR rules no. 3). None of them shows "Not loaded" any more. Pension
+  funds are listed by fund, not by council.
 - **New: early warning from each year's blank form.** The government publishes the blank return months before the councils'
   workbooks. The collector now reads it, and any line or service the rules don't know appears in To settle straight away, with the
   guidance for its row. There are no figures yet, so nothing is ever settled from the form alone. The 2025-26 form has none: the
