@@ -28,9 +28,18 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `TZ` | `Europe/London` | Time zone |
 | `INGEST_TIME` | `06:00` | When to check Spatial Hub each day, in `TZ` |
 | `WEB_WORKERS`, `WEB_THREADS` | `2`, `4` | Web server processes, and threads in each |
-| `NOTEBOOK_MEMORY_MB` | `768` | The most memory one notebook run can use |
+| `NOTEBOOK_MEMORY_MB` | `768` | The most memory one flow run can use |
 | `BACKUP_ON_START` | `true` | Back up the database before migrations on every start |
 | `BACKUP_KEEP` | `10` | Number of backups to keep in `/data/backups` |
+| `APP_URL` | empty | The address people open the app at, such as `https://bench.example.org`. Used for links in emails |
+| `EMAIL_HOST` | empty | Your mail service's SMTP server. With `EMAIL_FROM` and `APP_URL`, turns on email ([docs/EMAIL.md](docs/EMAIL.md)) |
+| `EMAIL_PORT` | `587` | Its port |
+| `EMAIL_SECURITY` | `starttls` (`ssl` on port 465) | `starttls`, `ssl` or `none` |
+| `EMAIL_HOST_USER` | empty | The mail account's username |
+| `EMAIL_HOST_PASSWORD` | empty | Its password or app password. A secret: set it in Portainer only |
+| `EMAIL_FROM` | empty | The address emails come from |
+| `NTFY_URL` | empty | An ntfy topic for administrators' notices, such as `https://ntfy.sh/a-long-secret-name` |
+| `NTFY_TOKEN` | empty | An ntfy access token, if the topic needs one. A secret |
 | `DATA_DIR` | `/data` | Data folder. Leave as is in the stack |
 | `PORT` | `8000` | Port inside the container. Leave as is in the stack |
 | `APP_PORT` | `8000` | Stack only: port on the server |

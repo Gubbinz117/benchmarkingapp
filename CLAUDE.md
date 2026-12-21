@@ -15,7 +15,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,
   `automap.py` picks columns (user's choice, then known name, then best guess), and
   `build.py` rebuilds the tables. Choices made on the mapping page live in the database.
-  - `amendments.py`: compares saved versions to find amended figures. The publisher's
+  - `amendments.py`: compares saved versions to find amended figures. `calculate.rank_amendments` records the rank
+    changes they caused, also to councils whose own figure didn't change. The publisher's
     corrections list is only checked against these; never treat it as evidence.
   - `properties.py`: every indicator property, its source and default. Edits are stored in
     `IndicatorEdit`, per person, as differences from the starting values. `SECTIONS` are the
@@ -29,11 +30,12 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - The user wants all of this in silver. Gold is only for what people make themselves.
   - **Never override the LGBF's own figures.** Other sources sit behind the indicators as detail; figures rebuilt from
     them are checks, and differences become mismatch notes (`docs/datasets/README.md`).
-- `gold/`: people's own datasets, made by Python notebooks from their own silver layer.
-  - **Planned:** notebooks give way to building blocks, with no user Python (`docs/TRANSFORMS.md`). Until then, keep
-    the notebook sandbox exactly as strict.
-  - `run_jobs` (in `core`, its own process) makes PDFs and runs notebooks, one at a time. `runner.py` copies the
-    owner's silver layer to a temporary database and starts `kernel.py` as a separate process.
+- `gold/`: people's own datasets, made by flows of building blocks from their own silver layer (`docs/TRANSFORMS.md`).
+  The model is still called `Notebook`, with the flow in `flow`. Old Python notebooks can't run (`NOTEBOOKS_RUN`).
+  - `formula.py`, `blocks.py` and `flow.py` have no Django: they also run in `flow_kernel.py`. A new block needs its
+    form in `BLOCKS`, a check in `plan()` and its work in `run()`. Never `eval` or build SQL from what people type.
+  - `run_jobs` (in `core`, its own process) sends the outbox, makes PDFs and runs flows, one at a time. `runner.py`
+    copies the owner's silver layer to a temporary database and starts `flow_kernel.py` as a separate process.
   - `sandbox.py` locks that process down before any user code runs. **Never weaken it or let code
     run without it.** `gold/tests.py` tries to escape; add a case for anything you open up.
   - Treat everything the kernel sends back as untrusted.
@@ -60,6 +62,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.
+  - Account requests (`ask`, off until an administrator turns them on), email addresses confirmed by link,
+    password resets and ntfy notices: `docs/SIGN_UP.md`, `docs/EMAIL.md`. Emails and notices go through `Outbox`;
+    never put personal data in a notice or a log. Links in emails come from `APP_URL`, never the request.
   - django-allauth does sign-in, limits and two-step sign-in. Only the pages in `config/urls.py`
     are exposed; never include `allauth.urls`, which adds sign-up and email pages. Its templates
     are replaced in `accounts/templates/{account,mfa}`.

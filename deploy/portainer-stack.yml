@@ -28,6 +28,15 @@ services:
       NOTEBOOK_MEMORY_MB: ${NOTEBOOK_MEMORY_MB:-768}
       BACKUP_ON_START: ${BACKUP_ON_START:-true}
       BACKUP_KEEP: ${BACKUP_KEEP:-10}
+      APP_URL: ${APP_URL:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_SECURITY: ${EMAIL_SECURITY:-}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      NTFY_URL: ${NTFY_URL:-}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
     volumes:
       - data:/data
     mem_limit: ${APP_MEM_LIMIT:-2g}

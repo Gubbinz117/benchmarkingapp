@@ -1,7 +1,7 @@
 # Building blocks instead of Python notebooks: design
 
 The user's decision, 2026-12-21: people build their gold datasets from **standard transform blocks**, connected
-like FME's transformers, and no longer write Python. Not built.
+like FME's transformers, and no longer write Python. **Built 2026-12-21** (not released yet). See "As built" at the end.
 
 ## Why
 - Nobody's own code runs on the server, so the biggest risk in the app goes. It also makes the demo and account requests safer.
@@ -63,3 +63,28 @@ Each block has a short form with columns picked from lists, so it never needs ty
 ## Effort
 Large: engine, formula language, editor and moving the ready-made report. **Built before any dataset strategy is implemented,
 including the LGBF rule pack** (user's decision, 2026-12-21).
+
+## As built (2026-12-21)
+- Code: `gold/formula.py` (formula language), `gold/blocks.py` (every block's form, column check and work),
+  `gold/flow.py` (checking and running a flow), `gold/flow_kernel.py` (the locked-down process),
+  `gold/static/gold/flow.js` (the editor). A flow is stored in `Notebook.flow`; models keep their old names, so
+  reports, the API and the `Notebook / Dataset` names work unchanged.
+- **Runs in pandas inside the sandbox, not as SQL.** Medians, pivots, ranks and the ready-made report's layout
+  planning are awkward or impossible in SQLite. Safety is the same: blocks only do what `blocks.py` says, column
+  names only come from columns that reach a block, and formulas are trees worked out by `formula.evaluate`, never
+  `eval`. The sandbox is unchanged (`sandbox.py`), with the engine imported before it locks down.
+- **The ready-made report's data is one block** ("Ready-made report data", four outputs: Latest, Trends, Family
+  comparison, Family groups). Its layout planning doesn't fit general blocks, so the block runs the app's own code
+  from `reports/starter.py` (never anyone's). Checked on the real data for Stirling and Fife: all four datasets are
+  byte-for-byte those the notebook made. `gold/tests.py` repeats that check on test data.
+- Blocks left out for now: Per head and Real terms (no population table in silver yet; values already come in
+  real terms) and Look up council details (family groups are already on every row).
+- Columns are checked before running. Blocks whose columns depend on the data (Pivot, Ready-made report data)
+  use those of the last run.
+- "Show rows" on any block runs the flow up to that block only (`Run.upto`) and saves nothing. Each run keeps the
+  first 100 rows of every block's result.
+- **Old notebooks** keep their datasets, can't run or be edited (`runner.NOTEBOOKS_RUN` is on only in the sandbox
+  tests, which still try to escape `kernel.py`), and offer "Rebuild as a flow". Ready-made report notebooks that
+  nobody changed, apart from council, money basis, years and notes, become flows automatically when the person next
+  makes a report or snippets (`starter.update_notebooks`).
+- Not done yet: removing `kernel.py` and the notebook pages once nobody needs them.

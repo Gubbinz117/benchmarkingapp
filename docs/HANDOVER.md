@@ -138,8 +138,8 @@
 - A full rebuild takes 10-20 seconds and about 260 MB. The database starts near 60 MB.
 - A 36-page PDF takes about 3 seconds and 630 MB at its peak. Chrome makes the image bigger
   (about 416 MB to download). Blurred CSS shadows become pictures and make PDFs much larger.
-- Going online: `docs/HTTPS.md`. Signed-in people can run Python (sandboxed), so every account
-  matters. Cloudflare Access or a VPN in front is stronger than the app's sign-in alone.
+- Going online: `docs/HTTPS.md`. Since flows, nobody's own Python runs, but report templates still run in the
+  sandbox, so every account matters. Cloudflare Access or a VPN in front is stronger than the app's sign-in alone.
 - With `HTTPS_ONLY`, signing in over the home network's plain HTTP address stops working, but
   `/healthz` still answers there. That address must stay in `ALLOWED_HOSTS` for checks.
 - Signing in can wait up to about 20 seconds while a data build is writing to the database.
@@ -178,8 +178,11 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    The user is moving backups onto a separate drive (being set up in another chat); the stack
    file may need a separate mount for `/data/backups`.
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
-5. Account requests that an administrator approves, and email addresses with password resets (user's decisions):
-   designed in `docs/SIGN_UP.md` and `docs/EMAIL.md`. Both go in the LGBF release, with the notifications.
-6. **Python notebooks are to be replaced by building blocks** (user's decision, 2026-12-21): `docs/TRANSFORMS.md`.
-   **Built before any dataset strategy is implemented** (user's decision), engine and editor both.
+5. **Built 2026-12-21, not released:** account requests that an administrator approves, email addresses with
+   password resets, and ntfy notices (`docs/SIGN_UP.md`, `docs/EMAIL.md`). The user still has to choose a mail
+   service and an ntfy topic, and put them in Portainer. Until then the app works as before.
+6. **Built 2026-12-21, not released:** flows of building blocks replace Python notebooks (`docs/TRANSFORMS.md`,
+   "As built"). The ready-made report's flow gives byte-for-byte the notebook's datasets on real data.
+   Also built: rank changes caused by amendments (user's request), including to councils whose own figure didn't change.
+   Next, per the user's order: the LGBF checks and rule pack, then the LFR.
 7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

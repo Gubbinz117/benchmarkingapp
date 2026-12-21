@@ -1,6 +1,8 @@
 # Asking for an account: design
 
-The user's decision, 2026-12-18: people create their own accounts, and an administrator approves them. Not built.
+The user's decision, 2026-12-18: people create their own accounts, and an administrator approves them.
+**Built 2026-12-21** (not released yet): `accounts/views.py` (`ask`, `decide`), `AccountRequest` and `Switches`.
+Bots: a hidden field, a signed start time (3 seconds at least), 3 requests an hour from one address, 50 waiting.
 Invite links were offered and not chosen.
 **Goes in the LGBF release** (user's decision). Accounts get email addresses: see [EMAIL.md](EMAIL.md), which changes
 the "Without email" section below.

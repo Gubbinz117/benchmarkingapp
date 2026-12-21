@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- **New: flows replace notebooks.** Build your datasets from blocks joined by lines, like FME: read a
+  table, filter, calculate with a formula, join, group, pivot, rank, work out changes and group medians, then
+  save. No Python. Each block shows its rows and row count, problems are shown before anything runs, and there's
+  undo, a list view for phones and suggested next blocks. The ready-made report's data is now a flow, and gives
+  exactly the same figures.
+- **Changed:** your notebooks keep their datasets, so reports still work, but they can't run any more. Open one to
+  rebuild it as a flow. Ready-made report notebooks you haven't changed become flows by themselves.
+- **New:** when an amendment changes a figure, the ranks it changes are recorded too, including other councils'
+  that moved because of it. Shown on an indicator's results, with which council's figure changed.
+- **New:** people can ask for an account from the sign-in page, once an administrator turns that on in People.
+  Administrators approve or decline each request.
+- **New (with email set up):** email addresses on accounts, confirmed by a link, password resets by email,
+  signing in with your email, and emails when your password or address changes. Set `APP_URL`, `EMAIL_HOST`,
+  `EMAIL_FROM` and the mail account's details. Without them everything works as before.
+- **New:** notices for administrators by ntfy (`NTFY_URL`): a request for an account, or a failed daily update.
+- **Optional settings in Portainer:** `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
+  `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
+
 ## 0.4.0 (2026-12-18)
 
 - **New look:** purple to match the ready-made reports, with a dark sidebar and tinted pages in

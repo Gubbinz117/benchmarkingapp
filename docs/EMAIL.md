@@ -1,7 +1,11 @@
 # Email addresses and password resets: design
 
 The user's decision, 2026-12-21: every account has an email address, and the app sends emails for password resets.
-Not built. Goes with account requests ([SIGN_UP.md](SIGN_UP.md)) in the LGBF release.
+**Built 2026-12-21** (not released yet): `accounts/emails.py`, `accounts/outbox.py`, the reset pages in `config/urls.py`.
+Emails and ntfy notices wait in `Outbox` and the job runner sends them, retrying for up to a day. Addresses are
+stored only once confirmed, so every stored address is verified; people can sign in with it. Without email
+settings, people who have no address are not asked for one. Not built: emailing notices to administrators for
+anything but account requests. Goes with account requests ([SIGN_UP.md](SIGN_UP.md)) in the LGBF release.
 
 ## Accounts
 - One confirmed email address per account, unique. People still sign in with their username, or with their email.
