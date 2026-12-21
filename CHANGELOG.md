@@ -1,10 +1,12 @@
 # Changelog
 
-## Not released yet
+## 0.8.1 (2026-12-21)
 
 - **New: council spending workbooks have history too.** The Scottish Government replaces a workbook when it corrects it. The
   collector now saves every version (about 67 MB to start with, on the HDD), and can share them: set `SHARE_HISTORY` to
   `lgbf,lfr`. **Get historic files** then adds the versions your app lacks and works out what was amended.
+- Nothing you must change in Portainer. Update the collector's stack as well as the app: its first check then takes a few
+  minutes longer. New and optional there: `COLLECT_SPENDING` = `false` stops it saving these workbooks.
 
 ## 0.8.0 (2026-12-21)
 
