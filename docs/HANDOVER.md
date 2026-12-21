@@ -29,7 +29,8 @@
   last**; next are the remaining sources by priority.
   **SEPA household waste is read too (2026-12-21, pack 1, engine 8, not released):** 19 tables from 12 yearly workbooks
   and the open data CSV; ENV06 matches in 442 of 448 council-years (`05-sepa-waste.md`). SEPA's Discover data tool is a
-  Spotfire dashboard with no file address or interface: asked the user whether to export by hand or ask SEPA. The Care Inspectorate needs a removal process first
+  Spotfire dashboard with no file address or interface. The user is looking into it themselves (2026-12-21): build no
+  upload for its exports until they say. The Care Inspectorate needs a removal process first
   (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
