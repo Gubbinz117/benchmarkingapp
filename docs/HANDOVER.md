@@ -1,9 +1,9 @@
 # Handover
 
 ## Current state (2026-12-21)
-- **0.8.1 is prepared, not live** (2026-12-21): the collector saves and can share the council spending workbooks too. The user was
-  advised to set `SHARE_HISTORY` = `lgbf,lfr` once it's live: check the first upload.
-- **0.8.0 is live** (version confirmed on the server on 2026-12-21): "Get historic files" and "Check for new files now" on the Data page, and sharing
+- **0.8.1 is live** (version confirmed on the server on 2026-12-21): the collector saves and can share the council spending workbooks too. The user was
+  advised to set `SHARE_HISTORY` = `lgbf,lfr` in the collector: check the first upload (a release tagged `history-lgbf` and one `history-lfr`).
+- 0.8.0 was live before that, the same day (version confirmed on the server on 2026-12-21): "Get historic files" and "Check for new files now" on the Data page, and sharing
   the LGBF's history from the collector. Uploading to the real GitHub is untested: check the first one after the user sets
   `SHARE_HISTORY` = `lgbf` (they haven't yet).
 - 0.7.0 was live before that, the same day (version confirmed on the server on 2026-12-21): social work and the summary of all services (LFR pack 2).
