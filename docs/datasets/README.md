@@ -18,9 +18,9 @@ studied", write its file, update this table, and commit. One source at a time.
 | 6 | [statistics.gov.scot](06-statistics-gov-scot.md) | context | **Done** | Retired. Population from NRS matches exactly |
 | 7 | [Nomis and ASHE](07-nomis.md) | ECON12a/b, ECON07 | **Done** | All three match exactly |
 | 8 | [DESNZ emissions](08-desnz-emissions.md) | CLIM01, CLIM02 | **Done** | Both match exactly, every year |
-| 9 | Ofcom Connected Nations | ECON08 | Next | |
-| 10 | DWP Stat-Xplore | CHN24 | To do (needs a key from the user) | |
-| 11 | School statistics family | CHN04-07, 11-14, 19-20 | To do | |
+| 9 | [Ofcom Connected Nations](09-ofcom.md) | ECON08 | **Done** | Matches, but the LGBF changes its rule between years |
+| 10 | DWP Stat-Xplore | CHN24 | Waiting for a key | |
+| 11 | School statistics family | CHN04-07, 11-14, 19-20 | Next | |
 | 12 | SDS participation | CHN21 | To do | |
 | 13 | Children's social work | CHN09, 22, 23 | To do | |
 | 14 | Free personal care | SW03a | To do | |
