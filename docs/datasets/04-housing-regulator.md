@@ -76,3 +76,19 @@ About 15 MB of originals a year, mostly the all-years file, which is replaced in
 
 ## Open questions
 - None for the user.
+
+## As built (2026-12-21)
+- **Bronze:** `shr_charter`, the all-years CSV at its fixed address (`bronze/public.py`, `Fixed`), checked daily with the server's
+  `Last-Modified`. Saved whole when it changes.
+- **Silver:** `packs/shr/1.json` reads it into one table, `shr.charter` (OData: `shr_charter`): **every landlord and year,
+  450 measures**, 615,369 values. Each landlord is an area: the 32 councils by their LGBF names (26 with homes), about 190
+  housing associations as "other", and `Scottish Avg` as Scotland. The landlord's type, constitution, ids and so on are text
+  measures. The 75 "by council area" columns (SHQS stock in each council area) are one measure each, with the breakdown
+  `council_area` (`all` is their total). Percentages stay 0 to 100, as published; `NULL` is no figure, never 0.
+- **Rebuilds:** HSN01b, HSN02, HSN03 and HSN04b, numerator over denominator, allowing only the LGBF's own rounding (half its
+  last published decimal place). 1,345 of 1,352 council-years match. The 7 that don't are in `to-review.md`: the study
+  traced such differences to the regulator's corrections.
+- A new column in the file is reported, and left out until a new pack lists it.
+- **Not yet:** the correction logs (to explain each difference) and the stock workbook (each landlord's homes by council
+  area). Their addresses change, so they need a finder that follows the page's links.
+

@@ -23,12 +23,16 @@ from .models import Acceptance, Build, SourceTable, SourceValue
 logger = logging.getLogger(__name__)
 
 SHOWN = 8
+# Raise when tidy.py or this module reads files differently, so every table is read again.
+# 2: line breaks inside quoted CSV cells, and NULL as no figure.
+VERSION = 2
 SHRINK = 0.8  # a version with fewer values than this share of the last is held back
 
 
 def rules_hash(pack: dict, key: str) -> str:
-    """What a table's build depends on: its own rules, the spellings and the engine."""
-    parts = {"table": pack["tables"][key], "councils": pack["councils"], "engine": packs.ENGINE}
+    """What a table's build depends on: its own rules, the spellings, the engine and the reading."""
+    parts = {"table": pack["tables"][key], "councils": pack["councils"], "engine": packs.ENGINE,
+             "version": VERSION}  # fmt: skip
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 

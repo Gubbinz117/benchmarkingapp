@@ -25,6 +25,7 @@ from .schedule import is_due
 logger = logging.getLogger(__name__)
 
 PHS = "www.opendata.nhs.scot"
+SHR = "shrpublicdata.blob.core.windows.net"
 
 
 @dataclass(frozen=True)
@@ -42,11 +43,22 @@ class Ckan:
 
 
 @dataclass(frozen=True)
+class Fixed:
+    """A file whose address never changes. Its server says when it last changed."""
+
+    host: str
+    path: str
+
+    def address(self) -> tuple[str, str]:
+        return f"https://{self.host}{self.path}", ""
+
+
+@dataclass(frozen=True)
 class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan
+    find: Ckan | Fixed
 
 
 FILES = (
@@ -64,8 +76,10 @@ FILES = (
                Ckan(PHS, "2a07d2e2-fa0b-4bf7-8a49-36db4ca5f35e")),
     PublicFile("phs_dd_census", "phs", "Delayed discharges on census day",
                Ckan(PHS, "0924cb38-25e6-431f-b144-7e30ab4a1a0b")),
+    PublicFile("shr_charter", "shr", "Charter returns, every landlord and year",
+               Fixed(SHR, "/csv/charter_all_years.csv")),
 )  # fmt: skip
-SOURCES = {"phs": "Public Health Scotland"}
+SOURCES = {"phs": "Public Health Scotland", "shr": "Scottish Housing Regulator"}
 
 
 def files_of(source: str) -> list[PublicFile]:

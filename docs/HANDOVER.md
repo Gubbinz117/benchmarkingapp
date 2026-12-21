@@ -16,6 +16,13 @@
   "How the other sources are read"). Each next source needs its files in `bronze/public.py`, a pack in `packs/<source>/`,
   its family in `packs.TABLES`, and its rebuilds in `silver/rebuilds.py`. The user's point: keep each source's own
   periods; the LGBF labels calendar years as split years (`docs/datasets/lgbf.md`).
+  **LGBF labels corrected in silver (user's decision, 2026-12-21, LGBF pack 2, not released):** each figure carries the
+  period it really covers (`silver/periods.py`). Unconfirmed ones are listed in `to-review.md`. Other pages (charts,
+  reports, flows) still show `year`: move them to the period with the new layout.
+  **Housing Regulator read whole (2026-12-21, not released):** `packs/shr/1.json`, the all-years Charter file (fixed address),
+  every landlord's 450 measures, 615,369 values. HSN01b, 02, 03 and 04b rebuild exactly but for 7 council-years, the
+  regulator's corrections. Not yet: its correction logs and stock workbook (addresses change, so they need a page finder).
+  Next source: the Care Inspectorate (Windows-encoded CSVs, a removal process first, `03-care-inspectorate.md`).
   The app's layout will then change to the user's chosen "council first" design (`docs/datasets/README.md`).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.

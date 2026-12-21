@@ -29,3 +29,21 @@ def direction(result, since):
     if gain is None:
         return ""
     return "Better" if gain > 0 else "Worse" if gain < 0 else "Same"
+
+
+@register.filter
+def period(row) -> str:
+    """The period a figure really covers, such as 2024 or March 2025 (periods.py)."""
+    from silver.periods import shown
+
+    found = getattr(row, "period", "") or ""
+    return shown(found, getattr(row, "period_kind", "")) if found else getattr(row, "year", "")
+
+
+@register.filter
+def period_note(row) -> str:
+    """Beside a period: the LGBF's label where it differs, or that the period isn't confirmed."""
+    year, found = getattr(row, "year", ""), getattr(row, "period", "") or ""
+    if not getattr(row, "period_basis", ""):
+        return f"LGBF {year}, period not confirmed" if year else ""
+    return f"LGBF {year}" if found and found != year else ""

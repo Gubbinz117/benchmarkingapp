@@ -60,7 +60,7 @@ def sheets(content: bytes, kind: str) -> dict[str, list[list[str]]]:
     """Every sheet of a file as rows of text cells. A CSV is one sheet called ""."""
     if kind == "csv":
         text = content.decode("utf-8-sig", "replace")
-        return {"": [[cell(v) for v in row] for row in csv.reader(io.StringIO(text))]}
+        return {"": [[cell(v) for v in row] for row in csv.reader(io.StringIO(text, newline=""))]}
     if kind in ("xlsx", "xlsm", "ods", "xls"):
         from python_calamine import CalamineWorkbook
 
@@ -313,6 +313,7 @@ def iterate(rows, columns, spec, spellings, reading) -> Iterator[list[Value]]:
             if f"measure:{key}" not in columns:
                 continue
             raw = get(f"measure:{key}")
+            raw = "" if raw.upper() == "NULL" else raw  # a database's empty, written out
             unit = item.get("unit", "count")
             flag = get(f"measure:{key}:flag")
             value, text = (None, raw) if unit in ("text", "date") else (number(raw), "")

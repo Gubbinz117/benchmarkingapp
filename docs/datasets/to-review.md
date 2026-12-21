@@ -51,3 +51,24 @@ tax and others). Copy each one here when its dataset is built.
 | Indicator | Year | Council | PHS | LGBF | Likely reason (none confirmed) |
 |---|---|---|---|---|---|
 | SW08 (numerator) | 2023-24 | Eilean Siar | 4,871 | 4,760 | PHS revised its figure after the LGBF took it |
+
+## Housing Regulator (added 2026-12-21)
+Rebuilt from each council's own Charter return, allowing only the LGBF's rounding. Probably the regulator's later corrections;
+check them against its correction logs once those are loaded.
+| Indicator | Year | Council | Rebuilt | LGBF |
+|---|---|---|---|---|
+| HSN01b rent arrears | 2018-19 | Stirling | 10.58% | 11.38% |
+| HSN02 rent lost to empty homes | 2021-22 | Falkirk | 1.79% | 2.26% |
+| HSN02 | 2022-23 | Angus | 2.02% | 4.33% |
+| HSN02 | 2025-26 | Stirling | 1.35% | 1.58% |
+| HSN03 homes meeting SHQS | 2013-14 | East Dunbartonshire | 57.4% | 81.7% |
+| HSN03 | 2021-22 | Highland | 76.1% | 71.8% |
+| HSN03 | 2021-22 | South Lanarkshire | 72.2% | 78.3% |
+
+## LGBF year labels not confirmed (added 2026-12-21)
+These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
+| Indicator | Years | Why |
+|---|---|---|
+| ECON11 (GVA per person) | all | Calendar years by the metadata, but no study has matched the ONS file yet |
+| ECON08 (broadband) | to 2022-23 | The LGBF changed Ofcom release and premises between years; only 2023-24 to 2025-26 are proved |
+| C&L05a-d, CHN10, ENV07a-b | 2018-19 to 2023-24 | The three-year windows shifted around the COVID gap; no rule fits |

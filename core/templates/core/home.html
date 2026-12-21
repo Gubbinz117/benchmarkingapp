@@ -55,7 +55,7 @@
     <tr data-text="{{ indicator.code }} {{ indicator.sort_code }} {{ indicator.title }}" data-area="{{ indicator.service_area }}" data-groups="{{ item.groups|join:' ' }}">
       <th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
       <td data-label="Latest" class="number">{{ row.value|as_format:indicator.number_format }}</td>
-      <td data-label="Year" class="nowrap">{{ row.year }}</td>
+      <td data-label="Year" class="nowrap">{{ row|period }}{% with note=row|period_note %}{% if note %}<br><small>{{ note }}</small>{% endif %}{% endwith %}</td>
       <td data-label="Rank in Scotland" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
       <td data-label="Rank in family group" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
       <td data-label="Since previous" class="nowrap">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}</td>

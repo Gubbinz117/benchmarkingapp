@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
+from . import packs, periods
 from .amendments import check_corrections
 from .automap import resolve
 from .calculate import calculate
@@ -32,7 +33,7 @@ from .read import MappingError, read_rows
 logger = logging.getLogger(__name__)
 
 # Raise this when a change to the calculations should redo everything.
-ENRICH_VERSION = 3
+ENRICH_VERSION = 4
 BASES = ("real", "cash")
 CORRECTIONS = "lgbf_changelog"
 SOURCES = ("lgbf_real", "lgbf_cash", "lgbf_indicator_info", "lgbf_metadata", CORRECTIONS)
@@ -69,7 +70,24 @@ def current_keys() -> dict[str, str]:
         for source in SOURCES
     ]
     edits = list(owned_edits().values_list("owner", "code", "values"))
-    return {"data_key": digest([ENRICH_VERSION, builds]), "edits_key": digest(edits)}
+    data = [ENRICH_VERSION, builds, period_rules()]
+    return {"data_key": digest(data), "edits_key": digest(edits)}
+
+
+def period_rules() -> dict:
+    """The LGBF pack's rules for the period each indicator's years really cover."""
+    pack = packs.current("lgbf_real")
+    return (pack or {}).get("periods", {})
+
+
+def add_periods(rows: list[dict], code: str, rules: dict) -> None:
+    """The period each row really covers, from its LGBF year (periods.py)."""
+    stated = IndicatorMetadata.objects.filter(code=code).values_list("reporting_period", flat=True)
+    stated_period = stated.first() or ""
+    for row in rows:
+        row["period"], row["period_kind"], row["period_basis"] = periods.label(
+            code, row["year"], rules, stated_period
+        )
 
 
 def layer_key(owner) -> str:
@@ -127,13 +145,16 @@ def update_rows(rows: list[dict]) -> None:
         )
 
 
-def enrich_shared(code: str, corrections: dict) -> int:
+def enrich_shared(code: str, corrections: dict, rules: dict | None = None) -> int:
     """Calculate one indicator with its starting properties. Call inside a transaction."""
     indicator = Indicator.objects.create(code=code, **defaults(code))
+    rules = period_rules() if rules is None else rules
     count = 0
     for basis in BASES:
         rows = IndicatorValue.objects.filter(owner=None, code=code, price_basis=basis)
         results, averages = calculate(list(rows.values(*INPUTS)), indicator)
+        add_periods(results, code, rules)
+        add_periods(averages, code, rules)
         for row in results:
             checked = check_corrections(
                 row["value"],
@@ -171,6 +192,9 @@ def enrich_own(edit: IndicatorEdit) -> None:
         items = {item.pk: item for item in stored}
         inputs = [{name: getattr(item, name) for name in INPUTS} for item in items.values()]
         results, averages = calculate(inputs, indicator)
+        rules = period_rules()
+        add_periods(results, code, rules)
+        add_periods(averages, code, rules)
         for row in results:
             for name in RECALCULATED:
                 setattr(items[row["pk"]], name, row[name])
@@ -199,7 +223,8 @@ def enrich_stale() -> Enrichment | None:
         Indicator.objects.all().delete()
         IndicatorAverage.objects.all().delete()
         IndicatorValue.objects.exclude(owner=None).delete()
-        count = sum(enrich_shared(code, corrections.get(code, {})) for code in codes)
+        rules = period_rules()
+        count = sum(enrich_shared(code, corrections.get(code, {}), rules) for code in codes)
         for edit in owned_edits().filter(code__in=codes):
             enrich_own(edit)
         result = record(count)

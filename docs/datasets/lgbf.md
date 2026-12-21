@@ -21,7 +21,17 @@ year or a single month.** So an LGBF year never says which period a source cover
 | SW08 | April 2024 to March 2025 (a real financial year) | PHS delayed discharges, proved 2026-12-21 |
 
 The source tables keep each source's own period, and link it to an LGBF year only by the rule its study proved
-(`tidy.lgbf_year`). **To do with the new layout:** say beside these indicators which period their figures really cover.
+(`tidy.lgbf_year`).
+
+**Corrected in silver (user's decision, 2026-12-21; built the same day, in LGBF pack 2):** every LGBF figure and average
+carries `period` (what it really covers), `period_kind` and `period_basis`, set during enrichment by `silver/periods.py`
+from the pack's `periods`. The LGBF's own `year` stays beside it, as it lines indicators up for ranks and averages, and
+traces a figure to the published file. The figures never change. Pages show the period, with the LGBF's label where it
+differs. Each rule says how it's known: **proved** against the source's figures, **stated** by the LGBF's metadata or by
+publication dates (CHN18's 2025-26 can only be 31 December 2025), or **unknown** outside the years it lists (broadband).
+An indicator with no rule follows its metadata (financial or academic year, stated). What's left unconfirmed keeps the
+LGBF's label and says so: ECON11 (no study yet), broadband before 2023-24, and the household survey's years around the
+COVID gap (2018-19 to 2023-24). These are in `to-review.md`. A change to any rule is a new LGBF pack number.
 
 ## Gaps, most important first
 1. **Contents aren't checked before they replace the old data.** `build()` checks that the key columns exist, then swaps.

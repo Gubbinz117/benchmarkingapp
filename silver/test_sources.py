@@ -102,6 +102,25 @@ class ReadTests(SimpleTestCase):
         self.assertEqual((hidden.value, hidden.flag), (None, "c"))
         self.assertEqual(reading.unknown_columns, [])
 
+    def test_landlords_and_line_breaks_inside_cells(self):
+        spec = {"title": "t", "about": "a", "files": ["f"], "area": {"names": ["Landlord"]},
+                "period": {"names": ["Year"], "kind": "financial"},
+                "measures": {
+                    "arrears": {"title": "Arrears", "names": ["Arrears"], "unit": "pounds"},
+                    "note": {"title": "Note", "names": ["Note"], "unit": "text"}}}  # fmt: skip
+        text = (
+            "Landlord,Year,Arrears,Note\r\n"
+            'Fife Council,2024/2025,"1,200","two\r\nlines"\r\n'
+            "Scottish Avg,2024/2025,900,\r\n"
+            "Abertay Housing Association Ltd,2024/2025,NULL,\r\n"
+        )
+        found = {(v.area, v.area_type, v.measure): v for v in self.read(text, spec).values}
+        self.assertEqual(found["Fife", "council", "arrears"].value, 1200)
+        self.assertEqual(found["Fife", "council", "arrears"].period, "2024-25")
+        self.assertIn("two", found["Fife", "council", "note"].text)
+        self.assertEqual(found["Scotland", "scotland", "arrears"].value, 900)
+        self.assertNotIn(("Abertay Housing Association Ltd", "other", "arrears"), found)  # NULL
+
     def test_what_the_rules_lack_is_reported(self):
         text = (
             CSV.replace("Sex,", "Sex,Extra,")
@@ -225,6 +244,25 @@ class RebuildTests(TestCase):
         self.assertEqual(SourceCheck.objects.count(), 1)
         self.assertEqual(IndicatorValue.objects.get(local_authority="Angus").value, 0.8)
 
+    def test_housing_is_rebuilt_from_each_councils_own_return(self):
+        table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
+        rows = (("Stirling", 2213281, 25203781, 0.087753), ("Fife", 100, 1000, 0.1),
+                ("Abertay Housing Association Ltd", 5, 10, None))  # fmt: skip
+        for area, arrears, due, lgbf in rows:
+            kind = "other" if lgbf is None else "council"
+            for measure, value in (("gross_rent_arrears_year_end", arrears),
+                                   ("rent_due_in_year", due)):  # fmt: skip
+                SourceValue.objects.create(table=table, area=area, area_type=kind,
+                                           period="2025-26", lgbf_year="2025-26",
+                                           measure=measure, value=value)  # fmt: skip
+            if lgbf is not None:
+                IndicatorValue.objects.create(source_row=1, price_basis="cash", code="HSN01b",
+                                              local_authority=area, year="2025-26",
+                                              family_group="", value=lgbf)  # fmt: skip
+        check = rebuilds.run("shr")
+        self.assertEqual(check.compared["HSN01b"], {"2025-26": 2})
+        self.assertEqual([d["council"] for d in check.differences], ["Stirling"])  # corrected
+
 
 class FetchTests(TestCase):
     def test_a_file_is_saved_when_it_changes_and_only_from_its_own_host(self):
@@ -246,6 +284,18 @@ class FetchTests(TestCase):
             listing, "") if "/api/" in url else real_download(url, host, since)):  # fmt: skip
             with self.assertRaises(ValueError):
                 public.save(item, timezone.now())
+
+    def test_a_file_at_a_fixed_address(self):
+        item = next(f for f in public.files_of("shr") if f.key == "shr_charter")
+        seen = []
+
+        def download(url, host, since=""):
+            seen.append((url, host))
+            return b"Form type,Financial year,Landlord name\n", ""
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertTrue(public.save(item, timezone.now()))
+        self.assertEqual(seen, [(f"https://{public.SHR}/csv/charter_all_years.csv", public.SHR)])
 
 
 class PageTests(SignedIn, TestCase):

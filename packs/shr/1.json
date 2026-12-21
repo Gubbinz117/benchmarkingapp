@@ -1,0 +1,3290 @@
+{
+ "source": "shr",
+ "number": 1,
+ "made": "2026-12-21",
+ "engine": 6,
+ "why": "First rules for the Scottish Housing Regulator's Charter returns.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "charter": {
+   "title": "Social landlords' Charter returns",
+   "about": "Every council and housing association's yearly return to the Scottish Housing Regulator, as published in its all-years file. Each landlord is its own row: housing associations aren't councils, so their area is the landlord. 'Scottish Avg' is the regulator's Scottish figure. Six councils have no homes of their own and so no figures: never read that as zero. Percentages are 0 to 100, as published.",
+   "files": [
+    "shr_charter"
+   ],
+   "area": {
+    "names": [
+     "Landlord name"
+    ]
+   },
+   "period": {
+    "names": [
+     "Financial year"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "council_area": {
+     "title": "Council area of the homes",
+     "names": [],
+     "values": {
+      "Aberdeen City": [
+       "Aberdeen City"
+      ],
+      "Aberdeenshire": [
+       "Aberdeenshire"
+      ],
+      "Angus": [
+       "Angus"
+      ],
+      "Argyll & Bute": [
+       "Argyll & Bute"
+      ],
+      "Clackmannanshire": [
+       "Clackmannanshire"
+      ],
+      "Dumfries & Galloway": [
+       "Dumfries & Galloway"
+      ],
+      "Dundee City": [
+       "Dundee City"
+      ],
+      "East Ayrshire": [
+       "East Ayrshire"
+      ],
+      "East Dunbartonshire": [
+       "East Dunbartonshire"
+      ],
+      "East Lothian": [
+       "East Lothian"
+      ],
+      "East Renfrewshire": [
+       "East Renfrewshire"
+      ],
+      "Edinburgh City": [
+       "City of Edinburgh"
+      ],
+      "Eilean Siar": [
+       "Eilean Siar"
+      ],
+      "Falkirk": [
+       "Falkirk"
+      ],
+      "Fife": [
+       "Fife"
+      ],
+      "Glasgow City": [
+       "Glasgow City"
+      ],
+      "Highland": [
+       "Highland"
+      ],
+      "Inverclyde": [
+       "Inverclyde"
+      ],
+      "Midlothian": [
+       "Midlothian"
+      ],
+      "Moray": [
+       "Moray"
+      ],
+      "North Ayrshire": [
+       "North Ayrshire"
+      ],
+      "North Lanarkshire": [
+       "North Lanarkshire"
+      ],
+      "Orkney Islands": [
+       "Orkney Islands"
+      ],
+      "Perth & Kinross": [
+       "Perth & Kinross"
+      ],
+      "Renfrewshire": [
+       "Renfrewshire"
+      ],
+      "Scottish Borders": [
+       "Scottish Borders"
+      ],
+      "Shetland Islands": [
+       "Shetland Islands"
+      ],
+      "South Ayrshire": [
+       "South Ayrshire"
+      ],
+      "South Lanarkshire": [
+       "South Lanarkshire"
+      ],
+      "Stirling": [
+       "Stirling"
+      ],
+      "West Dunbartonshire": [
+       "West Dunbartonshire"
+      ],
+      "West Lothian": [
+       "West Lothian"
+      ],
+      "all": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "all"
+     ]
+    }
+   },
+   "measures": {
+    "form_type": {
+     "title": "Form type",
+     "names": [
+      "Form type"
+     ],
+     "unit": "text"
+    },
+    "rsl_number": {
+     "title": "RSL Registration Number",
+     "names": [
+      "RSL Registration Number"
+     ],
+     "unit": "text"
+    },
+    "landlord_id": {
+     "title": "Social Landlord ID",
+     "names": [
+      "Social Landlord ID"
+     ],
+     "unit": "text"
+    },
+    "constitution": {
+     "title": "Constitution",
+     "names": [
+      "Constitution"
+     ],
+     "unit": "text"
+    },
+    "clients": {
+     "title": "Clients",
+     "names": [
+      "Clients"
+     ],
+     "unit": "text"
+    },
+    "landlord_type": {
+     "title": "Landlord type",
+     "names": [
+      "Landlord type"
+     ],
+     "unit": "text"
+    },
+    "settlement": {
+     "title": "Settlement",
+     "names": [
+      "Settlement"
+     ],
+     "unit": "text"
+    },
+    "national_operator": {
+     "title": "National operator",
+     "names": [
+      "National operator"
+     ],
+     "unit": "text"
+    },
+    "tenants_surveyed_on_overall_satisfaction": {
+     "title": "Tenants surveyed on overall satisfaction",
+     "names": [
+      "Tenants surveyed on overall satisfaction"
+     ]
+    },
+    "overall_service_provided_landlord_fieldwork_dates_of_survey": {
+     "title": "Overall service provided landlord - Fieldwork dates of survey",
+     "names": [
+      "Overall service provided landlord - Fieldwork dates of survey"
+     ],
+     "unit": "date"
+    },
+    "overall_service_provided_landlord_administer_survey_post": {
+     "title": "Overall service provided landlord - Administer survey: Post",
+     "names": [
+      "Overall service provided landlord - Administer survey: Post"
+     ],
+     "unit": "text"
+    },
+    "overall_service_provided_landlord_administer_survey_telephone": {
+     "title": "Overall service provided landlord - Administer survey: Telephone",
+     "names": [
+      "Overall service provided landlord - Administer survey: Telephone"
+     ],
+     "unit": "text"
+    },
+    "overall_service_provided_landlord_administer_survey_face_to_face": {
+     "title": "Overall service provided landlord - Administer survey: Face-to-face",
+     "names": [
+      "Overall service provided landlord - Administer survey: Face-to-face"
+     ],
+     "unit": "text"
+    },
+    "overall_service_provided_landlord_administer_survey_online": {
+     "title": "Overall service provided landlord - Administer survey: Online",
+     "names": [
+      "Overall service provided landlord - Administer survey: Online"
+     ],
+     "unit": "text"
+    },
+    "overall_service_provided_landlord_very_satisfied": {
+     "title": "Overall service provided landlord - Very satisfied",
+     "names": [
+      "Overall service provided landlord - Very satisfied"
+     ]
+    },
+    "overall_service_provided_landlord_fairly_satisfied": {
+     "title": "Overall service provided landlord - Fairly satisfied",
+     "names": [
+      "Overall service provided landlord - Fairly satisfied"
+     ]
+    },
+    "overall_service_provided_landlord_neither_satisfied_nor_dissatisfied": {
+     "title": "Overall service provided landlord - Neither satisfied nor dissatisfied",
+     "names": [
+      "Overall service provided landlord - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "overall_service_provided_landlord_fairly_dissatisfied": {
+     "title": "Overall service provided landlord - Fairly dissatisfied",
+     "names": [
+      "Overall service provided landlord - Fairly dissatisfied"
+     ]
+    },
+    "overall_service_provided_landlord_very_dissatisfied": {
+     "title": "Overall service provided landlord - Very dissatisfied",
+     "names": [
+      "Overall service provided landlord - Very dissatisfied"
+     ]
+    },
+    "overall_service_provided_landlord_no_opinion": {
+     "title": "Overall service provided landlord - No opinion",
+     "names": [
+      "Overall service provided landlord - No opinion"
+     ]
+    },
+    "overall_service_provided_landlord.total": {
+     "title": "Overall service provided landlord - Total",
+     "names": [
+      "Overall service provided landlord - Total"
+     ],
+     "measure": "overall_service_provided_landlord",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_of_tenants_satisfied_with_the_overall_service_provided_landlord": {
+     "title": "Percentage of tenants satisfied with the overall service provided landlord",
+     "names": [
+      "Percentage of tenants satisfied with the overall service provided landlord"
+     ],
+     "unit": "percent"
+    },
+    "tenants_answered_if_landlord_good_or_poor_at_informing_about_services": {
+     "title": "Tenants answered if landlord good or poor at informing about services",
+     "names": [
+      "Tenants answered if landlord good or poor at informing about services"
+     ]
+    },
+    "informing_about_services_very_good": {
+     "title": "Informing about services - Very good",
+     "names": [
+      "Informing about services - Very good"
+     ]
+    },
+    "informing_about_services_fairly_good": {
+     "title": "Informing about services - Fairly good",
+     "names": [
+      "Informing about services - Fairly good"
+     ]
+    },
+    "informing_about_services_neither_good_nor_poor": {
+     "title": "Informing about services - Neither good nor poor",
+     "names": [
+      "Informing about services - Neither good nor poor"
+     ]
+    },
+    "informing_about_services_fairly_poor": {
+     "title": "Informing about services - Fairly poor",
+     "names": [
+      "Informing about services - Fairly poor"
+     ]
+    },
+    "informing_about_services_very_poor": {
+     "title": "Informing about services - Very poor",
+     "names": [
+      "Informing about services - Very poor"
+     ]
+    },
+    "informing_about_services.total": {
+     "title": "Informing about services - Total",
+     "names": [
+      "Informing about services - Total"
+     ],
+     "measure": "informing_about_services",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_who_feel_landlord_good_at_keeping_them_informed_about_services_and_decisions": {
+     "title": "Percentage tenants who feel landlord good at keeping them informed about services and decisions",
+     "names": [
+      "Percentage tenants who feel landlord good at keeping them informed about services and decisions"
+     ],
+     "unit": "percent"
+    },
+    "number_of_1st_stage_complaints_received_in_the_reporting_year": {
+     "title": "Number of 1st stage complaints received in the reporting year",
+     "names": [
+      "Number of 1st stage complaints received in the reporting year"
+     ]
+    },
+    "number_of_1st_stage_complaints_carried_forward_from_previous_reporting_year": {
+     "title": "Number of 1st stage complaints carried forward from previous reporting year",
+     "names": [
+      "Number of 1st stage complaints carried forward from previous reporting year"
+     ]
+    },
+    "all_1st_stage_complaints_received_and_carried_forward": {
+     "title": "All 1st stage complaints received and carried forward",
+     "names": [
+      "All 1st stage complaints received and carried forward"
+     ]
+    },
+    "number_of_1st_stage_complaints_responded_to_in_full_by_the_landlord_in_the_reporting_year": {
+     "title": "Number of 1st stage complaints responded to in full by the landlord in the reporting year",
+     "names": [
+      "Number of 1st stage complaints responded to in full by the landlord in the reporting year"
+     ]
+    },
+    "number_of_2nd_stage_complaints_received_in_the_reporting_year": {
+     "title": "Number of 2nd stage complaints received in the reporting year",
+     "names": [
+      "Number of 2nd stage complaints received in the reporting year"
+     ]
+    },
+    "number_of_2nd_stage_complaints_carried_forward_from_previous_reporting_year": {
+     "title": "Number of 2nd stage complaints carried forward from previous reporting year",
+     "names": [
+      "Number of 2nd stage complaints carried forward from previous reporting year"
+     ]
+    },
+    "all_2nd_stage_all_complaints_received_and_carried_forward": {
+     "title": "All 2nd stage All complaints received and carried forward",
+     "names": [
+      "All 2nd stage All complaints received and carried forward"
+     ]
+    },
+    "number_of_2nd_stage_complaints_responded_to_in_full_by_the_landlord_in_the_reporting_year": {
+     "title": "Number of 2nd stage complaints responded to in full by the landlord in the reporting year",
+     "names": [
+      "Number of 2nd stage complaints responded to in full by the landlord in the reporting year"
+     ]
+    },
+    "time_taken_in_working_days_to_provide_a_full_response_for_all_stage_1_complaints": {
+     "title": "Time taken in working days to provide a full response for all stage 1 complaints",
+     "names": [
+      "Time taken in working days to provide a full response for all stage 1 complaints"
+     ]
+    },
+    "time_taken_in_working_days_to_provide_a_full_response_for_all_stage_2_complaints": {
+     "title": "Time taken in working days to provide a full response for all stage 2 complaints",
+     "names": [
+      "Time taken in working days to provide a full response for all stage 2 complaints"
+     ]
+    },
+    "percentage_of_all_complaints_responded_to_in_full_stage_1": {
+     "title": "Percentage of all complaints responded to in full Stage 1",
+     "names": [
+      "Percentage of all complaints responded to in full Stage 1"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_all_complaints_responded_to_in_full_stage_2": {
+     "title": "Percentage of all complaints responded to in full Stage 2",
+     "names": [
+      "Percentage of all complaints responded to in full Stage 2"
+     ],
+     "unit": "percent"
+    },
+    "average_time_in_working_days_for_full_response_stage_1": {
+     "title": "Average time in working days for full response Stage 1",
+     "names": [
+      "Average time in working days for full response Stage 1"
+     ],
+     "unit": "number"
+    },
+    "average_time_in_working_days_for_full_response_stage_2": {
+     "title": "Average time in working days for full response Stage 2",
+     "names": [
+      "Average time in working days for full response Stage 2"
+     ],
+     "unit": "number"
+    },
+    "tenants_answered_on_opportunities_given_to_participate_in_landlord_decision_making": {
+     "title": "Tenants answered on opportunities given to participate in landlord decision making",
+     "names": [
+      "Tenants answered on opportunities given to participate in landlord decision making"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making_very_satisfied": {
+     "title": "Opportunities given to participate in landlord decision making - Very satisfied",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Very satisfied"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making_fairly_satisfied": {
+     "title": "Opportunities given to participate in landlord decision making - Fairly satisfied",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Fairly satisfied"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making_neither_satisfied_nor_dissatisfied": {
+     "title": "Opportunities given to participate in landlord decision making - Neither satisfied nor dissatisfied",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making_fairly_dissatisfied": {
+     "title": "Opportunities given to participate in landlord decision making - Fairly dissatisfied",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Fairly dissatisfied"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making_very_dissatisfied": {
+     "title": "Opportunities given to participate in landlord decision making - Very dissatisfied",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Very dissatisfied"
+     ]
+    },
+    "opportunities_given_to_participate_in_landlord_decision_making.total": {
+     "title": "Opportunities given to participate in landlord decision making - Total",
+     "names": [
+      "Opportunities given to participate in landlord decision making - Total"
+     ],
+     "measure": "opportunities_given_to_participate_in_landlord_decision_making",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_satisfied_with_opportunities_given_to_participate_in_landlord_decision_making": {
+     "title": "Percentage tenants satisfied with opportunities given to participate in landlord decision making",
+     "names": [
+      "Percentage tenants satisfied with opportunities given to participate in landlord decision making"
+     ],
+     "unit": "percent"
+    },
+    "properties_within_scope_of_shqs_year_end": {
+     "title": "Properties within scope of SHQS year end",
+     "names": [
+      "Properties within scope of SHQS year end"
+     ]
+    },
+    "properties_within_scope_of_shqs_next_year": {
+     "title": "Properties within scope of SHQS next year",
+     "names": [
+      "Properties within scope of SHQS next year"
+     ]
+    },
+    "properties_meeting_shqs_year_end": {
+     "title": "Properties meeting SHQS year end",
+     "names": [
+      "Properties meeting SHQS year end"
+     ]
+    },
+    "properties_meeting_shqs_next_year": {
+     "title": "Properties meeting SHQS next year",
+     "names": [
+      "Properties meeting SHQS next year"
+     ]
+    },
+    "percentage_properties_meeting_shqs_year_end": {
+     "title": "Percentage properties meeting SHQS year end",
+     "names": [
+      "Percentage properties meeting SHQS year end"
+     ],
+     "unit": "percent"
+    },
+    "percentage_properties_meeting_shqs_next_year": {
+     "title": "Percentage properties meeting SHQS next year",
+     "names": [
+      "Percentage properties meeting SHQS next year"
+     ],
+     "unit": "percent"
+    },
+    "tenants_answered_on_quality_of_home": {
+     "title": "Tenants answered on quality of home",
+     "names": [
+      "Tenants answered on quality of home"
+     ]
+    },
+    "quality_of_home_very_satisfied": {
+     "title": "Quality of home - Very satisfied",
+     "names": [
+      "Quality of home - Very satisfied"
+     ]
+    },
+    "quality_of_home_fairly_satisfied": {
+     "title": "Quality of home - Fairly satisfied",
+     "names": [
+      "Quality of home - Fairly satisfied"
+     ]
+    },
+    "quality_of_home_neither_satisfied_nor_dissatisfied": {
+     "title": "Quality of home - Neither satisfied nor dissatisfied",
+     "names": [
+      "Quality of home - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "quality_of_home_fairly_dissatisfied": {
+     "title": "Quality of home - Fairly dissatisfied",
+     "names": [
+      "Quality of home - Fairly dissatisfied"
+     ]
+    },
+    "quality_of_home_very_dissatisfied": {
+     "title": "Quality of home - Very dissatisfied",
+     "names": [
+      "Quality of home - Very dissatisfied"
+     ]
+    },
+    "quality_of_home.total": {
+     "title": "Quality of home - Total",
+     "names": [
+      "Quality of home - Total"
+     ],
+     "measure": "quality_of_home",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_satisfied_with_quality_of_home": {
+     "title": "Percentage tenants satisfied with quality of home",
+     "names": [
+      "Percentage tenants satisfied with quality of home"
+     ],
+     "unit": "percent"
+    },
+    "emergency_repairs_completed": {
+     "title": "Emergency repairs completed",
+     "names": [
+      "Emergency repairs completed"
+     ]
+    },
+    "hours_to_complete_all_emergency_repairs": {
+     "title": "Hours to complete all emergency repairs",
+     "names": [
+      "Hours to complete all emergency repairs"
+     ]
+    },
+    "average_hours_to_complete_emergency_repairs": {
+     "title": "Average hours to complete emergency repairs",
+     "names": [
+      "Average hours to complete emergency repairs"
+     ],
+     "unit": "number"
+    },
+    "non_emergency_repairs_completed": {
+     "title": "Non-emergency repairs completed",
+     "names": [
+      "Non-emergency repairs completed"
+     ]
+    },
+    "working_days_to_complete_non_emergency_repairs": {
+     "title": "Working days to complete non-emergency repairs",
+     "names": [
+      "Working days to complete non-emergency repairs"
+     ]
+    },
+    "average_working_days_to_complete_non_emergency_repairs": {
+     "title": "Average working days to complete non-emergency repairs",
+     "names": [
+      "Average working days to complete non-emergency repairs"
+     ],
+     "unit": "number"
+    },
+    "reactive_repairs_completed_right_first_time_data_to_2024_2025": {
+     "title": "Reactive repairs completed right first time (data to 2024/2025)",
+     "names": [
+      "Reactive repairs completed right first time (data to 2024/2025)"
+     ]
+    },
+    "total_number_of_reactive_repairs_completed_during_the_reporting_year": {
+     "title": "Total number of reactive repairs completed during the reporting year",
+     "names": [
+      "Total number of reactive repairs completed during the reporting year"
+     ]
+    },
+    "number_of_reactive_repairs_reported_again_during_the_reporting_year": {
+     "title": "Number of reactive repairs reported again during the reporting year",
+     "names": [
+      "Number of reactive repairs reported again during the reporting year"
+     ]
+    },
+    "percentage_reactive_repairs_completed_right_first_time_data_to_2024_2025": {
+     "title": "Percentage reactive repairs completed right first time (data to 2024/2025)",
+     "names": [
+      "Percentage reactive repairs completed right first time (data to 2024/2025)"
+     ],
+     "unit": "percent"
+    },
+    "percentage_reactive_repairs_completed_right_first_time": {
+     "title": "Percentage reactive repairs completed right first time",
+     "names": [
+      "Percentage reactive repairs completed right first time"
+     ],
+     "unit": "percent"
+    },
+    "number_of_times_gas_safety_check_not_met": {
+     "title": "Number of times gas safety check not met",
+     "names": [
+      "Number of times gas safety check not met"
+     ]
+    },
+    "reason_gas_safety_check_not_completed": {
+     "title": "Reason gas safety check not completed",
+     "names": [
+      "Reason gas safety check not completed"
+     ],
+     "unit": "text"
+    },
+    "tenants_answered_on_last_time_repairs_carried_out_by_landlord": {
+     "title": "Tenants answered on last time repairs carried out by landlord",
+     "names": [
+      "Tenants answered on last time repairs carried out by landlord"
+     ]
+    },
+    "repairs_service_very_satisfied": {
+     "title": "Repairs service - Very satisfied",
+     "names": [
+      "Repairs service - Very satisfied"
+     ]
+    },
+    "repairs_service_fairly_satisfied": {
+     "title": "Repairs service - Fairly satisfied",
+     "names": [
+      "Repairs service - Fairly satisfied"
+     ]
+    },
+    "repairs_service_neither_satisfied_nor_dissatisfied": {
+     "title": "Repairs service - Neither satisfied nor dissatisfied",
+     "names": [
+      "Repairs service - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "repairs_service_fairly_dissatisfied": {
+     "title": "Repairs service - Fairly dissatisfied",
+     "names": [
+      "Repairs service - Fairly dissatisfied"
+     ]
+    },
+    "repairs_service_very_dissatisfied": {
+     "title": "Repairs service - Very dissatisfied",
+     "names": [
+      "Repairs service - Very dissatisfied"
+     ]
+    },
+    "repairs_service.total": {
+     "title": "Repairs service - Total",
+     "names": [
+      "Repairs service - Total"
+     ],
+     "measure": "repairs_service",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_satisfied_with_repairs_service": {
+     "title": "Percentage tenants satisfied with repairs service",
+     "names": [
+      "Percentage tenants satisfied with repairs service"
+     ],
+     "unit": "percent"
+    },
+    "tenants_answered_on_landlord_contribution_to_management_of_neighbourhood": {
+     "title": "Tenants answered on landlord contribution to management of neighbourhood",
+     "names": [
+      "Tenants answered on landlord contribution to management of neighbourhood"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood_very_satisfied": {
+     "title": "Landlord contribution to management of neighbourhood - Very satisfied",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Very satisfied"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood_fairly_satisfied": {
+     "title": "Landlord contribution to management of neighbourhood - Fairly satisfied",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Fairly satisfied"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood_neither_satisfied_nor_dissatisfied": {
+     "title": "Landlord contribution to management of neighbourhood - Neither satisfied nor dissatisfied",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood_fairly_dissatisfied": {
+     "title": "Landlord contribution to management of neighbourhood - Fairly dissatisfied",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Fairly dissatisfied"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood_very_dissatisfied": {
+     "title": "Landlord contribution to management of neighbourhood - Very dissatisfied",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Very dissatisfied"
+     ]
+    },
+    "landlord_contribution_to_management_of_neighbourhood.total": {
+     "title": "Landlord contribution to management of neighbourhood - Total",
+     "names": [
+      "Landlord contribution to management of neighbourhood - Total"
+     ],
+     "measure": "landlord_contribution_to_management_of_neighbourhood",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_satisfied_with_landlord_contribution_to_management_of_neighbourhood": {
+     "title": "Percentage tenants satisfied with landlord contribution to management of neighbourhood",
+     "names": [
+      "Percentage tenants satisfied with landlord contribution to management of neighbourhood"
+     ],
+     "unit": "percent"
+    },
+    "anti_social_behaviour_cases_reported_last_year": {
+     "title": "Anti-social behaviour cases reported last year",
+     "names": [
+      "Anti-social behaviour cases reported last year"
+     ]
+    },
+    "anti_social_behaviour_carried_over_from_previous_reporting_years": {
+     "title": "Anti-social behaviour carried over from previous reporting years",
+     "names": [
+      "Anti-social behaviour carried over from previous reporting years"
+     ]
+    },
+    "anti_social_behaviour_cases_resolved_data_to_2024_2025": {
+     "title": "Anti-social behaviour cases resolved (data to 2024/2025)",
+     "names": [
+      "Anti-social behaviour cases resolved (data to 2024/2025)"
+     ]
+    },
+    "anti_social_behaviour_cases_resolved": {
+     "title": "Anti-social behaviour cases resolved",
+     "names": [
+      "Anti-social behaviour cases resolved"
+     ]
+    },
+    "total_self_contained_units": {
+     "title": "Total self-contained units",
+     "names": [
+      "Total self-contained units"
+     ]
+    },
+    "percentage_anti_social_behaviour_cases_reported_last_year_resolved_data_to_2024_2025": {
+     "title": "Percentage Anti-social behaviour cases reported last year resolved (data to 2024/2025)",
+     "names": [
+      "Percentage Anti-social behaviour cases reported last year resolved (data to 2024/2025)"
+     ],
+     "unit": "percent"
+    },
+    "percentage_anti_social_behaviour_cases_reported_last_year_resolved": {
+     "title": "Percentage Anti-social behaviour cases reported last year resolved",
+     "names": [
+      "Percentage Anti-social behaviour cases reported last year resolved"
+     ],
+     "unit": "percent"
+    },
+    "anti_social_behaviour_per_100_properties": {
+     "title": "Anti-social behaviour per 100 properties",
+     "names": [
+      "Anti-social behaviour per 100 properties"
+     ]
+    },
+    "tenancies_began_in_previous_year_existing_tenants": {
+     "title": "Tenancies began in previous year - existing tenants",
+     "names": [
+      "Tenancies began in previous year - existing tenants"
+     ]
+    },
+    "tenancies_began_in_previous_year_applicants_assessed_as_statutory_homeless_by_la": {
+     "title": "Tenancies began in previous year - applicants assessed as statutory homeless by LA",
+     "names": [
+      "Tenancies began in previous year - applicants assessed as statutory homeless by LA"
+     ]
+    },
+    "tenancies_began_in_previous_year_applicants_from_housing_list": {
+     "title": "Tenancies began in previous year - applicants from housing list",
+     "names": [
+      "Tenancies began in previous year - applicants from housing list"
+     ]
+    },
+    "tenancies_began_in_previous_year_nominations_from_la_rsls_only": {
+     "title": "Tenancies began in previous year - nominations from LA (RSLs only)",
+     "names": [
+      "Tenancies began in previous year - nominations from LA (RSLs only)"
+     ]
+    },
+    "tenancies_began_in_previous_year_others": {
+     "title": "Tenancies began in previous year - others",
+     "names": [
+      "Tenancies began in previous year - others"
+     ]
+    },
+    "total_number_of_tenancies_begun_in_previous_reporting_year": {
+     "title": "Total number of tenancies begun in previous reporting year",
+     "names": [
+      "Total number of tenancies begun in previous reporting year"
+     ]
+    },
+    "tenancies_began_in_previous_year_remained_more_than_a_year_existing_tenants": {
+     "title": "Tenancies began in previous year remained more than a year - existing tenants",
+     "names": [
+      "Tenancies began in previous year remained more than a year - existing tenants"
+     ]
+    },
+    "tenancies_began_in_previous_year_remained_more_than_a_year_applicants_assessed_as_statutory_homeless_by_la": {
+     "title": "Tenancies began in previous year remained more than a year - applicants assessed as statutory homeless by LA",
+     "names": [
+      "Tenancies began in previous year remained more than a year - applicants assessed as statutory homeless by LA"
+     ]
+    },
+    "tenancies_began_in_previous_year_remained_more_than_a_year_applicants_from_housing_list": {
+     "title": "Tenancies began in previous year remained more than a year - applicants from housing list",
+     "names": [
+      "Tenancies began in previous year remained more than a year - applicants from housing list"
+     ]
+    },
+    "tenancies_began_in_previous_year_remained_more_than_a_year_nominations_from_la_rsls_only": {
+     "title": "Tenancies began in previous year remained more than a year - nominations from LA (RSLs only)",
+     "names": [
+      "Tenancies began in previous year remained more than a year - nominations from LA (RSLs only)"
+     ]
+    },
+    "tenancies_began_in_previous_year_remained_more_than_a_year_others": {
+     "title": "Tenancies began in previous year remained more than a year - others",
+     "names": [
+      "Tenancies began in previous year remained more than a year - others"
+     ]
+    },
+    "total_number_of_tenancies_sustained_for_more_than_a_year": {
+     "title": "Total number of tenancies sustained for more than a year",
+     "names": [
+      "Total number of tenancies sustained for more than a year"
+     ]
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_existing_tenants": {
+     "title": "Percentage new tenancies sustained more than a year - existing tenants",
+     "names": [
+      "Percentage new tenancies sustained more than a year - existing tenants"
+     ],
+     "unit": "percent"
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_applicants_assessed_as_statutory_homeless_by_la": {
+     "title": "Percentage new tenancies sustained more than a year - applicants assessed as statutory homeless by LA",
+     "names": [
+      "Percentage new tenancies sustained more than a year - applicants assessed as statutory homeless by LA"
+     ],
+     "unit": "percent"
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_applicants_from_housing_list": {
+     "title": "Percentage new tenancies sustained more than a year - applicants from housing list",
+     "names": [
+      "Percentage new tenancies sustained more than a year - applicants from housing list"
+     ],
+     "unit": "percent"
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_nominations_from_la_rsls_only": {
+     "title": "Percentage new tenancies sustained more than a year - nominations from LA (RSLs only)",
+     "names": [
+      "Percentage new tenancies sustained more than a year - nominations from LA (RSLs only)"
+     ],
+     "unit": "percent"
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_others": {
+     "title": "Percentage new tenancies sustained more than a year - others",
+     "names": [
+      "Percentage new tenancies sustained more than a year - others"
+     ],
+     "unit": "percent"
+    },
+    "percentage_new_tenancies_sustained_more_than_a_year_all": {
+     "title": "Percentage new tenancies sustained more than a year - all",
+     "names": [
+      "Percentage new tenancies sustained more than a year - all"
+     ],
+     "unit": "percent"
+    },
+    "empty_dwellings_that_arose_during_reporting_year_in_self_contained_lettable_stock": {
+     "title": "Empty dwellings that arose during reporting year in self-contained lettable stock",
+     "names": [
+      "Empty dwellings that arose during reporting year in self-contained lettable stock"
+     ]
+    },
+    "total_of_lettable_self_contained_stock": {
+     "title": "Total of lettable self-contained stock",
+     "names": [
+      "Total of lettable self-contained stock"
+     ]
+    },
+    "percentage_lettable_self_contained_houses_that_became_vacant_in_year": {
+     "title": "Percentage lettable self-contained houses that became vacant in year",
+     "names": [
+      "Percentage lettable self-contained houses that became vacant in year"
+     ],
+     "unit": "percent"
+    },
+    "approved_applications_on_list_at_year_start_plus_new_approved_applications": {
+     "title": "Approved applications on list at year start plus new approved applications",
+     "names": [
+      "Approved applications on list at year start plus new approved applications"
+     ]
+    },
+    "approved_applications_completed_in_year": {
+     "title": "Approved applications completed in year",
+     "names": [
+      "Approved applications completed in year"
+     ]
+    },
+    "households_waiting_for_applications_to_be_completed_at_year_end": {
+     "title": "Households waiting for applications to be completed at year end",
+     "names": [
+      "Households waiting for applications to be completed at year end"
+     ]
+    },
+    "households_waiting_for_applications_to_be_completed_comment": {
+     "title": "Households waiting for applications to be completed comment",
+     "names": [
+      "Households waiting for applications to be completed comment"
+     ],
+     "unit": "text"
+    },
+    "households_waiting_for_adaptations": {
+     "title": "Households waiting for adaptations",
+     "names": [
+      "Households waiting for adaptations"
+     ]
+    },
+    "working_days_to_complete_all_adaptations": {
+     "title": "Working days to complete all adaptations",
+     "names": [
+      "Working days to complete all adaptations"
+     ]
+    },
+    "adaptations_completed_during_reporting_year": {
+     "title": "Adaptations completed during reporting year",
+     "names": [
+      "Adaptations completed during reporting year"
+     ]
+    },
+    "average_time_to_complete_adaptations": {
+     "title": "Average time to complete adaptations",
+     "names": [
+      "Average time to complete adaptations"
+     ],
+     "unit": "number"
+    },
+    "number_of_court_actions_initiated": {
+     "title": "Number of court actions initiated",
+     "names": [
+      "Number of court actions initiated"
+     ]
+    },
+    "properties_recovered_rent_not_paid": {
+     "title": "Properties recovered rent not paid",
+     "names": [
+      "Properties recovered rent not paid"
+     ]
+    },
+    "properties_recovered_for_anti_social_behaviour": {
+     "title": "Properties recovered for anti-social behaviour",
+     "names": [
+      "Properties recovered for anti-social behaviour"
+     ]
+    },
+    "properties_recovered_for_other_reasons": {
+     "title": "Properties recovered for other reasons",
+     "names": [
+      "Properties recovered for other reasons"
+     ]
+    },
+    "percentage_of_court_actions_initiated_resulted_in_eviction_for_rent_not_paid": {
+     "title": "Percentage of court actions initiated resulted in eviction for rent not paid",
+     "names": [
+      "Percentage of court actions initiated resulted in eviction for rent not paid"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_court_actions_initiated_resulted_in_eviction_for_anti_social_behaviour": {
+     "title": "Percentage of court actions initiated resulted in eviction for anti-social behaviour",
+     "names": [
+      "Percentage of court actions initiated resulted in eviction for anti-social behaviour"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_court_actions_initiated_which_resulted_in_eviction_for_other_reasons": {
+     "title": "Percentage of court actions initiated which resulted in eviction for other reasons",
+     "names": [
+      "Percentage of court actions initiated which resulted in eviction for other reasons"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_court_actions_initiated_resulted_in_eviction": {
+     "title": "Percentage of court actions initiated resulted in eviction",
+     "names": [
+      "Percentage of court actions initiated resulted in eviction"
+     ],
+     "unit": "percent"
+    },
+    "tenants_answered_if_accommodation_and_services_landlord_provides_represent_value_for_money": {
+     "title": "Tenants answered if accommodation and services landlord provides represent value for money",
+     "names": [
+      "Tenants answered if accommodation and services landlord provides represent value for money"
+     ]
+    },
+    "value_for_money_very_good": {
+     "title": "Value for money - Very good",
+     "names": [
+      "Value for money - Very good"
+     ]
+    },
+    "value_for_money_fairly_good": {
+     "title": "Value for money - Fairly good",
+     "names": [
+      "Value for money - Fairly good"
+     ]
+    },
+    "value_for_money_neither_good_nor_poor": {
+     "title": "Value for money - Neither good nor poor",
+     "names": [
+      "Value for money - Neither good nor poor"
+     ]
+    },
+    "value_for_money_fairly_poor": {
+     "title": "Value for money - Fairly poor",
+     "names": [
+      "Value for money - Fairly poor"
+     ]
+    },
+    "value_for_money_very_poor": {
+     "title": "Value for money - Very poor",
+     "names": [
+      "Value for money - Very poor"
+     ]
+    },
+    "value_for_money.total": {
+     "title": "Value for money - Total",
+     "names": [
+      "Value for money - Total"
+     ],
+     "measure": "value_for_money",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_tenants_who_feel_rent_for_property_represents_good_value_for_money": {
+     "title": "Percentage tenants who feel rent for property represents good value for money",
+     "names": [
+      "Percentage tenants who feel rent for property represents good value for money"
+     ],
+     "unit": "percent"
+    },
+    "rent_collected": {
+     "title": "Rent collected",
+     "names": [
+      "Rent collected"
+     ]
+    },
+    "rent_due_to_be_collected": {
+     "title": "Rent due to be collected",
+     "names": [
+      "Rent due to be collected"
+     ]
+    },
+    "percentage_collected_of_rent_due": {
+     "title": "Percentage collected of rent due",
+     "names": [
+      "Percentage collected of rent due"
+     ],
+     "unit": "percent"
+    },
+    "gross_rent_arrears_year_end": {
+     "title": "Gross rent arrears year end",
+     "names": [
+      "Gross rent arrears year end"
+     ]
+    },
+    "rent_due_in_year": {
+     "title": "Rent due in year",
+     "names": [
+      "Rent due in year"
+     ]
+    },
+    "percentage_gross_rent_arrears_of_rent_due": {
+     "title": "Percentage gross rent arrears of rent due",
+     "names": [
+      "Percentage gross rent arrears of rent due"
+     ],
+     "unit": "percent"
+    },
+    "residential_properties_factored": {
+     "title": "Residential properties factored",
+     "names": [
+      "Residential properties factored"
+     ]
+    },
+    "management_fees_invoiced_to_factored_owners": {
+     "title": "Management fees invoiced to factored owners",
+     "names": [
+      "Management fees invoiced to factored owners"
+     ]
+    },
+    "average_management_fee_per_factored_property": {
+     "title": "Average management fee per factored property",
+     "names": [
+      "Average management fee per factored property"
+     ],
+     "unit": "number"
+    },
+    "factored_owners_answered_on_landlord_factoring_services": {
+     "title": "Factored owners answered on landlord factoring services",
+     "names": [
+      "Factored owners answered on landlord factoring services"
+     ]
+    },
+    "landlord_factoring_service_very_satisfied": {
+     "title": "Landlord factoring service - Very satisfied",
+     "names": [
+      "Landlord factoring service - Very satisfied"
+     ]
+    },
+    "landlord_factoring_service_fairly_satisfied": {
+     "title": "Landlord factoring service - Fairly satisfied",
+     "names": [
+      "Landlord factoring service - Fairly satisfied"
+     ]
+    },
+    "landlord_factoring_service_neither_satisfied_nor_dissatisfied": {
+     "title": "Landlord factoring service - Neither satisfied nor dissatisfied",
+     "names": [
+      "Landlord factoring service - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "landlord_factoring_service_fairly_dissatisfied": {
+     "title": "Landlord factoring service - Fairly dissatisfied",
+     "names": [
+      "Landlord factoring service - Fairly dissatisfied"
+     ]
+    },
+    "landlord_factoring_service_very_dissatisfied": {
+     "title": "Landlord factoring service - Very dissatisfied",
+     "names": [
+      "Landlord factoring service - Very dissatisfied"
+     ]
+    },
+    "landlord_factoring_service.total": {
+     "title": "Landlord factoring service - Total",
+     "names": [
+      "Landlord factoring service - Total"
+     ],
+     "measure": "landlord_factoring_service",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_factored_owners_satisfied_with_factoring_service": {
+     "title": "Percentage factored owners satisfied with factoring service",
+     "names": [
+      "Percentage factored owners satisfied with factoring service"
+     ],
+     "unit": "percent"
+    },
+    "rent_lost_through_empty_properties": {
+     "title": "Rent lost through empty properties",
+     "names": [
+      "Rent lost through empty properties"
+     ]
+    },
+    "percentage_of_rent_due_lost_through_empty_properties": {
+     "title": "Percentage of rent due lost through empty properties",
+     "names": [
+      "Percentage of rent due lost through empty properties"
+     ],
+     "unit": "percent"
+    },
+    "properties_re_let": {
+     "title": "Properties re-let",
+     "names": [
+      "Properties re-let"
+     ]
+    },
+    "calendar_days_properties_were_empty": {
+     "title": "Calendar days properties were empty",
+     "names": [
+      "Calendar days properties were empty"
+     ]
+    },
+    "average_calendar_days_to_re_let_properties": {
+     "title": "Average calendar days to re-let properties",
+     "names": [
+      "Average calendar days to re-let properties"
+     ],
+     "unit": "number"
+    },
+    "rent_due_for_all_gypsy_travellers_pitches": {
+     "title": "Rent due for all Gypsy/Travellers pitches",
+     "names": [
+      "Rent due for all Gypsy/Travellers pitches"
+     ]
+    },
+    "number_of_gypsy_travellers_pitches": {
+     "title": "Number of Gypsy/Travellers pitches",
+     "names": [
+      "Number of Gypsy/Travellers pitches"
+     ]
+    },
+    "average_weekly_rent_per_gypsy_travellers_pitch": {
+     "title": "Average weekly rent per Gypsy/Travellers pitch",
+     "names": [
+      "Average weekly rent per Gypsy/Travellers pitch"
+     ],
+     "unit": "number"
+    },
+    "gypsy_travellers_answered_on_landlord_management_of_site": {
+     "title": "Gypsy/Travellers answered on landlord management of site",
+     "names": [
+      "Gypsy/Travellers answered on landlord management of site"
+     ]
+    },
+    "gypsy_travellers_management_of_site_very_satisfied": {
+     "title": "Gypsy/Travellers management of site - Very satisfied",
+     "names": [
+      "Gypsy/Travellers management of site - Very satisfied"
+     ]
+    },
+    "gypsy_travellers_management_of_site_fairly_satisfied": {
+     "title": "Gypsy/Travellers management of site - Fairly satisfied",
+     "names": [
+      "Gypsy/Travellers management of site - Fairly satisfied"
+     ]
+    },
+    "gypsy_travellers_management_of_site_neither_satisfied_nor_dissatisfied": {
+     "title": "Gypsy/Travellers management of site - Neither satisfied nor dissatisfied",
+     "names": [
+      "Gypsy/Travellers management of site - Neither satisfied nor dissatisfied"
+     ]
+    },
+    "gypsy_travellers_management_of_site_fairly_dissatisfied": {
+     "title": "Gypsy/Travellers management of site - Fairly dissatisfied",
+     "names": [
+      "Gypsy/Travellers management of site - Fairly dissatisfied"
+     ]
+    },
+    "gypsy_travellers_management_of_site_very_dissatisfied": {
+     "title": "Gypsy/Travellers management of site - Very dissatisfied",
+     "names": [
+      "Gypsy/Travellers management of site - Very dissatisfied"
+     ]
+    },
+    "gypsy_travellers_management_of_site.total": {
+     "title": "Gypsy/Travellers management of site - Total",
+     "names": [
+      "Gypsy/Travellers management of site - Total"
+     ],
+     "measure": "gypsy_travellers_management_of_site",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "percentage_gypsy_travellers_satisfied_with_landlord_management_of_site": {
+     "title": "Percentage Gypsy/Travellers satisfied with landlord management of site",
+     "names": [
+      "Percentage Gypsy/Travellers satisfied with landlord management of site"
+     ],
+     "unit": "percent"
+    },
+    "number_of_times_eicr_not_completed": {
+     "title": "Number of times EICR not completed",
+     "names": [
+      "Number of times EICR not completed"
+     ]
+    },
+    "reason_eicr_not_completed": {
+     "title": "Reason EICR not completed",
+     "names": [
+      "Reason EICR not completed"
+     ],
+     "unit": "text"
+    },
+    "number_of_homes_without_fire_detection_and_warning": {
+     "title": "Number of homes without fire detection and warning",
+     "names": [
+      "Number of homes without fire detection and warning"
+     ]
+    },
+    "reason_fire_detection_and_warning_not_met": {
+     "title": "Reason fire detection and warning not met",
+     "names": [
+      "Reason fire detection and warning not met"
+     ],
+     "unit": "text"
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_condensation": {
+     "title": "Number of resolved cases of damp and/or mould - condensation",
+     "names": [
+      "Number of resolved cases of damp and/or mould - condensation"
+     ]
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_structural_issues": {
+     "title": "Number of resolved cases of damp and/or mould - structural issues",
+     "names": [
+      "Number of resolved cases of damp and/or mould - structural issues"
+     ]
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_other_issues": {
+     "title": "Number of resolved cases of damp and/or mould - other issues",
+     "names": [
+      "Number of resolved cases of damp and/or mould - other issues"
+     ]
+    },
+    "total_number_of_resolved_cases_of_damp_and_or_mould": {
+     "title": "Total number of resolved cases of damp and/or mould",
+     "names": [
+      "Total number of resolved cases of damp and/or mould"
+     ]
+    },
+    "time_taken_in_working_days_to_resolve_cases_of_damp_and_or_mould_condensation": {
+     "title": "Time taken in working days to resolve cases of damp and/or mould - condensation",
+     "names": [
+      "Time taken in working days to resolve cases of damp and/or mould - condensation"
+     ]
+    },
+    "time_taken_in_working_days_to_resolve_cases_of_damp_and_or_mould_structural_issues": {
+     "title": "Time taken in working days to resolve cases of damp and/or mould - structural issues",
+     "names": [
+      "Time taken in working days to resolve cases of damp and/or mould - structural issues"
+     ]
+    },
+    "time_taken_in_working_days_to_resolve_cases_of_damp_and_or_mould_other_issues": {
+     "title": "Time taken in working days to resolve cases of damp and/or mould - other issues",
+     "names": [
+      "Time taken in working days to resolve cases of damp and/or mould - other issues"
+     ]
+    },
+    "total_time_taken_to_resolve_cases_of_damp_and_or_mould": {
+     "title": "Total time taken to resolve cases of damp and/or mould",
+     "names": [
+      "Total time taken to resolve cases of damp and/or mould"
+     ]
+    },
+    "average_time_taken_to_resolve_cases_of_damp_and_or_mould_condensation": {
+     "title": "Average time taken to resolve cases of damp and/or mould - condensation ",
+     "names": [
+      "Average time taken to resolve cases of damp and/or mould - condensation "
+     ],
+     "unit": "number"
+    },
+    "average_time_taken_to_resolve_cases_of_damp_and_or_mould_structural_issues": {
+     "title": "Average time taken to resolve cases of damp and/or mould - structural issues",
+     "names": [
+      "Average time taken to resolve cases of damp and/or mould - structural issues"
+     ],
+     "unit": "number"
+    },
+    "average_time_taken_to_resolve_cases_of_damp_and_or_mould_other_issues": {
+     "title": "Average time taken to resolve cases of damp and/or mould - other issues ",
+     "names": [
+      "Average time taken to resolve cases of damp and/or mould - other issues "
+     ],
+     "unit": "number"
+    },
+    "average_time_taken_to_resolve_cases_of_damp_and_or_mould": {
+     "title": "Average time taken to resolve cases of damp and/or mould",
+     "names": [
+      "Average time taken to resolve cases of damp and/or mould"
+     ],
+     "unit": "number"
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_reopened_caused_condensation": {
+     "title": "Number of resolved cases of damp and/or mould reopened caused - condensation",
+     "names": [
+      "Number of resolved cases of damp and/or mould reopened caused - condensation"
+     ]
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_reopened_caused_structural_issues": {
+     "title": "Number of resolved cases of damp and/or mould reopened caused - structural issues",
+     "names": [
+      "Number of resolved cases of damp and/or mould reopened caused - structural issues"
+     ]
+    },
+    "number_of_resolved_cases_of_damp_and_or_mould_reopened_caused_other_issues": {
+     "title": "Number of resolved cases of damp and/or mould reopened caused - other issues",
+     "names": [
+      "Number of resolved cases of damp and/or mould reopened caused - other issues"
+     ]
+    },
+    "total_number_of_resolved_cases_of_damp_and_or_mould_reopened": {
+     "title": "Total number of resolved cases of damp and/or mould reopened",
+     "names": [
+      "Total number of resolved cases of damp and/or mould reopened"
+     ]
+    },
+    "percentage_of_cases_of_damp_and_or_mould_resolved_that_were_reopened_condensation": {
+     "title": "Percentage of cases of damp and/or mould resolved that were reopened - condensation",
+     "names": [
+      "Percentage of cases of damp and/or mould resolved that were reopened - condensation"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_cases_of_damp_and_or_mould_resolved_that_were_reopened_structural_issues": {
+     "title": "Percentage of cases of damp and/or mould resolved that were reopened - structural issues",
+     "names": [
+      "Percentage of cases of damp and/or mould resolved that were reopened - structural issues"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_cases_of_damp_and_or_mould_resolved_that_were_reopened_other_issues": {
+     "title": "Percentage of cases of damp and/or mould resolved that were reopened - other issues",
+     "names": [
+      "Percentage of cases of damp and/or mould resolved that were reopened - other issues"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_cases_of_damp_and_or_mould_resolved_that_were_reopened": {
+     "title": "Percentage of cases of damp and/or mould resolved that were reopened",
+     "names": [
+      "Percentage of cases of damp and/or mould resolved that were reopened"
+     ],
+     "unit": "percent"
+    },
+    "number_of_open_cases_of_damp_and_or_mould": {
+     "title": "Number of open cases of damp and/or mould ",
+     "names": [
+      "Number of open cases of damp and/or mould "
+     ]
+    },
+    "name_of_chief_executive": {
+     "title": "Name of Chief Executive",
+     "names": [
+      "Name of Chief Executive"
+     ],
+     "unit": "text"
+    },
+    "senior_staff_employed_by_the_rsl": {
+     "title": "Senior staff employed by the RSL",
+     "names": [
+      "Senior staff employed by the RSL"
+     ]
+    },
+    "office_based_staff_employed_by_the_rsl": {
+     "title": "Office based staff employed by the RSL",
+     "names": [
+      "Office based staff employed by the RSL"
+     ]
+    },
+    "care_support_staff_employed_by_the_rsl": {
+     "title": "Care / support staff employed by the RSL",
+     "names": [
+      "Care / support staff employed by the RSL"
+     ]
+    },
+    "concierge_staff_employed_by_the_rsl": {
+     "title": "Concierge staff employed by the RSL",
+     "names": [
+      "Concierge staff employed by the RSL"
+     ]
+    },
+    "direct_labour_staff_employed_by_the_rsl": {
+     "title": "Direct labour staff employed by the RSL",
+     "names": [
+      "Direct labour staff employed by the RSL"
+     ]
+    },
+    "total_staff_employed_by_the_rsl": {
+     "title": "Total staff employed by the RSL",
+     "names": [
+      "Total staff employed by the RSL"
+     ]
+    },
+    "percentage_senior_staff_turnover": {
+     "title": "Percentage senior staff turnover",
+     "names": [
+      "Percentage senior staff turnover"
+     ],
+     "unit": "percent"
+    },
+    "percentage_of_total_staff_turnover": {
+     "title": "Percentage of total staff turnover",
+     "names": [
+      "Percentage of total staff turnover"
+     ],
+     "unit": "percent"
+    },
+    "percentage_days_lost_through_staff_sickness_absence": {
+     "title": "Percentage days lost through staff sickness absence",
+     "names": [
+      "Percentage days lost through staff sickness absence"
+     ],
+     "unit": "percent"
+    },
+    "number_of_lets_to_existing_tenants_rsl": {
+     "title": "Number of lets to existing tenants (RSL)",
+     "names": [
+      "Number of lets to existing tenants (RSL)"
+     ]
+    },
+    "number_of_lets_to_housing_list_applicants_rsl": {
+     "title": "Number of lets to housing list applicants (RSL)",
+     "names": [
+      "Number of lets to housing list applicants (RSL)"
+     ]
+    },
+    "number_of_mutual_exchanges_rsl": {
+     "title": "Number of mutual exchanges (RSL)",
+     "names": [
+      "Number of mutual exchanges (RSL)"
+     ]
+    },
+    "number_of_lets_from_other_sources_rsl": {
+     "title": "Number of lets from other sources (RSL)",
+     "names": [
+      "Number of lets from other sources (RSL)"
+     ]
+    },
+    "number_of_applicants_assessed_as_statutorily_homeless_by_la_section_5_referrals_rsl": {
+     "title": "Number of applicants assessed as statutorily homeless by LA - section 5 referrals (RSL)",
+     "names": [
+      "Number of applicants assessed as statutorily homeless by LA - section 5 referrals (RSL)"
+     ]
+    },
+    "number_of_applicants_assessed_as_statutorily_homeless_by_la_nominations_from_la_rsl": {
+     "title": "Number of applicants assessed as statutorily homeless by LA - nominations from LA (RSL)",
+     "names": [
+      "Number of applicants assessed as statutorily homeless by LA - nominations from LA (RSL)"
+     ]
+    },
+    "number_of_applicants_assessed_as_statutorily_homeless_by_la_other_rsl": {
+     "title": "Number of applicants assessed as statutorily homeless by LA - other (RSL)",
+     "names": [
+      "Number of applicants assessed as statutorily homeless by LA - other (RSL)"
+     ]
+    },
+    "number_of_lets_applicants_assessed_as_statutorily_homeless_by_la_rsl": {
+     "title": "Number of lets - applicants assessed as statutorily homeless by LA (RSL)",
+     "names": [
+      "Number of lets - applicants assessed as statutorily homeless by LA (RSL)"
+     ]
+    },
+    "number_of_lets_other_nominations_from_local_authorities_rsl": {
+     "title": "Number of lets - other nominations from local authorities (RSL)",
+     "names": [
+      "Number of lets - other nominations from local authorities (RSL)"
+     ]
+    },
+    "number_of_lets_made_rsl": {
+     "title": "Number of lets made (RSL)",
+     "names": [
+      "Number of lets made (RSL)"
+     ]
+    },
+    "total_number_of_lets_excluding_exchanges_rsl": {
+     "title": "Total number of lets excluding exchanges (RSL)",
+     "names": [
+      "Total number of lets excluding exchanges (RSL)"
+     ]
+    },
+    "aberdeen_city_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Aberdeen City - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Aberdeen City - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "aberdeen_city_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Aberdeen City - Number of lets - other nominations from local authorities",
+     "names": [
+      "Aberdeen City - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "aberdeen_city_number_of_lets_made": {
+     "title": "Aberdeen City - Number of lets made",
+     "names": [
+      "Aberdeen City - Number of lets made"
+     ]
+    },
+    "aberdeenshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Aberdeenshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Aberdeenshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "aberdeenshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Aberdeenshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "Aberdeenshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "aberdeenshire_number_of_lets_made": {
+     "title": "Aberdeenshire - Number of lets made",
+     "names": [
+      "Aberdeenshire - Number of lets made"
+     ]
+    },
+    "angus_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Angus - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Angus - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "angus_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Angus - Number of lets - other nominations from local authorities",
+     "names": [
+      "Angus - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "angus_number_of_lets_made": {
+     "title": "Angus - Number of lets made",
+     "names": [
+      "Angus - Number of lets made"
+     ]
+    },
+    "argyll_and_bute_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Argyll & Bute - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Argyll & Bute - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "argyll_and_bute_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Argyll & Bute - Number of lets - other nominations from local authorities",
+     "names": [
+      "Argyll & Bute - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "argyll_and_bute_number_of_lets_made": {
+     "title": "Argyll & Bute - Number of lets made",
+     "names": [
+      "Argyll & Bute - Number of lets made"
+     ]
+    },
+    "city_of_edinburgh_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "City of Edinburgh - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "City of Edinburgh - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "city_of_edinburgh_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "City of Edinburgh - Number of lets - other nominations from local authorities",
+     "names": [
+      "City of Edinburgh - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "city_of_edinburgh_number_of_lets_made": {
+     "title": "City of Edinburgh - Number of lets made",
+     "names": [
+      "City of Edinburgh - Number of lets made"
+     ]
+    },
+    "clackmannanshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Clackmannanshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Clackmannanshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "clackmannanshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Clackmannanshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "Clackmannanshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "clackmannanshire_number_of_lets_made": {
+     "title": "Clackmannanshire - Number of lets made",
+     "names": [
+      "Clackmannanshire - Number of lets made"
+     ]
+    },
+    "dumfries_and_galloway_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Dumfries & Galloway - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Dumfries & Galloway - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "dumfries_and_galloway_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Dumfries & Galloway - Number of lets - other nominations from local authorities",
+     "names": [
+      "Dumfries & Galloway - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "dumfries_and_galloway_number_of_lets_made": {
+     "title": "Dumfries & Galloway - Number of lets made",
+     "names": [
+      "Dumfries & Galloway - Number of lets made"
+     ]
+    },
+    "dundee_city_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Dundee City - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Dundee City - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "dundee_city_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Dundee City - Number of lets - other nominations from local authorities",
+     "names": [
+      "Dundee City - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "dundee_city_number_of_lets_made": {
+     "title": "Dundee City - Number of lets made",
+     "names": [
+      "Dundee City - Number of lets made"
+     ]
+    },
+    "east_ayrshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "East Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "East Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "east_ayrshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "East Ayrshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "East Ayrshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "east_ayrshire_number_of_lets_made": {
+     "title": "East Ayrshire - Number of lets made",
+     "names": [
+      "East Ayrshire - Number of lets made"
+     ]
+    },
+    "east_dunbartonshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "East Dunbartonshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "East Dunbartonshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "east_dunbartonshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "East Dunbartonshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "East Dunbartonshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "east_dunbartonshire_number_of_lets_made": {
+     "title": "East Dunbartonshire - Number of lets made",
+     "names": [
+      "East Dunbartonshire - Number of lets made"
+     ]
+    },
+    "east_lothian_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "East Lothian - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "East Lothian - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "east_lothian_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "East Lothian - Number of lets - other nominations from local authorities",
+     "names": [
+      "East Lothian - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "east_lothian_number_of_lets_made": {
+     "title": "East Lothian - Number of lets made",
+     "names": [
+      "East Lothian - Number of lets made"
+     ]
+    },
+    "east_renfrewshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "East Renfrewshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "East Renfrewshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "east_renfrewshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "East Renfrewshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "East Renfrewshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "east_renfrewshire_number_of_lets_made": {
+     "title": "East Renfrewshire - Number of lets made",
+     "names": [
+      "East Renfrewshire - Number of lets made"
+     ]
+    },
+    "eilean_siar_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Eilean Siar - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Eilean Siar - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "eilean_siar_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Eilean Siar - Number of lets - other nominations from local authorities",
+     "names": [
+      "Eilean Siar - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "eilean_siar_number_of_lets_made": {
+     "title": "Eilean Siar - Number of lets made",
+     "names": [
+      "Eilean Siar - Number of lets made"
+     ]
+    },
+    "falkirk_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Falkirk - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Falkirk - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "falkirk_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Falkirk - Number of lets - other nominations from local authorities",
+     "names": [
+      "Falkirk - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "falkirk_number_of_lets_made": {
+     "title": "Falkirk - Number of lets made",
+     "names": [
+      "Falkirk - Number of lets made"
+     ]
+    },
+    "fife_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Fife - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Fife - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "fife_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Fife - Number of lets - other nominations from local authorities",
+     "names": [
+      "Fife - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "fife_number_of_lets_made": {
+     "title": "Fife - Number of lets made",
+     "names": [
+      "Fife - Number of lets made"
+     ]
+    },
+    "glasgow_city_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Glasgow City - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Glasgow City - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "glasgow_city_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Glasgow City - Number of lets - other nominations from local authorities",
+     "names": [
+      "Glasgow City - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "glasgow_city_number_of_lets_made": {
+     "title": "Glasgow City - Number of lets made",
+     "names": [
+      "Glasgow City - Number of lets made"
+     ]
+    },
+    "highland_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Highland - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Highland - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "highland_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Highland - Number of lets - other nominations from local authorities",
+     "names": [
+      "Highland - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "highland_number_of_lets_made": {
+     "title": "Highland - Number of lets made",
+     "names": [
+      "Highland - Number of lets made"
+     ]
+    },
+    "inverclyde_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Inverclyde - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Inverclyde - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "inverclyde_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Inverclyde - Number of lets - other nominations from local authorities",
+     "names": [
+      "Inverclyde - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "inverclyde_number_of_lets_made": {
+     "title": "Inverclyde - Number of lets made",
+     "names": [
+      "Inverclyde - Number of lets made"
+     ]
+    },
+    "midlothian_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Midlothian - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Midlothian - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "midlothian_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Midlothian - Number of lets - other nominations from local authorities",
+     "names": [
+      "Midlothian - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "midlothian_number_of_lets_made": {
+     "title": "Midlothian - Number of lets made",
+     "names": [
+      "Midlothian - Number of lets made"
+     ]
+    },
+    "moray_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Moray - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Moray - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "moray_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Moray - Number of lets - other nominations from local authorities",
+     "names": [
+      "Moray - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "moray_number_of_lets_made": {
+     "title": "Moray - Number of lets made",
+     "names": [
+      "Moray - Number of lets made"
+     ]
+    },
+    "north_ayrshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "North Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "North Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "north_ayrshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "North Ayrshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "North Ayrshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "north_ayrshire_number_of_lets_made": {
+     "title": "North Ayrshire - Number of lets made",
+     "names": [
+      "North Ayrshire - Number of lets made"
+     ]
+    },
+    "north_lanarkshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "North Lanarkshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "North Lanarkshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "north_lanarkshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "North Lanarkshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "North Lanarkshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "north_lanarkshire_number_of_lets_made": {
+     "title": "North Lanarkshire - Number of lets made",
+     "names": [
+      "North Lanarkshire - Number of lets made"
+     ]
+    },
+    "orkney_islands_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Orkney Islands - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Orkney Islands - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "orkney_islands_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Orkney Islands - Number of lets - other nominations from local authorities",
+     "names": [
+      "Orkney Islands - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "orkney_islands_number_of_lets_made": {
+     "title": "Orkney Islands - Number of lets made",
+     "names": [
+      "Orkney Islands - Number of lets made"
+     ]
+    },
+    "perth_and_kinross_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Perth & Kinross - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Perth & Kinross - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "perth_and_kinross_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Perth & Kinross - Number of lets - other nominations from local authorities",
+     "names": [
+      "Perth & Kinross - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "perth_and_kinross_number_of_lets_made": {
+     "title": "Perth & Kinross - Number of lets made",
+     "names": [
+      "Perth & Kinross - Number of lets made"
+     ]
+    },
+    "renfrewshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Renfrewshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Renfrewshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "renfrewshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Renfrewshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "Renfrewshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "renfrewshire_number_of_lets_made": {
+     "title": "Renfrewshire - Number of lets made",
+     "names": [
+      "Renfrewshire - Number of lets made"
+     ]
+    },
+    "scottish_borders_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Scottish Borders - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Scottish Borders - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "scottish_borders_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Scottish Borders - Number of lets - other nominations from local authorities",
+     "names": [
+      "Scottish Borders - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "scottish_borders_number_of_lets_made": {
+     "title": "Scottish Borders - Number of lets made",
+     "names": [
+      "Scottish Borders - Number of lets made"
+     ]
+    },
+    "shetland_islands_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Shetland Islands - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Shetland Islands - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "shetland_islands_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Shetland Islands - Number of lets - other nominations from local authorities",
+     "names": [
+      "Shetland Islands - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "shetland_islands_number_of_lets_made": {
+     "title": "Shetland Islands - Number of lets made",
+     "names": [
+      "Shetland Islands - Number of lets made"
+     ]
+    },
+    "south_ayrshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "South Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "South Ayrshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "south_ayrshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "South Ayrshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "South Ayrshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "south_ayrshire_number_of_lets_made": {
+     "title": "South Ayrshire - Number of lets made",
+     "names": [
+      "South Ayrshire - Number of lets made"
+     ]
+    },
+    "south_lanarkshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "South Lanarkshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "South Lanarkshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "south_lanarkshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "South Lanarkshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "South Lanarkshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "south_lanarkshire_number_of_lets_made": {
+     "title": "South Lanarkshire - Number of lets made",
+     "names": [
+      "South Lanarkshire - Number of lets made"
+     ]
+    },
+    "stirling_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "Stirling - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "Stirling - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "stirling_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "Stirling - Number of lets - other nominations from local authorities",
+     "names": [
+      "Stirling - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "stirling_number_of_lets_made": {
+     "title": "Stirling - Number of lets made",
+     "names": [
+      "Stirling - Number of lets made"
+     ]
+    },
+    "west_dunbartonshire_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "West Dunbartonshire - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "West Dunbartonshire - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "west_dunbartonshire_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "West Dunbartonshire - Number of lets - other nominations from local authorities",
+     "names": [
+      "West Dunbartonshire - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "west_dunbartonshire_number_of_lets_made": {
+     "title": "West Dunbartonshire - Number of lets made",
+     "names": [
+      "West Dunbartonshire - Number of lets made"
+     ]
+    },
+    "west_lothian_number_of_lets_applicants_assessed_as_statutorily_homeless_by_la": {
+     "title": "West Lothian - Number of lets - applicants assessed as statutorily homeless by LA",
+     "names": [
+      "West Lothian - Number of lets - applicants assessed as statutorily homeless by LA"
+     ]
+    },
+    "west_lothian_number_of_lets_other_nominations_from_local_authorities": {
+     "title": "West Lothian - Number of lets - other nominations from local authorities",
+     "names": [
+      "West Lothian - Number of lets - other nominations from local authorities"
+     ]
+    },
+    "west_lothian_number_of_lets_made": {
+     "title": "West Lothian - Number of lets made",
+     "names": [
+      "West Lothian - Number of lets made"
+     ]
+    },
+    "number_of_lets_to_existing_tenants_la": {
+     "title": "Number of lets to existing tenants (LA)",
+     "names": [
+      "Number of lets to existing tenants (LA)"
+     ]
+    },
+    "number_of_lets_to_housing_list_applicants_la": {
+     "title": "Number of lets to housing list applicants (LA)",
+     "names": [
+      "Number of lets to housing list applicants (LA)"
+     ]
+    },
+    "number_of_mutual_exchanges_la": {
+     "title": "Number of mutual exchanges (LA)",
+     "names": [
+      "Number of mutual exchanges (LA)"
+     ]
+    },
+    "number_of_lets_from_other_sources_la": {
+     "title": "Number of lets from other sources (LA)",
+     "names": [
+      "Number of lets from other sources (LA)"
+     ]
+    },
+    "number_of_lets_to_homeless_applicants_la": {
+     "title": "Number of lets to homeless applicants (LA)",
+     "names": [
+      "Number of lets to homeless applicants (LA)"
+     ]
+    },
+    "number_of_lets_made_la": {
+     "title": "Number of lets made (LA)",
+     "names": [
+      "Number of lets made (LA)"
+     ]
+    },
+    "total_number_of_lets_excluding_exchanges_la": {
+     "title": "Total number of lets excluding exchanges (LA)",
+     "names": [
+      "Total number of lets excluding exchanges (LA)"
+     ]
+    },
+    "properties_abandoned": {
+     "title": "Properties abandoned",
+     "names": [
+      "Properties abandoned"
+     ]
+    },
+    "percentage_average_weekly_rent_increase_to_be_applied_next_year": {
+     "title": "Percentage average weekly rent increase to be applied next year",
+     "names": [
+      "Percentage average weekly rent increase to be applied next year"
+     ],
+     "unit": "percent"
+    },
+    "households_housing_costs_received_directly_in_year": {
+     "title": "Households housing costs received directly in year",
+     "names": [
+      "Households housing costs received directly in year"
+     ]
+    },
+    "value_of_direct_housing_cost_payments_received": {
+     "title": "Value of direct housing cost payments received",
+     "names": [
+      "Value of direct housing cost payments received"
+     ]
+    },
+    "former_tenant_arrears": {
+     "title": "Former tenant arrears",
+     "names": [
+      "Former tenant arrears"
+     ]
+    },
+    "former_tenant_arrears_written_off": {
+     "title": "Former tenant arrears written off",
+     "names": [
+      "Former tenant arrears written off"
+     ]
+    },
+    "percentage_former_tenant_rent_arrears_written_off": {
+     "title": "Percentage former tenant rent arrears written off",
+     "names": [
+      "Percentage former tenant rent arrears written off"
+     ],
+     "unit": "percent"
+    },
+    "date_stock_last_surveyed_or_assessed_for_shqs_compliance": {
+     "title": "Date stock last surveyed or assessed for SHQS compliance",
+     "names": [
+      "Date stock last surveyed or assessed for SHQS compliance"
+     ],
+     "unit": "date"
+    },
+    "percentage_of_stock_fully_assessed_for_shqs_compliance_in_last_five_years": {
+     "title": "Percentage of stock fully assessed for SHQS compliance in last five years",
+     "names": [
+      "Percentage of stock fully assessed for SHQS compliance in last five years"
+     ],
+     "unit": "percent"
+    },
+    "date_of_next_stock_survey_or_assessment_for_shqs_compliance": {
+     "title": "Date of next stock survey or assessment for SHQS compliance",
+     "names": [
+      "Date of next stock survey or assessment for SHQS compliance"
+     ],
+     "unit": "date"
+    },
+    "percentage_of_stock_to_be_fully_assessed_for_shqs_compliance": {
+     "title": "Percentage of stock to be fully assessed for SHQS compliance",
+     "names": [
+      "Percentage of stock to be fully assessed for SHQS compliance"
+     ],
+     "unit": "percent"
+    },
+    "how_survey_data_was_used_to_establish_overall_shqs_compliance": {
+     "title": "How survey data was used to establish overall SHQS compliance",
+     "names": [
+      "How survey data was used to establish overall SHQS compliance"
+     ],
+     "unit": "text"
+    },
+    "total_self_contained_stock_at_end_of_the_reporting_year": {
+     "title": "Total self-contained stock (at end of the reporting year)",
+     "names": [
+      "Total self-contained stock (at end of the reporting year)"
+     ]
+    },
+    "self_contained_stock_exempt_from_shqs_at_end_of_the_reporting_year": {
+     "title": "Self-contained stock exempt from SHQS (at end of the reporting year)",
+     "names": [
+      "Self-contained stock exempt from SHQS (at end of the reporting year)"
+     ]
+    },
+    "self_contained_stock_in_abeyance_from_shqs_at_end_of_the_reporting_year": {
+     "title": "Self-contained stock in abeyance from SHQS (at end of the reporting year)",
+     "names": [
+      "Self-contained stock in abeyance from SHQS (at end of the reporting year)"
+     ]
+    },
+    "self_contained_stock_failing_shqs_for_one_criterion_at_end_of_the_reporting_year": {
+     "title": "Self-contained stock failing SHQS for one criterion (at end of the reporting year)",
+     "names": [
+      "Self-contained stock failing SHQS for one criterion (at end of the reporting year)"
+     ]
+    },
+    "self_contained_stock_failing_shqs_for_two_or_more_criteria_at_end_of_the_reporting_year": {
+     "title": "Self-contained stock failing SHQS for two or more criteria (at end of the reporting year)",
+     "names": [
+      "Self-contained stock failing SHQS for two or more criteria (at end of the reporting year)"
+     ]
+    },
+    "total_self_contained_stock_failing_shqs_at_end_of_the_reporting_year": {
+     "title": "Total self-contained stock failing SHQS (at end of the reporting year)",
+     "names": [
+      "Total self-contained stock failing SHQS (at end of the reporting year)"
+     ]
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year": {
+     "title": "Stock meeting the SHQS (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS (at end of the reporting year)"
+     ]
+    },
+    "total_self_contained_stock_at_end_of_the_next_reporting_year": {
+     "title": "Total self-contained stock (at end of the next reporting year)",
+     "names": [
+      "Total self-contained stock (at end of the next reporting year)"
+     ]
+    },
+    "self_contained_stock_exempt_from_shqs_at_end_of_the_next_reporting_year": {
+     "title": "Self-contained stock exempt from SHQS (at end of the next reporting year)",
+     "names": [
+      "Self-contained stock exempt from SHQS (at end of the next reporting year)"
+     ]
+    },
+    "self_contained_stock_in_abeyance_from_shqs_at_end_of_the_next_reporting_year": {
+     "title": "Self-contained stock in abeyance from SHQS (at end of the next reporting year)",
+     "names": [
+      "Self-contained stock in abeyance from SHQS (at end of the next reporting year)"
+     ]
+    },
+    "self_contained_stock_failing_shqs_for_one_criterion_at_end_of_the_next_reporting_year": {
+     "title": "Self-contained stock failing SHQS for one criterion (at end of the next reporting year)",
+     "names": [
+      "Self-contained stock failing SHQS for one criterion (at end of the next reporting year)"
+     ]
+    },
+    "self_contained_stock_failing_shqs_for_two_or_more_criteria_at_end_of_the_next_reporting_year": {
+     "title": "Self-contained stock failing SHQS for two or more criteria (at end of the next reporting year)",
+     "names": [
+      "Self-contained stock failing SHQS for two or more criteria (at end of the next reporting year)"
+     ]
+    },
+    "total_self_contained_stock_failing_shqs_at_end_of_the_next_reporting_year": {
+     "title": "Total self-contained stock failing SHQS (at end of the next reporting year)",
+     "names": [
+      "Total self-contained stock failing SHQS (at end of the next reporting year)"
+     ]
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year": {
+     "title": "Stock meeting the SHQS (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS (at end of the next reporting year)"
+     ]
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.aberdeen_city": {
+     "title": "Stock meeting the SHQS - Aberdeen City (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Aberdeen City (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Aberdeen City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.aberdeenshire": {
+     "title": "Stock meeting the SHQS - Aberdeenshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Aberdeenshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Aberdeenshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.angus": {
+     "title": "Stock meeting the SHQS - Angus (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Angus (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Angus"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.argyll_and_bute": {
+     "title": "Stock meeting the SHQS - Argyll & Bute (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Argyll & Bute (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Argyll & Bute"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.city_of_edinburgh": {
+     "title": "Stock meeting the SHQS - City of Edinburgh (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - City of Edinburgh (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Edinburgh City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.clackmannanshire": {
+     "title": "Stock meeting the SHQS - Clackmannanshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Clackmannanshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Clackmannanshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.dumfries_and_galloway": {
+     "title": "Stock meeting the SHQS - Dumfries & Galloway (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Dumfries & Galloway (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Dumfries & Galloway"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.dundee_city": {
+     "title": "Stock meeting the SHQS - Dundee City (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Dundee City (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Dundee City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.east_ayrshire": {
+     "title": "Stock meeting the SHQS - East Ayrshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Ayrshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "East Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.east_dunbartonshire": {
+     "title": "Stock meeting the SHQS - East Dunbartonshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Dunbartonshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "East Dunbartonshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.east_lothian": {
+     "title": "Stock meeting the SHQS - East Lothian (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Lothian (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "East Lothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.east_renfrewshire": {
+     "title": "Stock meeting the SHQS - East Renfrewshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Renfrewshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "East Renfrewshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.eilean_siar": {
+     "title": "Stock meeting the SHQS - Eilean Siar (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Eilean Siar (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Eilean Siar"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.falkirk": {
+     "title": "Stock meeting the SHQS - Falkirk (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Falkirk (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Falkirk"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.fife": {
+     "title": "Stock meeting the SHQS - Fife (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Fife (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Fife"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.glasgow_city": {
+     "title": "Stock meeting the SHQS - Glasgow City (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Glasgow City (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Glasgow City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.highland": {
+     "title": "Stock meeting the SHQS - Highland (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Highland (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Highland"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.inverclyde": {
+     "title": "Stock meeting the SHQS - Inverclyde (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Inverclyde (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Inverclyde"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.midlothian": {
+     "title": "Stock meeting the SHQS - Midlothian (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Midlothian (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Midlothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.moray": {
+     "title": "Stock meeting the SHQS - Moray (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Moray (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Moray"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.north_ayrshire": {
+     "title": "Stock meeting the SHQS - North Ayrshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - North Ayrshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "North Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.north_lanarkshire": {
+     "title": "Stock meeting the SHQS - North Lanarkshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - North Lanarkshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "North Lanarkshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.orkney_islands": {
+     "title": "Stock meeting the SHQS - Orkney Islands (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Orkney Islands (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Orkney Islands"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.perth_and_kinross": {
+     "title": "Stock meeting the SHQS - Perth & Kinross (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Perth & Kinross (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Perth & Kinross"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.renfrewshire": {
+     "title": "Stock meeting the SHQS - Renfrewshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Renfrewshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Renfrewshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.scottish_borders": {
+     "title": "Stock meeting the SHQS - Scottish Borders (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Scottish Borders (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Scottish Borders"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.shetland_islands": {
+     "title": "Stock meeting the SHQS - Shetland Islands (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Shetland Islands (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Shetland Islands"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.south_ayrshire": {
+     "title": "Stock meeting the SHQS - South Ayrshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - South Ayrshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "South Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.south_lanarkshire": {
+     "title": "Stock meeting the SHQS - South Lanarkshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - South Lanarkshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "South Lanarkshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.stirling": {
+     "title": "Stock meeting the SHQS - Stirling (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Stirling (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "Stirling"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.west_dunbartonshire": {
+     "title": "Stock meeting the SHQS - West Dunbartonshire (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - West Dunbartonshire (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "West Dunbartonshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.west_lothian": {
+     "title": "Stock meeting the SHQS - West Lothian (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - West Lothian (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "West Lothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_reporting_year.total": {
+     "title": "Stock meeting the SHQS - Total (at end of the reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Total (at end of the reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_reporting_year",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.aberdeen_city": {
+     "title": "Stock meeting the SHQS - Aberdeen City (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Aberdeen City (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Aberdeen City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.aberdeenshire": {
+     "title": "Stock meeting the SHQS - Aberdeenshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Aberdeenshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Aberdeenshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.angus": {
+     "title": "Stock meeting the SHQS - Angus (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Angus (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Angus"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.argyll_and_bute": {
+     "title": "Stock meeting the SHQS - Argyll & Bute (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Argyll & Bute (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Argyll & Bute"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.city_of_edinburgh": {
+     "title": "Stock meeting the SHQS - City of Edinburgh (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - City of Edinburgh (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Edinburgh City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.clackmannanshire": {
+     "title": "Stock meeting the SHQS - Clackmannanshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Clackmannanshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Clackmannanshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.dumfries_and_galloway": {
+     "title": "Stock meeting the SHQS - Dumfries & Galloway (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Dumfries & Galloway (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Dumfries & Galloway"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.dundee_city": {
+     "title": "Stock meeting the SHQS - Dundee City (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Dundee City (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Dundee City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.east_ayrshire": {
+     "title": "Stock meeting the SHQS - East Ayrshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Ayrshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "East Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.east_dunbartonshire": {
+     "title": "Stock meeting the SHQS - East Dunbartonshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Dunbartonshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "East Dunbartonshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.east_lothian": {
+     "title": "Stock meeting the SHQS - East Lothian (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Lothian (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "East Lothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.east_renfrewshire": {
+     "title": "Stock meeting the SHQS - East Renfrewshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - East Renfrewshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "East Renfrewshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.eilean_siar": {
+     "title": "Stock meeting the SHQS - Eilean Siar (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Eilean Siar (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Eilean Siar"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.falkirk": {
+     "title": "Stock meeting the SHQS - Falkirk (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Falkirk (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Falkirk"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.fife": {
+     "title": "Stock meeting the SHQS - Fife (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Fife (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Fife"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.glasgow_city": {
+     "title": "Stock meeting the SHQS - Glasgow City (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Glasgow City (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Glasgow City"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.highland": {
+     "title": "Stock meeting the SHQS - Highland (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Highland (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Highland"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.inverclyde": {
+     "title": "Stock meeting the SHQS - Inverclyde (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Inverclyde (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Inverclyde"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.midlothian": {
+     "title": "Stock meeting the SHQS - Midlothian (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Midlothian (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Midlothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.moray": {
+     "title": "Stock meeting the SHQS - Moray (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Moray (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Moray"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.north_ayrshire": {
+     "title": "Stock meeting the SHQS - North Ayrshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - North Ayrshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "North Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.north_lanarkshire": {
+     "title": "Stock meeting the SHQS - North Lanarkshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - North Lanarkshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "North Lanarkshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.orkney_islands": {
+     "title": "Stock meeting the SHQS - Orkney Islands (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Orkney Islands (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Orkney Islands"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.perth_and_kinross": {
+     "title": "Stock meeting the SHQS - Perth & Kinross (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Perth & Kinross (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Perth & Kinross"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.renfrewshire": {
+     "title": "Stock meeting the SHQS - Renfrewshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Renfrewshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Renfrewshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.scottish_borders": {
+     "title": "Stock meeting the SHQS - Scottish Borders (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Scottish Borders (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Scottish Borders"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.shetland_islands": {
+     "title": "Stock meeting the SHQS - Shetland Islands (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Shetland Islands (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Shetland Islands"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.south_ayrshire": {
+     "title": "Stock meeting the SHQS - South Ayrshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - South Ayrshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "South Ayrshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.south_lanarkshire": {
+     "title": "Stock meeting the SHQS - South Lanarkshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - South Lanarkshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "South Lanarkshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.stirling": {
+     "title": "Stock meeting the SHQS - Stirling (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Stirling (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "Stirling"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.west_dunbartonshire": {
+     "title": "Stock meeting the SHQS - West Dunbartonshire (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - West Dunbartonshire (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "West Dunbartonshire"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.west_lothian": {
+     "title": "Stock meeting the SHQS - West Lothian (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - West Lothian (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "West Lothian"
+     }
+    },
+    "stock_meeting_the_shqs_at_end_of_the_next_reporting_year.total": {
+     "title": "Stock meeting the SHQS - Total (at end of the next reporting year)",
+     "names": [
+      "Stock meeting the SHQS - Total (at end of the next reporting year)"
+     ],
+     "measure": "stock_meeting_the_shqs_at_end_of_the_next_reporting_year",
+     "dims": {
+      "council_area": "all"
+     }
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_normal_lettable_stock": {
+     "title": "Number of self-contained properties void at the year end - Normal lettable stock",
+     "names": [
+      "Number of self-contained properties void at the year end - Normal lettable stock"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_awaiting_demolition_reconfiguration": {
+     "title": "Number of self-contained properties void at the year end - Awaiting demolition/reconfiguration",
+     "names": [
+      "Number of self-contained properties void at the year end - Awaiting demolition/reconfiguration"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_subject_to_an_insurance_claim": {
+     "title": "Number of self-contained properties void at the year end - Subject to an insurance claim",
+     "names": [
+      "Number of self-contained properties void at the year end - Subject to an insurance claim"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_undergoing_major_repairs_structural_works": {
+     "title": "Number of self-contained properties void at the year end - Undergoing major repairs/structural works",
+     "names": [
+      "Number of self-contained properties void at the year end - Undergoing major repairs/structural works"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_held_for_decants": {
+     "title": "Number of self-contained properties void at the year end - Held for decants",
+     "names": [
+      "Number of self-contained properties void at the year end - Held for decants"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_low_demand": {
+     "title": "Number of self-contained properties void at the year end - Low demand",
+     "names": [
+      "Number of self-contained properties void at the year end - Low demand"
+     ]
+    },
+    "number_of_self_contained_properties_void_at_the_year_end_other": {
+     "title": "Number of self-contained properties void at the year end - Other",
+     "names": [
+      "Number of self-contained properties void at the year end - Other"
+     ]
+    },
+    "total_self_contained_properties_void_at_the_year_end": {
+     "title": "Total self-contained properties void at the year end",
+     "names": [
+      "Total self-contained properties void at the year end"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_normal_lettable_stock": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Normal lettable stock",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Normal lettable stock"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_awaiting_demolition_reconfiguration": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Awaiting demolition/reconfiguration",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Awaiting demolition/reconfiguration"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_subject_to_an_insurance_claim": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Subject to an insurance claim",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Subject to an insurance claim"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_year_end_undergoing_major_repairs_structural_works": {
+     "title": "Number of self-contained properties void for more than six months at year end - Undergoing major repairs/structural works",
+     "names": [
+      "Number of self-contained properties void for more than six months at year end - Undergoing major repairs/structural works"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_held_for_decants": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Held for decants",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Held for decants"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_low_demand": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Low demand",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Low demand"
+     ]
+    },
+    "number_of_self_contained_properties_void_for_more_than_six_months_at_the_year_end_other": {
+     "title": "Number of self-contained properties void for more than six months at the year end - Other",
+     "names": [
+      "Number of self-contained properties void for more than six months at the year end - Other"
+     ]
+    },
+    "total_self_contained_properties_void_for_more_than_six_months_at_the_year_end": {
+     "title": "Total self-contained properties void for more than six months at the year end",
+     "names": [
+      "Total self-contained properties void for more than six months at the year end"
+     ]
+    },
+    "social_landlord_contextual_information_comment": {
+     "title": "Social landlord contextual information comment",
+     "names": [
+      "Social landlord contextual information comment"
+     ],
+     "unit": "text"
+    },
+    "overall_satisfaction_comment": {
+     "title": "Overall satisfaction comment",
+     "names": [
+      "Overall satisfaction comment"
+     ],
+     "unit": "text"
+    },
+    "customer_landlord_relationship_comment": {
+     "title": "Customer / landlord relationship comment",
+     "names": [
+      "Customer / landlord relationship comment"
+     ],
+     "unit": "text"
+    },
+    "housing_quality_and_maintenance_comment": {
+     "title": "Housing quality and maintenance comment",
+     "names": [
+      "Housing quality and maintenance comment"
+     ],
+     "unit": "text"
+    },
+    "neighbourhood_and_community_comment": {
+     "title": "Neighbourhood & community comment",
+     "names": [
+      "Neighbourhood & community comment"
+     ],
+     "unit": "text"
+    },
+    "access_to_housing_and_support_comment": {
+     "title": "Access to housing and support comment",
+     "names": [
+      "Access to housing and support comment"
+     ],
+     "unit": "text"
+    },
+    "getting_good_value_from_rents_and_service_charges_comment": {
+     "title": "Getting good value from rents and service charges comment",
+     "names": [
+      "Getting good value from rents and service charges comment"
+     ],
+     "unit": "text"
+    },
+    "other_customers_comment": {
+     "title": "Other customers comment",
+     "names": [
+      "Other customers comment"
+     ],
+     "unit": "text"
+    },
+    "approval_comments": {
+     "title": "Approval comments",
+     "names": [
+      "Approval comments"
+     ],
+     "unit": "text"
+    },
+    "date_approved": {
+     "title": "Date approved",
+     "names": [
+      "Date approved"
+     ],
+     "unit": "date"
+    },
+    "approver": {
+     "title": "Approver",
+     "names": [
+      "Approver"
+     ],
+     "unit": "text"
+    },
+    "approver_job_title": {
+     "title": "Approver job title",
+     "names": [
+      "Approver job title"
+     ],
+     "unit": "text"
+    }
+   }
+  }
+ }
+}

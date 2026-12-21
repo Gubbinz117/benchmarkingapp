@@ -79,6 +79,6 @@ def find(value: str, by: str = "name", spellings: dict | None = None) -> tuple[s
     if (key := plain(text)) in names:
         name = names[key]
         return name, COUNCIL, lookup()["councils"][name]["codes"][-1]
-    if key == "scotland":
+    if key == "scotland" or key in {plain(s) for s in lookup()["scotland"].get("spellings", [])}:
         return "Scotland", SCOTLAND, lookup()["scotland"]["codes"][0]
     return text, OTHER, ""

@@ -13,6 +13,19 @@ from .models import IndicatorValue, MappingChoice, RulePack
 from .test_checks import publish, rows
 
 FIRST = json.loads((packs.BUILT_IN / "lgbf" / "1.json").read_bytes())
+REAL_BUILT_IN = packs.built_in
+
+
+def only_the_first_lgbf_pack(test):
+    """These tests are about choosing packs, so they start from LGBF pack 1, whatever ships."""
+
+    def first(source):
+        found = REAL_BUILT_IN(source)
+        return [item for item in found if item[0] == 1] if source == "lgbf" else found
+
+    patcher = patch("silver.packs.built_in", side_effect=first)
+    patcher.start()
+    test.addCleanup(patcher.stop)
 
 
 def pack(number, change=None):
@@ -24,10 +37,13 @@ def pack(number, change=None):
 
 
 class ValidateTests(TestCase):
-    def test_the_built_in_pack_is_valid_and_installs_itself(self):
+    def test_the_built_in_packs_are_valid_and_the_newest_installs_itself(self):
         self.assertEqual(packs.validate(copy.deepcopy(FIRST))["number"], 1)
-        self.assertEqual(packs.current("lgbf_real")["number"], 1)
-        self.assertEqual(RulePack.objects.get().origin, "built in")
+        newest = REAL_BUILT_IN("lgbf")[0][0]  # newest first
+        self.assertEqual(packs.current("lgbf_real")["number"], newest)
+        self.assertEqual(
+            set(RulePack.objects.values_list("origin", flat=True).distinct()), {"built in"}
+        )
 
     def test_only_the_allowed_shape_passes(self):
         def broken(change):
@@ -48,6 +64,7 @@ class ValidateTests(TestCase):
 @override_settings(NTFY_URL="https://ntfy.example/topic")
 class ChoosingTests(TestCase):
     def setUp(self):
+        only_the_first_lgbf_pack(self)
         for name, value in (("expected_indicators", 0),):
             patcher = patch.object(checks, name, return_value=value)
             patcher.start()

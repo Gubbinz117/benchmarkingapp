@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 class Rebuild:
     indicator: str
     field: str  # "value" or "numerator": what the LGBF publishes that we can rebuild
-    tolerance: float  # the largest difference that's only rounding
+    tolerance: float | None  # the largest difference that's only rounding; None: the LGBF's own
     make: Callable[[], dict[tuple[str, str], float]]  # {(council, LGBF year): figure}
 
 
@@ -75,12 +75,58 @@ def sw08() -> dict:
     )
 
 
+# Scottish Housing Regulator (docs/datasets/04-housing-regulator.md). The LGBF's figure is the
+# council's own numerator over its denominator; differences are usually the regulator's later
+# corrections, which the LGBF hasn't taken in.
+
+
+def ratio(table: str, numerator: str, denominator: str, scale: float = 1) -> dict:
+    top, bottom = figures(table, numerator), figures(table, denominator)
+    return {key: value / bottom[key] * scale for key, value in top.items() if bottom.get(key)}
+
+
+def charter(numerator: str, denominator: str) -> Callable[[], dict]:
+    return lambda: ratio("shr.charter", numerator, denominator)
+
+
 CHECKS = {
     "phs": (
         Rebuild("CHN17", "value", 0.00006, chn17),
         Rebuild("SW08", "numerator", 0.5, sw08),
     ),
+    "shr": (
+        Rebuild(
+            "HSN01b", "value", None, charter("gross_rent_arrears_year_end", "rent_due_in_year")
+        ),
+        Rebuild(
+            "HSN02",
+            "value",
+            None,
+            charter("rent_lost_through_empty_properties", "rent_due_in_year"),
+        ),
+        Rebuild(
+            "HSN03",
+            "value",
+            None,
+            charter("properties_meeting_shqs_year_end", "properties_within_scope_of_shqs_year_end"),
+        ),
+        Rebuild(
+            "HSN04b",
+            "value",
+            None,
+            charter(
+                "working_days_to_complete_non_emergency_repairs", "non_emergency_repairs_completed"
+            ),
+        ),
+    ),
 }
+
+
+def rounding(figure: float) -> float:
+    """Half the last decimal place the LGBF published a figure to: 0.0878 allows 0.00005."""
+    text = repr(float(figure))
+    places = len(text.split(".")[-1]) if "." in text and "e" not in text else 9
+    return 0.5 * 10**-places * 1.0001  # a hair over, for binary fractions
 
 
 def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
@@ -97,7 +143,8 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
         if (council, year) not in ours:
             continue
         compared[year] += 1
-        if abs(ours[council, year] - theirs) > rebuild.tolerance:
+        allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
+        if abs(ours[council, year] - theirs) > allowed:
             differences.append({
                 "indicator": rebuild.indicator, "year": year, "council": council,
                 "source": round(ours[council, year], 6), "lgbf": theirs,

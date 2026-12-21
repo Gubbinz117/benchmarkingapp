@@ -123,6 +123,10 @@ def indicator_results(request, code):
     years = sorted(results.values_list("year", flat=True).distinct(), reverse=True)
     year = request.GET.get("year")
     year = year if year in years else (years[0] if years else "")
+    periods = {
+        found.year: found
+        for found in results.only("year", "period", "period_kind", "period_basis").order_by()
+    }
     rows = sorted(
         results.filter(year=year),
         key=lambda row: (row.scot_rank is None, row.scot_rank, row.local_authority),
@@ -136,8 +140,9 @@ def indicator_results(request, code):
             "indicator": indicator,
             "bases": BASES.items(),
             "basis": basis,
-            "years": years,
+            "years": [(option, periods.get(option)) for option in years],
             "year": year,
+            "period": periods.get(year),
             "rows": rows,
             "averages": averages,
             **neighbours(request, indicator),

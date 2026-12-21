@@ -5,7 +5,7 @@
 {% include "silver/tabs.html" with tab="results" %}
 {% if indicator.description %}<p>{{ indicator.description }}</p>{% endif %}
 <form class="filters">
-  <label>Year <select name="year" data-submit>{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Year <select name="year" data-submit>{% for option, found in years %}<option value="{{ option }}"{% if option == year %} selected{% endif %}>{% if found %}{{ found|period }}{% with note=found|period_note %}{% if note %} ({{ note }}){% endif %}{% endwith %}{% else %}{{ option }}{% endif %}</option>{% endfor %}</select></label>
   <label>Prices <select name="basis" data-submit>{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
   <noscript><button type="submit">Show</button></noscript>
 </form>

@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 
 from accounts.models import User
 from accounts.testing import SignedIn
+from bronze import public
 from bronze.models import Check
 from core import updates
 from core.management.commands import run_scheduler
@@ -53,7 +54,8 @@ class CheckNowTests(SignedIn, TestCase):
         files, spending, rules = self.schedule()
         files.assert_called_once_with(run_scheduler.SOURCES)
         spending.assert_called_once_with()
-        self.public.assert_called_once_with("phs")  # every other source too, when asked
+        # every other source too, when asked
+        self.assertEqual([c.args[0] for c in self.public.call_args_list], list(public.SOURCES))
         rules.assert_called_once_with(fetch=True)
         self.assertFalse(self.client.get("/data/check/status").json()["active"])
         self.assertContains(self.client.get("/data/"), "by boss. Nothing new.")

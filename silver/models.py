@@ -125,6 +125,11 @@ class CalculatedColumns(models.Model):
     # The publisher's own corrections for this row, each with the outcome of our check.
     # NULL if there are none. Not evidence of an amendment by itself.
     reported_corrections = models.JSONField(null=True)
+    # The period the figure really covers (periods.py): the LGBF labels calendar years, months
+    # and pooled surveys as split years. Its kind, and how that's known (proved or stated).
+    period = models.CharField(max_length=40, default="")
+    period_kind = models.CharField(max_length=12, default="")
+    period_basis = models.CharField(max_length=10, default="")
 
     scaled_numerator = models.FloatField(null=True)
     scaled_denominator = models.FloatField(null=True)
@@ -478,6 +483,9 @@ class IndicatorAverage(models.Model):
     denominator_mean = models.FloatField(null=True)
     denominator_median = models.FloatField(null=True)
     ratio = models.FloatField(null=True)  # total numerator / total denominator
+    period = models.CharField(max_length=40, default="")  # as on IndicatorValue
+    period_kind = models.CharField(max_length=12, default="")
+    period_basis = models.CharField(max_length=10, default="")
 
     class Meta:
         constraints = [

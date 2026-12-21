@@ -12,7 +12,7 @@ from them. If they match, we know exactly which rows and which rule the LGBF use
 | 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Read whole** (2026-12-21) | Matches the LGBF. Six tables in the app |
 | 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first of these.** Official rules found; plan for yearly changes |
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
-| 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Done** | 4 of 5 match. Shows corrections the LGBF lacks |
+| 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Read whole** (2026-12-21) | 4 of 5 match exactly, but for 7 corrections. One table of every landlord |
 | 5 | [SEPA household waste](05-sepa-waste.md) | ENV06 | **Done** | Matches exactly in most years. Three years lack a file |
 | 6 | [statistics.gov.scot](06-statistics-gov-scot.md) | context | **Done** | Retired. Population from NRS matches exactly |
 | 7 | [Nomis and ASHE](07-nomis.md) | ECON12a/b, ECON07 | **Done** | All three match exactly |

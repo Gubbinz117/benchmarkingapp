@@ -2,6 +2,13 @@
 
 ## Not released yet
 
+- **New source: the Scottish Housing Regulator.** Every council's and housing association's yearly Charter return since 2013-14,
+  450 measures each: tenant satisfaction, repairs, lets, evictions, rent and more, beside the LGBF's housing indicators. It
+  checks four of them and finds seven figures the regulator has corrected since.
+- **Fixed: years that weren't really years.** The LGBF labels every figure with a financial year, even where its source counts a
+  calendar year (waste, emissions), a month (claimants: March), a day (early years: 31 December) or pooled surveys
+  (satisfaction: three survey years). Each figure now shows the period it really covers, such as "2024 (LGBF 2024-25)" or
+  "2022 to 2024 (LGBF 2024-25)". The figures themselves don't change. Where the period isn't confirmed, it says so.
 - **New: other sources, read whole.** Public Health Scotland's child development reviews (by council, sex, deprivation and
   age at review) and delayed discharges (bed days and census counts, every month since 2012) are fetched daily and listed on
   the Data page under Other sources, with how well they rebuild the LGBF's CHN17 and SW08. They're in the API too.

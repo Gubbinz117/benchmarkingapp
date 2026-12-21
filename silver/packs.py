@@ -21,11 +21,11 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 5  # raise when the app learns something new that packs may use
+ENGINE = 6  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
-           "lfr": (), "phs": ()}  # fmt: skip
-TABLES = ("phs",)  # sources read by tidy.py: tables of any shape, by their packs' rules
+           "lfr": (), "phs": (), "shr": ()}  # fmt: skip
+TABLES = ("phs", "shr")  # sources read by tidy.py: tables of any shape, by their packs' rules
 WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024
@@ -70,7 +70,8 @@ def validate(data) -> dict:
         top |= {"tables"}
     else:
         top |= {"files", "expected"}
-    exact_keys(data, top, top, "The pack")
+    optional = {"periods"} if data["source"] == "lgbf" else set()
+    exact_keys(data, top | optional, top, "The pack")
     for name in ("number", "engine"):
         if type(data[name]) is not int or not 0 < data[name] < 100000:
             raise PackError(f"{name} must be a whole number")
@@ -100,6 +101,13 @@ def validate(data) -> dict:
             raise PackError(str(error)) from error
     else:
         validate_files(data)
+        if "periods" in data:
+            from . import periods
+
+            try:
+                periods.validate(data["periods"])
+            except (periods.ShapeError, TypeError) as error:
+                raise PackError(str(error)) from error
     return data
 
 

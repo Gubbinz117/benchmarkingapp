@@ -24,6 +24,7 @@ from .github import GitHub, GitHubError
 from .management.commands import run_collector, watch_sources
 from .models import RuleDraft
 from .test_checks import COLUMNS, rows
+from .test_packs import only_the_first_lgbf_pack
 
 BASE = json.loads((packs.BUILT_IN / "lgbf" / "1.json").read_bytes())
 REAL = "lgbf_real"
@@ -287,6 +288,7 @@ class CommandTests(TestCase):
     """The whole command, with a stand-in for GitHub."""
 
     def setUp(self):
+        only_the_first_lgbf_pack(self)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder, self.github = Path(folder.name), FakeGitHub()
