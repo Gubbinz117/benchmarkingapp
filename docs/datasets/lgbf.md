@@ -101,7 +101,11 @@ The app compares with **calculated medians** (user's choice, as in their LGBF re
 `Value_FG_Median`). Measured against every published figure (cash, all indicators and years):
 - **Family groups:** the LGBF's figure is the plain **mean of the councils' values**: 5,732 of 5,784 match exactly, and
   52 more match total numerator over total denominator. So our median differs whenever the group's values are skewed.
-- **Scotland:** a national figure, not an average of councils. 527 of 1,445 are total numerator over total denominator;
+  Its family numerator and denominator are means too, not totals: C&L01 2010-11, Urban: the eight councils' numerators
+  total 69,159 and the LGBF's family numerator is 8,644.875 (69,159 ÷ 8); its family figure 3.4775 is the mean of the
+  eight values, while total numerator over total denominator gives 3.93. All 5,784 family figures are the mean of values.
+- **Scotland:** a national figure, not an average of councils: mostly total numerator over total denominator (519 of 1,445
+  exactly once each indicator's own factor is applied, 122 more within 1%);
   only 81 are the mean or median; 292 more are within 2% of one of them; 399 match nothing. Those come from the source's
   own national figure (surveys, national totals, emissions), or from years where some councils have no figure
   (C&L03 has 26 to 28 councils, but the Scotland figure covers everyone).
