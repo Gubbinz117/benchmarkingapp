@@ -95,3 +95,18 @@ Code renames and splits aren't in pack 1: none are known yet, and they need deci
 
 ## Order
 Do A and B before the LFR. The LGBF pack is small and its answers are known, so it proves the engine that LFR needs.
+
+## Why our Scotland and family figures differ from the LGBF's (checked 2026-12-21)
+The app compares with **calculated medians** (user's choice, as in their LGBF report repo, `_ref/LGBF`, which charted
+`Value_FG_Median`). Measured against every published figure (cash, all indicators and years):
+- **Family groups:** the LGBF's figure is the plain **mean of the councils' values**: 5,732 of 5,784 match exactly, and
+  52 more match total numerator over total denominator. So our median differs whenever the group's values are skewed.
+- **Scotland:** a national figure, not an average of councils. 527 of 1,445 are total numerator over total denominator;
+  only 81 are the mean or median; 292 more are within 2% of one of them; 399 match nothing. Those come from the source's
+  own national figure (surveys, national totals, emissions), or from years where some councils have no figure
+  (C&L03 has 26 to 28 councils, but the Scotland figure covers everyone).
+- Rebuilding from numerators and denominators can't be exact: the published ones are often rounded into thousands. The
+  report repo's README says the same ("These truncations do not provide valid data to create averages or to verify that
+  the value is equal to the numerator divided by the denominator").
+- The report repo also kept the LGBF's own Scotland rows apart ("Scottish Values"), and worked out its own averages.
+The indicator page still shows the LGBF's figure as "Published average", beside our mean and median.
