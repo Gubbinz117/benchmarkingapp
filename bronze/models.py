@@ -27,6 +27,8 @@ class Snapshot(models.Model):
     encoding = models.CharField(max_length=20)
     columns = models.JSONField()
     row_count = models.PositiveIntegerField()
+    # Where the table was found, if not on line 1 of the only sheet: {"sheet", "line"}.
+    place = models.JSONField(null=True)
 
     class Meta:
         ordering = ["-id"]
@@ -48,7 +50,7 @@ class Snapshot(models.Model):
     def original_cells(self) -> Iterator[tuple[int, list[str]]]:
         """The same, read from the saved original."""
         file_format = "xlsx" if self.encoding == "xlsx" else "csv"
-        _, found = lines(gzip.decompress(self.original.content), file_format)
+        _, found = lines(gzip.decompress(self.original.content), file_format, self.place)
         next(found)  # the header
         return enumerate(found, start=1)
 

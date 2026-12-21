@@ -66,6 +66,11 @@ class CompareTests(TestCase):
         more = table(rows(years=["2021-22", "2022-23", "2023-24", "2024-25"]))
         self.assertEqual(draft_after(table(), moved, more).findings, [])
 
+    def test_moved_headers_and_empty_columns_need_nothing(self):
+        lower = [["Published in March"], [], *[[*line, "", ""] for line in table()]]
+        draft = draft_after(table(), lower)
+        self.assertEqual((draft.findings, draft.problems), ([], []))
+
     def test_a_renamed_column_is_proved_by_its_figures(self):
         new = renamed(table(), LA_IndicatorReal="Real terms £", Year="Period", Code="Ref")
         draft = draft_after(table(), new)

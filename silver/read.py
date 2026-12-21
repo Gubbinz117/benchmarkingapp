@@ -21,7 +21,10 @@ def read_rows(mapping: Mapping, resolution: Resolution, snapshot: Snapshot):
     items, unreadable, duplicates = {}, {}, {}
     for source_row, values in snapshot.cells():
         if values and len(values) != width:
-            raise MappingError(f"Row {source_row} has {len(values)} cells, expected {width}")
+            raise MappingError(
+                f"Row {source_row} has {len(values)} cells, expected {width}. "
+                "The file may have been cut short."
+            )
         if not any(values[position].strip() for position in positions.values() if values):
             continue
         fields = {}

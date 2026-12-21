@@ -12,6 +12,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 ## Data layers
 - `bronze/`: source files exactly as published, append-only (database triggers enforce it).
   Never clean or rename here. Files are listed in `bronze/sources.py`.
+  `parse.find_table` finds the header's sheet and line by the known column names, or refuses the file. The answer is
+  saved in `Snapshot.place`, so later rules never change how an old version reads.
   Every original is kept, but parsed rows only for each source's latest version (`storage.py`; the triggers allow
   only that). **Read rows with `Snapshot.cells()`**, never `snapshot.rows`: it reads old versions from the original.
 - `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,

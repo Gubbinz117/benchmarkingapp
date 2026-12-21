@@ -13,6 +13,7 @@ from . import ingest as ingest_module
 from . import storage as storage_module
 from .ingest import fetch, ingest, parse
 from .models import Check, OriginalFile, Row, Snapshot
+from .parse import find_table
 from .schedule import is_due
 from .sources import HOST, SOURCES
 from .storage import compact
@@ -112,6 +113,68 @@ class ParseTests(TestCase):
         book.save(file)
         _, columns, rows = parse(file.getvalue(), "xlsx")
         self.assertEqual((columns, rows), (["Code", "Old"], [["C&L01", "3.42"], ["C&L02", ""]]))
+
+
+def workbook(**sheets) -> bytes:
+    book = openpyxl.Workbook()
+    book.remove(book.active)
+    for name, rows in sheets.items():
+        sheet = book.create_sheet(name)
+        for row in rows:
+            sheet.append(row)
+    file = io.BytesIO()
+    book.save(file)
+    return file.getvalue()
+
+
+class FindTableTests(TestCase):
+    """The table is found wherever it is, or the file is refused. Never a guess."""
+
+    HEADER, ROW = ["Code", "LocalAuthority", "Year"], ["C&L01", "Fife", "2010-11"]
+    KNOWN = {"code", "localauthority", "year"}
+
+    def find(self, content):
+        place = find_table(content, "csv", self.KNOWN)
+        return place, parse(content, "csv", place)[1:]
+
+    def test_line_1_of_the_only_sheet_is_the_usual_place(self):
+        for header in (b"Code,LocalAuthority,Year", b"A,B,C", b"Code,B,C"):
+            self.assertIsNone(find_table(header + b"\nC&L01,Fife,2010-11\n", "csv", self.KNOWN))
+
+    def test_a_header_further_down(self):
+        text = "Real terms\n\nMarch\nCode [r],Local Authority,YEAR [Note 2]\nC&L01,Fife,2010-11\n"
+        place, (columns, rows) = self.find(text.encode())
+        self.assertEqual(place, {"sheet": "", "line": 4})
+        self.assertEqual((columns[0], rows), ("Code [r]", [self.ROW]))
+
+    def test_another_sheet_whatever_its_name(self):
+        notes = [["Notes"], ["Code", "What the code means"]]
+        place, (columns, rows) = self.find(
+            workbook(Cover=notes, Whatever=[["Title"], self.HEADER, self.ROW])
+        )
+        self.assertEqual(place, {"sheet": "Whatever", "line": 2})
+        self.assertEqual((columns, rows), (self.HEADER, [self.ROW]))
+
+    def test_unclear_files_are_refused(self):
+        for content, reason in (
+            (workbook(A=[self.HEADER, self.ROW], B=[self.HEADER, self.ROW]), "More than one sheet"),
+            (workbook(A=[["x"]], B=[["y"]]), "which sheet"),
+            (b"Published March\nIndicator,Council,Period\nC&L01,Fife,2010-11\n", "which line"),
+            (b"\xd0\xcf\x11\xe0 old", "old Excel file"),
+            (b"\xef\xbb\xbf\n<html>", "web page"),
+        ):
+            with self.subTest(reason), self.assertRaisesMessage(ValueError, reason):
+                find_table(content, "csv", self.KNOWN)
+
+    def test_where_it_was_is_kept_with_the_version(self):
+        first = run(b"Notes\n\n" + V1.removeprefix(b"\xef\xbb\xbf").replace(b"Value", b"Unit"))
+        self.assertEqual(first.snapshot.place, {"sheet": "", "line": 3})
+        self.assertIn("starts on line 3", first.detail)
+        before = list(first.snapshot.cells())
+        run(V1)
+        self.assertEqual(compact(), 2)
+        old = Snapshot.objects.get(pk=first.snapshot.pk)
+        self.assertEqual(list(old.cells()), before)
 
 
 class ScheduleTests(TestCase):

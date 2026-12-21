@@ -4,6 +4,9 @@
 
 - **New:** two-step sign-in can remember a device. After your code, choose "Remember it" and that browser needs only
   your password for 30 days. Changing your password, or your two-step sign-in, makes every device need a code again.
+- **New:** LGBF files are still read when the publisher moves things: title lines above the column names, a table on
+  another sheet, a CSV file replaced by an Excel one, or footnote markers such as `[r]` in the names. If it isn't
+  clear where the table is, the file isn't loaded and your current figures stay.
 
 ## 0.5.0 (2026-12-21)
 

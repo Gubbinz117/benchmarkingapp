@@ -136,6 +136,16 @@ Installs pick the new pack up the next day. The watcher reports nothing about an
 Build note: the watcher may only push `pack/...` branches and open pull requests. It never merges, tags, publishes a
 pack or touches `release`.
 
+### Finding the table, as built (2026-12-21)
+- `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the
+  pack's, the app's, the last version's and an administrator's choices. The sheet's name doesn't matter.
+- It refuses the file if two sheets fit equally, no sheet fits, or line 1 looks like a title and no header is known.
+  Nothing is saved, so it's tried again daily and loads once a new pack knows the names.
+- Excel or CSV is decided by the content, not the name. Old `.xls` files are refused.
+- Tried on the real files: title lines, an extra sheet, Excel in place of CSV, reversed columns and markers all loaded
+  the same figures. Cut-short, empty, wrong, broken and web-page files, and one without Fife, left the figures as they were.
+  A new install with a damaged first download works on every page and puts itself right with the next download.
+
 ### The watcher, as built
 - `silver/watch.py` compares and drafts, `silver/propose.py` pushes and opens the pull request, and
   `manage.py watch_sources` runs both. Without `--propose` it only says what it found.

@@ -14,8 +14,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from bronze.ingest import fetch
+from bronze.ingest import known_names as header_names
 from bronze.models import Snapshot
-from bronze.parse import parse
+from bronze.parse import find_table, parse
 
 from . import packs
 from .amendments import same
@@ -123,13 +124,15 @@ def find_moved(source, resources: dict, draft: Draft) -> dict | None:
         r
         for r in resources.values()
         if r["id"] not in used
-        and file_name(r).casefold().endswith(f".{source.format}")
+        and file_name(r).casefold().endswith((".csv", ".xlsx"))
         and "cpop" not in f"{r.get('name', '')} {file_name(r)}".casefold()
     ]
     matching = []
     for resource in others[:MOST_CANDIDATES]:
         try:
-            _, columns, rows = parse(fetch(resource["url"]), source.format)
+            content = fetch(resource["url"])
+            place_ = find_table(content, source.format, header_names(source.key, last))
+            _, columns, rows = parse(content, source.format, place_)
         except ValueError:
             continue
         if repeats(mapping, draft.content, before, Table.of(columns, rows)):
@@ -272,7 +275,9 @@ def compare(mapping: Mapping, draft: Draft, now: Table, before: Table | None) ->
                 key, f"No column found for {target}{was}", f"Unknown columns: {offered}.", False
             )
     else:
-        for name in unknown:
+        for position, name in zip(placed.unknown, unknown, strict=True):
+            if not name.strip() and not any(row[position] for row in now.rows):
+                continue  # an empty column, as Excel often leaves at the edge
             safe = plain(name, 200)
             if not normalise(safe) or normalise(safe) != normalise(name):
                 draft.add(key, f"A new column has an unusable name: {quoted(name)}", "", False)

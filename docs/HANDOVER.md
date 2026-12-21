@@ -201,5 +201,6 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    Pushing `main` will publish `pack-lgbf-1` through `release-packs.yml` (needs the token's Workflows permission to
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    **The watcher is built** (`watch_sources`, `.devenv/watch.sh`, rule-packs.md). It starts once it is on `main` at GitHub.
-   It needs `NTFY_URL` in `~/.devenv/watch.env` to send notices. Next: the rest of the LGBF work, then the LFR.
+   It needs `NTFY_URL` in `~/.devenv/watch.env` to send notices. **The LGBF work is finished** (moved headers and
+   sheets, damaged files, empty install): unreleased. Next: the LFR.
 7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

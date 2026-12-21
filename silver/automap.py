@@ -2,7 +2,8 @@
 
 In order of priority:
 1. what someone chose on the mapping page
-2. names in the rule pack (packs.py), then in mappings.py, ignoring case, spaces and punctuation
+2. names in the rule pack (packs.py), then in mappings.py, ignoring case, spaces, punctuation
+   and footnote markers
 3. a best guess, from a similar name or from values matching the previous version
 
 Guesses are flagged so that someone checks them. A guessed number column is held back by
@@ -13,6 +14,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
 from bronze.models import Snapshot
+from bronze.parse import normalise
 
 from . import packs
 from .mappings import FAIL, WARN, Mapping
@@ -38,10 +40,6 @@ class Resolution:
 
     def targets(self, *how: str) -> list[str]:
         return [target for target, value in self.how.items() if value in how]
-
-
-def normalise(name: str) -> str:
-    return "".join(character for character in name.casefold() if character.isalnum())
 
 
 def column_keys(names: list[str]) -> list[str]:

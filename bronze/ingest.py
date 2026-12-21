@@ -14,7 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Check, OriginalFile, Row, Snapshot
-from .parse import parse
+from .parse import find_table, normalise, parse
 from .sources import HOST, PACKAGE_URL, SOURCES
 
 logger = logging.getLogger(__name__)
@@ -79,6 +79,21 @@ def find_resource(source, resources: dict) -> tuple[dict, str]:
     raise LookupError("The file is no longer listed on Spatial Hub")
 
 
+def known_names(source_key: str, latest: Snapshot | None) -> set[str]:
+    """Every column name the rules or the last version know, for finding the header."""
+    from silver import automap, packs
+    from silver.mappings import BY_SOURCE
+    from silver.models import MappingChoice
+
+    mapping, pack = BY_SOURCE[source_key], packs.current(source_key)
+    names = [*mapping.drop, *packs.dropped(pack, source_key), *(latest.columns if latest else [])]
+    for column in mapping.columns:
+        names += automap.known_names(mapping, column, pack)
+    choice = MappingChoice.objects.filter(source=source_key).first()
+    chosen = {key for key in choice.targets.values() if key} if choice else set()
+    return ({normalise(name) for name in names} | chosen) - {""}
+
+
 def ingest_source(source, resource: dict, now: datetime) -> Check:
     url = resource["url"]
     content = fetch(url)
@@ -93,7 +108,8 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
                 outcome=Check.Outcome.UNCHANGED,
                 snapshot=latest,
             )
-        encoding, columns, rows = parse(content, source.format)
+        place = find_table(content, source.format, known_names(source.key, latest))
+        encoding, columns, rows = parse(content, source.format, place)
         snapshot = Snapshot.objects.create(
             source=source.key,
             ingested_at=now,
@@ -104,6 +120,7 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
             encoding=encoding,
             columns=columns,
             row_count=len(rows),
+            place=place,
         )
         OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content, mtime=0))
         Row.objects.bulk_create(
@@ -113,13 +130,16 @@ def ingest_source(source, resource: dict, now: datetime) -> Check:
             ),
             batch_size=5000,
         )
-        changed_columns = latest is not None and latest.columns != columns
+        notes = ["The columns changed"] if latest and latest.columns != columns else []
+        if place and (latest is None or latest.place != place):
+            sheet = f' of the sheet "{place["sheet"]}"' if place["sheet"] else ""
+            notes.append(f"The table starts on line {place['line']}{sheet}")
         return Check.objects.create(
             source=source.key,
             checked_at=now,
             outcome=Check.Outcome.SAVED,
             snapshot=snapshot,
-            detail="The columns changed" if changed_columns else "",
+            detail=". ".join(notes),
         )
 
 
