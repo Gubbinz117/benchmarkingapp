@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Your email address{% endblock %}
+{% block content %}
+<h1>Your email address</h1>
+<p>{% if user.email %}Now: <strong>{{ user.email }}</strong>.{% else %}Your account has no email address yet. Add one so you can
+  reset your own password and hear when something about your account changes.{% endif %}
+  It isn't shown to anyone but administrators, or sent anywhere else.</p>
+{% if sent %}<div class="message success" role="status">We've sent a link to {{ sent }}. Open it within 3 days to use that address.</div>{% endif %}
+<form method="post" class="card narrow">
+  {% csrf_token %}{% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Send a link</button></p>
+</form>
+{% if not user.email %}<form method="post" class="after">{% csrf_token %}<button type="submit" name="action" value="later">Not now</button></form>{% endif %}
+{% endblock %}

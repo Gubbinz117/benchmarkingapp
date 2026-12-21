@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Ask for an account{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>Ask for an account</h1>
+  <p>An administrator looks at each request. You can sign in once they approve it.</p>
+  {% csrf_token %}<input type="hidden" name="started" value="{{ started }}">
+  {% include "accounts/fields.html" %}
+  <p class="actions"><button type="submit" class="primary">Ask</button> <a href="{% url 'account_login' %}">Sign in instead</a></p>
+</form>
+{% endblock %}

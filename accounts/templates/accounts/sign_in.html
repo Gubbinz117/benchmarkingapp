@@ -6,6 +6,7 @@
   {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
   {% include "accounts/fields.html" %}
   <p class="actions"><button type="submit" class="primary">Sign in</button></p>
-  <p><small>No account, or forgotten your password? Ask an administrator.</small></p>
+  <p><small>{% if can_reset %}<a href="{% url 'account_reset_password' %}">Forgotten your password?</a>{% else %}Forgotten your password? Ask an administrator.{% endif %}
+    {% if can_ask %}<br>No account? <a href="{% url 'ask' %}">Ask for one</a>.{% else %}<br>No account? Ask an administrator.{% endif %}</small></p>
 </form>
 {% endblock %}

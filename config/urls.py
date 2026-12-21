@@ -1,7 +1,7 @@
 from allauth.account.views import reauthenticate
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LogoutView
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
 from accounts import views as accounts
@@ -33,6 +33,23 @@ urlpatterns = [
     path("setup/", accounts.setup, name="setup"),
     path("account/", accounts.ChangePassword.as_view(), name="password"),
     path("account/changed/", accounts.password_changed, name="password-changed"),
+    path("account/email/", accounts.email_page, name="email"),
+    path("account/email/confirm/<str:token>/", accounts.email_confirm, name="email-confirm"),
+    path("account/ask/", accounts.ask, name="ask"),
+    path("account/ask/confirm/<str:token>/", accounts.ask_confirm, name="ask-confirm"),
+    # allauth looks these up by name. They exist only when email is set up.
+    path("account/reset/", accounts.reset_password, name="account_reset_password"),
+    path("account/reset/sent/", accounts.reset_password_done, name="account_reset_password_done"),
+    re_path(
+        r"^account/reset/key/(?P<uidb36>[0-9A-Za-z]+)-(?P<key>.+)/$",
+        accounts.reset_password_from_key,
+        name="account_reset_password_from_key",
+    ),
+    path(
+        "account/reset/done/",
+        accounts.reset_password_from_key_done,
+        name="account_reset_password_from_key_done",
+    ),
     path("flows/", gold.notebook_list, name="notebooks"),
     path("flows/<int:pk>/", gold.notebook_page, name="notebook"),
     path("flows/<int:pk>/save", gold.notebook_save, name="notebook-save"),
@@ -71,6 +88,7 @@ urlpatterns = [
     path("api/odata/<str:name>/$count", api.count, name="api-count"),
     path("people/", accounts.people, name="people"),
     path("people/<int:pk>/", accounts.person, name="person"),
+    path("people/requests/<int:pk>/", accounts.decide, name="decide"),
     path("council", views.choose_council, name="choose-council"),
     path("council-map.svg", views.council_map, name="council-map"),
     path("data/", views.data, name="data"),

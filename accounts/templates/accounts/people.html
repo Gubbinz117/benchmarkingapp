@@ -1,15 +1,32 @@
 {% extends "core/base.html" %}
-{% block title %}People{% endblock %}
+{% block title %}People<div class="actions">{% if email_on %}<form method="post">{% csrf_token %}<button type="submit" name="action" value="test-email">Send me a test email</button></form>{% endif %}
+  {% if ntfy_on %}<form method="post">{% csrf_token %}<button type="submit" name="action" value="test-notice">Send a test notice</button></form>{% endif %}</div>
+{% endblock %}
 {% block content %}
 <h1>People</h1>
 <p>Everyone has their own indicator properties, and their own ranks and changes based on them.</p>
+{% if done == "email" %}<div class="message success" role="status">A test email is on its way to {{ user.email|default:"you (add your own address first)" }}.</div>{% endif %}
+{% if done == "notice" %}<div class="message success" role="status">A test notice is on its way.</div>{% endif %}
+{% if outbox_problem %}<div class="message warning" role="status">An email or notice couldn't be sent yet, and will be tried again: {{ outbox_problem.error }}</div>{% endif %}
+<h2>Asking for accounts</h2>
+<div class="card rows">
+  <div><span>{% if switches.requests_open %}<span class="badge success">On</span> People can ask for an account on the sign-in page.{% else %}<span class="badge">Off</span> Only administrators can add people.{% endif %}</span>
+    <form method="post">{% csrf_token %}<button type="submit" name="action" value="{% if switches.requests_open %}close{% else %}open{% endif %}">Turn {% if switches.requests_open %}off{% else %}on{% endif %}</button></form></div>
+  {% for item in requests %}<div><span><strong>{{ item.username }}</strong>{% if item.email %} <small>{{ item.email }}</small>{% endif %}<br>{{ item.note }}<br><small>{{ item.created_at|date:"j M Y, H:i" }}</small></span>
+    <form method="post" action="{% url 'decide' item.pk %}">{% csrf_token %}<button type="submit" name="action" value="approve" class="primary">Approve<span class="hidden"> {{ item.username }}</span></button>
+      <button type="submit" name="action" value="decline">Decline<span class="hidden"> {{ item.username }}</span></button></form></div>
+  {% empty %}{% if switches.requests_open %}<div>No requests waiting.{% if unconfirmed %} <small>{{ unconfirmed }} waiting for their email to be confirmed.</small>{% endif %}</div>{% endif %}{% endfor %}
+</div>
+<p><small>Approving makes an ordinary account, never an administrator. Requests not answered in 30 days are deleted.
+  {% if not email_on %}Email isn't set up (EMAIL_HOST, EMAIL_FROM and APP_URL), so requests don't need a confirmed address, and nobody can reset their own password.{% endif %}</small></p>
+<h2>Everyone</h2>
 <div class="card table">
 <table class="stack">
   <thead><tr><th>Username</th><th>Role</th><th>Last signed in</th><th>Two-step sign-in</th><th>Account</th></tr></thead>
   <tbody>
   {% for item in people %}
     <tr>
-      <th scope="row">{{ item.username }}{% if item == user %} (you){% endif %}{% if not item.is_active %} <span class="badge">Off</span>{% endif %}</th>
+      <th scope="row">{{ item.username }}{% if item == user %} (you){% endif %}{% if not item.is_active %} <span class="badge">Off</span>{% endif %}{% if item.email %}<br><small>{{ item.email }}</small>{% endif %}</th>
       <td data-label="Role">{% if item.is_staff %}Administrator{% else %}User{% endif %}</td>
       <td data-label="Last signed in">{{ item.last_login|date:"j M Y, H:i"|default:"Never" }}</td>
       <td data-label="Two-step sign-in">{% if item.pk in protected %}On{% else %}Off{% endif %}</td>
@@ -22,7 +39,9 @@
 <form method="post" class="card narrow">
   <h2>Add someone</h2>
   <p>Give them the username and password yourself. They can change the password later.</p>
-  {% csrf_token %}{% include "accounts/fields.html" %}
+  {% csrf_token %}<input type="hidden" name="action" value="add">{% include "accounts/fields.html" %}
   <p class="actions"><button type="submit" class="primary">Add</button></p>
 </form>
+<div class="actions">{% if email_on %}<form method="post">{% csrf_token %}<button type="submit" name="action" value="test-email">Send me a test email</button></form>{% endif %}
+  {% if ntfy_on %}<form method="post">{% csrf_token %}<button type="submit" name="action" value="test-notice">Send a test notice</button></form>{% endif %}</div>
 {% endblock %}

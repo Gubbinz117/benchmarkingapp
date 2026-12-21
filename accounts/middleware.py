@@ -23,3 +23,27 @@ class RequireTwoStep:
             and not is_mfa_enabled(request.user)
         ):
             return redirect("mfa_activate_totp")
+
+
+class AskForEmail:
+    """With email set up, people without an address are asked for one, once each sign-in."""
+
+    ALLOWED = ALLOWED | {"email", "email-confirm", "password", "mfa_activate_totp"}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view, args, kwargs):
+        if (
+            settings.EMAIL_ENABLED
+            and request.method == "GET"
+            and request.user.is_authenticated
+            and not request.user.email
+            and not request.session.get("email_asked")
+            and request.resolver_match.url_name not in self.ALLOWED
+        ):
+            request.session["email_asked"] = True
+            return redirect("email")

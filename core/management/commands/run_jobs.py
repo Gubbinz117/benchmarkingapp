@@ -3,6 +3,7 @@ import time
 
 from django.core.management.base import BaseCommand
 
+from accounts import outbox
 from gold import runner
 from reports import export
 
@@ -11,7 +12,7 @@ CHECK_EVERY = 20  # seconds between looking for changed silver data
 
 
 class Command(BaseCommand):
-    help = "Make PDFs and run notebooks, one at a time, until stopped."
+    help = "Send emails and notices, make PDFs and run flows, one at a time, until stopped."
 
     def handle(self, *args, **options):
         runner.recover()
@@ -20,6 +21,7 @@ class Command(BaseCommand):
         checked = 0.0
         while True:
             try:
+                outbox.send_waiting()
                 # PDFs first: someone is waiting for them, and they're quicker.
                 if export.run_next() or runner.run_next():
                     continue

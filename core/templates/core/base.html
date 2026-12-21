@@ -28,7 +28,7 @@
         <li><a href="{% url 'notebook' item.pk %}"{% if item.pk == notebook.pk or item.pk == dataset.notebook_id %} aria-current="page"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul>{% endif %}
       <a href="{% url 'data' %}"{% if here == "data" %} aria-current="page"{% elif here == "snapshot" or here == "mapping" %} aria-current="true"{% endif %}>{% include "core/icons/database.svg" %}Data</a>
       <a href="{% url 'api-tokens' %}"{% if here == "api-tokens" %} aria-current="page"{% endif %}>{% include "core/icons/plug.svg" %}Connect</a>
-      {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People{% if nav_requests %} <span class="badge brand">{{ nav_requests }}<span class="hidden"> waiting</span></span>{% endif %}</a>{% endif %}
     </nav>
     <div class="account">
       <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>

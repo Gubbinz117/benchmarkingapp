@@ -1,5 +1,6 @@
 from django.conf import settings
 
+from accounts.models import AccountRequest
 from gold.models import Notebook
 from reports.models import Report
 from silver.mappings import MAPPINGS
@@ -15,6 +16,8 @@ def layout(request):
         # Looked up only if the page has a sidebar.
         context["nav_notebooks"] = recent(Notebook, user)
         context["nav_reports"] = recent(Report, user)
+        if user.is_staff:
+            context["nav_requests"] = AccountRequest.objects.exclude(confirmed_at=None).count()
     return context
 
 

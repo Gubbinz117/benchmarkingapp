@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Ask for an account{% endblock %}
+{% block content %}
+<div class="card narrow">
+  {% if bad_link %}<h1>That link doesn't work</h1>
+  <p>It may be more than 2 days old, or the request has been answered. Ask again if you need to.</p>
+  {% elif check_email %}<h1>Check your email</h1>
+  <p>We've sent a link to the address you gave. Open it to send your request to an administrator.</p>
+  {% else %}<h1>Request sent</h1>
+  <p>{% if confirmed %}Thanks for confirming your address. {% endif %}An administrator needs to approve this.
+    {% if confirmed %}We'll email you when they do.{% else %}Try signing in later.{% endif %}</p>{% endif %}
+  <p><a href="{% url 'account_login' %}">Sign in</a></p>
+</div>
+{% endblock %}

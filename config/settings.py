@@ -107,6 +107,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "accounts.middleware.RequireTwoStep",
+    "accounts.middleware.AskForEmail",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
 ]
@@ -128,12 +129,47 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
-# django-allauth does sign-in, its limits on guessing, and two-step sign-in. Only the pages in
-# config/urls.py exist: no sign-up and no email.
+# Email (docs/EMAIL.md). Without EMAIL_HOST, EMAIL_FROM and APP_URL the app works without it:
+# no reset links, and account requests don't need confirming.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+try:
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 587)
+except ValueError as error:
+    raise ImproperlyConfigured("EMAIL_PORT must be a whole number.") from error
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_SECURITY = (
+    (os.environ.get("EMAIL_SECURITY") or ("ssl" if EMAIL_PORT == 465 else "starttls"))
+    .strip()
+    .lower()
+)
+if EMAIL_SECURITY not in {"starttls", "ssl", "none"}:
+    raise ImproperlyConfigured("EMAIL_SECURITY must be starttls, ssl or none.")
+EMAIL_FROM = os.environ.get("EMAIL_FROM", "").strip()
+# The address people open the app at, for links in emails. Never taken from a visit.
+APP_URL = os.environ.get("APP_URL", "").strip().rstrip("/")
+if APP_URL and not APP_URL.startswith(("https://", "http://")):
+    raise ImproperlyConfigured("APP_URL must start with https:// or http://.")
+EMAIL_ENABLED = bool(EMAIL_HOST and EMAIL_FROM and APP_URL)
+DEFAULT_FROM_EMAIL = EMAIL_FROM or "webmaster@localhost"
+EMAIL_BACKEND = "accounts.outbox.OutboxBackend"  # the job runner sends them
+# ntfy notices for administrators, e.g. https://ntfy.sh/your-secret-topic. No personal data.
+NTFY_URL = os.environ.get("NTFY_URL", "").strip()
+if NTFY_URL and not NTFY_URL.startswith("https://"):
+    raise ImproperlyConfigured("NTFY_URL must start with https://.")
+NTFY_TOKEN = os.environ.get("NTFY_TOKEN", "").strip()
+
+# django-allauth does sign-in, its limits on guessing, two-step sign-in and password resets.
+# Only the pages in config/urls.py exist: never allauth's own sign-up.
+AUTHENTICATION_BACKENDS = ["accounts.backends.Backend"]  # username or email
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
-ACCOUNT_LOGIN_METHODS = {"username"}
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
 ACCOUNT_SIGNUP_FIELDS = ["username*", "password1*", "password2*"]
-ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_EMAIL_VERIFICATION = "none"  # addresses are only ever stored once confirmed
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_EMAIL_NOTIFICATIONS = False  # the app sends its own
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False  # never email an address that has no account
 ACCOUNT_SESSION_REMEMBER = True  # for SESSION_COOKIE_AGE
 ACCOUNT_REAUTHENTICATION_METHODS = ["password", "mfa"]
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]

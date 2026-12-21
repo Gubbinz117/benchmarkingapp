@@ -5,6 +5,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from accounts.outbox import notify
+from accounts.views import clean_up_requests
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
 from silver.build import build_stale
@@ -17,11 +19,17 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         logger.info("Scheduler started: daily ingest at %s", settings.INGEST_TIME)
+        failing = False
         while True:
             try:
                 if due := due_sources(timezone.now(), settings.INGEST_TIME):
                     ingest(due)
+                    clean_up_requests()
                 build_stale()
+                failing = False
             except Exception:
                 logger.exception("Scheduled run failed; trying again in a minute")
+                if not failing:  # once, not every minute
+                    notify("Data update failed", "The daily data update failed. See the app's log.")
+                failing = True
             time.sleep(60)

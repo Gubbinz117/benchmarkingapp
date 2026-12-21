@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Email address{% endblock %}
+{% block content %}
+<div class="card narrow">
+  {% if ok %}<h1>Email address confirmed</h1><p>Your account uses it from now on.</p>
+  {% else %}<h1>That link doesn't work</h1><p>It may be more than 3 days old, already used, or the address may belong to another account. Ask for a new one on your account page.</p>{% endif %}
+  <p><a href="{% url 'home' %}">Go to the app</a></p>
+</div>
+{% endblock %}
