@@ -1,6 +1,7 @@
 """Django settings. Everything environment-specific comes from env vars (see README)."""
 
 import os
+import re
 from datetime import time
 from pathlib import Path
 
@@ -158,6 +159,13 @@ NTFY_URL = os.environ.get("NTFY_URL", "").strip()
 if NTFY_URL and not NTFY_URL.startswith("https://"):
     raise ImproperlyConfigured("NTFY_URL must start with https://.")
 NTFY_TOKEN = os.environ.get("NTFY_TOKEN", "").strip()
+
+# Where newer rule packs come from: a public GitHub repo, owner/name. "off" turns updates off.
+PACKS_REPO = os.environ.get("PACKS_REPO", "Gubbinz117/benchmarkingapp").strip()
+if PACKS_REPO.lower() in ("", "off", "none"):
+    PACKS_REPO = ""
+elif not re.match(r"^[\w.-]+/[\w.-]+$", PACKS_REPO):
+    raise ImproperlyConfigured("PACKS_REPO must look like owner/repo, or be off")
 
 # django-allauth does sign-in, its limits on guessing, two-step sign-in and password resets.
 # Only the pages in config/urls.py exist: never allauth's own sign-up.

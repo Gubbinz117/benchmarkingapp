@@ -2,10 +2,11 @@
 
 In order of priority:
 1. what someone chose on the mapping page
-2. names listed in mappings.py, ignoring case, spaces and punctuation
+2. names in the rule pack (packs.py), then in mappings.py, ignoring case, spaces and punctuation
 3. a best guess, from a similar name or from values matching the previous version
 
-Guesses are used straight away, but flagged so that someone checks them.
+Guesses are flagged so that someone checks them. A guessed number column is held back by
+checks.py unless it repeats the previous figures.
 """
 
 from dataclasses import dataclass, field
@@ -13,6 +14,7 @@ from difflib import SequenceMatcher
 
 from bronze.models import Snapshot
 
+from . import packs
 from .mappings import FAIL, WARN, Mapping
 from .models import Build, MappingChoice
 
@@ -32,6 +34,7 @@ class Resolution:
     extras: dict[str, int] = field(default_factory=dict)  # extra column -> source position
     new: list[int] = field(default_factory=list)  # source positions nobody has decided about
     error: str = ""
+    pack: dict | None = None  # the rule pack used
 
     def targets(self, *how: str) -> list[str]:
         return [target for target, value in self.how.items() if value in how]
@@ -90,11 +93,11 @@ def guess(mapping: Mapping, snapshot: Snapshot, targets: set[str], free: list[in
     old_keys = column_keys(previous.snapshot.columns) if previous else []
     old_values = sample(previous.snapshot) if previous else []
 
-    scores = {}
+    scores, pack = {}, packs.current(mapping.source)
     for column in mapping.columns:
         if column.target not in targets:
             continue
-        names = {normalise(name) for name in (column.target, *column.names)}
+        names = {normalise(n) for n in (column.target, *known_names(mapping, column, pack))}
         before = set()
         if previous and (used := previous.columns.get(column.target)) and used["key"] in old_keys:
             names.add(used["key"])
@@ -128,8 +131,19 @@ def guess(mapping: Mapping, snapshot: Snapshot, targets: set[str], free: list[in
     return found
 
 
-def resolve(mapping: Mapping, snapshot: Snapshot, choice: MappingChoice | None) -> Resolution:
-    result = Resolution()
+CURRENT = object()  # the pack in use
+
+
+def known_names(mapping: Mapping, column, pack: dict | None) -> tuple[str, ...]:
+    return (*packs.column_names(pack, mapping.source, column.target), *column.names)
+
+
+def resolve(
+    mapping: Mapping, snapshot: Snapshot, choice: MappingChoice | None, pack=CURRENT
+) -> Resolution:
+    if pack is CURRENT:
+        pack = packs.current(mapping.source)
+    result = Resolution(pack=pack)
     names, keys = snapshot.columns, column_keys(snapshot.columns)
     position_of = {key: position for position, key in enumerate(keys)}
     chosen = choice.targets if choice else {}
@@ -149,7 +163,7 @@ def resolve(mapping: Mapping, snapshot: Snapshot, choice: MappingChoice | None) 
     for column in mapping.columns:
         if column.target in result.how:
             continue
-        known = {normalise(name) for name in column.names}
+        known = {normalise(name) for name in known_names(mapping, column, pack)}
         matches = [p for p, name in enumerate(names) if p not in taken and normalise(name) in known]
         if len(matches) > 1:
             both = " and ".join(f'"{names[position]}"' for position in matches)
@@ -159,7 +173,8 @@ def resolve(mapping: Mapping, snapshot: Snapshot, choice: MappingChoice | None) 
             result.how[column.target] = MATCHED
             taken.update(matches)
 
-    left_out = {normalise(name) for name in mapping.drop} | set(choice.ignored if choice else [])
+    drop = (*mapping.drop, *packs.dropped(pack, mapping.source))
+    left_out = {normalise(name) for name in drop} | set(choice.ignored if choice else [])
     free = [p for p, key in enumerate(keys) if p not in taken and key not in left_out]
     unfilled = {column.target for column in mapping.columns if column.target not in result.how}
     if free and unfilled:

@@ -45,7 +45,12 @@ Build the new tables beside the current ones and swap only if these pass. Otherw
   [unannounced changes](rule-packs.md#unannounced-changes)). Otherwise hold it for an administrator or a new pack. Guesses for text may stay.
 - An administrator can look at what failed and accept it, because a council or indicator may really change.
 
-### B. An LGBF rule pack (fixes 2 and 4)
+### B. An LGBF rule pack (fixes 2 and 4). **Built 2026-12-21**
+`packs/lgbf/1.json`, read by `silver/packs.py`. It holds each file's Spatial Hub id with its title and file name as a
+fallback, the column names, words to leave out, the 32 councils with other spellings (read as the LGBF's own), and
+expected counts. Expected indicators is only a warning, and low (50): the user says the count has been under 100 before.
+Code renames and splits aren't in pack 1: none are known yet, and they need deciding how saved flows follow them.
+
 - Holds file ids with a fallback by file name, known column names, council names with every known spelling, the list of
   codes with any renamed or split, and the expected counts. `mappings.py` is already plain lists, so it converts directly.
 - Order: the install's own choice, the pack, the known names in the image, then a guess.

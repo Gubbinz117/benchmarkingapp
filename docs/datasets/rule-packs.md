@@ -1,6 +1,18 @@
 # Rule packs: each source's transform rules, released separately
 
-The user's idea, 2026-12-18. **Agreed direction, not built.** For complex sources that change each year, LFR first.
+The user's idea, 2026-12-18. **Built for the LGBF 2026-12-21** (`silver/packs.py`, `packs/lgbf/`); the LFR's comes
+with the LFR. Not built yet: the watcher (`watch_sources`), editions with fingerprints, and steps such as pick and
+add, which the LFR needs. How it works now:
+- A new install uses the newest pack in the image. The scheduler tries any newer one in the image every minute, and
+  looks for releases tagged `pack-lgbf-N` in `PACKS_REPO` once a day, before the ingest.
+- A pack is refused if it isn't exactly the allowed shape, its checksum (the release asset's digest) is wrong, it
+  needs a newer app (`engine`), or it can't read every saved version. One that would change figures already loaded,
+  or drop rows, waits for an administrator on the Data page. Otherwise it's used at once. Old packs can be used again.
+- Each new pack still goes through the checks of `lgbf.md` when the data is rebuilt.
+- `manage.py check_packs` checks every pack in `packs/` against the saved versions; the smoke test runs it.
+- Merging a pack into `main` publishes it: `.github/workflows/release-packs.yml` makes the release, never as
+  "latest", and fails if an already published pack's file was edited.
+- The mapping page shows an administrator's choices as text to send Claude, so they can become the next pack.
 
 A **rule pack** is a data file saying how to read one source: for each edition of each file, which line and service holds
 what, its lasting identity, the reason for each change, breaks in the series, and the checks to pass. The app

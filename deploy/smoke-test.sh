@@ -3,7 +3,7 @@
 # real entrypoint twice on the same data and checks health, page, static files,
 # the pre-migration backup, and that a dead scheduler stops the container.
 set -eu
-export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test
+export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test PACKS_REPO=off
 # Builds can share a network, so don't assume port 8000 is free.
 PORT=$(python -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
 export PORT
@@ -106,4 +106,7 @@ PY
   pid=
 done
 ls /data/backups/app-*.sqlite3
+# Every rule pack in the image must be valid, or a new install would start without one.
+python manage.py check_packs
+python manage.py shell -c "from silver.models import RulePack as P; assert P.objects.filter(state='active').exists()"
 echo "smoke test passed"

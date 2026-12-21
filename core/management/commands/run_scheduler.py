@@ -9,6 +9,7 @@ from accounts.outbox import notify
 from accounts.views import clean_up_requests
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
+from silver import packs
 from silver.build import build_stale
 
 logger = logging.getLogger(__name__)
@@ -22,7 +23,10 @@ class Command(BaseCommand):
         failing = False
         while True:
             try:
-                if due := due_sources(timezone.now(), settings.INGEST_TIME):
+                due = due_sources(timezone.now(), settings.INGEST_TIME)
+                # Rule packs first, so new files are read with the newest rules.
+                packs.update_all(fetch=bool(due))
+                if due:
                     ingest(due)
                     clean_up_requests()
                 build_stale()

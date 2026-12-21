@@ -21,7 +21,13 @@
   indicators, is cut short, renames a council, changes a unit, swaps columns, blanks a year, or needs a column
   picked by its name alone is held back. Your current figures stay, the Data page says why, and administrators
   get a notice. An administrator can accept it after checking. A notice also says when a new year's figures are in.
-- **Optional settings in Portainer:** `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
+- **New: rules for reading the LGBF files, released apart from the app.** They say where each file is (and find
+  it by name if its id changes), what its columns are called, and how councils are spelled, so "City of Edinburgh"
+  is read as Edinburgh City. Newer rules are fetched daily and tried on every saved version first. Rules that would
+  change figures you have wait for an administrator on the Data page, and you can go back to older ones.
+- **New:** on the column mapping page, your choices are written out as text to send Claude, so they can become
+  rules for everyone.
+- **Optional settings in Portainer:** `PACKS_REPO`, `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
   `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
 
 ## 0.4.0 (2026-12-18)

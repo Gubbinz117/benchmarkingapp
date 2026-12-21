@@ -1,0 +1,59 @@
+# When a rule pack is merged into main (packs/<source>/<number>.json), checks every pack in
+# the image and publishes each new one as a GitHub release tagged pack-<source>-<number>,
+# which installs pick up the next day (docs/datasets/rule-packs.md). Merging is the
+# release decision. A published pack is never changed: this fails if its file was edited.
+name: Release rule packs
+
+on:
+  push:
+    branches: [main]
+    paths: ["packs/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-packs
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # The smoke test installs the newest pack and runs check_packs on every one.
+      - name: Check the packs in the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: smoke
+          platforms: linux/amd64
+          build-args: APP_VERSION=packs-${{ github.sha }}
+
+      - name: Publish new packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for file in packs/*/*.json; do
+            source=$(basename "$(dirname "$file")")
+            number=$(basename "$file" .json)
+            tag="pack-$source-$number"
+            asset="$RUNNER_TEMP/$source-$number.json"
+            cp "$file" "$asset"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release download "$tag" --pattern "$source-$number.json" --output "$RUNNER_TEMP/published.json" --clobber
+              if ! cmp -s "$asset" "$RUNNER_TEMP/published.json"; then
+                echo "::error::$file was changed after $tag was published. Make a new pack number instead."
+                exit 1
+              fi
+              continue
+            fi
+            why=$(jq -r .why "$file")
+            gh release create "$tag" "$asset" --target "$GITHUB_SHA" --latest=false \
+              --title "$(echo "$source" | tr a-z A-Z) rules no. $number" --notes "$why"
+          done

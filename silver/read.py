@@ -2,6 +2,7 @@
 
 from bronze.models import Snapshot
 
+from . import packs
 from .automap import Resolution, to_number
 from .mappings import FAIL, Mapping
 
@@ -37,6 +38,8 @@ def read_rows(mapping: Mapping, resolution: Resolution, snapshot: Snapshot):
                     value = None
             elif not value and column.if_missing == FAIL:
                 raise MappingError(f"Row {source_row} has no {column.target}")
+            elif column.target == "local_authority":
+                value = packs.council_name(resolution.pack, value)
             fields[column.target] = value
         extra = {name: values[position].strip() for name, position in resolution.extras.items()}
         key = tuple(fields[name] for name in mapping.unique) or source_row

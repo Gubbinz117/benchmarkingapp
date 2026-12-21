@@ -13,12 +13,13 @@ import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
+from . import packs
 from .amendments import same
 from .automap import GUESSED, Resolution
 from .mappings import Mapping
 from .models import IndicatorInfo, IndicatorValue
 
-# The 32 councils, as the LGBF spells them. Other spellings are held for an administrator.
+# The 32 councils, as the LGBF spells them, if there's no rule pack. Other spellings are held.
 COUNCILS = frozenset(
     {
         "Aberdeen City", "Aberdeenshire", "Angus", "Argyll & Bute", "Clackmannanshire",
@@ -84,19 +85,36 @@ def check(mapping: Mapping, items: dict, resolution: Resolution) -> Findings:
         if name == "year" and (odd := {y for y in now if not good_year(y)}):
             found.problems.append(f"Years not written like 2024-25: {listed(odd)}.")
         if name == "local_authority":
-            known = before | COUNCILS
+            expected = expected_councils(resolution.pack)
+            known = before | expected
             if known and (unknown := now - known):
                 found.problems.append(
                     f"Council names not seen before: {listed(unknown)}. A council may have been "
                     "renamed, which would split its figures."
                 )
-            if not old and (absent := COUNCILS - now):
+            if not old and (absent := expected - now):
                 found.problems.append(f"These councils are missing: {listed(absent)}.")
+        if name == "code" and not old and mapping.model is IndicatorValue:
+            # Only a warning: the number of indicators really does go up and down between
+            # releases. A cut-short file is caught by its broken last row or lost councils.
+            least = expected_indicators(resolution.pack)
+            if len(now) < least:
+                found.warnings.append(
+                    f"It has only {len(now)} indicators. Check the file is complete."
+                )
     prove_guesses(mapping, resolution, old, new, found)
     if mapping.model is IndicatorValue:
         check_figures(old, new, found)
         check_codes(mapping, new, found)
     return found
+
+
+def expected_councils(pack: dict | None) -> frozenset[str]:
+    return packs.councils(pack) or COUNCILS
+
+
+def expected_indicators(pack: dict | None) -> int:
+    return (pack or {}).get("expected", {}).get("indicators", 0)
 
 
 def good_year(year: str) -> bool:

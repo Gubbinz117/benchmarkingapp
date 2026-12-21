@@ -58,5 +58,11 @@
   <p class="actions"><button type="submit" class="primary">Save and rebuild</button>
   {% if has_choice %}<button type="submit" name="reset" value="1">Go back to automatic</button>{% endif %}</p>
 </form>
+{% if for_claude %}<h2>Make your choices a rule for everyone</h2>
+<p>Your choices work on this install straight away. To have them in the next rule pack, so other installs get
+  them too, send Claude this text:</p>
+<label class="hidden" for="for-claude">Text to send Claude</label>
+<textarea id="for-claude" readonly rows="8" class="copy">{{ for_claude }}</textarea>
+{% endif %}
 {% endif %}
 {% endblock %}

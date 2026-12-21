@@ -1,7 +1,7 @@
 import re
 
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -9,7 +9,7 @@ from accounts.access import admin_required
 from bronze.models import Snapshot
 
 from .automap import CHOSEN, GUESSED, MATCHED, UNAVAILABLE, column_keys, normalise, resolve
-from .build import rebuild
+from .build import build_stale, rebuild
 from .mappings import BY_SOURCE, FAIL, MAPPINGS, Mapping
 from .models import Acceptance, Build, MappingChoice
 
@@ -56,6 +56,27 @@ def read_choices(post, mapping: Mapping, keys: list[str], unused: list[int]):
         elif key not in dropped:
             ignored.append(key)
     return targets, extras, ignored, errors
+
+
+def for_claude(mapping: Mapping, snapshot: Snapshot, choice: MappingChoice) -> str:
+    """This install's choices as a request to make them a rule for everyone."""
+    names = dict(zip(column_keys(snapshot.columns), snapshot.columns, strict=True))
+    lines = [
+        f"Please add this to the {mapping.source.split('_')[0].upper()} rule pack, for the file "
+        f'"{mapping.title}" ({mapping.source}), as published on {snapshot.ingested_at:%-d %B %Y}:'
+    ]
+    for target, key in choice.targets.items():
+        if key == "":
+            lines.append(f"- {target} isn't in this file any more.")
+        elif key in names:
+            lines.append(f'- the column "{names[key]}" is {target}.')
+    for key, name in choice.extras.items():
+        if key in names:
+            lines.append(f'- keep the column "{names[key]}" as {name}.')
+    if ignored := [f'"{names[key]}"' for key in choice.ignored if key in names]:
+        lines.append(f"- leave out {', '.join(ignored)}.")
+    lines.append("Check it against the saved versions before releasing a new pack.")
+    return "\n".join(lines)
 
 
 @never_cache
@@ -145,6 +166,7 @@ def mapping_page(request, source):
             ],
             "last": Build.objects.filter(source=source).first(),
             "has_choice": choice is not None,
+            "for_claude": for_claude(mapping, snapshot, choice) if choice else "",
             "errors": errors,
         },
         status=400 if errors else 200,
@@ -168,4 +190,24 @@ def accept(request, source):
             accepted_by=request.user.username,
         )
         rebuild(mapping, last.snapshot)
+    return redirect("data")
+
+
+@admin_required
+@require_POST
+def choose_pack(request, pk):
+    """Use a waiting pack, decline it, or go back to one used before."""
+    from . import packs
+    from .models import RulePack
+
+    pack = get_object_or_404(RulePack, pk=pk)
+    action = request.POST.get("action")
+    if action == "use" and pack.state in (RulePack.State.WAITING, RulePack.State.OLD):
+        packs.activate(pack, by=request.user.username)
+        build_stale()
+    elif action == "decline" and pack.state == RulePack.State.WAITING:
+        pack.state = RulePack.State.REFUSED
+        pack.reason = f"Declined by {request.user.username}. {pack.reason}"
+        pack.decided_by = request.user.username
+        pack.save()
     return redirect("data")

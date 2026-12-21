@@ -9,8 +9,9 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
+from . import packs
 from .amendments import History
-from .automap import GUESSED, MISSING, column_keys, resolve
+from .automap import CURRENT, GUESSED, MISSING, column_keys, resolve
 from .checks import check
 from .enrich import enrich_stale
 from .mappings import MAPPINGS, Mapping
@@ -24,7 +25,9 @@ class Held(Exception):
     """The new version failed its checks, so the current rows stay."""
 
 
-def read_history(mapping: Mapping, choice, snapshot: Snapshot, hash_now: str) -> History:
+def read_history(
+    mapping: Mapping, choice, snapshot: Snapshot, hash_now: str, pack=CURRENT
+) -> History:
     """Everything known about amendments before this version.
 
     Normally the current silver rows already hold it. After a mapping change the
@@ -38,7 +41,7 @@ def read_history(mapping: Mapping, choice, snapshot: Snapshot, hash_now: str) ->
         history.start_from({tuple(getattr(i, n) for n in mapping.unique): i for i in stored})
         older = older.filter(pk__gt=last.snapshot_id)
     for version in older:
-        resolution = resolve(mapping, version, choice)
+        resolution = resolve(mapping, version, choice, pack)
         try:
             if resolution.error:
                 raise MappingError(resolution.error)
@@ -52,10 +55,14 @@ def read_history(mapping: Mapping, choice, snapshot: Snapshot, hash_now: str) ->
     return history
 
 
-def mapping_hash(mapping: Mapping, choice: MappingChoice | None) -> str:
+def mapping_hash(mapping: Mapping, choice: MappingChoice | None, pack=CURRENT) -> str:
+    """Changes whenever the mapping, someone's choice or the rule pack does."""
+    if pack is CURRENT:
+        pack = packs.current(mapping.source)
     chosen = [choice.targets, choice.extras, choice.ignored] if choice else []
+    rules = packs.pack_hash(pack)
     return hashlib.sha256(
-        f"{mapping.hash}{json.dumps(chosen, sort_keys=True)}".encode()
+        f"{mapping.hash}{json.dumps(chosen, sort_keys=True)}{rules}".encode()
     ).hexdigest()
 
 

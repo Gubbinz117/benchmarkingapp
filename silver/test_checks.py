@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from accounts.models import Outbox, User
 from bronze.tests import run
 from silver import build as build_module
+from silver import checks
 
 from .checks import COUNCILS
 from .mappings import MAPPINGS
@@ -56,6 +57,9 @@ def notices():
 @override_settings(NTFY_URL="https://ntfy.example/topic")
 class ChecksTests(TestCase):
     def setUp(self):
+        few = patch.object(checks, "expected_indicators", return_value=0)  # these files have 2
+        few.start()
+        self.addCleanup(few.stop)
         self.admin = User.objects.create(username="admin", is_staff=True)
         self.first = publish(rows())
 
@@ -79,11 +83,17 @@ class ChecksTests(TestCase):
     def test_damaged_versions_are_held_back(self):
         self.held(rows(councils=sorted(COUNCILS)[:16]), "fewer than the current")
 
-        def rename(row):
-            if row["council"] == "Edinburgh City":
-                row["council"] = "City of Edinburgh"
+        def renamed(name):
+            def change(row):
+                if row["council"] == "Edinburgh City":
+                    row["council"] = name
 
-        self.held(rows(change=rename), "Council names not seen before: City of Edinburgh")
+            return change
+
+        self.held(rows(change=renamed("Edinburgh Council")), "not seen before: Edinburgh Council")
+        # A spelling the rule pack knows is read as the LGBF's own.
+        self.assertTrue(publish(rows(change=renamed("City of Edinburgh"))).ok)
+        self.assertEqual(IndicatorValue.objects.filter(local_authority="Edinburgh City").count(), 4)
 
         def unit(row):
             if row["code"] == "CHN10":

@@ -53,6 +53,34 @@ def fetch_resources() -> dict[str, dict]:
     return {resource["id"]: resource for resource in package["result"]["resources"]}
 
 
+def find_resource(source, resources: dict) -> tuple[dict, str]:
+    """The file's details, and a note if it had to be found by name.
+
+    Files are found by the rule pack's id, then the one in sources.py, then by a title or
+    file name the pack knows, because a file republished under a new id would otherwise
+    stop updating.
+    """
+    from silver import packs
+
+    rules = (packs.current(source.key) or {}).get("files", {}).get(source.key, {})
+    for resource_id in (rules.get("resource_id"), source.resource_id):
+        if resource_id in resources:
+            return resources[resource_id], ""
+    titles = {title.casefold() for title in rules.get("titles", [])}
+    names = {name.casefold() for name in rules.get("file_names", [])}
+    found = [
+        resource
+        for resource in resources.values()
+        if str(resource.get("name", "")).casefold() in titles
+        or str(resource.get("url", "")).rsplit("/", 1)[-1].casefold() in names
+    ]
+    if len(found) == 1:
+        return found[0], "Found by its name: the file's id on Spatial Hub changed"
+    if found:
+        raise LookupError("The file's id changed, and more than one file has its name")
+    raise LookupError("The file is no longer listed on Spatial Hub")
+
+
 def cell_text(value) -> str:
     if value is None:
         return ""
@@ -139,9 +167,11 @@ def ingest(sources=SOURCES) -> list[Check]:
         try:
             if lookup_error:
                 raise lookup_error
-            if source.resource_id not in resources:
-                raise LookupError("The file is no longer listed on Spatial Hub")
-            check = ingest_source(source, resources[source.resource_id], now)
+            resource, note = find_resource(source, resources)
+            check = ingest_source(source, resource, now)
+            if note:
+                check.detail = f"{check.detail}. {note}" if check.detail else note
+                check.save(update_fields=["detail"])
         except Exception as error:
             if error is not lookup_error:
                 logger.exception("Ingesting %s failed", source.key)

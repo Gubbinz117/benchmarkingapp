@@ -440,3 +440,37 @@ class Enrichment(models.Model):
 
     def __str__(self):
         return f"{self.built_at:%Y-%m-%d %H:%M}"
+
+
+class RulePack(models.Model):
+    """One numbered set of rules for reading a source (docs/datasets/rule-packs.md)."""
+
+    class State(models.TextChoices):
+        ACTIVE = "active", "In use"
+        WAITING = "waiting", "Waiting for an administrator"
+        OLD = "old", "Used before"
+        REFUSED = "refused", "Refused"
+
+    source = models.CharField(max_length=50)
+    number = models.PositiveIntegerField()
+    content = models.JSONField()
+    sha256 = models.CharField(max_length=64)
+    origin = models.CharField(max_length=20)  # "built in" or "downloaded"
+    state = models.CharField(max_length=10, choices=State.choices)
+    reason = models.TextField(blank=True)  # why it's waiting or was refused
+    added_at = models.DateTimeField(auto_now_add=True)
+    decided_by = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        ordering = ["source", "-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["source", "number"], name="silver_rulepack_once"),
+            models.UniqueConstraint(
+                fields=["source"],
+                condition=models.Q(state="active"),
+                name="silver_rulepack_one_active",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source} rules no. {self.number}"

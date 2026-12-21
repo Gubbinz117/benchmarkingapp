@@ -142,7 +142,23 @@ def council_map(request):
 
 @never_cache
 def data(request):
-    return render(request, "core/data.html", {"files": data_files()})
+    from silver import packs
+    from silver.models import RulePack
+
+    rules = []
+    for source in packs.SOURCES:
+        packs.active_pack(source)
+        stored = list(RulePack.objects.filter(source=source))
+        rules.append(
+            {
+                "source": source,
+                "active": next((p for p in stored if p.state == RulePack.State.ACTIVE), None),
+                "waiting": [p for p in stored if p.state == RulePack.State.WAITING],
+                "old": [p for p in stored if p.state == RulePack.State.OLD],
+                "refused": [p for p in stored if p.state == RulePack.State.REFUSED][:3],
+            }
+        )
+    return render(request, "core/data.html", {"files": data_files(), "rules": rules})
 
 
 @never_cache

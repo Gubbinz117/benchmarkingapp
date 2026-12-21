@@ -1,0 +1,416 @@
+{
+ "source": "lgbf",
+ "number": 1,
+ "made": "2026-12-21",
+ "engine": 1,
+ "why": "The first pack: the file ids, column names and council names the app already knew, with other spellings of council names.",
+ "files": {
+  "lgbf_real": {
+   "resource_id": "7ba35197-7ca7-4477-a38b-01fd4180466b",
+   "titles": [
+    "LGBF Data Table Real"
+   ],
+   "file_names": [
+    "lgbf_data_table_real.csv"
+   ],
+   "columns": {
+    "code": [
+     "Code",
+     "Indicators_Information_Code"
+    ],
+    "local_authority": [
+     "LocalAuthority",
+     "LA_Information_LocalAuthority"
+    ],
+    "year": [
+     "Year",
+     "LGBF Year",
+     "LA_Data_LGBF_Year"
+    ],
+    "family_group": [
+     "FamilyGroup",
+     "LA_Data_FamilyGroup",
+     "FG_Data_FamilyGroup"
+    ],
+    "value": [
+     "LA_IndicatorReal",
+     "LA_Data_LA_IndicatorReal"
+    ],
+    "numerator": [
+     "LA_Numerator_real",
+     "LA_Data_LA_Numerator_real"
+    ],
+    "denominator": [
+     "LA_Den_Real",
+     "LA_Data_LA_Den_Real"
+    ],
+    "scotland_value": [
+     "Scotland_Indicator_Real",
+     "Scotland_Data_Scotland_Indicator_Real"
+    ],
+    "scotland_numerator": [
+     "Scotland_Num_Real",
+     "Scotland_Data_Scotland_Num_Real"
+    ],
+    "scotland_denominator": [
+     "Scotland_Den_Real",
+     "Scotland_Data_Scotland_Den_Real"
+    ],
+    "family_value": [
+     "FG_Avg_Indicator_Real",
+     "FG_Data_FG_Avg_Indicator_Real"
+    ],
+    "family_numerator": [
+     "FG_Avg_Num_Real",
+     "FG_Data_FG_Avg_Num_Real"
+    ],
+    "family_denominator": [
+     "FG_Avg_Den_Real",
+     "FG_Data_FG_Avg_Den_Real"
+    ]
+   },
+   "drop": []
+  },
+  "lgbf_cash": {
+   "resource_id": "77c2bc92-ad24-401c-8b53-2160cd12e287",
+   "titles": [
+    "LGBF Data Table Cash"
+   ],
+   "file_names": [
+    "lgbf_data_table_cash.csv"
+   ],
+   "columns": {
+    "code": [
+     "Code",
+     "Indicators_Information_Code"
+    ],
+    "local_authority": [
+     "LocalAuthority",
+     "LA_Information_LocalAuthority"
+    ],
+    "year": [
+     "Year",
+     "LGBF Year",
+     "LA_Data_LGBF_Year"
+    ],
+    "family_group": [
+     "FamilyGroup",
+     "LA_Data_FamilyGroup",
+     "FG_Data_FamilyGroup"
+    ],
+    "value": [
+     "LA_IndicatorCash",
+     "LA_Data_LA_IndicatorCash"
+    ],
+    "numerator": [
+     "LA_Numerator_Cash",
+     "LA_Data_LA_Numerator_Cash"
+    ],
+    "denominator": [
+     "LA_Den_Cash",
+     "LA_Data_LA_Den_Cash"
+    ],
+    "scotland_value": [
+     "Scotland_Indicator_Cash",
+     "Scotland_Data_Scotland_Indicator_Cash"
+    ],
+    "scotland_numerator": [
+     "Scotland_Num_Cash",
+     "Scotland_Data_Scotland_Num_Cash"
+    ],
+    "scotland_denominator": [
+     "Scotland_Den_Cash",
+     "Scotland_Data_Scotland_Den_Cash"
+    ],
+    "family_value": [
+     "FG_Avg_Indicator_Cash",
+     "FG_Data_FG_Avg_Indicator_Cash"
+    ],
+    "family_numerator": [
+     "FG_Avg_Num_Cash",
+     "FG_Data_FG_Avg_Num_Cash"
+    ],
+    "family_denominator": [
+     "FG_Avg_Den_Cash",
+     "FG_Data_FG_Avg_Den_Cash"
+    ]
+   },
+   "drop": [
+    "ServiceArea",
+    "Title",
+    "Category",
+    "Unit",
+    "Indicators_Information_ServiceArea",
+    "Indicators_Information_Title",
+    "Indicators_Information_Category",
+    "Indicators_Information_Unit"
+   ]
+  },
+  "lgbf_expenditure": {
+   "resource_id": "84f2448e-94db-423b-937a-14dd6b0c3b38",
+   "titles": [
+    "LGBF Expenditure Table"
+   ],
+   "file_names": [
+    "expenditure_table.csv"
+   ],
+   "columns": {
+    "local_authority": [
+     "Expenditure_Data_Local_Authority"
+    ],
+    "year": [
+     "Expenditure_Data_Year"
+    ],
+    "service_area": [
+     "Expenditure_Data_ServiceAreaAggregate"
+    ],
+    "service": [
+     "Expenditure_Data_ServiceAreaBreakdown"
+    ],
+    "cash": [
+     "Expenditure_Data_Expenditure_Cash"
+    ],
+    "real": [
+     "Expenditure_Data_Expenditure_Real"
+    ]
+   },
+   "drop": [
+    "Expenditure_Data_YearIndex"
+   ]
+  },
+  "lgbf_indicator_info": {
+   "resource_id": "00845629-44d0-489e-8c5e-9f49ed6b19ce",
+   "titles": [
+    "LGBF Indicators Information"
+   ],
+   "file_names": [
+    "indicator-information.csv"
+   ],
+   "columns": {
+    "code": [
+     "Code"
+    ],
+    "title": [
+     "Title"
+    ],
+    "service_area": [
+     "ServiceArea"
+    ],
+    "family_grouping": [
+     "FamilyGrouping"
+    ],
+    "category": [
+     "Category"
+    ],
+    "measure_type": [
+     "MeasureType"
+    ],
+    "unit": [
+     "Unit"
+    ],
+    "ranking_type": [
+     "Ranking_Type"
+    ],
+    "series_break": [
+     "SeriesBreak"
+    ],
+    "series_break_text": [
+     "SeriesBreakText"
+    ],
+    "number_format": [
+     "NumberFormat"
+    ],
+    "change_format": [
+     "%ChangeFormat"
+    ],
+    "numerator_title": [
+     "Numerator_Title"
+    ],
+    "numerator_format": [
+     "Num_NumberFormat"
+    ],
+    "denominator_title": [
+     "Denominator_Title"
+    ],
+    "denominator_format": [
+     "Den_NumberFormat"
+    ],
+    "reporting_period": [
+     "ReportingPeriod"
+    ],
+    "publication_frequency": [
+     "FrequencyPublication"
+    ]
+   },
+   "drop": []
+  },
+  "lgbf_metadata": {
+   "resource_id": "f79e1c75-f777-4a07-a704-1aca858a089f",
+   "titles": [
+    "metadata"
+   ],
+   "file_names": [
+    "metadata.csv"
+   ],
+   "columns": {
+    "code": [
+     "Indicator Code"
+    ],
+    "title": [
+     "Indicator Title"
+    ],
+    "data_source": [
+     "Data Source"
+    ],
+    "indicator_type": [
+     "Indicator Type"
+    ],
+    "unit": [
+     "Indicator Unit"
+    ],
+    "reporting_period": [
+     "Reporting Period"
+    ],
+    "frequency": [
+     "Frequency"
+    ],
+    "base_year": [
+     "Base Year"
+    ],
+    "most_recent_year": [
+     "Most Recent Year"
+    ],
+    "ranking_type": [
+     "Ranking Type"
+    ],
+    "description": [
+     "Description of Indicator"
+    ],
+    "continuity": [
+     "Continuity of the data"
+    ],
+    "notes": [
+     "Additional Notes"
+    ],
+    "numerator_link": [
+     "Link indicator/numerator"
+    ],
+    "denominator_link": [
+     "Link Denominator"
+    ],
+    "last_updated": [
+     "Last update"
+    ],
+    "family_group_type": [
+     "Family Group"
+    ]
+   },
+   "drop": []
+  },
+  "lgbf_changelog": {
+   "resource_id": "1a49125e-e373-4171-ba2c-62f3bee42a76",
+   "titles": [
+    "LGBF Data Changelog"
+   ],
+   "file_names": [
+    "lgbfchangelog.xlsx"
+   ],
+   "columns": {
+    "code": [
+     "Indicator Code"
+    ],
+    "local_authority": [
+     "LocalAuthority"
+    ],
+    "year": [
+     "Year"
+    ],
+    "new_value": [
+     "Indicator new value"
+    ],
+    "old_value": [
+     "Indicator old value"
+    ],
+    "new_numerator": [
+     "Numerator new value"
+    ],
+    "old_numerator": [
+     "Numerator old value"
+    ],
+    "new_denominator": [
+     "Denominator new value"
+    ],
+    "old_denominator": [
+     "Denominator old value"
+    ]
+   },
+   "drop": []
+  }
+ },
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "expected": {
+  "councils": 32,
+  "indicators": 50
+ }
+}

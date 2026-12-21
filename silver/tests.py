@@ -44,9 +44,10 @@ def without(name):
 
 def setUpModule():
     # These files have one or two councils. ChecksTests covers the expected 32.
-    patcher = patch.object(checks, "COUNCILS", frozenset())
-    patcher.start()
-    unittest.addModuleCleanup(patcher.stop)
+    for name, value in (("expected_councils", frozenset()), ("expected_indicators", 0)):
+        patcher = patch.object(checks, name, return_value=value)
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
 
 
 class MappingTests(TestCase):
@@ -65,7 +66,7 @@ class MappingTests(TestCase):
 class BuildTests(SignedIn, TestCase):
     def test_maps_and_types_values(self):
         (build,) = publish()
-        self.assertTrue(build.ok)
+        self.assertTrue(build.ok, (build.error, build.problems))
         self.assertEqual((build.new_columns, build.missing_columns), ([], []))
         item = IndicatorValue.objects.get()
         self.assertEqual((item.code, item.price_basis, item.value), ("C&L01", "real", 1.0))
