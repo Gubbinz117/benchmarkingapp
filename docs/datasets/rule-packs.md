@@ -27,6 +27,19 @@ workbooks are reissued, the Housing Regulator corrects returns, Nomis and NRS re
 - **A file that matches no edition is never guessed at.** Its year keeps its last good figures, the file waits in bronze,
   and the administrator is told "2025-26 was reissued with a new layout: rules needed".
 
+## Frequent re-releases
+The LGBF can be reissued monthly, and other sources revise often. Most reissues change figures, not layout, so:
+- **A reissue in a known layout needs no new pack and nobody's time.** The daily check loads it, runs the checks, swaps
+  if they pass, and records changed figures as amendments. No notification; the Data page lists each reissue and what
+  changed.
+- **Only a new layout needs a new pack.** For the LGBF that's rare: renamed or moved columns, a new file. New indicator
+  codes or councils are data, not layout, and come through without a new pack.
+- Waiting for an administrator is only for a **new pack** that would change figures already loaded, or a reissue whose
+  changes fail the checks (a figure 100 times bigger, a council gone, most of a year blank). Then the last good
+  figures stay and one notice is sent.
+- A file identical to one already saved (same checksum) is not stored again. How long older copies are kept is the open
+  bronze-versions question.
+
 ## What a pack says
 - Source, pack number, the date it was made, and why (for example "LFR 2025-26 reissued 3 March: two lines merged").
 - Each edition it knows, with its fingerprint, the years it covers and its state: *ready* (checked against real figures)
