@@ -1,6 +1,9 @@
 # Handover
 
 ## Current state (2026-12-21)
+- **0.8.0 is prepared, not live** (2026-12-21): "Get historic files" and "Check for new files now" on the Data page, and sharing
+  the LGBF's history from the collector. Uploading to the real GitHub is untested: check the first one after the user sets
+  `SHARE_HISTORY` = `lgbf` (they haven't yet).
 - **0.7.0 is live** (version confirmed on the server on 2026-12-21): social work and the summary of all services (LFR pack 2).
   The user must choose "Use them" beside LFR rules no. 2 on the Data page; not confirmed yet.
 - 0.6.0 was live before that, the same day (version confirmed on the server on 2026-12-21): council spending (LFR stages 1 to 3). The user hasn't
@@ -215,7 +218,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
    the LGBF's real terms. The user
    agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). **Small differences wait for the end**
-   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. **History sharing was built 2026-12-21, not released** (`docs/COLLECTOR.md`): off until the user sets `SHARE_HISTORY`. Next: the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
+   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. **History sharing was built 2026-12-21, in 0.8.0** (`docs/COLLECTOR.md`): off until the user sets `SHARE_HISTORY`. Next: the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
    collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user

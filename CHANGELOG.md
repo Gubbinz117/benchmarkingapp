@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.8.0 (2026-12-21)
 
 - **New:** administrators can check for new files straight away. On the Data page, choose **Check for new files now**. It
   looks for LGBF files, council spending workbooks and newer reading rules, loads what's new, and says what it found.
@@ -10,6 +10,8 @@
 - **New for the collector, off until you turn it on:** it can share each version of the LGBF files it saves, in this repo's
   releases. In its stack, set `SHARE_HISTORY` to `lgbf`. What's shared is public and can't be recalled.
 - **Fixed:** the Data page now says that social work and the summary of all services are loaded.
+- Nothing you must change in Portainer. New and optional: `HISTORY_REPO` in the app (where historic files come from, or `off`),
+  and `SHARE_HISTORY` in the collector. Update the collector's stack too if you want to share.
 
 ## 0.7.0 (2026-12-21)
 
