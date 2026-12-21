@@ -1,8 +1,9 @@
 # Handover
 
 ## Current state (2026-12-21)
-- **0.6.0 is prepared, not live:** council spending (LFR stages 1 to 3). Promote only when the user asks. No new settings.
-- 0.5.1 is live (version confirmed on the server on 2026-12-21). It adds remembered devices for two-step sign-in, finding the
+- **0.6.0 is live** (version confirmed on the server on 2026-12-21): council spending (LFR stages 1 to 3). The user hasn't
+  confirmed the first workbook load yet.
+- 0.5.1 was live before that, the same day. It adds remembered devices for two-step sign-in, finding the
   LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
 - 0.5.0 was live before that, the same day. It added flows in place of notebooks, account requests, email
   and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
