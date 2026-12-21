@@ -31,6 +31,9 @@ class Rebuild:
     # For a ratio of two measures of `table`: (numerator, denominator, scale), so a difference
     # can be explained by the publisher's corrections to either (`explain`).
     parts: tuple = ()
+    # Versions of the source's figure, newest first: [(field, what, {(council, year): figure})].
+    # A difference is explained if one gives the LGBF's figure (`older_match`).
+    older: Callable[[], list] | None = None
 
 
 def figures(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -100,6 +103,68 @@ def charter_check(indicator: str, numerator: str, denominator: str) -> Rebuild:
         indicator, "value", None, charter(numerator, denominator), "shr.charter",
         (numerator, denominator, 1),
     )  # fmt: skip
+
+
+# SEPA (docs/datasets/05-sepa-waste.md). ENV06 is recycled over generated, for a calendar year: the
+# LGBF labels 2025 as 2025-26. Each council-year from SEPA's own tables where it has them; else
+# from the 2021 tables' revisions to 2020, as first published (what the LGBF had); else the rate as
+# the next year's tables give it (2024, whose own tables weren't published).
+
+
+def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
+    """A table's councils' figures for one measure and breakdown, by (council, LGBF year)."""
+    rows = SourceValue.objects.filter(
+        table__key=table, measure=measure, area_type="council", value__isnull=False
+    ).exclude(lgbf_year="")
+    return {
+        (area, year): value
+        for area, year, value, row_dims in rows.values_list("area", "lgbf_year", "value", "dims")
+        if row_dims == dims
+    }
+
+
+def recycling(table: str, **dims) -> dict:
+    top, bottom = by_year(table, "recycled", **dims), by_year(table, "generated", **dims)
+    return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
+
+
+def percent(table: str, **dims) -> dict:
+    return {k: v / 100 for k, v in by_year(table, "recycled_percent", **dims).items()}
+
+
+def env06_versions() -> list:
+    """SEPA's figures for each council-year, newest first: as revised a year later, then as first
+    published. Proved on 448 council-years: the LGBF mostly takes the newest."""
+    return [
+        ("the rate given in the next year's tables", percent("sepa.rate_a_year_later")),
+        ("the revised figures", recycling("sepa.revisions", version="revised")),
+        ("its own year's tables", recycling("sepa.household")),
+        ("the rate as first published", percent("sepa.revisions", version="original")),
+        ("the figures as first published", recycling("sepa.revisions", version="original")),
+    ]
+
+
+def env06() -> dict:
+    found = {}
+    for _, figures_ in reversed(env06_versions()):  # newest wins
+        found.update(figures_)
+    return found
+
+
+def env06_older() -> list:
+    return [("SEPA's recycling rate", what, figures_) for what, figures_ in env06_versions()]
+
+
+def older_match(rebuild: Rebuild, council: str, year: str, theirs: float, versions) -> list:
+    """The older version of the source's figure that gives the LGBF's, as an explanation."""
+    allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
+    newest = next((f[council, year] for _, _, f in versions if (council, year) in f), None)
+    for field, what, figures_ in versions:
+        value = figures_.get((council, year))
+        if value is not None and abs(value - theirs) <= allowed and value != newest:
+            return [{"field": f"{field}, {what}", "old": round(value, 6),
+                     "new": round(newest, 6), "on": "", "version": True}]  # fmt: skip
+    return []
 
 
 # Explaining differences by the regulator's corrections. Its log is never taken as evidence on its
@@ -179,6 +244,7 @@ CHECKS = {
         Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
         Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
     ),
+    "sepa": (Rebuild("ENV06", "value", None, env06, "sepa.household", older=env06_older),),
     "shr": (
         charter_check("HSN01b", "gross_rent_arrears_year_end", "rent_due_in_year"),
         charter_check("HSN02", "rent_lost_through_empty_properties", "rent_due_in_year"),
@@ -212,6 +278,7 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
     compared: dict[str, int] = defaultdict(int)
     differences = []
     logged, parts = {}, ()
+    versions = rebuild.older() if rebuild.older else []
     if rebuild.parts:
         logged = corrections()
         parts = (figures(rebuild.table, rebuild.parts[0]), figures(rebuild.table, rebuild.parts[1]))
@@ -230,6 +297,8 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
                 differences[-1]["explained"] = explain(
                     rebuild, council, year, theirs, logged, parts
                 )
+            elif rebuild.older:
+                differences[-1]["explained"] = older_match(rebuild, council, year, theirs, versions)
     return dict(compared), differences
 
 

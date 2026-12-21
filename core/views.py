@@ -157,9 +157,11 @@ def other_sources() -> list[dict]:
     found = []
     for source, title in public.SOURCES.items():
         files = [
-            {"title": item.title, "versions": list(Snapshot.objects.filter(source=item.key)[:3])}
+            {"title": item.title + (f", {key.rsplit('_', 1)[1]}" if key != item.key else ""),
+             "versions": list(Snapshot.objects.filter(source=key)[:3])}
             for item in public.files_of(source)
-        ]
+            for key in public.saved_keys(item)
+        ]  # fmt: skip
         tables = list(SourceTable.objects.filter(source=source))
         builds = {}
         for build in Build.objects.filter(source__startswith=f"{source}."):  # newest first

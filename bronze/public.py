@@ -29,6 +29,11 @@ logger = logging.getLogger(__name__)
 PHS = "www.opendata.nhs.scot"
 SHR = "shrpublicdata.blob.core.windows.net"
 SHR_SITE = "www.housingregulator.gov.scot"
+SEPA = "www.sepa.org.uk"
+WASTE_DATA = (
+    "/dataset/generation_and_management_of_household_waste/resource/"
+    "0cf5395e-4ccf-48ab-9d4c-c8a8162ef021/download"
+)
 
 
 @dataclass(frozen=True)
@@ -47,10 +52,12 @@ class Ckan:
 
 @dataclass(frozen=True)
 class Fixed:
-    """A file whose address never changes. Its server says when it last changed."""
+    """A file whose address never changes. Its server says when it last changed. `name` is the
+    file's name where the address doesn't give one (".../download")."""
 
     host: str
     path: str
+    name: str = ""
 
     def address(self) -> tuple[str, str]:
         return f"https://{self.host}{self.path}", ""
@@ -89,6 +96,50 @@ class Linked:
         return url, ""
 
 
+@dataclass(frozen=True)
+class Yearly:
+    """A file a year, each linked from a page as `title` and its year ("Household Waste data
+    tables 2025"). Each year is saved as its own file, `<key>_<year>`, so a new year is saved
+    when it appears; the source's rules say how to read it. A year linked twice to different
+    files, or no year at all, and nothing is fetched."""
+
+    host: str
+    page: str
+    title: str
+
+    def addresses(self) -> dict[str, str]:
+        page = f"https://{self.host}{self.page}"
+        content, _ = download(page, self.host)
+        wanted = plain_words(self.title)
+        found: dict[str, set[str]] = {}
+        for href, text in links(content.decode("utf-8", "replace")):
+            name = plain_words(link_title(text))
+            if name.startswith(wanted) and re.fullmatch(
+                r"(?:19|20)\d\d", name[len(wanted) :].strip()
+            ):
+                found.setdefault(name[-4:], set()).add(urljoin(page, href))
+        if not found:
+            raise ValueError(f"No links on the page are titled {self.title!r} and a year")
+        if twice := sorted(year for year, urls in found.items() if len(urls) > 1):
+            raise ValueError(f"{self.title!r} {twice[0]} links to two files")
+        for urls in found.values():
+            url = next(iter(urls))
+            if urlsplit(url).hostname != self.host:
+                raise ValueError(f"The link leads to another site: {url[:80]}")
+        return {year: urls.pop() for year, urls in sorted(found.items())}
+
+
+@dataclass(frozen=True)
+class Found:
+    """One year of a `Yearly` file, at the address its page gave just now."""
+
+    host: str
+    url: str
+
+    def address(self) -> tuple[str, str]:
+        return self.url, ""
+
+
 LINK = re.compile(r"<a\b[^>]*\bhref=\"([^\"]+)\"[^>]*>(.*?)</a>", re.S | re.I)
 FILE_WORDS = re.compile(r"\s(?:XLSX|XLS|CSV|ODS|PDF)\s|\sFirst published", re.I)
 
@@ -113,7 +164,7 @@ class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed | Linked
+    find: Ckan | Fixed | Linked | Yearly | Found
 
 
 STATISTICS = "/landlord-performance/statistical-information/"
@@ -143,12 +194,41 @@ FILES = (
     PublicFile("shr_stock", "shr", "Homes of every landlord, by council area",
                Linked(SHR_SITE, STATISTICS, "Stock Data All Social Landlords Complete Dataset",
                       starts=True)),
+    PublicFile("sepa_waste", "sepa", "Household waste, councils' tables",
+               Yearly(SEPA, "/data/waste-data-reporting/household-waste-official-statistics/",
+                      "Household Waste data tables")),
+    PublicFile("sepa_materials", "sepa", "Household waste by material, councils, to 2021",
+               Fixed("data.gov.scot", WASTE_DATA, "household-waste.csv")),
 )  # fmt: skip
-SOURCES = {"phs": "Public Health Scotland", "shr": "Scottish Housing Regulator"}
+SOURCES = {
+    "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
+    "sepa": "Scottish Environment Protection Agency",
+}  # fmt: skip
 
 
 def files_of(source: str) -> list[PublicFile]:
     return [item for item in FILES if item.source == source]
+
+
+def years_of(item: PublicFile) -> list[PublicFile]:
+    """A `Yearly` file as one file a year, as its page links them now. Others as they are."""
+    if not isinstance(item.find, Yearly):
+        return [item]
+    return [
+        PublicFile(f"{item.key}_{year}", item.source, f"{item.title}, {year}",
+                   Found(item.find.host, url))
+        for year, url in item.find.addresses().items()
+    ]  # fmt: skip
+
+
+def saved_keys(item: PublicFile) -> list[str]:
+    """The keys a file is saved under: a `Yearly` file's years, newest first."""
+    if not isinstance(item.find, Yearly):
+        return [item.key]
+    keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}$").values_list(
+        "source", flat=True
+    )
+    return sorted(set(keys), reverse=True)
 
 
 def name_of(url: str) -> str:
@@ -158,8 +238,9 @@ def name_of(url: str) -> str:
 def save(item: PublicFile, now: datetime) -> bool:
     """Save the file if it's new or has changed. Raises if it can't be fetched or is damaged."""
     url, _ = item.find.address()
-    if not FILE.search(name_of(url)):
-        raise ValueError(f"The address doesn't name a known type of file: {name_of(url)[:60]}")
+    name = getattr(item.find, "name", "") or name_of(url)
+    if not FILE.search(name):
+        raise ValueError(f"The address doesn't name a known type of file: {name[:60]}")
     latest = Snapshot.objects.filter(source=item.key).first()
     since = latest.source_modified if latest and latest.url == url else ""
     content, modified = download(url, item.find.host, since)  # never another host
@@ -168,9 +249,7 @@ def save(item: PublicFile, now: datetime) -> bool:
     if latest and latest.sha256 == hashlib.sha256(content).hexdigest():
         return False
     with transaction.atomic():
-        snapshot = save_version(
-            item.key, content, name_of(url), url=url, modified=modified, now=now
-        )
+        snapshot = save_version(item.key, content, name, url=url, modified=modified, now=now)
         Check.objects.create(
             source=item.key, checked_at=now, outcome=Check.Outcome.SAVED, snapshot=snapshot
         )
@@ -180,12 +259,19 @@ def save(item: PublicFile, now: datetime) -> bool:
 def ingest(source: str) -> Check:
     """Save every new or changed file of one source, with one check for the whole run."""
     now, problems, saved = timezone.now(), [], 0
-    for item in files_of(source):
+    for listed in files_of(source):
         try:
-            saved += save(item, now)
+            items = years_of(listed)
         except Exception as error:
-            logger.exception("%s: couldn't save %s", source, item.key)
-            problems.append(f"{item.title}: {type(error).__name__}: {str(error)[:200]}")
+            logger.exception("%s: couldn't list %s", source, listed.key)
+            problems.append(f"{listed.title}: {type(error).__name__}: {str(error)[:200]}")
+            continue
+        for item in items:
+            try:
+                saved += save(item, now)
+            except Exception as error:
+                logger.exception("%s: couldn't save %s", source, item.key)
+                problems.append(f"{item.title}: {type(error).__name__}: {str(error)[:200]}")
     outcome = Check.Outcome.SAVED if saved else Check.Outcome.UNCHANGED
     detail = [f"{saved} new or changed files"] if saved else []
     if problems:

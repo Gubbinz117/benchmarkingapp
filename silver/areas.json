@@ -1,7 +1,7 @@
 {
  "about": "Scotland's 32 councils by the LGBF's names, with every official code each has had (four changed in 2018-19 and 2019-20), other spellings, and the health and social care partnership and health board each is in. From Public Health Scotland's geography codes (Council Area 2011-2019), Open Government Licence.",
  "scotland": {
-  "name": "Scotland", "spellings": ["Scottish Avg", "Scottish average", "All of Scotland"],
+  "name": "Scotland", "spellings": ["Scottish Avg", "Scottish average", "All of Scotland", "Total Scotland"],
   "codes": [
    "S92000003"
   ]

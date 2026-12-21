@@ -55,3 +55,34 @@ Under 2 MB for all years. Effort: small, but each year's tables need a rule pack
 
 ## Open questions
 - Should the missing years come from the charts' embedded figures, or from SEPA on request?
+
+## As built (2026-12-21, pack 1, engine 8, not released)
+- **Files.** `bronze/public.py`'s `Yearly` finds each "Household Waste data tables <year>" link on SEPA's page and saves
+  each year as its own file, `sepa_waste_<year>`: a new year is saved as soon as it appears, and read once a new pack
+  lists it (its columns change name every year: "2025 Recycled (%)"). Twelve years: 2011 to 2019, 2021, 2022, 2025.
+  Also `sepa_materials`: SEPA's open data CSV on data.gov.scot (fixed address, named `household-waste.csv` as the
+  address ends in `/download`).
+- **Tables** (19, 5,478 values from the workbooks and 29,524 from the CSV):
+  - `sepa.household`: Table 1 of every year: generated, recycled, other diversion, landfilled, carbon (2017 to 2022), and
+    2014's old-method figures. The year comes from the file's title (`period_of_file`).
+  - `sepa.rate_a_year_later`: last year's rate as the next tables give it. Until 2019 it's a second column with the same
+    name as this year's (`occurrence: 2`); from 2021 it's named by its year. **The only council figures for 2024.**
+  - `sepa.per_person` (2017 on), `sepa.revisions` (2017 and 2020 as first published and revised, two-line headers:
+    **2020's only council figures**), `sepa.carbon_revisions`, `sepa.method_change` (2022, new and old method).
+  - `sepa.materials`: every council's waste by category and route, 2011 to 2021: SEPA stopped updating it.
+  - `sepa.scotland_*`: Scotland's series from the latest tables, 2011 to 2025 with every year (years as columns:
+    `periods_across`), and carbon to 2022 from the 2022 tables.
+- **ENV06 rebuild:** recycled over generated, calendar year 2025 = LGBF 2025-26. **The newest SEPA figure wins** (the rate
+  a year later, then revised, then the year's own tables, then as first published): 442 of 448 council-years match. Of the
+  other six, four are explained by `older_match`: for 2020 the LGBF kept SEPA's first published rate (Angus 57.9%, not
+  the revised 57.95%). Two are unexplained (`to-review.md`).
+- **Not read:** the commentary and quality reports (Word and PDF). 2023 has no council figures anywhere public that we can
+  fetch.
+
+## The Discover data tool (looked at 2026-12-21)
+SEPA's "Household Waste Discover Data" tool (`informatics.sepa.org.uk/HouseholdWaste/`, linked from environment.gov.scot)
+is a TIBCO Spotfire dashboard. It's updated each October (October 2025: data to 2024) and has council figures the
+workbooks lack (2023, and by material after 2021). Its Excel export is a button inside a live Spotfire session: there's no
+file with an address, and no public interface. Driving it with a browser would break whenever the dashboard changes, and
+wouldn't fit the rule that a file is found by its title or address, never guessed. Options: a person exports it and adds
+the file by hand, or ask SEPA for the data or an interface.

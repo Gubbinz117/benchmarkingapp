@@ -47,7 +47,7 @@ def read(spec: dict, snapshots: list[Snapshot], councils: dict) -> tidy.Reading:
     whole, seen = tidy.Reading(), set()
     for snapshot in snapshots:
         content = gzip.decompress(snapshot.original.content)
-        part = tidy.read(content, snapshot.encoding, spec, councils)
+        part = tidy.read(content, snapshot.encoding, spec, councils, snapshot.source)
         for value in part.values:
             if value.key in seen:
                 raise tidy.ReadError(
@@ -107,7 +107,14 @@ def catalogue(source: str, key: str, spec: dict, number: int) -> dict:
         "about": spec["about"],
         "dims": dims,
         "measures": measures,
-        "period_kind": spec.get("period", {}).get("kind", ""),
+        "period_kind": next(
+            (
+                spec[way]["kind"]
+                for way in ("period", "period_of_file", "periods_across")
+                if way in spec
+            ),
+            "",
+        ),  # fmt: skip
         "lgbf_year": spec.get("lgbf_year", "same"),
         "pack_number": number,
     }

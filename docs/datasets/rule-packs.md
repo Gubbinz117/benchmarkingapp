@@ -145,6 +145,9 @@ pack or touches `release`.
 - `manage.py check_packs` reads every saved workbook with the newest pack and lists unknown names and sums that don't add up.
 - LFR pack 2 needs engine 3 (app after 0.6.0). An older app refuses it, and tries again once updated.
 - Other packs need engine 2. The collector doesn't watch the LFR yet (`packs.WATCHED`).
+- Engine 7 (2026-12-21) adds `each_row` (a list kept line by line); engine 8 adds `period_of_file`, `header_lines`,
+  `periods_across` and a measure's `occurrence`, and names sheets by whole words ("Table 1" is not "Table 15").
+  Housing Regulator pack 2 needs engine 7, SEPA pack 1 engine 8.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

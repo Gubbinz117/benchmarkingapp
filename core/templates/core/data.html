@@ -133,7 +133,7 @@
     <thead><tr><th>Indicator</th><th>Year</th><th>Council</th><th>From the source</th><th>LGBF</th><th>Why</th></tr></thead>
     <tbody>{% for d in item.rebuilt.differences|slice:":50" %}<tr><th scope="row">{{ d.indicator }}</th><td data-label="Year">{{ d.year }}</td><td data-label="Council">{{ d.council }}</td>
       <td data-label="From the source">{{ d.source|floatformat:"-4"|intcomma }}</td><td data-label="LGBF">{{ d.lgbf|floatformat:"-4"|intcomma }}</td>
-      <td data-label="Why">{% for c in d.explained %}{% if forloop.first %}Corrected after the LGBF was published: {% endif %}{{ c.field }}, {{ c.old|floatformat:"-4"|intcomma }} to {{ c.new|floatformat:"-4"|intcomma }}{% if c.on %} on {{ c.on }}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}Not known{% endfor %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
+      <td data-label="Why">{% for c in d.explained %}{% if c.version %}{{ c.field }} ({{ c.old|floatformat:"-4" }}) gives the LGBF's figure; the newest is {{ c.new|floatformat:"-4" }}{% else %}{% if forloop.first %}Corrected after the LGBF was published: {% endif %}{{ c.field }}, {{ c.old|floatformat:"-4"|intcomma }} to {{ c.new|floatformat:"-4"|intcomma }}{% if c.on %} on {{ c.on }}{% endif %}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}Not known{% endfor %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
 </details>
 {% endfor %}
 <h2>Rules for reading the files</h2>

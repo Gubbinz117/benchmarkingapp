@@ -200,8 +200,10 @@ def names_of(spec: dict) -> dict[str, str]:
         for name in item.get("flag", []):
             found[plain(name)] = f"dim:{key}:flag"
     for key, item in spec["measures"].items():
+        # `occurrence`: the nth column of that name, where a file repeats a name.
+        nth = item.get("occurrence", 1)
         for name in item["names"]:
-            found[plain(name)] = f"measure:{key}"
+            found[plain(name) + (f"#{nth}" if nth > 1 else "")] = f"measure:{key}"
         for name in item.get("flag", []):
             found[plain(name)] = f"measure:{key}:flag"
     for name in spec.get("ignore", []):
@@ -209,14 +211,33 @@ def names_of(spec: dict) -> dict[str, str]:
     return found
 
 
+def header_of(rows: list[list[str]], line: int, spec: dict) -> list[str]:
+    """The header's names. On two lines, a name above carries right over blank cells (merged
+    cells), and is joined to the one below: "Generated (tonnes)" over "Original", "Revised"."""
+    if spec.get("header_lines", 1) == 1:
+        return rows[line]
+    upper, lower = rows[line], rows[line + 1] if line + 1 < len(rows) else []
+    names, carried = [], ""
+    for position in range(max(len(upper), len(lower))):
+        above = upper[position] if position < len(upper) else ""
+        below = lower[position] if position < len(lower) else ""
+        carried = above if above.strip() else (carried if below.strip() else "")
+        names.append(f"{carried} {below}".strip())
+    return names
+
+
 def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]:
     """The sheet and line of the header: the one with the most known names, which must be clear."""
     known, wanted = names_of(spec), spec.get("sheet", [])
     scores = []
     for name, rows in book.items():
-        if wanted and not any(plain(w) in plain(name) for w in wanted):
+        # Whole words: "Table 1" is not "Table 15".
+        if wanted and not any(
+            re.search(rf"\b{re.escape(plain(w))}\b", plain(name)) for w in wanted
+        ):
             continue
         for number_, row in enumerate(rows[:HEADER_ROWS]):
+            row = header_of(rows, number_, spec)
             score = len({known[plain(v)] for v in row if plain(v) in known})
             if score:
                 scores.append((score, name, number_))
@@ -225,23 +246,36 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
     scores.sort(key=lambda s: -s[0])
     best = scores[0]
     needed = {"area", "period"} & set(spec)
-    if needed - {known[plain(v)] for v in book[best[1]][best[2]] if plain(v) in known}:
+    if needed - {
+        known[plain(v)] for v in header_of(book[best[1]], best[2], spec) if plain(v) in known
+    }:
         raise ReadError("The header lacks the area or the period column")
     if len(scores) > 1 and scores[1][0] == best[0] and scores[1][1] != best[1]:
         raise ReadError(f"Two sheets fit equally: {best[1]!r} and {scores[1][1]!r}")
     return best[1], best[2]
 
 
-def read(content: bytes, kind: str, spec: dict, spellings: dict | None = None) -> Reading:
-    """Read one file by one table's rules. Raises ReadError if it can't be read at all."""
+def read(
+    content: bytes, kind: str, spec: dict, spellings: dict | None = None, file: str = ""
+) -> Reading:
+    """Read one file by one table's rules. Raises ReadError if it can't be read at all.
+    `file` is the file's key, for rules that give each file's period (`period_of_file`)."""
     if kind == "zip":
         content, kind = member(content, spec["member"])
+    if "period_of_file" in spec:
+        item = spec["period_of_file"]
+        if file not in item["files"]:
+            raise ReadError(f"The rules give no period for {file or 'this file'}")
+        found = period(item["files"][file], item["kind"])
+        year = lgbf_year(found, item["kind"], spec.get("lgbf_year", "same"))
+        spec = {**spec, "period_is": found, "year_is": year}
     book = sheets(content, kind)
     sheet, line = find_header(book, spec)
-    rows = book[sheet]
+    rows, lines = book[sheet], spec.get("header_lines", 1)
     return read_rows(
-        rows[line], rows[line + 1 :], spec, spellings, {"sheet": sheet, "line": line + 1}
-    )
+        header_of(rows, line, spec), rows[line + lines :], spec, spellings,
+        {"sheet": sheet, "line": line + lines},
+    )  # fmt: skip
 
 
 def read_rows(
@@ -249,8 +283,19 @@ def read_rows(
 ) -> Reading:
     reading, known = Reading(place=place or {}), names_of(spec)
     columns: dict[str, int] = {}
+    across = spec.get("periods_across", {}).get("kind")
+    times: dict[str, int] = {}
     for position, name in enumerate(header):
-        what = known.get(plain(name))
+        times[plain(name)] = times.get(plain(name), 0) + 1
+        if times[plain(name)] > 1 and f"{plain(name)}#{times[plain(name)]}" in known:
+            what = known[f"{plain(name)}#{times[plain(name)]}"]
+        else:
+            what = known.get(plain(name))
+        if what is None and across and name.strip():
+            try:
+                what = f"across:{period(name.strip(), across)}"
+            except ValueError:
+                pass
         if what is None:
             if plain(name):
                 reading.unknown_columns.append(name)
@@ -258,6 +303,11 @@ def read_rows(
             if what in columns:
                 raise ReadError(f"Two columns are {what}")
             columns[what] = position
+    if across:
+        if not any(c.startswith("across:") for c in columns):
+            raise ReadError("No column is a period")
+        only = next(iter(spec["measures"]))
+        columns |= {f"measure:{only}": -1}  # read per period in `iterate`
     for item in spec["measures"]:
         if f"measure:{item}" not in columns and not spec["measures"][item].get("optional"):
             reading.problems.append(f"Missing column: {spec['measures'][item]['names'][0]}")
@@ -273,6 +323,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
     area_spec, period_spec = spec.get("area"), spec.get("period")
     rule = spec.get("lgbf_year", "same")
     each_row = spec.get("each_row", False)
+    across = spec.get("periods_across", {}).get("kind")
     unknown: dict[str, set[str]] = {}
     seen: set[tuple] = set()
     for line, row in enumerate(rows, header_line + 1):
@@ -301,6 +352,8 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
                     continue
                 raise ReadError(f"Can't read the period {raw[:30]!r}") from None
             year = lgbf_year(found, period_spec["kind"], rule)
+        elif across:
+            found = year = ""  # each column's own, below
         else:
             found, year = spec["period_is"], spec.get("year_is", "")
         dims = {}
@@ -316,10 +369,17 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
                 value = value if value else flag
             dims[key] = value
         out = []
-        for key, item in spec["measures"].items():
-            if f"measure:{key}" not in columns:
+        reads = [(k, item, f"measure:{k}", found, year) for k, item in spec["measures"].items()]
+        if across:
+            key, item = next(iter(spec["measures"].items()))
+            reads = [
+                (key, item, column, column[7:], lgbf_year(column[7:], across, rule))
+                for column in columns if column.startswith("across:")
+            ]  # fmt: skip
+        for key, item, column, found, year in reads:
+            if column not in columns:
                 continue
-            raw = get(f"measure:{key}")
+            raw = get(column)
             raw = "" if raw.upper() == "NULL" else raw  # a database's empty, written out
             unit = item.get("unit", "count")
             flag = get(f"measure:{key}:flag")
@@ -392,7 +452,8 @@ def validate(tables) -> None:
         need(isinstance(key, str) and ID.match(key), f"{here}: bad id")
         parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
-                 "ignore", "each_row"}  # fmt: skip
+                 "ignore", "each_row", "period_of_file", "periods_across",
+                 "header_lines"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -415,12 +476,29 @@ def validate(tables) -> None:
                 spec["area"].get("by", "name") in ("name", "code"),
                 f"{here}.area.by must be name or code",
             )
+        ways = [w for w in ("period", "period_is", "period_of_file", "periods_across") if w in spec]
+        need(len(ways) <= 1, f"{here}: give the period one way, not {ways}")
         if "period" in spec:
             obj(spec["period"], f"{here}.period", {"names", "kind"}, {"names", "kind"})
             names(spec["period"]["names"], f"{here}.period.names")
             need(spec["period"]["kind"] in PERIODS, f"{here}.period.kind is unknown")
+        elif "period_of_file" in spec:
+            # The period each file covers, as its publisher's title states it.
+            item = obj(spec["period_of_file"], f"{here}.period_of_file", {"kind", "files"},
+                       {"kind", "files"})  # fmt: skip
+            need(item["kind"] in PERIODS, f"{here}.period_of_file.kind is unknown")
+            files = obj(item["files"], f"{here}.period_of_file.files", set(spec["files"]))
+            need(set(files) == set(spec["files"]), f"{here}.period_of_file: a period for each file")
+            for value in files.values():
+                text(value, f"{here}.period_of_file.files", re.compile(r"^[\d-]{4,10}$"))
+        elif "periods_across" in spec:
+            # Periods as the columns' names, one measure: such as tonnes by category and year.
+            item = obj(spec["periods_across"], f"{here}.periods_across", {"kind"}, {"kind"})
+            need(item["kind"] in PERIODS, f"{here}.periods_across.kind is unknown")
+            need(len(spec["measures"]) == 1, f"{here}.periods_across: exactly one measure")
         else:
             text(spec.get("period_is", ""), f"{here}.period_is", re.compile(r"^[\d-]{4,10}$"))
+        need(spec.get("header_lines", 1) in (1, 2), f"{here}.header_lines must be 1 or 2")
         need(spec.get("lgbf_year", "same") in YEAR_RULES, f"{here}.lgbf_year is unknown")
         dims = obj(spec.get("dims", {}), f"{here}.dims", set(spec.get("dims", {})))
         for dim, item in dims.items():
@@ -450,18 +528,19 @@ def validate(tables) -> None:
             obj(
                 item,
                 where,
-                {"title", "names", "flag", "unit", "measure", "dims", "optional"},
+                {"title", "names", "flag", "unit", "measure", "dims", "optional", "occurrence"},
                 {"title", "names"},
             )
             text(item["title"], f"{where}.title", NAME)
             names(item["names"], f"{where}.names")
-            need(item["names"], f"{where}.names is empty")
+            need(item["names"] or "periods_across" in spec, f"{where}.names is empty")
             names(item.get("flag", []), f"{where}.flag")
             need(item.get("unit", "count") in UNITS, f"{where}.unit is unknown")
             need(ID.match(str(item.get("measure", column))), f"{where}.measure: bad id")
             for dim, value in obj(item.get("dims", {}), f"{where}.dims", set(dims)).items():
                 values = dims[dim].get("values")
                 need(not values or value in values, f"{where}.dims.{dim}: unknown value")
+            need(item.get("occurrence", 1) in range(1, 10), f"{where}.occurrence must be 1 to 9")
             need(
                 item.get("optional", False) in (True, False),
                 f"{where}.optional must be true or false",

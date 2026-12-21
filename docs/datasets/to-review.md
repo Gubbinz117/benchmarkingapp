@@ -70,6 +70,14 @@ shown in the notes and on the Data page). The LGBF was published before the corr
 type of provision (4,469 "general"), but 30,455 by size and 30,425 by dwelling type; 2020-21 has 30,597 for all three. Kept as
 published, so Fife's general-needs homes look like they jump from 11,776 (all landlords) to 36,866.
 
+## SEPA household waste, ENV06 (added 2026-12-21)
+Rebuilt from SEPA's newest figure for each council-year: 442 of 448 match.
+| Year | Council | Newest SEPA | LGBF | Why |
+|---|---|---|---|---|
+| 2020-21 | Angus, Clackmannanshire, Orkney Islands, Stirling | revised (Orkney 25.9%) | as first published (Orkney 23.4%) | The LGBF kept the 2020 rate as first published |
+| 2022-23 | Dundee City | 33.8% | 35.6% | **Not explained.** The 2022 old-method figure is 33.8% too. Perhaps revised in the 2023 tables, which aren't published |
+| 2022-23 | East Dunbartonshire | 51.8% | 48.6% | **Not explained**, as above |
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

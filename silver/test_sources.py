@@ -146,6 +146,71 @@ class ReadTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": spec | {"dims": {"line": {"title": "x", "names": []}}}})
 
+    def test_yearly_tables_two_line_headers_repeats_and_years_across(self):
+        spec = {"title": "t", "about": "a", "files": ["sepa_waste_2021"],
+                "area": {"names": ["Local Authority"]}, "header_lines": 2,
+                "period_of_file": {"kind": "calendar", "files": {"sepa_waste_2021": "2020"}},
+                "lgbf_year": "year_starts",
+                "dims": {"version": {"title": "V", "names": [],
+                                     "values": {"original": ["o"], "revised": ["r"]}}},
+                "measures": {
+                    "o.generated": {"title": "G", "names": ["Generated (tonnes) Original"],
+                                    "measure": "generated", "dims": {"version": "original"}},
+                    "r.generated": {"title": "G", "names": ["Generated (tonnes) Revised"],
+                                    "measure": "generated",
+                                    "dims": {"version": "revised"}}}}  # fmt: skip
+        text = (
+            "Table 15. Revisions to 2020\n"
+            "Local Authority,Generated (tonnes),\n"
+            ",Original,Revised\n"
+            "Orkney Islands,8481,7680\n"
+            "Total Scotland,2429057,2428271\n"
+        )
+        tidy.validate({"t": spec})
+        reading = tidy.read(text.encode(), "csv", spec, COUNCILS, "sepa_waste_2021")
+        found = {(v.area, v.dims["version"]): (v.period, v.year, v.value) for v in reading.values}
+        self.assertEqual(found["Orkney Islands", "revised"], ("2020", "2020-21", 7680))
+        self.assertEqual(found["Scotland", "original"][2], 2429057)
+        with self.assertRaisesRegex(tidy.ReadError, "no period"):
+            tidy.read(text.encode(), "csv", spec, COUNCILS, "sepa_waste_2022")
+
+        # The second column of a repeated name: last year's rate beside this year's
+        repeat = {"title": "t", "about": "a", "files": ["sepa_waste_2017"],
+                  "area": {"names": ["Local Authority"]},
+                  "period_of_file": {"kind": "calendar", "files": {"sepa_waste_2017": "2016"}},
+                  "measures": {"rate": {"title": "R", "names": ["Percentage Recycled (%)"],
+                                        "unit": "percent", "occurrence": 2}},
+                  "ignore": ["Percentage Recycled (%)", "Generated (tonnes)"]}  # fmt: skip
+        text = (
+            "Local Authority,Generated (tonnes),Percentage Recycled (%),Percentage Recycled (%)\n"
+        )
+        text += "Angus,52541,59.1,54.7\n"
+        values = tidy.read(text.encode(), "csv", repeat, COUNCILS, "sepa_waste_2017").values
+        self.assertEqual([(v.period, v.value) for v in values], [("2016", 54.7)])
+
+        across = {"title": "t", "about": "a", "files": ["sepa_waste_2025"],
+                  "periods_across": {"kind": "calendar"}, "lgbf_year": "year_starts",
+                  "dims": {"category": {"title": "C", "names": ["Waste category"]}},
+                  "measures": {"tonnes": {"title": "T", "names": [],
+                                          "unit": "tonnes"}}}  # fmt: skip
+        tidy.validate({"t": across})
+        text = "Waste category,2011,2012\nGlass wastes,93047.91,88030.43\nTotal,10,20\n"
+        values = tidy.read(text.encode(), "csv", across, COUNCILS).values
+        self.assertEqual(
+            [(v.area, v.period, v.year, v.dims["category"], v.value) for v in values][:2],
+            [("Scotland", "2011", "2011-12", "Glass wastes", 93047.91),
+             ("Scotland", "2012", "2012-13", "Glass wastes", 88030.43)],
+        )  # fmt: skip
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": across | {"period_is": "2011"}})  # one way only
+
+    def test_a_sheet_is_named_by_whole_words(self):
+        spec = {"title": "t", "about": "a", "files": ["f_x"], "sheet": ["Table 1"],
+                "area": {"names": ["LA"]}, "period_is": "2025",
+                "measures": {"n": {"title": "N", "names": ["N"]}}}  # fmt: skip
+        book = {"Table 15": [["LA", "N"], ["Fife", "1"]], "Table 1": [["LA", "N"], ["Fife", "2"]]}
+        self.assertEqual(tidy.find_header(book, spec), ("Table 1", 0))
+
     def test_what_the_rules_lack_is_reported(self):
         text = (
             CSV.replace("Sex,", "Sex,Extra,")
@@ -309,6 +374,40 @@ class RebuildTests(TestCase):
                       "1 October 2026", note)  # fmt: skip
         self.assertIn("the LGBF's is matched exactly", note)
 
+    def test_waste_is_rebuilt_from_sepas_newest_figure_and_older_ones_explain(self):
+        def table(key):
+            return SourceTable.objects.create(source="sepa", key=key, title="x")
+
+        own, later, revisions = (table("sepa.household"), table("sepa.rate_a_year_later"),
+                                 table("sepa.revisions"))  # fmt: skip
+
+        def value(t, area, period, measure, number, **dims):
+            SourceValue.objects.create(table=t, area=area, area_type="council", period=period,
+                                       lgbf_year=f"{period}-{int(period[2:]) + 1}",
+                                       measure=measure, value=number, dims=dims)  # fmt: skip
+
+        def lgbf(area, year, number):
+            IndicatorValue.objects.create(source_row=1, price_basis="cash", code="ENV06",
+                                          local_authority=area, year=year, family_group="",
+                                          value=number)  # fmt: skip
+
+        value(own, "Aberdeen City", "2021", "recycled", 454)
+        value(own, "Aberdeen City", "2021", "generated", 1000)
+        value(later, "Aberdeen City", "2021", "recycled_percent", 46.79)  # revised a year later
+        lgbf("Aberdeen City", "2021-22", 0.468)
+        value(revisions, "Angus", "2020", "recycled_percent", 57.9, version="original")
+        value(revisions, "Angus", "2020", "recycled", 30231, version="revised")
+        value(revisions, "Angus", "2020", "generated", 52167, version="revised")
+        lgbf("Angus", "2020-21", 0.579)
+        check = rebuilds.run("sepa")
+        self.assertEqual(check.compared, {"ENV06": {"2020-21": 1, "2021-22": 1}})
+        [angus] = check.differences  # the newest figure, the revised one, is 57.95%
+        self.assertEqual(angus["council"], "Angus")
+        self.assertIn("as first published", angus["explained"][0]["field"])
+        from .mismatches import notes
+
+        self.assertIn("which the LGBF hasn't taken in", notes("ENV06")["Angus", "2020-21"][0])
+
     def test_a_correction_that_doesnt_give_the_lgbfs_figure_explains_nothing(self):
         table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
         logs = SourceTable.objects.create(source="shr", key="shr.corrections", title="x")
@@ -386,6 +485,46 @@ class FetchTests(TestCase):
         with patch.object(public, "download", return_value=(elsewhere, "")):
             with self.assertRaisesRegex(ValueError, "another site"):
                 latest.address()
+
+    def test_a_file_a_year_each_saved_as_its_own(self):
+        page = (
+            b'<a href="/media/a/2025-household-data-tables.xlsx">'
+            b"Household Waste data tables 2025</a>"
+            b'<a href="/media/b/2025-commentary.docx">Household Waste commentary 2025</a>'
+            b'<a href="/media/c/2019-tables.xlsx">Household Waste data tables 2019</a>'
+        )
+        item = next(f for f in public.files_of("sepa") if f.key == "sepa_waste")
+        seen = []
+
+        def download(url, host, since=""):
+            seen.append(url)
+            self.assertEqual(host, public.SEPA)
+            return (page, "") if url.endswith("/") else (b"PK fake", "")
+
+        with patch.object(public, "download", side_effect=download):
+            years = public.years_of(item)
+            self.assertEqual([y.key for y in years], ["sepa_waste_2019", "sepa_waste_2025"])
+            self.assertEqual(
+                years[1].find.address()[0],
+                f"https://{public.SEPA}/media/a/2025-household-data-tables.xlsx",
+            )
+        twice = page + b'<a href="/media/d/other.xlsx">Household Waste data tables 2025</a>'
+        with patch.object(public, "download", return_value=(twice, "")):
+            with self.assertRaisesRegex(ValueError, "two files"):
+                public.years_of(item)
+        with patch.object(public, "download", return_value=(b"<p>moved</p>", "")):
+            with self.assertRaisesRegex(ValueError, "No links"):
+                public.years_of(item)
+        away = b'<a href="https://elsewhere.example/x.xlsx">Household Waste data tables 2025</a>'
+        with patch.object(public, "download", return_value=(away, "")):
+            with self.assertRaisesRegex(ValueError, "another site"):
+                public.years_of(item)
+
+    def test_a_fixed_address_can_name_its_file(self):
+        item = next(f for f in public.files_of("sepa") if f.key == "sepa_materials")
+        with patch.object(public, "download", return_value=(b"GeographyCode,DateCode\n", "")):
+            self.assertTrue(public.save(item, timezone.now()))
+        self.assertEqual(Snapshot.objects.get(source="sepa_materials").encoding, "csv")
 
     def test_a_file_at_a_fixed_address(self):
         item = next(f for f in public.files_of("shr") if f.key == "shr_charter")

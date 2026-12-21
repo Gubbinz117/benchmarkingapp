@@ -10,6 +10,12 @@
   says when the regulator corrected it and from what. The app checks each one: putting back the old value must give the LGBF's
   figure exactly. Six of the seven differences are explained this way; Highland 2021-22 isn't.
 - Try: Councils → Other sources → the homes table. Then Sources and data → Scottish Housing Regulator, to see the reasons.
+- **Household waste from SEPA.** Every council's household waste each year since 2011: generated, recycled, landfilled,
+  carbon, per person, and by material and route to 2021. Also 2020 and 2024, which SEPA's own yearly tables lack, from the
+  revisions and the next year's tables, and Scotland's figures for every year by waste category.
+- The LGBF's recycling rate (ENV06) is checked against SEPA: 442 of 448 council-years match exactly. Four more are SEPA
+  revising its 2020 rate after the LGBF took it, and the note says so.
+- Try: Councils → Other sources → "Household waste by council" or "Household waste by material and route".
 
 ## 0.9.2 (2026-12-21)
 

@@ -22,6 +22,12 @@ def because(name: str, explained) -> str:
     """Why, where the publisher's corrections account for it exactly (`rebuilds.explain`)."""
     if not explained:
         return ""
+    if explained[0].get("version"):
+        item = explained[0]
+        return (
+            f" {item['field']} ({number(item['old'])}) gives the LGBF's figure exactly; {name}'s "
+            f"newest is {number(item['new'])}, which the LGBF hasn't taken in."
+        )
     parts = [
         f"{item['field']} from {number(item['old'])} to {number(item['new'])}"
         + (f" on {when(item['on'])}" if item.get("on") else "")

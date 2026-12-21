@@ -1,0 +1,1226 @@
+{
+ "source": "sepa",
+ "number": 1,
+ "made": "2026-12-21",
+ "engine": 8,
+ "why": "SEPA's household waste tables, every year published (2011 to 2025, but 2020, 2023 and 2024): councils' tonnes, rates given a year later, per person, revisions and 2022's change of method, and Scotland's series from the latest tables.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "household": {
+   "title": "Household waste by council",
+   "about": "Each council's household waste each calendar year, from SEPA's yearly tables: tonnes generated, recycled or composted, otherwise kept from landfill and landfilled, and from 2017 to 2022 its carbon impact. 2014 changed what counts as recycling; that year gives both. 2020, 2023 and 2024 have no tables (2020's council figures are in the revisions table). The LGBF's ENV06 is recycled over generated.",
+   "files": [
+    "sepa_waste_2011",
+    "sepa_waste_2012",
+    "sepa_waste_2013",
+    "sepa_waste_2014",
+    "sepa_waste_2015",
+    "sepa_waste_2016",
+    "sepa_waste_2017",
+    "sepa_waste_2018",
+    "sepa_waste_2019",
+    "sepa_waste_2021",
+    "sepa_waste_2022",
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Household Waste",
+    "Table 1",
+    "Table 1A"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2011": "2011",
+     "sepa_waste_2012": "2012",
+     "sepa_waste_2013": "2013",
+     "sepa_waste_2014": "2014",
+     "sepa_waste_2015": "2015",
+     "sepa_waste_2016": "2016",
+     "sepa_waste_2017": "2017",
+     "sepa_waste_2018": "2018",
+     "sepa_waste_2019": "2019",
+     "sepa_waste_2021": "2021",
+     "sepa_waste_2022": "2022",
+     "sepa_waste_2025": "2025"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "generated": {
+     "title": "Household waste generated (tonnes)",
+     "names": [
+      "Generated (tonnes)",
+      "HOUSEHOLD WASTE2 Generated (tonnes)"
+     ],
+     "unit": "tonnes"
+    },
+    "recycled": {
+     "title": "Recycled or composted (tonnes)",
+     "names": [
+      "Recycled (tonnes)",
+      "HOUSEHOLD WASTE Recycled / Composted1 (tonnes)"
+     ],
+     "unit": "tonnes"
+    },
+    "other_diversion": {
+     "title": "Other diversion from landfill (tonnes)",
+     "names": [
+      "Other diversion from landfill (tonnes)",
+      "HOUSEHOLD WASTE Other Waste Diverted from Landfill (tonnes)3"
+     ],
+     "unit": "tonnes"
+    },
+    "landfilled": {
+     "title": "Landfilled (tonnes)",
+     "names": [
+      "Landfilled (tonnes)",
+      "HOUSEHOLD WASTE Landfilled (tonnes)4"
+     ],
+     "unit": "tonnes"
+    },
+    "carbon": {
+     "title": "Carbon impact (tonnes CO2e)",
+     "names": [
+      "Carbon Impact (TCO2e)"
+     ],
+     "unit": "tonnes",
+     "optional": true
+    },
+    "recycled_old_method": {
+     "title": "Recycled, by the method before 2014 (tonnes)",
+     "names": [
+      "Recycled - OLD METHOD* (Tonnes)"
+     ],
+     "unit": "tonnes",
+     "optional": true
+    },
+    "other_diversion_old_method": {
+     "title": "Other diversion, by the method before 2014 (tonnes)",
+     "names": [
+      "Other diversion –OLD* METHOD"
+     ],
+     "unit": "tonnes",
+     "optional": true
+    }
+   },
+   "ignore": [
+    "Percentage HOUSEHOLD WASTE Recycled / Composted (%)",
+    "Percentage HOUSEHOLD WASTE Other Waste Diverted from Landfill (%)",
+    "Percentage HOUSEHOLD WASTE Landfilled (%)",
+    "OLD Guidance percentage LACMSW 5 Recycled / Composted* (%)",
+    "Percentage Recycled (%)",
+    "Percentage Other diversion from Landfill (%)",
+    "Percentage Landfilled (%)",
+    "Percentage Recycled - OLD METHOD* (%)",
+    "Percentage Other diversion - OLD METHOD* (%)",
+    "Recycled (%)",
+    "Other diversion from landfill (%)",
+    "Landfilled (%)",
+    "2020 Recycled (%)",
+    "2021 Recycled (%)",
+    "2024 Recycled (%)"
+   ]
+  },
+  "rate_a_year_later": {
+   "title": "Recycling rate, as given a year later",
+   "about": "The previous year's recycling rate, as SEPA's next tables give it, often revised: the LGBF uses these. The only council figures for 2024, whose own tables weren't published. A percentage of household waste generated. Until 2019 the column has the same name as this year's, so it's read as the second of that name.",
+   "files": [
+    "sepa_waste_2012",
+    "sepa_waste_2013",
+    "sepa_waste_2015",
+    "sepa_waste_2016",
+    "sepa_waste_2017",
+    "sepa_waste_2018",
+    "sepa_waste_2019",
+    "sepa_waste_2021",
+    "sepa_waste_2022",
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Household Waste",
+    "Table 1",
+    "Table 1A"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2012": "2011",
+     "sepa_waste_2013": "2012",
+     "sepa_waste_2015": "2014",
+     "sepa_waste_2016": "2015",
+     "sepa_waste_2017": "2016",
+     "sepa_waste_2018": "2017",
+     "sepa_waste_2019": "2018",
+     "sepa_waste_2021": "2020",
+     "sepa_waste_2022": "2021",
+     "sepa_waste_2025": "2024"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "recycled_percent": {
+     "title": "Recycled or composted (%)",
+     "names": [
+      "2020 Recycled (%)",
+      "2021 Recycled (%)",
+      "2024 Recycled (%)"
+     ],
+     "unit": "percent",
+     "optional": true
+    },
+    "repeat.recycled_percent": {
+     "title": "Recycled or composted (%)",
+     "names": [
+      "Percentage Recycled (%)",
+      "Percentage HOUSEHOLD WASTE Recycled / Composted (%)"
+     ],
+     "unit": "percent",
+     "optional": true,
+     "occurrence": 2,
+     "measure": "recycled_percent"
+    }
+   },
+   "ignore": [
+    "Percentage HOUSEHOLD WASTE Recycled / Composted (%)",
+    "Percentage HOUSEHOLD WASTE Other Waste Diverted from Landfill (%)",
+    "Percentage HOUSEHOLD WASTE Landfilled (%)",
+    "OLD Guidance percentage LACMSW 5 Recycled / Composted* (%)",
+    "Percentage Recycled (%)",
+    "Percentage Other diversion from Landfill (%)",
+    "Percentage Landfilled (%)",
+    "Percentage Recycled - OLD METHOD* (%)",
+    "Percentage Other diversion - OLD METHOD* (%)",
+    "Recycled (%)",
+    "Other diversion from landfill (%)",
+    "Landfilled (%)",
+    "Generated (tonnes)",
+    "HOUSEHOLD WASTE2 Generated (tonnes)",
+    "Recycled (tonnes)",
+    "HOUSEHOLD WASTE Recycled / Composted1 (tonnes)",
+    "Other diversion from landfill (tonnes)",
+    "HOUSEHOLD WASTE Other Waste Diverted from Landfill (tonnes)3",
+    "Landfilled (tonnes)",
+    "HOUSEHOLD WASTE Landfilled (tonnes)4",
+    "Carbon Impact (TCO2e)",
+    "Recycled - OLD METHOD* (Tonnes)",
+    "Other diversion –OLD* METHOD"
+   ]
+  },
+  "per_person": {
+   "title": "Household waste per person, by council",
+   "about": "SEPA's own figures per person (tonnes a person), from 2017.",
+   "files": [
+    "sepa_waste_2017",
+    "sepa_waste_2018",
+    "sepa_waste_2019",
+    "sepa_waste_2021",
+    "sepa_waste_2022",
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 2",
+    "Table 1B"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2017": "2017",
+     "sepa_waste_2018": "2018",
+     "sepa_waste_2019": "2019",
+     "sepa_waste_2021": "2021",
+     "sepa_waste_2022": "2022",
+     "sepa_waste_2025": "2025"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "generated": {
+     "title": "Generated (tonnes per person)",
+     "names": [
+      "Generated (tonnes per person)"
+     ],
+     "unit": "number"
+    },
+    "recycled": {
+     "title": "Recycled (tonnes per person)",
+     "names": [
+      "Recycled (tonnes per person)"
+     ],
+     "unit": "number"
+    },
+    "other_diversion": {
+     "title": "Other diversion from landfill (tonnes per person)",
+     "names": [
+      "Other diversion from landfill (tonnes per person)"
+     ],
+     "unit": "number"
+    },
+    "landfilled": {
+     "title": "Landfilled (tonnes per person)",
+     "names": [
+      "Landfilled (tonnes per person)"
+     ],
+     "unit": "number"
+    },
+    "carbon": {
+     "title": "Carbon impact (tonnes CO2e per person)",
+     "names": [
+      "Carbon Impact (TCO2e per person)"
+     ],
+     "unit": "number",
+     "optional": true
+    }
+   }
+  },
+  "revisions": {
+   "title": "Revisions to the year before, by council",
+   "about": "SEPA's revisions to the previous year's figures, as first published and as revised: 2017 (from the 2018 tables) and 2020 (from 2021's). 2020's own tables were never put back on SEPA's site after its cyber attack, so these are its only council figures.",
+   "files": [
+    "sepa_waste_2018",
+    "sepa_waste_2021"
+   ],
+   "header_lines": 2,
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2018": "2017",
+     "sepa_waste_2021": "2020"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "version": {
+     "title": "Version",
+     "names": [],
+     "values": {
+      "original": [
+       "Original"
+      ],
+      "revised": [
+       "Revised"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "original.generated": {
+     "title": "Generated (tonnes), original",
+     "names": [
+      "Generated (tonnes) Original"
+     ],
+     "unit": "tonnes",
+     "measure": "generated",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.generated": {
+     "title": "Generated (tonnes), revised",
+     "names": [
+      "Generated (tonnes) Revised"
+     ],
+     "unit": "tonnes",
+     "measure": "generated",
+     "dims": {
+      "version": "revised"
+     }
+    },
+    "original.recycled": {
+     "title": "Recycled (tonnes), original",
+     "names": [
+      "Recycled (tonnes) Original"
+     ],
+     "unit": "tonnes",
+     "measure": "recycled",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.recycled": {
+     "title": "Recycled (tonnes), revised",
+     "names": [
+      "Recycled (tonnes) Revised"
+     ],
+     "unit": "tonnes",
+     "measure": "recycled",
+     "dims": {
+      "version": "revised"
+     }
+    },
+    "original.other_diversion": {
+     "title": "Other diversion from landfill (tonnes), original",
+     "names": [
+      "Other diversion from landfill* (tonnes) Original",
+      "Other diversion from landfill (tonnes) Original"
+     ],
+     "unit": "tonnes",
+     "measure": "other_diversion",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.other_diversion": {
+     "title": "Other diversion from landfill (tonnes), revised",
+     "names": [
+      "Other diversion from landfill* (tonnes) Revised",
+      "Other diversion from landfill (tonnes) Revised"
+     ],
+     "unit": "tonnes",
+     "measure": "other_diversion",
+     "dims": {
+      "version": "revised"
+     }
+    },
+    "original.landfilled": {
+     "title": "Landfilled (tonnes), original",
+     "names": [
+      "Landfilled (tonnes) Original"
+     ],
+     "unit": "tonnes",
+     "measure": "landfilled",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.landfilled": {
+     "title": "Landfilled (tonnes), revised",
+     "names": [
+      "Landfilled (tonnes) Revised"
+     ],
+     "unit": "tonnes",
+     "measure": "landfilled",
+     "dims": {
+      "version": "revised"
+     }
+    },
+    "original.carbon": {
+     "title": "Carbon impact (tonnes CO2e), original",
+     "names": [
+      "Carbon Impact (TCO2e) Original"
+     ],
+     "unit": "tonnes",
+     "optional": true,
+     "measure": "carbon",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.carbon": {
+     "title": "Carbon impact (tonnes CO2e), revised",
+     "names": [
+      "Carbon Impact (TCO2e) Revised"
+     ],
+     "unit": "tonnes",
+     "optional": true,
+     "measure": "carbon",
+     "dims": {
+      "version": "revised"
+     }
+    },
+    "original.recycled_percent": {
+     "title": "Recycled or composted (%), original",
+     "names": [
+      "Percentage Recycled (%) Original"
+     ],
+     "unit": "percent",
+     "measure": "recycled_percent",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.recycled_percent": {
+     "title": "Recycled or composted (%), revised",
+     "names": [
+      "Percentage Recycled (%) Revised"
+     ],
+     "unit": "percent",
+     "measure": "recycled_percent",
+     "dims": {
+      "version": "revised"
+     }
+    }
+   },
+   "ignore": [
+    "Percentage Other diversion from Landfill (%) Original",
+    "Percentage Other diversion from Landfill (%) Revised",
+    "Percentage Landfilled (%) Original",
+    "Percentage Landfilled (%) Revised"
+   ]
+  },
+  "carbon_revisions": {
+   "title": "Revisions to the year before's carbon impact, by council",
+   "about": "SEPA's revised carbon impact of the previous year's household waste: 2017 and 2018.",
+   "files": [
+    "sepa_waste_2018",
+    "sepa_waste_2019"
+   ],
+   "header_lines": 2,
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2018": "2017",
+     "sepa_waste_2019": "2018"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "version": {
+     "title": "Version",
+     "names": [],
+     "values": {
+      "original": [
+       "Original"
+      ],
+      "revised": [
+       "Revised"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "original.carbon": {
+     "title": "Carbon impact (tonnes CO2e), original",
+     "names": [
+      "TCO2e Original",
+      "TCO₂e Original"
+     ],
+     "unit": "tonnes",
+     "measure": "carbon",
+     "dims": {
+      "version": "original"
+     }
+    },
+    "revised.carbon": {
+     "title": "Carbon impact (tonnes CO2e), revised",
+     "names": [
+      "0 Revised"
+     ],
+     "unit": "tonnes",
+     "measure": "carbon",
+     "dims": {
+      "version": "revised"
+     }
+    }
+   }
+  },
+  "method_change": {
+   "title": "2022's change of method, by council",
+   "about": "SEPA's 2022 figures by its new method and its old one, side by side.",
+   "files": [
+    "sepa_waste_2022"
+   ],
+   "sheet": [
+    "Table 15"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ]
+   },
+   "period_of_file": {
+    "kind": "calendar",
+    "files": {
+     "sepa_waste_2022": "2022"
+    }
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "method": {
+     "title": "Method",
+     "names": [],
+     "values": {
+      "new": [
+       "New"
+      ],
+      "old": [
+       "Old"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "new.recycled": {
+     "title": "Recycled (tonnes), new method",
+     "names": [
+      "RECYCLED (NEW METHOD, TONNES)"
+     ],
+     "unit": "tonnes",
+     "measure": "recycled",
+     "dims": {
+      "method": "new"
+     }
+    },
+    "old.recycled": {
+     "title": "Recycled (tonnes), old method",
+     "names": [
+      "RECYCLED (OLD METHOD, TONNES)"
+     ],
+     "unit": "tonnes",
+     "measure": "recycled",
+     "dims": {
+      "method": "old"
+     }
+    },
+    "new.other_diversion": {
+     "title": "Other diversion (tonnes), new method",
+     "names": [
+      "OTHER DIVERSION (NEW METHOD, TONNES)"
+     ],
+     "unit": "tonnes",
+     "measure": "other_diversion",
+     "dims": {
+      "method": "new"
+     }
+    },
+    "old.other_diversion": {
+     "title": "Other diversion (tonnes), old method",
+     "names": [
+      "OTHER DIVERSION (OLD METHOD, TONNES)"
+     ],
+     "unit": "tonnes",
+     "measure": "other_diversion",
+     "dims": {
+      "method": "old"
+     }
+    }
+   },
+   "ignore": [
+    "RECYCLED (NEW METHOD, %)",
+    "RECYCLED (OLD METHOD, %)",
+    "OTHER DIVERSION (NEW METHOD, %)",
+    "OTHER DIVERSION (OLD METHOD, %)"
+   ]
+  },
+  "scotland_generated": {
+   "title": "Scotland: household waste generated, by category",
+   "about": "Tonnes each year since 2011, by waste category.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 2"
+   ],
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste category"
+     ],
+     "totals": []
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Generated (tonnes)",
+     "names": [],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_collection": {
+   "title": "Scotland: recycling collected at the kerbside or not",
+   "about": "Separately collected recycling, since 2013.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 3"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "kerbside": {
+     "title": "Kerbside collection (tonnes)",
+     "names": [
+      "Kerbside collection (tonnes)"
+     ],
+     "unit": "tonnes"
+    },
+    "not_kerbside": {
+     "title": "Other collection (tonnes)",
+     "names": [
+      "Non Kerbside collection (tonnes)"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes)",
+     "names": [
+      "Total (tonnes)"
+     ],
+     "unit": "tonnes"
+    },
+    "kerbside_percent": {
+     "title": "Kerbside collection (%)",
+     "names": [
+      "Kerbside collectiion as percentage of total (%)"
+     ],
+     "unit": "percent"
+    }
+   }
+  },
+  "scotland_kerbside": {
+   "title": "Scotland: kerbside recycling, rural and urban councils",
+   "about": "Separately collected kerbside recycling by type of council, since 2013.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 4"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "rural": {
+     "title": "Rural councils (tonnes)",
+     "names": [
+      "Rural authorities"
+     ],
+     "unit": "tonnes"
+    },
+    "urban": {
+     "title": "Urban councils (tonnes)",
+     "names": [
+      "Urban authorities"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes)",
+     "names": [
+      "Total"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_rate": {
+   "title": "Scotland: recycling rate",
+   "about": "Each year since 2011.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 5"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "recycled_percent": {
+     "title": "Recycled or composted (%)",
+     "names": [
+      "Recycling rate (%)"
+     ],
+     "unit": "percent"
+    }
+   }
+  },
+  "scotland_recycled": {
+   "title": "Scotland: recycled and composted",
+   "about": "Household waste recycled or reused, and composted, since 2011.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 6"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "recycled": {
+     "title": "Recycled or reused (tonnes)",
+     "names": [
+      "Recycled or reused"
+     ],
+     "unit": "tonnes"
+    },
+    "composted": {
+     "title": "Composted (tonnes)",
+     "names": [
+      "Composted"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes)",
+     "names": [
+      "Total"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_recycled_category": {
+   "title": "Scotland: recycled or reused, by category",
+   "about": "Tonnes each year since 2011, by waste category.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 7"
+   ],
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste category"
+     ],
+     "totals": []
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Recycled or reused (tonnes)",
+     "names": [],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_paper": {
+   "title": "Scotland: paper and cardboard recycled",
+   "about": "By how it was collected, since 2013.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 8"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "paper": {
+     "title": "Separate paper (tonnes)",
+     "names": [
+      "Segregated paper"
+     ],
+     "unit": "tonnes"
+    },
+    "cardboard": {
+     "title": "Separate cardboard (tonnes)",
+     "names": [
+      "Segregated cardboard"
+     ],
+     "unit": "tonnes"
+    },
+    "mixed": {
+     "title": "Mixed paper and cardboard (tonnes)",
+     "names": [
+      "Mixed paper and cardboard"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes)",
+     "names": [
+      "Total"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_composted": {
+   "title": "Scotland: composted, by category",
+   "about": "Tonnes each year since 2011, by waste category.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 9"
+   ],
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste category"
+     ],
+     "totals": []
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Composted (tonnes)",
+     "names": [],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_other_diversion": {
+   "title": "Scotland: other diversion from landfill",
+   "about": "How waste neither recycled nor landfilled was treated, since 2011.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 10"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "incinerated": {
+     "title": "Incinerated (tonnes)",
+     "names": [
+      "Incinerated"
+     ],
+     "unit": "tonnes"
+    },
+    "compost_not_pas": {
+     "title": "Compost not to PAS 100/110 (tonnes)",
+     "names": [
+      "Non-PAS 100 / 110 compost"
+     ],
+     "unit": "tonnes"
+    },
+    "other": {
+     "title": "Other treatments (tonnes)",
+     "names": [
+      "Other treatments"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes)",
+     "names": [
+      "Total other diversion"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_incinerated": {
+   "title": "Scotland: incinerated, by category",
+   "about": "Tonnes each year since 2011, by waste category.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 11"
+   ],
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste category"
+     ],
+     "totals": []
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Incinerated (tonnes)",
+     "names": [],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_landfilled": {
+   "title": "Scotland: landfilled, by category",
+   "about": "Tonnes each year since 2011, by waste category.",
+   "files": [
+    "sepa_waste_2025"
+   ],
+   "sheet": [
+    "Table 12"
+   ],
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste category"
+     ],
+     "totals": []
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Landfilled (tonnes)",
+     "names": [],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "scotland_carbon": {
+   "title": "Scotland: carbon impact of household waste",
+   "about": "Tonnes CO2e, 2011 to 2022, from the 2022 tables: later tables don't give it.",
+   "files": [
+    "sepa_waste_2022"
+   ],
+   "sheet": [
+    "Table 14"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "measures": {
+    "generated": {
+     "title": "Generated (tonnes CO2e)",
+     "names": [
+      "GENERATED"
+     ],
+     "unit": "tonnes"
+    },
+    "recycled": {
+     "title": "Recycled (tonnes CO2e)",
+     "names": [
+      "RECYCLED"
+     ],
+     "unit": "tonnes"
+    },
+    "incinerated": {
+     "title": "Incinerated (tonnes CO2e)",
+     "names": [
+      "INCINERATED"
+     ],
+     "unit": "tonnes"
+    },
+    "landfilled": {
+     "title": "Landfilled (tonnes CO2e)",
+     "names": [
+      "LANDFILLED"
+     ],
+     "unit": "tonnes"
+    },
+    "other_diversion": {
+     "title": "Other diversion (tonnes CO2e)",
+     "names": [
+      "OTHER DIVERSION"
+     ],
+     "unit": "tonnes"
+    },
+    "total": {
+     "title": "Total (tonnes CO2e)",
+     "names": [
+      "TOTAL"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "materials": {
+   "title": "Household waste by material and route, by council",
+   "about": "Each council's household waste by waste category and what happened to it (generated, recycled, otherwise kept from landfill, landfilled), 2011 to 2021, in tonnes; and each route's share of the total as a percentage. SEPA's open data on data.gov.scot, which it stopped updating after 2021. 2020 is as first published.",
+   "files": [
+    "sepa_materials"
+   ],
+   "area": {
+    "names": [
+     "GeographyCode"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "DateCode"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "route": {
+     "title": "What happened to it",
+     "names": [
+      "Waste Management"
+     ],
+     "values": {
+      "Generated": [
+       "Waste Generated"
+      ],
+      "Recycled": [
+       "Recycled"
+      ],
+      "Other diversion from landfill": [
+       "Other Diversion"
+      ],
+      "Landfilled": [
+       "Landfilled"
+      ]
+     },
+     "totals": [
+      "Generated"
+     ]
+    },
+    "category": {
+     "title": "Waste category",
+     "names": [
+      "Waste Category"
+     ],
+     "totals": [
+      "Total Waste"
+     ]
+    },
+    "measurement": {
+     "title": "Figure",
+     "names": [
+      "Measurement"
+     ],
+     "values": {
+      "Tonnes": [
+       "Count"
+      ],
+      "Percentage of generated": [
+       "Ratio"
+      ]
+     },
+     "totals": [
+      "Tonnes"
+     ]
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "Tonnes, or a percentage of the waste generated",
+     "names": [
+      "Value"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "GeographyName",
+    "GeographyType",
+    "Units"
+   ]
+  }
+ }
+}

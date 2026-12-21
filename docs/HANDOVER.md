@@ -26,7 +26,10 @@
   regulator's corrections. Released in 0.9.2.
   **Its correction logs and stock data are read too (2026-12-21, pack 2, engine 7, not released):** six of the seven
   differences are explained by corrections (`04-housing-regulator.md`). **User's order (2026-12-21): the Care Inspectorate
-  last**; next are the remaining sources by priority. The Care Inspectorate needs a removal process first
+  last**; next are the remaining sources by priority.
+  **SEPA household waste is read too (2026-12-21, pack 1, engine 8, not released):** 19 tables from 12 yearly workbooks
+  and the open data CSV; ENV06 matches in 442 of 448 council-years (`05-sepa-waste.md`). SEPA's Discover data tool is a
+  Spotfire dashboard with no file address or interface: asked the user whether to export by hand or ask SEPA. The Care Inspectorate needs a removal process first
   (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
