@@ -3,8 +3,10 @@
 import gzip
 import json
 from datetime import timedelta
+from io import StringIO
 from unittest.mock import patch
 
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -12,7 +14,7 @@ from accounts.models import Outbox
 from accounts.testing import SignedIn
 from bronze.models import OriginalFile, Snapshot
 
-from . import cost_checks, packs, prices, spending
+from . import cost_checks, lfr, packs, prices, spending
 from .indicator_views import per_what
 from .models import (
     Build,
@@ -130,6 +132,45 @@ class LoadTests(TestCase):
         (build,) = spending.build_spending()
         self.assertTrue(build.ok, build.problems)
         self.assertIn("drones", build.warnings[0])
+
+    @override_settings(NTFY_URL="https://ntfy.example/topic")
+    def test_a_loaded_workbook_with_unknown_names_is_told_once(self):
+        odd = [[*row[:6], *([None] * 3)] for row in roads()]
+        odd[4][8], odd[8][8], odd[10][8] = "Drones", 5, 6
+        save(both(odd, odd))
+        spending.build_spending()
+        spending.build_spending(only="lfr_2024-25_05")
+        notice = Outbox.objects.get()
+        self.assertEqual(notice.subject, "Council spending: new names")
+        self.assertNotIn("rones", notice.body)
+
+    def test_a_renamed_line_that_a_cost_needs_holds_a_new_year_back(self):
+        save(both(), "lfr_2023-24_05")
+        spending.build_spending()
+        self.assertIn(("roads.maintenance", "support"), spending.year_before("lfr_2024-25_05"))
+        renamed = roads(support="Back office")
+        save(both(renamed, renamed))
+        with patch.object(lfr, "check", return_value=[]), self.assertLogs("silver", "ERROR"):
+            (build,) = spending.build_spending()
+        self.assertFalse(build.ok)
+        self.assertIn("ENV04a needs Road maintenance, Support services", build.problems[0])
+        self.assertFalse(CouncilSpending.objects.filter(year="2024-25").exists())
+
+    def test_replaying_past_years_finds_no_wrong_figures(self):
+        renamed = roads(support="Support services costs")
+        save(both(), "lfr_2023-24_05")
+        save(both(renamed, renamed))
+        content = json.dumps(
+            {**SMALL, "lines": {**SMALL["lines"], "support": {
+                **SMALL["lines"]["support"],
+                "names": [*SMALL["lines"]["support"]["names"], "support services costs"],
+            }}}
+        )  # fmt: skip
+        out = StringIO()
+        with patch.object(packs, "built_in", return_value=[(1, content)]):
+            call_command("replay_lfr", stdout=out)
+        self.assertIn("2024-25 05: held back, 1 unknown names", out.getvalue())
+        self.assertIn("No figure would have been wrong", out.getvalue())
 
     def test_newer_rules_rebuild_and_say_what_they_change(self):
         save(both())

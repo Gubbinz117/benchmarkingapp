@@ -223,6 +223,11 @@ class Reading:
     text: dict[tuple[str, str, str], str] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
+    def drop_doubtful_sums(self) -> None:
+        """Our own sums may lack a part if a name wasn't recognised, so they'd be too small."""
+        if self.unknown:
+            self.amounts = {key: item for key, item in self.amounts.items() if item.row}
+
 
 def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Reading:
     """Read a whole workbook. `council_name` gives the LGBF's name for a sheet, or ""."""
@@ -243,6 +248,7 @@ def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Read
     missing = sorted(set(pack["councils"]) - seen)
     if missing:
         reading.problems.append(f"No sheet for {', '.join(missing)}")
+    reading.drop_doubtful_sums()
     return reading
 
 

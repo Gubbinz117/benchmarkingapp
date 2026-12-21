@@ -192,6 +192,19 @@ class ReadTests(SimpleTestCase):
         rows.insert(8, [None, 3, "Adult Social Care", 20, 0, 0])
         self.assertEqual(values(read(rows, "cr"))["social_work.adults", "land"], 20)
 
+    def test_parts_are_not_added_up_when_one_may_have_a_new_name(self):
+        rows = capital()
+        rows[7:10] = [
+            [None, "Social Work"],
+            [None, 1, "Older People", 5, 0, 0],
+            [None, 2, "Adults of working age", 7, 0, 0],
+        ]
+        content = book({"Fife": rows})
+        pack = {**PACK, "councils": FIFE}
+        found = values(lfr.read(content, "cr", "2024-25", pack, lambda name: name))
+        self.assertNotIn(("social_work.adults", "land"), found)
+        self.assertIn(5, found.values())
+
     def test_older_years_are_made_comparable_as_the_government_says(self):
         rows = roads("2018-19")
         rows.insert(9, [None, "Contributions to Integration Joint Boards", 6, 0, 0, 0, 0, 0, 0])

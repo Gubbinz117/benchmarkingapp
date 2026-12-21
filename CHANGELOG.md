@@ -5,6 +5,8 @@
 - **New: the app checks its own reading of the council spending workbooks.** After each load it rebuilds the LGBF's costs from
   them and compares the two. The Data page says how many match and lists those that don't, with a link to each. You get a
   notice only about something new. The LGBF's own figures are never changed.
+- **Safer when the government renames things.** I replayed every past year as if it had just come out. A workbook is now held
+  back if a new name leaves a gap in one of the LGBF's costs, and you get a notice about any other name the app doesn't know.
 
 ## 0.8.1 (2026-12-21)
 

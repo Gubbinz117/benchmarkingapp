@@ -160,6 +160,37 @@ def lost(source: str, items: dict) -> list[str]:
     return [f"No longer there: {before[key]}" for key in gone]
 
 
+def year_before(source: str) -> set[tuple[str, str]]:
+    """The services and lines with figures in this return's last loaded year before this one."""
+    _, year, code = source.split("_", 2)
+    rows = CouncilSpending.objects.filter(workbook__endswith=f"_{code}", year__lt=year)
+    last = rows.aggregate(last=Max("year"))["last"]
+    rows = rows.filter(year=last).order_by()
+    return set(rows.values_list("service_code", "measure_code").distinct())
+
+
+def gaps(reading: lfr.Reading, pack: dict, code: str, before: set[tuple[str, str]]) -> list[str]:
+    """What the LGBF's costs need that last year had and this year lacks, if names are unknown.
+
+    Loading it would show a cost that looks whole but isn't. Without unknown names, the form
+    just stopped asking.
+    """
+    if not reading.unknown:
+        return []
+    rules, now = lfr.Rules(pack, code), {key[1:] for key in reading.amounts}
+    missing = defaultdict(list)
+    for indicator, terms in pack["costs"].items():
+        for term in terms:
+            pair = term["service"], term["line"]
+            if term["return"] == code and pair in before - now:
+                missing[pair].append(indicator)
+    return [
+        f"{', '.join(dict.fromkeys(codes))} needs {rules.services[service]['title']}, "
+        f"{rules.lines[line]['title']}. It may have a new name: see what wasn't recognised"
+        for (service, line), codes in missing.items()
+    ]
+
+
 def history_of(snapshot: Snapshot, pack: dict) -> History:
     """What earlier versions said, always read again so new rules apply to them too."""
     history = History(TRACK)
@@ -184,6 +215,7 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
         ok=True,
         saved_up_to=Snapshot.objects.filter(source=source).aggregate(m=Max("pk"))["m"],
     )
+    reading = None
     items, factor = {}, prices.factors().get(source.split("_", 2)[1])
     # Read before the transaction: it takes a second or more, and others may be saving.
     try:
@@ -204,7 +236,10 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
             )
             _, year, code = source.split("_", 2)
             faults = lfr.check(reading, pack, code, year)
-            problems = some(reading.problems) + some(faults) + some(lost(source, items))
+            gone = gaps(reading, pack, code, year_before(source))
+            problems = (
+                some(reading.problems) + some(faults) + some(lost(source, items)) + some(gone)
+            )
             if problems:
                 accepted = Acceptance.objects.filter(
                     source=source, snapshot=snapshot, mapping_hash=rules
@@ -230,6 +265,10 @@ def build(snapshot: Snapshot, pack: dict, covered: bool = True) -> Build:
         from .build import tell_admins
 
         tell_admins(record, "Council spending: a file needs a look", "Loaded figures stay.")
+    elif reading and reading.unknown:
+        from .build import tell_admins
+
+        tell_admins(record, "Council spending: new names", "Some lines weren't recognised.")
     logger.log(
         logging.INFO if record.ok else logging.ERROR,
         "Spending %s: %s rows, amended %s, withdrawn %s, warnings %s %s %s",

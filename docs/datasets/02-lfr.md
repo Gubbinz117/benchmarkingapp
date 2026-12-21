@@ -196,6 +196,22 @@ The same pack holds the past years.
 Extend the existing mapping page and `automap.py` (choice, known name, best guess), which already work this way for columns.
 Test by replaying history: load 2019-20, then each later year in turn, as if each had just been published.
 
+## Replaying past years (2026-12-21)
+`manage.py replay_lfr` reads each year from 2018-19 knowing only the names seen before it, as if just published. 58 workbooks:
+
+- **No figure would have been wrong.** The replay first found 188: totals the app adds up itself, short of a part with a new
+  name. They're now left out whenever a name isn't recognised.
+- **34 load whole, 17 are held back, 7 load with small gaps.** Nothing has been renamed since 2022-23. 2019-20 was the worst
+  (every return), then 2021-22 (social work, with 75 unknown names, and the summary).
+- Planning 2020-21 would have loaded without half its figures and with a wrong ECON02. Now a workbook is held back if a gap
+  touches an LGBF cost (`spending.gaps`), and any other unknown name sends a notice.
+
+**What it means for the review page.** 289 unknown names had figures: 185 were lines or services we knew, 104 were new or to be ignored.
+Suggesting a match by half wording (last heading counts 80%, the whole 20%) and half figures (1 - the sum of differences /
+the sum of sizes, against the last year that had the line) puts the right one first for 166 of 185, and in the first three for 178.
+Words alone gave 153 and figures alone 139. But new lines often look like old ones ("gross" and "after charges" score 0.93),
+so **no score is safe to accept without a person**: always offer "It's new" and "Leave it out" beside the suggestions.
+
 ## Bronze
 **Built 2026-12-21** (`bronze/lfr.py`), and simpler than first planned: only the original is saved, because every cell of
 every sheet would be millions of rows, and silver can read what it needs from the original.
