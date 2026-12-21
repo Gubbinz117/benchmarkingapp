@@ -2,6 +2,11 @@
 
 ## Not released yet
 
+- **New: say what a new name is.** When a publisher renames or adds a line, **Data > New names** shows it with its likeliest
+  matches. Choose one, "It's new" or "Leave it out", and the figures load.
+- **New: check rules before the collector makes them.** Link the app to your own collector and every draft waits for you on the
+  same page. The collector makes the key itself: copy it from its log into the app's stack (`docs/NAMES.md`). If you don't
+  run a collector, there's nothing to do.
 - **New: the app checks its own reading of the council spending workbooks.** After each load it rebuilds the LGBF's costs from
   them and compares the two. The Data page says how many match and lists those that don't, with a link to each. You get a
   notice only about something new. The LGBF's own figures are never changed.

@@ -19,10 +19,10 @@ export SECRET_KEY
 BACKUP_DIR="$DRIVE" BACKUP_NAME=benchmarkingapp-collector python deploy/sqlite-backup.py
 python manage.py migrate --noinput
 python manage.py createcachetable
-if [ -z "${COLLECTOR_KEY:-}" ]; then exec python manage.py run_collector; fi
-
-# Linked to the app (docs/NAMES.md): also answer its signed requests. This process listens on
-# the network, so it never gets the GitHub token.
+# It answers its owner's app, but only signed requests (docs/NAMES.md). The process that listens
+# on the network never gets the GitHub token.
+COLLECTOR_KEY="$(python deploy/collector-key.py)"
+export COLLECTOR_KEY
 stopping=
 trap 'stopping=1' TERM INT
 env -u GH_TOKEN COLLECTOR=true gunicorn config.wsgi:application \

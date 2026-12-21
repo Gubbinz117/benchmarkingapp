@@ -23,7 +23,7 @@
 {% if not draft.busy %}<form method="post">{% csrf_token %}
   <input type="hidden" name="family" value="{{ draft.family }}"><input type="hidden" name="asked" value="{{ draft.questions|length }}">
   {% if draft.collector %}<input type="hidden" name="collector" value="yes">{% endif %}
-  {% if draft.questions %}{% if draft.family == "lfr" %}<p class="actions"><button type="button" class="use-suggested" hidden>Fill in the best matches</button> <small>Then check each one. New lines can look very like old ones.</small></p>{% endif %}
+  {% if draft.questions %}{% if draft.family == "lfr" %}<p class="actions"><button type="button" class="use-suggested" hidden>Fill in the best matches</button> <small>Then check each one: in past years about one in five was wrong, mostly new lines that look like old ones.</small></p>{% endif %}
   {% for item in draft.questions %}{% with n=forloop.counter %}<div class="card name">
     <input type="hidden" name="code:{{ n }}" value="{{ item.code }}"><input type="hidden" name="kind:{{ n }}" value="{{ item.kind }}"><input type="hidden" name="name:{{ n }}" value="{{ item.name }}">
     <p><small>{{ item.area }}{% if item.years %}, {{ item.years|join:", " }}{% endif %}{% if item.parts|length > 1 %}<br>{% for part in item.parts %}{% if not forloop.last %}{% if not forloop.first %} &rsaquo; {% endif %}{{ part }}{% endif %}{% endfor %}{% endif %}</small><br>

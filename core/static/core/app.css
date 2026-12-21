@@ -199,10 +199,14 @@ textarea.code { max-height: 40rem; white-space: pre; overflow-x: auto; }
 .data th, .data td { padding: .25rem .625rem; white-space: nowrap; max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
 .columns { columns: 14rem; margin: .5rem 0 1rem; padding-left: 1.25rem; }
-details.card { margin: 0 0 1rem; }
+details.card, .card.name { margin: 0 0 1rem; }
 .filters .tick { min-height: 2rem; }
 #status { display: grid; gap: .75rem; margin: 0 0 1rem; }
 #status > *, #status form { margin: 0; }
+.name p { margin: 0 0 .5rem; }
+.name select { width: 100%; }
+.matches { margin: 0 0 .75rem; padding-left: 1.25rem; }
+.new-title { margin-top: .75rem; }
 
 /* Reports */
 .rows { display: grid; padding: .25rem 1rem; margin: 0 0 1rem; max-width: 60rem; }

@@ -131,6 +131,22 @@ until [ -f "$DATA_DIR/last-ok" ]; do
   sleep 1
 done
 python deploy/collector-health.py
+# The app reaches it with the key it made, and nobody else does.
+key="$(cat "$DATA_DIR/app-key")"
+link() {
+  DATA_DIR=/data SECRET_KEY=x COLLECTOR_URL="http://127.0.0.1:${PORT:-8000}" COLLECTOR_KEY="$1" \
+    python manage.py shell -c "from silver import collector_api; print(collector_api.call())"
+}
+if link "not-the-key-not-the-key-not-the-key-1234" 2>/dev/null; then echo "the collector took a wrong key"; exit 1; fi
+[ ! -e "$DATA_DIR/app-linked" ] || { echo "a wrong key linked the app"; exit 1; }
+link "$key" | grep -q "'drafts'" || { echo "the app could not reach the collector"; exit 1; }
+[ -e "$DATA_DIR/app-linked" ] || { echo "the collector did not notice the app"; exit 1; }
+python deploy/collector-key.py 2>&1 >/dev/null | grep -q "Linked to the app" || { echo "the key is still shown"; exit 1; }
+for process in $(cat "/proc/$pid/task/$pid/children"); do
+  if grep -q gunicorn "/proc/$process/cmdline" && tr '\0' '\n' <"/proc/$process/environ" | grep -q '^GH_TOKEN='; then
+    echo "the listening process has the GitHub token"; exit 1
+  fi
+done
 kill -TERM "$pid"
 wait "$pid" || { echo "unclean collector shutdown"; exit 1; }
 pid=

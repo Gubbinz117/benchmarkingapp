@@ -2,12 +2,15 @@
 
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import time
 from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, SimpleTestCase, TestCase, override_settings
@@ -16,7 +19,7 @@ from accounts.models import Outbox
 from accounts.testing import SignedIn
 from bronze.models import Check
 
-from . import collector_api, lfr, lfr_names, packs, review, spending
+from . import collector_api, lfr, lfr_names, name_views, packs, review, spending
 from .collector_api import CollectorError
 from .management.commands import run_collector, watch_sources
 from .models import CouncilSpending, NameChoice, NameReview, RuleDraft
@@ -88,6 +91,18 @@ class MatchingTests(SimpleTestCase):
         self.assertEqual(lfr.check(read(made, "05")[0], made, "05"), [])
 
 
+class SuggestionTests(SimpleTestCase):
+    def test_the_surest_pairs_come_first_and_no_answer_twice(self):
+        def ask(name, **scores):
+            options = [{"id": found, "score": score} for found, score in scores.items()]
+            return {**ONE, "name": name, "options": options}
+
+        found = name_views.pair_up(
+            [ask("a", x=0.8, y=0.7), ask("b", x=0.9), ask("c", z=0.2), ask("d")]
+        )
+        self.assertEqual({k[3]: v for k, v in found.items()}, {"a": "same:y", "b": "same:x"})
+
+
 class PageTests(SignedIn, TestCase):
     """The page on an install without a collector."""
 
@@ -116,6 +131,21 @@ class PageTests(SignedIn, TestCase):
         self.assertNotContains(page, "selected")
         self.assertContains(self.client.get("/data/"), "New names")
         self.assertFalse(CouncilSpending.objects.filter(year="2024-25").exists())
+
+    def test_a_name_in_several_years_is_asked_once_with_the_first_years_evidence(self):
+        for years_on, source in enumerate(("lfr_2025-26_05", "lfr_2026-27_05"), 1):
+            save(renamed(), source, days=years_on)
+        with self.assertLogs("silver", "ERROR"):
+            spending.build_spending()
+        NameReview.objects.filter(source="lfr_2026-27_05").update(
+            questions=[
+                item | {"options": []}
+                for item in NameReview.objects.get(source="lfr_2026-27_05").questions
+            ]
+        )
+        (question,) = review.spending_questions(spending.current_pack())
+        self.assertEqual(question["years"], ["2026-27", "2025-26", "2024-25"])
+        self.assertEqual(question["options"][0]["id"], "support")
 
     def test_a_choice_loads_the_workbook_and_can_be_undone(self):
         self.assertRedirects(
@@ -189,6 +219,12 @@ class PageTests(SignedIn, TestCase):
 class ApiTests(TestCase):
     def setUp(self):
         cache.clear()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        changed = override_settings(DATA_DIR=self.folder)
+        changed.enable()
+        self.addCleanup(changed.disable)
 
     def send(self, data=None, key=KEY, when=None, sign=None, path=collector_api.PATH):
         body = b"" if data is None else json.dumps(data).encode()
@@ -217,6 +253,35 @@ class ApiTests(TestCase):
         self.assertEqual(Client().get(collector_api.PATH).status_code, 403)
         with override_settings(COLLECTOR_KEY=""):
             self.assertEqual(self.send(key="").status_code, 403)
+
+    def test_only_a_signed_request_links_them(self):
+        self.send(sign="0" * 64)
+        self.assertFalse(collector_api.is_linked())
+        self.send()
+        self.assertTrue(collector_api.is_linked())
+
+    def test_the_collector_keeps_its_key_and_hides_it_once_linked(self):
+        def start(**more):
+            made = subprocess.run(
+                [sys.executable, "deploy/collector-key.py"], cwd=settings.BASE_DIR, check=True,
+                capture_output=True, text=True, env={"DATA_DIR": str(self.folder), **more},
+            )  # fmt: skip
+            return made.stdout.strip(), made.stderr
+
+        key, log = start()
+        self.assertGreaterEqual(len(key), 32)
+        self.assertIn(key, log)
+        self.assertEqual((self.folder / "app-key").stat().st_mode & 0o777, 0o600)
+        self.assertEqual(start()[0], key)
+        self.send(key=KEY)  # linked
+        again, log = start()
+        self.assertEqual(again, key)
+        self.assertNotIn(key, log)
+        new, log = start(NEW_KEY="again")
+        self.assertNotEqual(new, key)
+        self.assertIn(new, log)
+        self.assertEqual(start(NEW_KEY="again")[0], new)
+        self.assertEqual(start()[0], new)
 
     def test_it_serves_nothing_else(self):
         for path in ("/", "/login/", "/setup/", "/data/", "/data/names/"):
@@ -256,7 +321,7 @@ class ApiTests(TestCase):
                 collector_api.call({"action": "make", "family": "lfr"})
 
 
-@override_settings(COLLECTOR_KEY=KEY, NTFY_URL="https://ntfy.example/topic", GH_TOKEN="t")
+@override_settings(NTFY_URL="https://ntfy.example/topic", GH_TOKEN="t")
 class CollectorSpendingTests(TestCase):
     """From a renamed line to a pull request, with a stand-in for GitHub."""
 
@@ -264,6 +329,7 @@ class CollectorSpendingTests(TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder, self.github = Path(folder.name), FakeGitHub()
+        (self.folder / "app-linked").touch()
         content = json.dumps(SMALL | {"number": 1}).encode()
         for target, name, value in (
             (watch_sources, "GitHub", lambda repo, token: self.github),
@@ -324,8 +390,8 @@ class CollectorSpendingTests(TestCase):
         self.assertIn("couldn't finish", draft.problems[0])
 
     def test_without_a_link_it_only_says_so(self):
-        with override_settings(COLLECTOR_KEY=""):
-            self.look()
-            self.look()
+        (self.folder / "app-linked").unlink()
+        self.look()
+        self.look()
         self.assertFalse(RuleDraft.objects.exists())
         self.assertEqual(Outbox.objects.get().subject, "Council spending has new names")

@@ -73,13 +73,19 @@ def look(snapshot: Snapshot, pack: dict, reading: lfr.Reading) -> None:
 
 
 def spending_questions(pack: dict) -> list[dict]:
-    """The questions of every workbook. One asked in several years is asked once."""
+    """The questions of every workbook. One asked in several years is asked once, with the
+    evidence of the year it's clearest in: usually the first, as the year before had the old name.
+    """
+
+    def best(item: dict) -> float:
+        return item["options"][0]["score"] if item["options"] else -1
+
     found: dict[tuple, dict] = {}
     answered = {
         (choice.code, choice.kind, choice.name)
         for choice in NameChoice.objects.filter(family="lfr", error="")
     }
-    for review in NameReview.objects.order_by("-source"):  # the newest year's evidence
+    for review in NameReview.objects.order_by("-source"):
         _, year, code = review.source.split("_", 2)
         if code not in pack["returns"]:
             continue
@@ -90,7 +96,9 @@ def spending_questions(pack: dict) -> list[dict]:
                 continue
             if key in found:
                 found[key]["years"].append(year)
-                continue
+                if best(item) <= best(found[key]):
+                    continue
+                item = item | {"years": found[key]["years"]}
             offered = {option["id"] for option in item["options"]}
             others = [
                 {"id": name, "title": spec["title"]}
@@ -101,7 +109,7 @@ def spending_questions(pack: dict) -> list[dict]:
                 "family": "lfr",
                 "code": code,
                 "area": rules.spec["title"],
-                "years": [year],
+                "years": item.get("years", [year]),
                 "others": sorted(others, key=lambda other: other["title"]),
                 "answers": [lfr_names.NEW, lfr_names.IGNORE],
                 "chosen": "",

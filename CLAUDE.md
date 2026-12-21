@@ -41,6 +41,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     with their headings. Find things by their words, never a row or column. Unknown names are reported, never guessed.
     After any change run `check_packs` where the workbooks are saved (`ingest_lfr`): expect no unknown names or faults.
     Then run `replay_lfr` (about a minute): past years as if newly published. Expect no wrong figures.
+  - `review.py`, `lfr_names.py` and `name_views.py`: the New names page, where people settle names the rules lack (`docs/NAMES.md`).
+    `collector_api.py` and `drafts.py` link it to the owner's collector. Its listening process must never get `GH_TOKEN` or serve anything
+    unsigned. The collector makes its own key: never make, ask for or print it.
   - `spending.py` loads those figures into `CouncilSpending`, one workbook at a time, with its own checks and `Build`s
     (`lfr_<year>_<return>`). Raise its `VERSION` when its logic changes. The pack's `costs` say what makes up each LGBF cost.
     `cost_checks.py` rebuilds those costs after each load and notes where they differ from the LGBF: a test of our reading.

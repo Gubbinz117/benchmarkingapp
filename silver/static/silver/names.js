@@ -10,14 +10,9 @@ for (const list of document.querySelectorAll(".name select")) {
 for (const button of document.querySelectorAll(".use-suggested")) {
   button.hidden = false;
   button.addEventListener("click", () => {
-    const used = new Set();
     for (const list of button.form.querySelectorAll(".name select")) {
-      const best = list.dataset.suggested;
-      // Two names can't both be the same line, so the second is left to choose.
-      const place = list.closest(".name").querySelector('[name^="code:"]').value + best;
-      if (!list.value && best && !used.has(place)) {
-        list.value = best;
-        used.add(place);
+      if (!list.value && list.dataset.suggested) {
+        list.value = list.dataset.suggested;
         showTitle(list);
       }
     }

@@ -26,8 +26,8 @@ from bronze.models import Snapshot
 from bronze.parse import NotTheFile
 from bronze.sources import SOURCES
 from bronze.storage import compact
+from silver import collector_api, lfr_names, packs, propose, review, share, spending, watch
 from silver import lfr as lfr_rules
-from silver import lfr_names, packs, propose, review, share, spending, watch
 from silver.github import GitHub
 from silver.models import NameChoice, RuleDraft, RulePack
 
@@ -67,7 +67,7 @@ class Command(BaseCommand):
         if propose and not (self.github and settings.GH_TOKEN):
             raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
         # With a link to the app, a person sees every draft before it's offered (docs/NAMES.md).
-        self.reviewed = propose and bool(settings.COLLECTOR_KEY)
+        self.reviewed = propose and collector_api.is_linked()
         try:
             if only:
                 failed = [] if self.look_at(only, propose) else [only]

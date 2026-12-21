@@ -1,7 +1,8 @@
 """How the app talks to its owner's collector (docs/NAMES.md).
 
-The collector answers only requests signed with COLLECTOR_KEY, which both have. The key itself
-is never sent. Other installs have no part in this: they get finished rules from GitHub.
+The collector answers only requests signed with COLLECTOR_KEY. It makes that key itself
+(deploy/collector-key.py) and its owner copies it to the app. The key is never sent. Other
+installs have no part in this: they get finished rules from GitHub.
 """
 
 import hashlib
@@ -10,6 +11,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
@@ -67,7 +69,7 @@ def call(data: dict | None = None) -> dict:
     except urllib.error.HTTPError as error:
         if error.code == 403:
             raise CollectorError(
-                "The collector refused the key. COLLECTOR_KEY must be the same in both stacks."
+                "The collector refused the key. Copy COLLECTOR_KEY from its log again."
             ) from error
         if error.code == 409:
             raise CollectorError(json.loads(error.read(LIMIT)).get("error", "")) from error
@@ -80,6 +82,15 @@ def call(data: dict | None = None) -> dict:
 
 
 # The collector's side
+
+
+def linked_file() -> Path:
+    return Path(settings.DATA_DIR) / "app-linked"  # also read by deploy/collector-key.py
+
+
+def is_linked() -> bool:
+    """Whether the owner's app has ever used the collector's present key."""
+    return linked_file().exists()
 
 
 def allowed(request) -> bool:
@@ -95,7 +106,11 @@ def allowed(request) -> bool:
     if not hmac.compare_digest(expected.encode(), given.encode()):
         return False
     # Each signature works once, so a copied request can't be sent again.
-    return cache.add(f"collector-{given}", 1, FRESH * 2 + 10)
+    if not cache.add(f"collector-{given}", 1, FRESH * 2 + 10):
+        return False
+    if not is_linked():  # from now on a person sees every draft, and the log hides the key
+        linked_file().touch()
+    return True
 
 
 @never_cache

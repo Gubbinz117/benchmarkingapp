@@ -8,7 +8,7 @@ installs to be able to start with historic data.
 ## Decision
 A small, separate stack on the user's server collects, and GitHub hosts:
 - **The collector** checks the sources daily, keeps every original, and drafts
-  rule packs as pull requests. All its data is on the HDD. It listens on no port.
+  rule packs as pull requests. All its data is on the HDD. It answers only its owner's app ([NAMES.md](NAMES.md)).
 - **GitHub releases** hold the shared history, so nobody connects to the user's server and it can be switched off.
 - **Claude isn't part of it.** When a draft "needs Claude", a dev container is made from the repo, then removed.
 
@@ -31,7 +31,7 @@ Only the person who maintains the rules needs this.
 It only needs updating when it says so ("The collector needs updating"), but it can follow each release.
 
 ## Collector, as built
-- `deploy/collector.sh` replaces the image's start command: no web server and no port. `run_collector` runs
+- `deploy/collector.sh` replaces the image's start command: no web pages, only a signed API for its owner's app. `run_collector` runs
   `watch_sources --propose` once a day from `COLLECT_TIME` (05:00), and again 3 hours after a failure.
 - **Everything is on the HDD**, in `/mnt/data/app-backups/benchmarkingapp-collector/data`. That folder is already writable
   and has the `.devenv-backups` marker, so without the drive the collector stops instead of filling the SSD.

@@ -18,7 +18,7 @@ ENOUGH = 8  # figures to compare before they count as evidence
 SHOWN = 3
 ROUNDS = 4  # of reading again after learning names
 FITS = 0.95  # how much of a new item must be missing from a total for it to count in it
-SMALL = {"the", "of", "and", "or", "to", "for", "in", "by", "from", "only", "total", "please",
+SMALL = {"the", "of", "and", "or", "to", "for", "in", "by", "from", "only", "please",
          "include", "exclude", "including", "excluding"}  # fmt: skip
 
 

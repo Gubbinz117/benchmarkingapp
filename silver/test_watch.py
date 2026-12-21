@@ -345,7 +345,8 @@ class CommandTests(TestCase):
             self.watch()
 
     def test_linked_to_the_app_a_proved_rename_waits_for_a_person(self):
-        with override_settings(GH_TOKEN="t", COLLECTOR_KEY="k" * 32):
+        with override_settings(GH_TOKEN="t"):
+            (self.folder / "app-linked").touch()
             self.watch("--propose")
             self.rename("Ratio")
             self.watch("--propose")

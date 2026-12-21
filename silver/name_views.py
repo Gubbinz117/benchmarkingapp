@@ -11,6 +11,7 @@ from .collector_api import CollectorError
 from .models import NameChoice
 
 TITLES = {"lfr": "Council spending", "lgbf": "LGBF"}
+LIKELY = 0.5  # the least a match must score to be filled in
 PARTS = ("family", "code", "kind", "name")
 MESSAGES = {
     "loading": "Saved. The figures load within a couple of minutes.",
@@ -69,6 +70,26 @@ def drafts(own: list[dict], collector: dict | None) -> list[dict]:
     return found
 
 
+def pair_up(questions: list[dict]) -> dict[tuple, str]:
+    """A suggestion for each question: the surest pairs first, and no answer used twice."""
+    pairs = sorted(
+        (
+            (option["score"], key(item), str(option["id"]))
+            for item in questions
+            for option in item["options"]
+            if option.get("score", 0) >= LIKELY
+        ),
+        reverse=True,
+    )
+    found, used = {}, set()
+    for _, asked, answer in pairs:
+        place = (*asked[:3], answer)
+        if asked not in found and place not in used:
+            found[asked] = f"same:{answer}"
+            used.add(place)
+    return found
+
+
 def answers_in(post) -> list[dict]:
     """The questions the form answered. A question left on "Choose" isn't one."""
     found = []
@@ -101,7 +122,9 @@ def names_page(request):
     collector, problem = ask_collector()
     shown = drafts(own_questions(), collector)
     for draft in shown:
+        suggested = pair_up(draft["questions"])
         for item in draft["questions"]:
+            item["suggested"] = suggested.get(key(item), "")
             before = posted.get(key(item))
             chosen = f"same:{item['chosen']}" if item.get("chosen") else ""
             if before:
@@ -109,8 +132,6 @@ def names_page(request):
             item["selected"] = chosen
             item["new_title"] = (before or {}).get("title") or item["label"].split(" > ")[-1]
             item["parts"] = item["label"].split(" > ")
-            best = item["options"][0] if item["options"] and "words" in item["options"][0] else None
-            item["suggested"] = f"same:{best['id']}" if best else ""
     choices = {
         (c.family, c.code, c.kind, c.name): {"action": c.action, "error": c.error}
         for c in NameChoice.objects.order_by("-pk")
