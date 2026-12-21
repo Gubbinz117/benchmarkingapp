@@ -18,6 +18,8 @@ Added to as each source shows what it needs.
 - School workbooks use old Scottish Government council codes (Stirling `390`), and `Edinburgh City`, `Grant Aided`.
 - **Clackmannanshire and Stirling share one health and social care partnership.** PHS integration figures are joint.
 - `Orkney` alone in the Welfare Fund tables.
+- Footnote letters in council names (`Angus (c-n)`, `Orkney Islands (c-n) *`): strip anything in brackets.
+- Planning includes two national park authorities, which aren't councils.
 - **Health boards share names with councils** (Highland, Fife) in NRS files. Match on the `S12` code or area type.
 - HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
 

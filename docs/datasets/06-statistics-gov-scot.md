@@ -35,8 +35,8 @@ females by single year of age, 0 to 89, then "90 and over", for Scotland, counci
   This tripped the first test.
 
 ## Dwellings: not this source
-CORP04 divides by dwellings, but NRS household estimates match no council in any year (0 to 1 of 32). Probably
-chargeable dwellings from the Council Tax Base statistics. Check under dataset 17.
+CORP04 divides by dwellings, but NRS household estimates match no council in any year (0 to 1 of 32). Not chargeable
+dwellings either (see [17](17-planning-council-tax.md)): keep the LGBF's own figures.
 
 ## Useful on data.gov.scot
 Found while looking, for later studies: `generation_and_management_of_household_waste` (might fill SEPA's missing years),
