@@ -1,9 +1,9 @@
 # Handover
 
 ## Current state (2026-12-21)
-- 0.5.1 is prepared, and goes live only when the user asks. It adds remembered devices for two-step sign-in, finding the
+- 0.5.1 is live (version confirmed on the server on 2026-12-21). It adds remembered devices for two-step sign-in, finding the
   LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
-- 0.5.0 is live (version confirmed on the server on 2026-12-21). It adds flows in place of notebooks, account requests, email
+- 0.5.0 was live before that, the same day. It added flows in place of notebooks, account requests, email
   and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
   compact old versions. Not confirmed yet: that Data says the nightly backup is "on the backup drive".
 - 0.4.0 was live before that (from 2026-12-18). It added the new look and
@@ -203,7 +203,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    Pushing `main` will publish `pack-lgbf-1` through `release-packs.yml` (needs the token's Workflows permission to
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    **The LGBF work is finished** (watcher, moved headers and sheets, damaged files, empty install): for 0.5.1. Next: the LFR.
-7. **The collector is built, for 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
+7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. The user has to make a token and add the stack. After that: sharing historic files with new
    installs through GitHub releases (agreed 2026-12-21, not built).
 8. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.
