@@ -64,7 +64,7 @@ class ChoosingTests(TestCase):
 
         packs.consider("lgbf", 2, pack(2, more_names), "downloaded")
         self.assertEqual(packs.current("lgbf_real")["number"], 2)
-        self.assertEqual(RulePack.objects.get(number=1).state, RulePack.State.OLD)
+        self.assertEqual(RulePack.objects.get(source="lgbf", number=1).state, RulePack.State.OLD)
         self.assertEqual(self.notices(), [])
 
     def test_a_pack_that_changes_figures_waits_for_an_administrator(self):
@@ -85,7 +85,7 @@ class ChoosingTests(TestCase):
         self.assertEqual(packs.current("lgbf_real")["number"], 2)
         # The checks still run: Angus is gone, so the new version is held back.
         self.assertEqual(IndicatorValue.objects.filter(local_authority="Angus").count(), 4)
-        old = RulePack.objects.get(number=1)
+        old = RulePack.objects.get(source="lgbf", number=1)
         self.client.post(f"/data/rules/{old.pk}", {"action": "use"})
         self.assertEqual(packs.current("lgbf_real")["number"], 1)
 

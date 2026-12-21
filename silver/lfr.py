@@ -1,0 +1,335 @@
+"""Read council spending from the Local Financial Returns, by the LFR rule pack.
+
+The pack (`packs/lfr/<number>.json`) gives every service and line a lasting id and lists the
+names it has had, so a renamed or moved line is still the same line. Names are matched after
+`plain`, by the whole heading: "roads > maintenance > other" isn't "tourism > other".
+Anything the pack doesn't know is reported, never guessed.
+
+Shape of a pack, besides the parts all packs have:
+- `lines`: main lines shared by the service returns. Each return adds its own.
+- `returns.<code>`: `across` says what the columns are, "services" or "lines" (the capital
+  return is the other way round); `start` and `stop` are words that begin and end the part
+  to read; `services`, `lines` and `ignore` hold names.
+- A service or line: `title`, `names`, `unit` (thousands of pounds unless given), `total_of`
+  (ids it should equal the sum of), `sum_of` (ids to add up in years it wasn't asked for).
+- `sections` are headings even with a figure beside them. `last_year` starts the headings of
+  figures that repeat the year before, which are only used as evidence.
+- `adjustments`: lines to add or take away in some years to make them comparable with now.
+- `breaks`: where a figure can't be compared with the years before, and why.
+"""
+
+import gzip
+import io
+import re
+from collections import defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from functools import cached_property
+
+import openpyxl
+
+from .lfr_sheet import figures, is_number, plain
+
+PLAIN = re.compile(r"^[a-z0-9]+(?: (?:> )?[a-z0-9]+)*$")
+ID = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$")
+YEAR = re.compile(r"^20\d\d-\d\d$")
+RETURN = re.compile(r"^[a-z0-9]{2,10}$")
+UNITS = ("thousand", "pounds", "count")
+TOTALS = ("Councils", "Scotland")  # sheets that add up the councils
+ROUNDING = 3  # thousands: every figure is rounded before it's added up
+
+
+class PackShapeError(Exception):
+    pass
+
+
+def validate(data: dict) -> None:
+    """Raise PackShapeError unless the LFR's own parts have exactly the allowed shape."""
+
+    def need(ok, message):
+        if not ok:
+            raise PackShapeError(message)
+
+    def keys(value, allowed, required, where):
+        need(isinstance(value, dict), f"{where} must be an object")
+        need(set(value) <= set(allowed), f"{where} has unknown parts")
+        need(set(required) <= set(value), f"{where} lacks a part")
+
+    def texts(value, where, pattern, limit=100):
+        need(isinstance(value, list) and len(value) <= limit, f"{where} must be a short list")
+        for item in value:
+            ok = isinstance(item, str) and len(item) <= 250 and pattern.match(item)
+            need(ok, f"{where}: {str(item)[:60]!r} isn't allowed")
+
+    def prose(value, where):
+        need(isinstance(value, str) and 0 < len(value) <= 500, f"{where} must be short text")
+
+    def specs(value, where):
+        need(isinstance(value, dict) and len(value) <= 300, f"{where} must be an object")
+        for key, spec in value.items():
+            here = f"{where}.{key}"
+            need(ID.match(key), f"{here} isn't an allowed id")
+            keys(spec, ("title", "names", "unit", "total_of", "sum_of"), ("title", "names"), here)
+            prose(spec["title"], here)
+            texts(spec["names"], here, PLAIN)
+            texts(spec.get("total_of", []), here, ID)
+            texts(spec.get("sum_of", []), here, ID)
+            need(spec.get("unit", "thousand") in UNITS, f"{here} has an unknown unit")
+
+    specs(data["lines"], "lines")
+    texts(data["last_year"], "last_year", PLAIN)
+    texts(data["sections"], "sections", PLAIN)
+    need(isinstance(data["returns"], dict) and data["returns"], "returns must be an object")
+    for code, spec in data["returns"].items():
+        need(RETURN.match(code), "A return has an unknown code")
+        parts = ("title", "across", "start", "stop", "services", "lines", "ignore", "common")
+        keys(spec, parts, ("title", "across", "services", "lines", "ignore", "common"), code)
+        prose(spec["title"], code)
+        need(spec["across"] in ("services", "lines"), f"{code}.across is unknown")
+        need(isinstance(spec["common"], bool), f"{code}.common must be true or false")
+        texts([spec[k] for k in ("start", "stop") if k in spec], code, PLAIN)
+        specs(spec["services"], f"{code}.services")
+        specs(spec["lines"], f"{code}.lines")
+        keys(spec["ignore"], ("services", "lines"), ("services", "lines"), f"{code}.ignore")
+        texts(spec["ignore"]["services"], f"{code}.ignore", PLAIN)
+        texts(spec["ignore"]["lines"], f"{code}.ignore", PLAIN)
+        rules = Rules(data, code)
+        for kind in ("services", "lines"):
+            for key, item in getattr(rules, kind).items():
+                for other in item.get("total_of", []) + item.get("sum_of", []):
+                    need(other in getattr(rules, kind), f"{code}.{key} adds up unknown {other}")
+            claimed = [n for item in getattr(rules, kind).values() for n in item["names"]]
+            claimed += spec["ignore"][kind]
+            need(len(claimed) == len(set(claimed)), f"{code}: two {kind} share a name")
+    need(isinstance(data["adjustments"], list), "adjustments must be a list")
+    for item in data["adjustments"]:
+        keys(item, ("line", "years", "add", "why"), ("line", "years", "add", "why"), "adjustments")
+        need(item["line"] in data["lines"], "An adjustment is for an unknown line")
+        texts(item["years"], "adjustments.years", YEAR)
+        need(isinstance(item["add"], dict), "adjustments.add must be an object")
+        for key, sign in item["add"].items():
+            need(key in data["lines"] and sign in (1, -1), "An adjustment adds something unknown")
+        prose(item["why"], "adjustments.why")
+    need(isinstance(data["breaks"], list), "breaks must be a list")
+    for item in data["breaks"]:
+        keys(item, ("return", "service", "line", "year", "why"), ("return", "year", "why"), "break")
+        need(item["return"] in data["returns"], "A break is for an unknown return")
+        rules = Rules(data, item["return"])
+        need("service" in item or "line" in item, "A break needs a service or line")
+        need(item.get("service") in {None, *rules.services}, "A break is for an unknown service")
+        need(item.get("line") in {None, *rules.lines}, "A break is for an unknown line")
+        texts([item["year"]], "break", YEAR)
+        prose(item["why"], "break")
+
+
+class Rules:
+    """One return's rules from a pack."""
+
+    def __init__(self, pack: dict, code: str):
+        self.pack, self.code, self.spec = pack, code, pack["returns"][code]
+        self.services = self.spec["services"]
+        self.lines = {**(pack["lines"] if self.spec["common"] else {}), **self.spec["lines"]}
+
+    @cached_property
+    def by_name(self) -> dict[str, dict[str, str]]:
+        found = {}
+        for kind in ("services", "lines"):
+            found[kind] = {name: "" for name in self.spec["ignore"][kind]}
+            for key, item in getattr(self, kind).items():
+                found[kind] |= dict.fromkeys(item["names"], key)
+        return found
+
+    def find(self, kind: str, headings: list[str]) -> str | None:
+        """The id for these headings, "" to ignore them, or None if the pack doesn't know them.
+
+        The whole heading is tried first, then without its widest parts, so the pack only
+        spells out a heading where the last words alone could mean two things.
+        """
+        names = [name for name in map(plain, headings) if name]
+        for start in range(len(names)):
+            key = self.by_name[kind].get(" > ".join(names[start:]))
+            if key is not None:
+                return key
+        return None
+
+    def is_line(self, name: str) -> bool:
+        """Whether this is the name of a row we know, so one left blank isn't a heading."""
+        kind = "lines" if self.spec["across"] == "services" else "services"
+        return any(
+            known.split(" > ")[-1] == name
+            for known, key in self.by_name[kind].items()
+            if key or " > " not in known
+        )
+
+
+@dataclass
+class Amount:
+    value: float
+    comparable: float  # as if the year used today's form
+    row: int
+    column: int
+
+
+@dataclass
+class Reading:
+    """What one workbook says, by council, service and line."""
+
+    amounts: dict[tuple[str, str, str], Amount] = field(default_factory=dict)
+    last_year: dict[tuple[str, str, str], float] = field(default_factory=dict)
+    totals: dict[tuple[str, str, str], float] = field(default_factory=dict)
+    # Names the pack lacks that have figures, and how many. Councils type notes beside zeros.
+    unknown: dict[tuple[str, str], int] = field(default_factory=lambda: defaultdict(int))
+    text: dict[tuple[str, str, str], str] = field(default_factory=dict)
+    problems: list[str] = field(default_factory=list)
+
+
+def read(content: bytes, code: str, year: str, pack: dict, council_name) -> Reading:
+    """Read a whole workbook. `council_name` gives the LGBF's name for a sheet, or ""."""
+    rules, reading = Rules(pack, code), Reading()
+    book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    found, seen = {}, set()
+    for sheet in book.worksheets:
+        title = " ".join(sheet.title.split())
+        council = title if title in TOTALS else council_name(title)
+        if council:
+            if council in seen:
+                reading.problems.append(f"Two sheets are for {council}")
+                continue
+            seen.add(council)
+            found[council] = sheet
+    for council, sheet in found.items():
+        read_sheet(sheet.values, council, rules, year, reading)
+    missing = sorted(set(pack["councils"]) - seen)
+    if missing:
+        reading.problems.append(f"No sheet for {', '.join(missing)}")
+    return reading
+
+
+def saved(pack: dict) -> Iterator[tuple[str, Reading]]:
+    """Read the latest saved version of every workbook the pack covers: (its key, what it says)."""
+    from bronze.models import Snapshot
+
+    from .packs import council_name, councils
+
+    known, seen = councils(pack), set()
+
+    def name(sheet: str) -> str:
+        found = council_name(pack, sheet)
+        return found if found in known else ""
+
+    for snapshot in Snapshot.objects.filter(source__startswith="lfr_", encoding="xlsx"):
+        _, year, code = snapshot.source.split("_", 2)
+        if snapshot.source in seen or code not in pack["returns"]:
+            continue
+        seen.add(snapshot.source)
+        content = gzip.decompress(snapshot.original.content)
+        yield snapshot.source, read(content, code, year, pack, name)
+
+
+def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) -> None:
+    down, across = ("lines", "services")
+    if rules.spec["across"] == "lines":
+        down, across = across, down
+    values: dict[tuple[str, str], Amount] = {}
+    last_year_sections = tuple(rules.pack["last_year"])
+    start, stop = rules.spec.get("start", ""), rules.spec.get("stop", "")
+    for figure in figures(rows, start, stop, rules.is_line, rules.pack["sections"]):
+        past = plain(figure.section).startswith(last_year_sections)
+        ids = {
+            across: rules.find(across, list(figure.service)),
+            down: rules.find(down, [figure.section, figure.line]),
+        }
+        if "" in ids.values():
+            continue
+        if None in ids.values():
+            for kind, key in ids.items():
+                if key is None and not past and is_number(figure.value) and figure.value:
+                    words = figure.service if kind == across else (figure.section, figure.line)
+                    reading.unknown[kind, " > ".join(filter(None, map(plain, words)))] += 1
+            continue
+        key = (ids["services"], ids["lines"])
+        if not is_number(figure.value):
+            if council not in TOTALS:
+                reading.text[council, *key] = figure.value
+            continue
+        if past:
+            if council not in TOTALS:
+                reading.last_year[council, *key] = figure.value
+            continue
+        if key in values:
+            if abs(values[key].value - figure.value) > ROUNDING:
+                reading.problems.append(f"{council}: two figures for {key[0]}, {key[1]}")
+            continue
+        values[key] = Amount(figure.value, figure.value, figure.row, figure.column)
+    if not values:
+        reading.problems.append(f"No figures found for {council}")
+        return
+    add_missing_sums(values, rules)
+    adjust(values, rules.pack, year)
+    if council in TOTALS:
+        reading.totals |= {(council, *key): amount.value for key, amount in values.items()}
+        return
+    for key, amount in values.items():
+        reading.amounts[council, *key] = amount
+
+
+def add_missing_sums(values: dict, rules: Rules) -> None:
+    """Add up the parts of something not asked for in one figure that year."""
+    for position, kind in enumerate(("services", "lines")):
+        others = {key[1 - position] for key in values}
+        for key, item in getattr(rules, kind).items():
+            if not item.get("sum_of") or any(found[position] == key for found in values):
+                continue
+            for other in others:
+                pairs = [(p, other) if position == 0 else (other, p) for p in item["sum_of"]]
+                parts = [values[pair] for pair in pairs if pair in values]
+                if parts:
+                    total = sum(part.value for part in parts)
+                    target = (key, other) if position == 0 else (other, key)
+                    values[target] = Amount(total, total, 0, 0)
+
+
+def adjust(values: dict, pack: dict, year: str) -> None:
+    for item in pack["adjustments"]:
+        if year not in item["years"]:
+            continue
+        for (service, line), amount in values.items():
+            if line == item["line"]:
+                for other, sign in item["add"].items():
+                    if (service, other) in values:
+                        amount.comparable += sign * values[service, other].value
+
+
+def check(reading: Reading, pack: dict, code: str) -> list[str]:
+    """Differences between the sheets' own totals and the sums of what was read."""
+    rules, found = Rules(pack, code), []
+    by_place: dict[str, dict] = defaultdict(dict)
+    for (council, service, line), amount in reading.amounts.items():
+        by_place[council][service, line] = amount.value
+    money = {k for k, item in rules.lines.items() if item.get("unit", "thousand") == "thousand"}
+    for council, values in by_place.items():
+        for service, line in values:
+            for position, kind in enumerate(("services", "lines")):
+                item = getattr(rules, kind)[(service, line)[position]]
+                if not item.get("total_of") or line not in money:
+                    continue
+                pairs = [(p, line) if position == 0 else (service, p) for p in item["total_of"]]
+                parts = [values[pair] for pair in pairs if pair in values]
+                # Some details are only asked for in total. Missing names are reported as unknown.
+                if parts and abs(sum(parts) - values[service, line]) > ROUNDING:
+                    found.append(
+                        f"{council}: {service}, {line} is {values[service, line]:,.0f} "
+                        f"but its parts add up to {sum(parts):,.0f}"
+                    )
+    # Scotland includes joint boards, so the councils' own total is better if there is one.
+    sheet = "Councils" if any(key[0] == "Councils" for key in reading.totals) else "Scotland"
+    sums: dict[tuple[str, str], float] = defaultdict(float)
+    for (_, service, line), amount in reading.amounts.items():
+        sums[service, line] += amount.value
+    for (place, service, line), total in reading.totals.items():
+        if place == sheet and line in money and abs(sums[service, line] - total) > 20:
+            found.append(
+                f"{sheet}: {service}, {line} is {total:,.0f} "
+                f"but the councils add up to {sums[service, line]:,.0f}"
+            )
+    return found

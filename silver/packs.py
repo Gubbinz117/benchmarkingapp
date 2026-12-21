@@ -21,9 +21,11 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 1  # raise when the app learns something new that packs may use
+ENGINE = 2  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
-                    "lgbf_metadata", "lgbf_changelog")}  # fmt: skip
+                    "lgbf_metadata", "lgbf_changelog"),
+           "lfr": ()}  # fmt: skip
+WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024
 API_HOST, DOWNLOAD_HOSTS = "api.github.com", {"github.com", "objects.githubusercontent.com",
@@ -58,12 +60,14 @@ def exact_keys(value, allowed: set, required: set, where: str) -> dict:
 
 def validate(data) -> dict:
     """Return the pack if it has exactly the allowed shape, or raise PackError."""
-    from .mappings import BY_SOURCE
-
-    top = {"source", "number", "made", "engine", "why", "files", "councils", "expected"}
+    if not isinstance(data, dict) or data.get("source") not in SOURCES:
+        raise PackError("The pack is for an unknown source")
+    top = {"source", "number", "made", "engine", "why", "councils"}
+    if data["source"] == "lfr":
+        top |= {"sections", "last_year", "lines", "returns", "adjustments", "breaks"}
+    else:
+        top |= {"files", "expected"}
     exact_keys(data, top, top, "The pack")
-    if data["source"] not in SOURCES:
-        raise PackError(f"Unknown source {str(data['source'])[:20]!r}")
     for name in ("number", "engine"):
         if type(data[name]) is not int or not 0 < data[name] < 100000:
             raise PackError(f"{name} must be a whole number")
@@ -71,6 +75,28 @@ def validate(data) -> dict:
         raise PackError("made must be a date like 2026-12-21")
     if not isinstance(data["why"], str) or len(data["why"]) > 1000:
         raise PackError("why must be text of at most 1,000 characters")
+    councils = data["councils"]
+    if not isinstance(councils, dict) or not 0 < len(councils) <= 100:
+        raise PackError("councils must list between 1 and 100 councils")
+    for name, spellings in councils.items():
+        text_list([name], "councils")
+        text_list(spellings, f"councils.{name}")
+    if data["source"] == "lfr":
+        from . import lfr
+
+        try:
+            lfr.validate(data)
+        except (lfr.PackShapeError, TypeError) as error:
+            raise PackError(str(error)) from error
+    else:
+        validate_files(data)
+    return data
+
+
+def validate_files(data: dict) -> None:
+    """The parts of a pack about files that are one table each."""
+    from .mappings import BY_SOURCE
+
     files = exact_keys(data["files"], set(SOURCES[data["source"]]), set(), "files")
     for key, spec in files.items():
         parts = {"resource_id", "titles", "file_names", "columns", "drop"}
@@ -86,17 +112,10 @@ def validate(data) -> dict:
         exact_keys(spec["columns"], targets, set(), f"files.{key}.columns")
         for target, names in spec["columns"].items():
             text_list(names, f"files.{key}.columns.{target}")
-    councils = data["councils"]
-    if not isinstance(councils, dict) or not 0 < len(councils) <= 100:
-        raise PackError("councils must list between 1 and 100 councils")
-    for name, spellings in councils.items():
-        text_list([name], "councils")
-        text_list(spellings, f"councils.{name}")
     expected = exact_keys(data["expected"], {"councils", "indicators"}, set(), "expected")
     for name, value in expected.items():
         if type(value) is not int or not 0 <= value <= 10000:
             raise PackError(f"expected.{name} must be a whole number")
-    return data
 
 
 def digest(content: bytes) -> str:
@@ -315,6 +334,14 @@ def consider(source: str, number: int, content: bytes, origin: str):
 
 def try_pack(data: dict) -> tuple[str, list[str]]:
     """Read every saved version with the pack. Return (why it can't be used, what it changes)."""
+    if data["source"] == "lfr":
+        from . import lfr
+
+        # Nothing is loaded from the LFR yet, so there are no figures to change.
+        return next(
+            (problem for _, reading in lfr.saved(data) for problem in reading.problems), ""
+        ), []
+
     from bronze.models import Snapshot
 
     from .amendments import same

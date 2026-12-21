@@ -64,6 +64,35 @@ contributions to capital (RCC).** The adjustment removes money passed between co
 - **2017-18:** schools, trading standards and environmental health match 31 or 32 of 32 with the usual rule. The
   line is spelled `Adjusted` there, and an early test missed it by matching letter case.
 
+## The first rule pack (2026-12-21): `packs/lfr/1.json`
+Education, early learning, culture, roads, environment, planning and capital (Part D only), 2017-18 to 2024-25: 51
+workbooks, no unknown names, and every total equals its parts and the councils' total.
+
+**Proof:** 15 LGBF costs rebuilt for all eight years match in **3,797 of 3,803** cases, within £2,000: CHN01 to 03, C&L01 to
+04, ENV01a, 02a, 03a, 04a, 05a and 05b, ECON02 and ECON06. ENV04a adds the capital return's `roads` line and ECON06 its
+`economic_development` and `tourism`. The six that differ (£000, ours then the LGBF's) will be mismatch notes:
+
+| Indicator | Year | Council | Workbook | LGBF |
+|---|---|---|---|---|
+| CHN01 | 2017-18 | Edinburgh | 136,823 | 138,837 |
+| CHN02 | 2017-18 | Edinburgh | 120,582 | 122,596 |
+| CHN01 | 2018-19 | Edinburgh | 158,732 | 151,299 |
+| CHN02 | 2018-19 | Edinburgh | 135,381 | 127,948 |
+| CHN02 | 2024-25 | Aberdeenshire | 147,794 | 149,984 |
+| ENV01a | 2024-25 | West Dunbartonshire | 2,744 | 2,244 |
+
+Edinburgh is out by the same amount in both indicators each year, so probably one correction. Aberdeenshire's 2024-25
+return was revised in June 2026.
+
+**Judgements in it**, from the government's guidance and its notes on comparing years:
+- Planning's new names in 2020-21 are only new names (the notes say recording didn't change).
+- Payments to integration joint boards are taken off 2017-18 and 2018-19 for the comparable figure, as the notes say.
+- School meals: from 2020-21 asked for in parts (term time, at home, holidays). Added up, with a break.
+- Capital: "other bodies' projects" is split by funding from 2019-20. Added up, with a break. Adult social care is the
+  older client groups added up. Trading services were redrawn, so only their total compares.
+
+**Not in it yet:** LFR 00, 03 (social work, with two redesigns), 09, 20 and the rest, and the other parts of the capital return.
+
 ## What it adds
 - **Why a cost is high:** staff or contracts, gross or income, teachers or other staff, and how much is
   school transport, meals or additional support.

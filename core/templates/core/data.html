@@ -72,13 +72,13 @@
   the app, checked against every saved version, and used by themselves unless they'd change figures you already have.</p>
 <div class="card rows">
 {% for rule in rules %}
-  <div><span>{% if rule.active %}<strong>LGBF rules no. {{ rule.active.number }}</strong> ({{ rule.active.content.made }}, {{ rule.active.origin }})<br><small>{{ rule.active.content.why }}</small>{% else %}No rules for the LGBF: the app's own column names are used.{% endif %}</span></div>
-  {% for pack in rule.waiting %}<div><span><span class="badge warning">Waiting</span> <strong>LGBF rules no. {{ pack.number }}</strong> ({{ pack.content.made }})<br><small>{{ pack.content.why }}</small><br>{{ pack.reason }}</span>
+  <div><span>{% if rule.active %}<strong>{{ rule.source|upper }} rules no. {{ rule.active.number }}</strong> ({{ rule.active.content.made }}, {{ rule.active.origin }})<br><small>{{ rule.active.content.why }}</small>{% else %}No rules for the {{ rule.source|upper }}.{% endif %}</span></div>
+  {% for pack in rule.waiting %}<div><span><span class="badge warning">Waiting</span> <strong>{{ rule.source|upper }} rules no. {{ pack.number }}</strong> ({{ pack.content.made }})<br><small>{{ pack.content.why }}</small><br>{{ pack.reason }}</span>
     {% if user.is_staff %}<form method="post" action="{% url 'choose-pack' pack.pk %}">{% csrf_token %}<button type="submit" name="action" value="use" class="primary">Use them</button>
       <button type="submit" name="action" value="decline">Decline</button></form>{% endif %}</div>{% endfor %}
-  {% for pack in rule.old %}<div><span>LGBF rules no. {{ pack.number }} <small>({{ pack.content.made }}), used before</small></span>
+  {% for pack in rule.old %}<div><span>{{ rule.source|upper }} rules no. {{ pack.number }} <small>({{ pack.content.made }}), used before</small></span>
     {% if user.is_staff %}<form method="post" action="{% url 'choose-pack' pack.pk %}">{% csrf_token %}<button type="submit" name="action" value="use">Go back to these<span class="hidden"> (no. {{ pack.number }})</span></button></form>{% endif %}</div>{% endfor %}
-  {% for pack in rule.refused %}<div><span><span class="badge danger">Refused</span> LGBF rules no. {{ pack.number }}<br><small>{{ pack.reason }}</small></span></div>{% endfor %}
+  {% for pack in rule.refused %}<div><span><span class="badge danger">Refused</span> {{ rule.source|upper }} rules no. {{ pack.number }}<br><small>{{ pack.reason }}</small></span></div>{% endfor %}
 {% endfor %}
 </div>
 {% if user.is_staff %}<h2>Backups and space</h2>

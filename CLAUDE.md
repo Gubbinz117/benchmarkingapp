@@ -35,6 +35,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     or codes, cut short, unit changes, swapped columns, unproved guessed number columns) until an admin accepts it.
   - `packs.py` reads the rule packs in `packs/<source>/<number>.json`: data only, never code. A change of names,
     ids or spellings is a **new pack number**, never an edit to a published one; run `manage.py check_packs`.
+  - `lfr.py` reads council spending from the LFR workbooks by `packs/lfr/`, and `lfr_sheet.py` turns a form into figures
+    with their headings. Find things by their words, never a row or column. Unknown names are reported, never guessed.
+    After any change run `check_packs` where the workbooks are saved (`ingest_lfr`): expect no unknown names or faults.
   - `watch.py`, `propose.py`, `github.py` and `watch_sources` run only in the collector, a separate optional stack
     (`docs/COLLECTOR.md`), and draft a new pack as a pull request from a `pack/...` branch when a file's layout changes.
     They must never write elsewhere, force, merge or publish. Never run `watch_sources` on the app's own database.

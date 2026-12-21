@@ -8,7 +8,7 @@ import json
 
 from django.core.management.base import BaseCommand, CommandError
 
-from silver import packs
+from silver import lfr, packs
 
 
 class Command(BaseCommand):
@@ -33,5 +33,20 @@ class Command(BaseCommand):
                 else:
                     detail = " ".join(changes) or "no figures change"
                     self.stdout.write(f"{source} no. {number}: fine ({detail})")
+                if source == "lfr" and not problem and number == max(numbers):
+                    failed |= self.check_lfr(data)
         if failed:
             raise CommandError("Some packs can't be used")
+
+    def check_lfr(self, data) -> bool:
+        """Whether the newest LFR pack misses a name, or a saved workbook doesn't add up."""
+        failed = False
+        for key, reading in lfr.saved(data):
+            code = key.split("_", 2)[2]
+            faults = [f"unknown {kind[:-1]}: {name}" for kind, name in reading.unknown]
+            faults += lfr.check(reading, data, code)
+            for fault in faults[:10]:
+                self.stderr.write(f"{key}: {fault}")
+            failed |= bool(faults)
+            self.stdout.write(f"{key}: {len(reading.amounts):,} figures, {len(faults)} faults")
+        return failed

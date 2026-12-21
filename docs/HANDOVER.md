@@ -204,9 +204,11 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    push the workflow). Expected indicators is only a warning (user: the count has been under 100 before).
    **The LGBF work is finished** (watcher, moved headers and sheets, damaged files, empty install): for 0.5.1. Next: the LFR.
    **LFR stage 1 built 2026-12-21, not released:** `bronze/lfr.py` saves every workbook, guidance file and blank form
-   (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. Next is stage 2,
-   the LFR rule pack, then tidy tables (schools, roads and capital first), then the check against the LGBF's costs. The
-   collector doesn't watch the LFR yet: that needs the rule pack.
+   (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. **Stage 2 built the same
+   day:** the first rule pack (`packs/lfr/1.json`, `silver/lfr.py`) for education, culture, roads, environment, planning and
+   capital; it rebuilds 3,797 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
+   the summary (LFR 00) need pack 2. Next is stage 3, tidy tables (schools, roads and capital first), then the check against the LGBF's costs. The
+   collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user
    showed its log: first check fine, on the HDD). ntfy works on their phone. No real pull request yet. After that: sharing historic files with new

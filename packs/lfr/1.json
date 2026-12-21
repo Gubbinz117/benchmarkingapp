@@ -1,0 +1,2056 @@
+{
+ "source": "lfr",
+ "number": 1,
+ "made": "2026-12-21",
+ "engine": 2,
+ "why": "The first LFR pack: education, early learning, culture, roads, environment, planning and capital, for 2017-18 to 2024-25.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "sections": [
+  "income"
+ ],
+ "last_year": [
+  "validation checks"
+ ],
+ "lines": {
+  "support": {
+   "title": "Support services",
+   "names": [
+    "support services"
+   ]
+  },
+  "joint_boards": {
+   "title": "Payments to joint boards",
+   "names": [
+    "third party payments to joint boards requisitions only",
+    "third party payments to rtps and vjbs councils only"
+   ]
+  },
+  "to_ijb": {
+   "title": "Payments to integration joint boards",
+   "names": [
+    "contributions to integration joint boards"
+   ]
+  },
+  "recharges": {
+   "title": "Recharged to other services",
+   "names": [
+    "recharge income from other services"
+   ]
+  },
+  "other_spending": {
+   "title": "All other spending",
+   "names": [
+    "all other expenditure"
+   ]
+  },
+  "gross": {
+   "title": "Gross spending",
+   "names": [
+    "gross expenditure on a funding basis"
+   ],
+   "total_of": [
+    "support",
+    "joint_boards",
+    "to_ijb",
+    "recharges",
+    "other_spending"
+   ]
+  },
+  "net_to_ijb": {
+   "title": "Net payments to integration joint boards",
+   "names": [
+    "net contribution to integration joint boards"
+   ]
+  },
+  "gross_adjusted": {
+   "title": "Gross spending, without money passed between councils",
+   "names": [
+    "gross expenditure adjusted for lfr purposes",
+    "gross expenditure adjusted for lfr puposes"
+   ]
+  },
+  "from_councils": {
+   "title": "Income from other councils",
+   "names": [
+    "income > contributions from other local authorities"
+   ]
+  },
+  "requisitions": {
+   "title": "Income requested from councils",
+   "names": [
+    "requisitions from constituent councils",
+    "requisitions from constituent councils vjbs and rtps only"
+   ]
+  },
+  "from_ijb": {
+   "title": "Income from integration joint boards",
+   "names": [
+    "contributions from integration joint boards",
+    "income from ijb to commission services"
+   ]
+  },
+  "other_income": {
+   "title": "All other income",
+   "names": [
+    "income > all other income"
+   ]
+  },
+  "income": {
+   "title": "Gross income",
+   "names": [
+    "gross income on a funding basis"
+   ],
+   "total_of": [
+    "from_councils",
+    "requisitions",
+    "from_ijb",
+    "other_income"
+   ]
+  },
+  "net_from_ijb": {
+   "title": "Net income from integration joint boards",
+   "names": [
+    "net contributions from integration joint boards"
+   ]
+  },
+  "income_adjusted": {
+   "title": "Gross income, without money passed between councils",
+   "names": [
+    "gross income adjusted for lfr purposes"
+   ]
+  },
+  "net": {
+   "title": "Net spending",
+   "names": [
+    "net revenue expenditure on a funding basis"
+   ],
+   "total_of": [
+    "gross",
+    "income"
+   ]
+  },
+  "to_capital": {
+   "title": "Paid from revenue towards capital",
+   "names": [
+    "revenue contribution to capital rcc",
+    "revenue contributions to capital rcc"
+   ]
+  },
+  "covid_grants": {
+   "title": "COVID-19 grants",
+   "names": [
+    "covid 19 specific grants"
+   ]
+  }
+ },
+ "returns": {
+  "01": {
+   "title": "Education",
+   "across": "services",
+   "common": true,
+   "stop": "school meals validation",
+   "services": {
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "school budgets > pre primary education"
+     ]
+    },
+    "education.primary": {
+     "title": "Primary",
+     "names": [
+      "school budgets > primary education"
+     ]
+    },
+    "education.secondary": {
+     "title": "Secondary",
+     "names": [
+      "school budgets > secondary education"
+     ]
+    },
+    "education.special": {
+     "title": "Special",
+     "names": [
+      "school budgets > special education"
+     ]
+    },
+    "education.schools": {
+     "title": "All schools",
+     "names": [
+      "school budgets > total schools"
+     ],
+     "total_of": [
+      "education.pre_primary",
+      "education.primary",
+      "education.secondary",
+      "education.special"
+     ]
+    },
+    "education.community": {
+     "title": "Community learning",
+     "names": [
+      "community learning"
+     ]
+    },
+    "education.other": {
+     "title": "Other education outside schools",
+     "names": [
+      "other non school funding"
+     ]
+    },
+    "education.not_schools": {
+     "title": "All education outside schools",
+     "names": [
+      "total non school funding"
+     ],
+     "total_of": [
+      "education.community",
+      "education.other"
+     ]
+    },
+    "education": {
+     "title": "Education",
+     "names": [
+      "total education"
+     ],
+     "total_of": [
+      "education.schools",
+      "education.not_schools"
+     ]
+    },
+    "education.devolved": {
+     "title": "Schools budgets run by schools",
+     "names": [
+      "devolved"
+     ]
+    },
+    "education.central": {
+     "title": "Schools budgets run centrally",
+     "names": [
+      "centrally managed"
+     ]
+    }
+   },
+   "lines": {
+    "teachers": {
+     "title": "Teachers",
+     "names": [
+      "employee costs teachers"
+     ]
+    },
+    "other_staff": {
+     "title": "All other staff",
+     "names": [
+      "employee costs all other employees"
+     ]
+    },
+    "repairs": {
+     "title": "Building repairs and maintenance",
+     "names": [
+      "repairs alterations and maintenance of buildings"
+     ]
+    },
+    "transport": {
+     "title": "School transport",
+     "names": [
+      "school transport incurred under section 50 51"
+     ]
+    },
+    "meals": {
+     "title": "School meals",
+     "names": [
+      "school meals"
+     ],
+     "sum_of": [
+      "meals_term",
+      "meals_remote",
+      "meals_holidays"
+     ]
+    },
+    "meals_term": {
+     "title": "School meals in term time",
+     "names": [
+      "school meals schools open",
+      "school meals term time"
+     ]
+    },
+    "meals_remote": {
+     "title": "School meals while learning at home",
+     "names": [
+      "school meals remote learning"
+     ]
+    },
+    "meals_holidays": {
+     "title": "School meals in the holidays",
+     "names": [
+      "school meals during school holidays",
+      "school meals school holidays"
+     ]
+    },
+    "additional_support": {
+     "title": "Additional support for learning",
+     "names": [
+      "additional support for learning"
+     ]
+    },
+    "private_companies": {
+     "title": "Paid to private companies",
+     "names": [
+      "third party payments gross payments to private companies"
+     ]
+    },
+    "voluntary_bodies": {
+     "title": "Paid to voluntary bodies",
+     "names": [
+      "third party payments gross payments to voluntary bodies"
+     ]
+    },
+    "clothing": {
+     "title": "School clothing",
+     "names": [
+      "school clothing"
+     ]
+    },
+    "hostels": {
+     "title": "School hostels",
+     "names": [
+      "school hostels"
+     ]
+    },
+    "further_education": {
+     "title": "Further education travel and bursaries",
+     "names": [
+      "transfer payments further education residual travel and bursaries"
+     ]
+    },
+    "youth_work": {
+     "title": "Youth work",
+     "names": [
+      "youth work"
+     ]
+    },
+    "adult_learning": {
+     "title": "Adult learning",
+     "names": [
+      "adult learning"
+     ]
+    },
+    "customer_receipts": {
+     "title": "Customer and client receipts",
+     "names": [
+      "customer and client receipts"
+     ]
+    },
+    "meals_income": {
+     "title": "School meals income",
+     "names": [
+      "income > school meals",
+      "school meals customer and client receipts only"
+     ]
+    },
+    "clothing_grants": {
+     "title": "School clothing grants",
+     "names": [
+      "number of school clothing grants units"
+     ],
+     "unit": "count"
+    },
+    "clothing_grant_average": {
+     "title": "Average school clothing grant",
+     "names": [
+      "average school clothing grant p",
+      "average school clothing grant"
+     ],
+     "unit": "pounds"
+    },
+    "meals_free": {
+     "title": "Free school meals served in term time",
+     "names": [
+      "number of free school meals units",
+      "number of free school meals schools open units",
+      "number of free school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_paid": {
+     "title": "Paid-for school meals served in term time",
+     "names": [
+      "number of paid for school meals units",
+      "number of paid for school meals schools open units",
+      "number of paid for school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_served": {
+     "title": "School meals served in term time",
+     "names": [
+      "total number of school meals units",
+      "total number of school meals schools open units",
+      "total number of school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_remote_number": {
+     "title": "School meals while learning at home, number",
+     "names": [
+      "number of school meals remote learning delivered units"
+     ],
+     "unit": "count"
+    },
+    "meals_holidays_number": {
+     "title": "School meals in the holidays, number",
+     "names": [
+      "number of school meals during school holidays delivered units",
+      "number of school meals school holidays units"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference",
+     "total schools",
+     "schools expenditure check",
+     "extra checks on additional information"
+    ],
+    "lines": [
+     "cost per school meal p",
+     "cost per school meal",
+     "cost per school meal schools open",
+     "cost per school meal remote learning delivered",
+     "cost per school meal during school holidays delivered",
+     "cost per school meal term time",
+     "cost per school meal school holidays",
+     "delivery method for school meal school holidays",
+     "additional information funding basis > income",
+     "additional information funding basis > gross expenditure on a funding basis"
+    ]
+   }
+  },
+  "01elc": {
+   "title": "Early learning and childcare",
+   "across": "services",
+   "common": true,
+   "services": {
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "pre primary education"
+     ]
+    },
+    "education.elc_1140": {
+     "title": "Funded early learning (1,140 hours)",
+     "names": [
+      "of which elc 1140"
+     ]
+    }
+   },
+   "lines": {
+    "teachers": {
+     "title": "Teachers",
+     "names": [
+      "employee costs teachers"
+     ]
+    },
+    "other_staff": {
+     "title": "All other staff",
+     "names": [
+      "employee costs all other employees"
+     ]
+    },
+    "repairs": {
+     "title": "Building repairs and maintenance",
+     "names": [
+      "repairs alterations and maintenance of buildings"
+     ]
+    },
+    "transport": {
+     "title": "School transport",
+     "names": [
+      "school transport incurred under section 50 51"
+     ]
+    },
+    "meals": {
+     "title": "School meals",
+     "names": [
+      "school meals"
+     ],
+     "sum_of": [
+      "meals_term",
+      "meals_remote",
+      "meals_holidays"
+     ]
+    },
+    "meals_term": {
+     "title": "School meals in term time",
+     "names": [
+      "school meals schools open",
+      "school meals term time"
+     ]
+    },
+    "meals_remote": {
+     "title": "School meals while learning at home",
+     "names": [
+      "school meals remote learning"
+     ]
+    },
+    "meals_holidays": {
+     "title": "School meals in the holidays",
+     "names": [
+      "school meals during school holidays",
+      "school meals school holidays"
+     ]
+    },
+    "additional_support": {
+     "title": "Additional support for learning",
+     "names": [
+      "additional support for learning"
+     ]
+    },
+    "private_companies": {
+     "title": "Paid to private companies",
+     "names": [
+      "third party payments gross payments to private companies"
+     ]
+    },
+    "voluntary_bodies": {
+     "title": "Paid to voluntary bodies",
+     "names": [
+      "third party payments gross payments to voluntary bodies"
+     ]
+    },
+    "clothing": {
+     "title": "School clothing",
+     "names": [
+      "school clothing"
+     ]
+    },
+    "hostels": {
+     "title": "School hostels",
+     "names": [
+      "school hostels"
+     ]
+    },
+    "further_education": {
+     "title": "Further education travel and bursaries",
+     "names": [
+      "transfer payments further education residual travel and bursaries"
+     ]
+    },
+    "youth_work": {
+     "title": "Youth work",
+     "names": [
+      "youth work"
+     ]
+    },
+    "adult_learning": {
+     "title": "Adult learning",
+     "names": [
+      "adult learning"
+     ]
+    },
+    "customer_receipts": {
+     "title": "Customer and client receipts",
+     "names": [
+      "customer and client receipts"
+     ]
+    },
+    "meals_income": {
+     "title": "School meals income",
+     "names": [
+      "income > school meals",
+      "school meals customer and client receipts only"
+     ]
+    },
+    "clothing_grants": {
+     "title": "School clothing grants",
+     "names": [
+      "number of school clothing grants units"
+     ],
+     "unit": "count"
+    },
+    "clothing_grant_average": {
+     "title": "Average school clothing grant",
+     "names": [
+      "average school clothing grant p",
+      "average school clothing grant"
+     ],
+     "unit": "pounds"
+    },
+    "meals_free": {
+     "title": "Free school meals served in term time",
+     "names": [
+      "number of free school meals units",
+      "number of free school meals schools open units",
+      "number of free school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_paid": {
+     "title": "Paid-for school meals served in term time",
+     "names": [
+      "number of paid for school meals units",
+      "number of paid for school meals schools open units",
+      "number of paid for school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_served": {
+     "title": "School meals served in term time",
+     "names": [
+      "total number of school meals units",
+      "total number of school meals schools open units",
+      "total number of school meals term time units"
+     ],
+     "unit": "count"
+    },
+    "meals_remote_number": {
+     "title": "School meals while learning at home, number",
+     "names": [
+      "number of school meals remote learning delivered units"
+     ],
+     "unit": "count"
+    },
+    "meals_holidays_number": {
+     "title": "School meals in the holidays, number",
+     "names": [
+      "number of school meals during school holidays delivered units",
+      "number of school meals school holidays units"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "cost per school meal p",
+     "cost per school meal",
+     "cost per school meal schools open",
+     "cost per school meal remote learning delivered",
+     "cost per school meal during school holidays delivered",
+     "cost per school meal term time",
+     "cost per school meal school holidays",
+     "delivery method for school meal school holidays",
+     "additional information funding basis > income",
+     "additional information funding basis > gross expenditure on a funding basis"
+    ]
+   }
+  },
+  "02": {
+   "title": "Culture, sport and parks",
+   "across": "services",
+   "common": true,
+   "services": {
+    "culture.museums": {
+     "title": "Museums and galleries",
+     "names": [
+      "museums and galleries"
+     ]
+    },
+    "culture.other": {
+     "title": "Other culture and heritage",
+     "names": [
+      "other cultural and heritage",
+      "other culture and heritage"
+     ]
+    },
+    "culture.heritage": {
+     "title": "Culture and heritage",
+     "names": [
+      "total cultural and heritage",
+      "total culture and heritage"
+     ],
+     "total_of": [
+      "culture.museums",
+      "culture.other"
+     ]
+    },
+    "culture.libraries": {
+     "title": "Libraries",
+     "names": [
+      "library service"
+     ]
+    },
+    "culture.heritage_libraries": {
+     "title": "Culture, heritage and libraries",
+     "names": [
+      "total culture and heritage and libraries"
+     ],
+     "total_of": [
+      "culture.heritage",
+      "culture.libraries"
+     ]
+    },
+    "tourism.events": {
+     "title": "Promotional events",
+     "names": [
+      "promotional events"
+     ]
+    },
+    "tourism.other": {
+     "title": "Other tourism",
+     "names": [
+      "other tourism"
+     ]
+    },
+    "tourism": {
+     "title": "Tourism",
+     "names": [
+      "total tourism"
+     ],
+     "total_of": [
+      "tourism.events",
+      "tourism.other"
+     ]
+    },
+    "sport.countryside": {
+     "title": "Countryside recreation",
+     "names": [
+      "countryside recreation and management"
+     ]
+    },
+    "sport.facilities": {
+     "title": "Sport facilities",
+     "names": [
+      "sport facilities"
+     ]
+    },
+    "sport.parks": {
+     "title": "Parks and open spaces",
+     "names": [
+      "community parks and open spaces"
+     ]
+    },
+    "sport.other": {
+     "title": "Other recreation and sport",
+     "names": [
+      "other recreation and sport"
+     ]
+    },
+    "sport": {
+     "title": "Recreation and sport",
+     "names": [
+      "total recreation and sport"
+     ],
+     "total_of": [
+      "sport.countryside",
+      "sport.facilities",
+      "sport.parks",
+      "sport.other"
+     ]
+    },
+    "culture": {
+     "title": "Culture and related services",
+     "names": [
+      "total culture and related services"
+     ],
+     "total_of": [
+      "culture.heritage",
+      "culture.libraries",
+      "tourism",
+      "sport"
+     ]
+    }
+   },
+   "lines": {},
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "05": {
+   "title": "Roads and transport",
+   "across": "services",
+   "common": true,
+   "services": {
+    "roads.construction": {
+     "title": "Road construction",
+     "names": [
+      "roads > construction"
+     ]
+    },
+    "roads.winter": {
+     "title": "Winter maintenance",
+     "names": [
+      "winter maintenance"
+     ]
+    },
+    "roads.other": {
+     "title": "Other road maintenance",
+     "names": [
+      "maintenance > other",
+      "structural environmental and safety maintenance and routine repairs"
+     ]
+    },
+    "roads.maintenance": {
+     "title": "Road maintenance",
+     "names": [
+      "total maintenance"
+     ],
+     "total_of": [
+      "roads.winter",
+      "roads.other"
+     ]
+    },
+    "roads.lighting": {
+     "title": "Lighting",
+     "names": [
+      "lighting"
+     ]
+    },
+    "roads": {
+     "title": "Roads",
+     "names": [
+      "total roads"
+     ],
+     "total_of": [
+      "roads.construction",
+      "roads.maintenance",
+      "roads.lighting"
+     ]
+    },
+    "network.crossings": {
+     "title": "School crossing patrols",
+     "names": [
+      "school crossing patrols"
+     ]
+    },
+    "network.other": {
+     "title": "Other network and traffic management",
+     "names": [
+      "network and traffic management > other"
+     ]
+    },
+    "network": {
+     "title": "Network and traffic management",
+     "names": [
+      "total network and traffic management"
+     ],
+     "total_of": [
+      "network.crossings",
+      "network.other"
+     ]
+    },
+    "parking": {
+     "title": "Parking",
+     "names": [
+      "parking services"
+     ]
+    },
+    "transport.fares": {
+     "title": "Concessionary fares",
+     "names": [
+      "concessionary fares"
+     ]
+    },
+    "transport.operators": {
+     "title": "Support to operators and voluntary groups",
+     "names": [
+      "support to operators and voluntary groups"
+     ]
+    },
+    "transport.coordination": {
+     "title": "Co-ordination",
+     "names": [
+      "co ordination"
+     ]
+    },
+    "transport": {
+     "title": "Public transport run by others",
+     "names": [
+      "total non la public transport"
+     ],
+     "total_of": [
+      "transport.fares",
+      "transport.operators",
+      "transport.coordination"
+     ]
+    },
+    "own_transport.buses": {
+     "title": "Council buses",
+     "names": [
+      "local authority transport undertakings > buses"
+     ]
+    },
+    "own_transport.ferries": {
+     "title": "Council ferries",
+     "names": [
+      "local authority transport undertakings > ferries"
+     ]
+    },
+    "own_transport.other": {
+     "title": "Other council transport",
+     "names": [
+      "local authority transport undertakings > other"
+     ]
+    },
+    "own_transport": {
+     "title": "Transport run by councils",
+     "names": [
+      "la transport undertakings",
+      "total local authority transport undertakings"
+     ]
+    },
+    "roads_transport": {
+     "title": "Roads and transport",
+     "names": [
+      "total roads and transport"
+     ],
+     "total_of": [
+      "roads",
+      "network",
+      "parking",
+      "transport",
+      "own_transport"
+     ]
+    }
+   },
+   "lines": {
+    "bus_subsidy": {
+     "title": "Buses, with subsidy for tendered mileage",
+     "names": [
+      "buses including annual bus subsidy for tendered mileage"
+     ]
+    },
+    "bus_subsidy_only": {
+     "title": "Bus subsidy for tendered mileage",
+     "names": [
+      "buses annual bus subsidy for tendered mileage"
+     ]
+    },
+    "bus_other": {
+     "title": "Other bus costs",
+     "names": [
+      "buses other costs"
+     ]
+    },
+    "rail": {
+     "title": "Rail",
+     "names": [
+      "rail"
+     ]
+    },
+    "air": {
+     "title": "Air",
+     "names": [
+      "air"
+     ]
+    },
+    "underground": {
+     "title": "Underground",
+     "names": [
+      "underground"
+     ]
+    },
+    "spt": {
+     "title": "Strathclyde Partnership for Transport, not included above",
+     "names": [
+      "spt not included above"
+     ]
+    },
+    "other_transport": {
+     "title": "Other transport",
+     "names": [
+      "gross expenditure on a funding basis excluding loan and leasing charges > other",
+      "gross expenditure on a funding basis excluding loans and leasing charges > other"
+     ]
+    },
+    "ferries_no_loans": {
+     "title": "Ferries, without loans and leasing",
+     "names": [
+      "ferries excluding loans and leasing charges",
+      "gross expenditure on a funding basis excluding loan and leasing charges > ferries",
+      "gross expenditure on a funding basis excluding loans and leasing charges > ferries"
+     ]
+    },
+    "ferries_with_loans": {
+     "title": "Ferries, with loans and leasing",
+     "names": [
+      "ferries including loans and leasing charges",
+      "gross expenditure on a funding basis including loan and leasing charges > ferries"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": [
+     "gross expenditure on a funding basis excluding loan and leasing charges > total",
+     "gross expenditure on a funding basis excluding loans and leasing charges > total"
+    ]
+   }
+  },
+  "06": {
+   "title": "Environment",
+   "across": "services",
+   "common": true,
+   "services": {
+    "environment.burial": {
+     "title": "Burial and cremation",
+     "names": [
+      "cemetery cremation and mortuary services"
+     ]
+    },
+    "environment.coast": {
+     "title": "Coast protection",
+     "names": [
+      "coast protection"
+     ]
+    },
+    "environment.flood": {
+     "title": "Flood defence and land drainage",
+     "names": [
+      "flood defence and land drainage"
+     ]
+    },
+    "environment.health": {
+     "title": "Environmental health",
+     "names": [
+      "environmental health"
+     ]
+    },
+    "environment.trading_standards": {
+     "title": "Trading standards",
+     "names": [
+      "trading standards"
+     ]
+    },
+    "waste.collection": {
+     "title": "Waste collection",
+     "names": [
+      "waste collection"
+     ]
+    },
+    "waste.disposal": {
+     "title": "Waste disposal",
+     "names": [
+      "waste disposal"
+     ]
+    },
+    "waste.other": {
+     "title": "Other waste management",
+     "names": [
+      "other waste management not chargeable to roads"
+     ]
+    },
+    "waste": {
+     "title": "Waste management",
+     "names": [
+      "total waste management"
+     ],
+     "total_of": [
+      "waste.collection",
+      "waste.disposal",
+      "waste.other"
+     ]
+    },
+    "environment": {
+     "title": "Environmental services",
+     "names": [
+      "total environmental services"
+     ],
+     "total_of": [
+      "environment.burial",
+      "environment.coast",
+      "environment.flood",
+      "environment.health",
+      "environment.trading_standards",
+      "waste"
+     ]
+    }
+   },
+   "lines": {
+    "staff": {
+     "title": "Staff",
+     "names": [
+      "employee costs"
+     ]
+    },
+    "running_costs": {
+     "title": "Running costs",
+     "names": [
+      "operating costs"
+     ]
+    },
+    "street_cleaning_support": {
+     "title": "Street cleaning support costs",
+     "names": [
+      "street cleaning support costs must be included in the net expenditure figures below",
+      "street cleaning support costs must be included in net expenditure figure below",
+      "support costs > street cleaning"
+     ]
+    },
+    "trading_standards_support": {
+     "title": "Trading standards support costs",
+     "names": [
+      "trading standards support costs must be included in the net expenditure figures below",
+      "trading standards support costs must be included in net expenditure figure below",
+      "support costs > trading standards"
+     ]
+    },
+    "advice_support": {
+     "title": "Citizens advice and money advice support costs",
+     "names": [
+      "support costs > citizens advice bureau cab and money advice services"
+     ]
+    },
+    "conveniences_net": {
+     "title": "Public toilets, net",
+     "names": [
+      "public conveniences"
+     ]
+    },
+    "street_cleaning_net": {
+     "title": "Street cleaning, net",
+     "names": [
+      "net expenditure > street cleaning",
+      "net revenue expenditure > street cleaning"
+     ]
+    },
+    "trading_standards_net": {
+     "title": "Trading standards without advice services, net",
+     "names": [
+      "trading standards excl citizens advice bureaux money advice",
+      "trading standards excluding citizens advice bureau money advice",
+      "trading standards excluding cab money advice"
+     ]
+    },
+    "trading_standards_only_net": {
+     "title": "Trading standards without advice services or animal health, net",
+     "names": [
+      "trading standards excluding cab money advice and animal health"
+     ]
+    },
+    "advice_net": {
+     "title": "Citizens advice and money advice, net",
+     "names": [
+      "net revenue expenditure > citizens advice bureau cab and money advice services"
+     ]
+    },
+    "animal_health_net": {
+     "title": "Animal health, net",
+     "names": [
+      "animal health services"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "07": {
+   "title": "Planning and economic development",
+   "across": "services",
+   "common": true,
+   "services": {
+    "planning.building_standards": {
+     "title": "Building standards",
+     "names": [
+      "building control",
+      "building standards"
+     ]
+    },
+    "planning.development": {
+     "title": "Development management",
+     "names": [
+      "development control",
+      "development management"
+     ]
+    },
+    "planning.policy": {
+     "title": "Planning policy",
+     "names": [
+      "planning policy"
+     ]
+    },
+    "planning.environment": {
+     "title": "Environmental initiatives",
+     "names": [
+      "environmental initiatives"
+     ]
+    },
+    "planning": {
+     "title": "Planning",
+     "names": [
+      "total planning"
+     ]
+    },
+    "economic_development": {
+     "title": "Economic development",
+     "names": [
+      "economic development"
+     ]
+    },
+    "planning_development": {
+     "title": "Planning and development",
+     "names": [
+      "total planning and development",
+      "total building planning and development"
+     ],
+     "total_of": [
+      "planning.building_standards",
+      "planning.development",
+      "planning.policy",
+      "planning.environment",
+      "economic_development"
+     ]
+    }
+   },
+   "lines": {
+    "applications_staff": {
+     "title": "Planning applications, staff",
+     "names": [
+      "direct staff costs exclude establishment overheads"
+     ]
+    },
+    "applications_indirect": {
+     "title": "Planning applications, indirect costs",
+     "names": [
+      "indirect costs see guidance note"
+     ]
+    },
+    "applications_fees": {
+     "title": "Planning fees",
+     "names": [
+      "income from planning fees for applications and deemed applications"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "control total",
+     "difference"
+    ],
+    "lines": []
+   }
+  },
+  "cr": {
+   "title": "Capital spending",
+   "across": "lines",
+   "common": false,
+   "start": "part d service breakdown",
+   "stop": "part e",
+   "services": {
+    "housing.grants": {
+     "title": "Grants to housing associations",
+     "names": [
+      "grants to registered social landlords",
+      "grants to rsls"
+     ]
+    },
+    "housing.loans": {
+     "title": "Loans to housing associations",
+     "names": [
+      "loans to registered social landlords or their subsidiaries finance circular 5 2014",
+      "loans to rsls or their subsidiaries finance circular 5 2014"
+     ]
+    },
+    "housing.trust_main": {
+     "title": "National Housing Trust, main scheme",
+     "names": [
+      "national housing trust main scheme"
+     ]
+    },
+    "housing.trust_council": {
+     "title": "National Housing Trust, council scheme",
+     "names": [
+      "national housing trust council variant"
+     ]
+    },
+    "housing.trust_rsl": {
+     "title": "National Housing Trust, housing association scheme",
+     "names": [
+      "national housing trust registered social landlords variant",
+      "national housing trust rsl variant"
+     ]
+    },
+    "housing.trust": {
+     "title": "National Housing Trust",
+     "names": [
+      "national housing trust schemes"
+     ],
+     "sum_of": [
+      "housing.trust_main",
+      "housing.trust_council",
+      "housing.trust_rsl"
+     ]
+    },
+    "housing.private": {
+     "title": "Private housing renewal",
+     "names": [
+      "private sector housing renewal"
+     ]
+    },
+    "housing.other": {
+     "title": "Other housing outside the housing account",
+     "names": [
+      "other non hra housing"
+     ]
+    },
+    "housing": {
+     "title": "Housing outside the housing account",
+     "names": [
+      "total non hra housing"
+     ],
+     "total_of": [
+      "housing.grants",
+      "housing.loans",
+      "housing.trust",
+      "housing.private",
+      "housing.other"
+     ]
+    },
+    "roads": {
+     "title": "Roads",
+     "names": [
+      "roads and transport > roads"
+     ]
+    },
+    "network": {
+     "title": "Network and traffic management",
+     "names": [
+      "network and traffic management"
+     ]
+    },
+    "roads.bridges": {
+     "title": "Bridges",
+     "names": [
+      "bridges"
+     ]
+    },
+    "parking": {
+     "title": "Parking",
+     "names": [
+      "parking services"
+     ]
+    },
+    "transport.rail": {
+     "title": "Rail",
+     "names": [
+      "public transport rail"
+     ]
+    },
+    "transport.not_rail": {
+     "title": "Other public transport",
+     "names": [
+      "other public transport"
+     ]
+    },
+    "roads_transport": {
+     "title": "Roads and transport",
+     "names": [
+      "total roads and transport"
+     ],
+     "total_of": [
+      "roads",
+      "network",
+      "roads.bridges",
+      "parking",
+      "transport.rail",
+      "transport.not_rail"
+     ]
+    },
+    "education.pre_primary": {
+     "title": "Pre-primary",
+     "names": [
+      "pre primary"
+     ]
+    },
+    "education.primary": {
+     "title": "Primary",
+     "names": [
+      "primary schools"
+     ]
+    },
+    "education.secondary": {
+     "title": "Secondary",
+     "names": [
+      "secondary schools"
+     ]
+    },
+    "education.special": {
+     "title": "Special",
+     "names": [
+      "special schools"
+     ]
+    },
+    "education.community": {
+     "title": "Community learning",
+     "names": [
+      "community education"
+     ]
+    },
+    "education": {
+     "title": "Education",
+     "names": [
+      "total education"
+     ],
+     "total_of": [
+      "education.pre_primary",
+      "education.primary",
+      "education.secondary",
+      "education.special",
+      "education.community"
+     ]
+    },
+    "social_work.children": {
+     "title": "Children and families",
+     "names": [
+      "social work > children",
+      "children and families"
+     ]
+    },
+    "social_work.older": {
+     "title": "Older people",
+     "names": [
+      "older people"
+     ]
+    },
+    "social_work.mental_health": {
+     "title": "Adults with mental health needs",
+     "names": [
+      "adults with mental health needs"
+     ]
+    },
+    "social_work.learning": {
+     "title": "Adults with learning disabilities",
+     "names": [
+      "adults with learning disabilities"
+     ]
+    },
+    "social_work.other_adults": {
+     "title": "Other adults",
+     "names": [
+      "other adults services"
+     ]
+    },
+    "social_work.adults": {
+     "title": "Adult social care",
+     "names": [
+      "adult social care"
+     ],
+     "sum_of": [
+      "social_work.older",
+      "social_work.mental_health",
+      "social_work.learning",
+      "social_work.other_adults"
+     ]
+    },
+    "social_work.other": {
+     "title": "Other social work",
+     "names": [
+      "other social work services"
+     ]
+    },
+    "social_work": {
+     "title": "Social work",
+     "names": [
+      "total social work"
+     ],
+     "total_of": [
+      "social_work.children",
+      "social_work.adults",
+      "social_work.other"
+     ]
+    },
+    "environment.burial": {
+     "title": "Burial and cremation",
+     "names": [
+      "crematoria and burial grounds"
+     ]
+    },
+    "environment.coast_schemes": {
+     "title": "Coast protection, approved schemes",
+     "names": [
+      "coast protection approved schemes"
+     ]
+    },
+    "environment.coast_other": {
+     "title": "Coast protection, other",
+     "names": [
+      "coast protection other expenditure"
+     ]
+    },
+    "environment.flood_schemes": {
+     "title": "Flood prevention, approved schemes",
+     "names": [
+      "flood prevention approved schemes"
+     ]
+    },
+    "environment.flood_other": {
+     "title": "Flood prevention, other",
+     "names": [
+      "flood prevention other expenditure"
+     ]
+    },
+    "environment.health": {
+     "title": "Environmental health",
+     "names": [
+      "environmental health"
+     ]
+    },
+    "waste": {
+     "title": "Waste management",
+     "names": [
+      "waste collection and disposal"
+     ]
+    },
+    "environment": {
+     "title": "Environmental services",
+     "names": [
+      "total environmental services"
+     ],
+     "total_of": [
+      "environment.burial",
+      "environment.coast_schemes",
+      "environment.coast_other",
+      "environment.flood_schemes",
+      "environment.flood_other",
+      "environment.health",
+      "waste"
+     ]
+    },
+    "tourism": {
+     "title": "Tourism",
+     "names": [
+      "tourism"
+     ]
+    },
+    "sport": {
+     "title": "Recreation and sport",
+     "names": [
+      "recreation and sport"
+     ]
+    },
+    "culture.libraries": {
+     "title": "Libraries",
+     "names": [
+      "libraries"
+     ]
+    },
+    "culture.museums": {
+     "title": "Museums and galleries",
+     "names": [
+      "museums and art galleries"
+     ]
+    },
+    "culture.other": {
+     "title": "Other culture and heritage",
+     "names": [
+      "other culture and heritage"
+     ]
+    },
+    "culture": {
+     "title": "Culture and related services",
+     "names": [
+      "total culture and related services"
+     ],
+     "total_of": [
+      "tourism",
+      "sport",
+      "culture.libraries",
+      "culture.museums",
+      "culture.other"
+     ]
+    },
+    "planning": {
+     "title": "Planning",
+     "names": [
+      "planning and economic development > planning",
+      "building planning and development > planning"
+     ]
+    },
+    "planning.environment": {
+     "title": "Environmental initiatives",
+     "names": [
+      "environmental initiatives"
+     ]
+    },
+    "economic_development": {
+     "title": "Economic development",
+     "names": [
+      "economic development"
+     ]
+    },
+    "planning_development": {
+     "title": "Planning and development",
+     "names": [
+      "total planning and economic development",
+      "total building planning and development"
+     ],
+     "total_of": [
+      "planning",
+      "planning.environment",
+      "economic_development"
+     ]
+    },
+    "trading.harbours_markets": {
+     "title": "Harbours, markets and ports",
+     "names": [
+      "fishery harbours markets commercial ports piers and harbours"
+     ]
+    },
+    "trading.shipping_airports": {
+     "title": "Shipping, airports and ferry terminals",
+     "names": [
+      "shipping airports transport piers and ferry terminals"
+     ]
+    },
+    "trading.toll_bridges": {
+     "title": "Toll bridges",
+     "names": [
+      "toll bridges"
+     ]
+    },
+    "trading.harbours": {
+     "title": "Statutory harbours",
+     "names": [
+      "statutory harbour accounts"
+     ]
+    },
+    "trading.other": {
+     "title": "Other trading services",
+     "names": [
+      "all other trading services"
+     ]
+    },
+    "trading": {
+     "title": "Trading services",
+     "names": [
+      "total trading services"
+     ],
+     "total_of": [
+      "trading.harbours_markets",
+      "trading.shipping_airports",
+      "trading.toll_bridges",
+      "trading.harbours",
+      "trading.other"
+     ]
+    },
+    "other.central": {
+     "title": "Central services",
+     "names": [
+      "central services"
+     ]
+    },
+    "other.climate": {
+     "title": "Climate change mitigation",
+     "names": [
+      "climate change mitigation"
+     ]
+    },
+    "other.other": {
+     "title": "Other services",
+     "names": [
+      "other services please specify below",
+      "other services please specify in line 148a",
+      "other services please specify in the comments box at row 303",
+      "other services please specify in the comments box at row 314"
+     ]
+    },
+    "other": {
+     "title": "Other services in all",
+     "names": [
+      "total other services"
+     ],
+     "sum_of": [
+      "other.central",
+      "other.climate",
+      "other.other"
+     ]
+    },
+    "general_fund": {
+     "title": "All services outside the housing account",
+     "names": [
+      "total general fund services"
+     ],
+     "total_of": [
+      "housing",
+      "roads_transport",
+      "education",
+      "social_work",
+      "environment",
+      "culture",
+      "planning_development",
+      "trading",
+      "other"
+     ]
+    },
+    "council_housing.quality": {
+     "title": "Council homes, housing quality standard",
+     "names": [
+      "enhancements to existing buildings to maintain shqs"
+     ]
+    },
+    "council_housing.energy": {
+     "title": "Council homes, energy standard",
+     "names": [
+      "enhancements to existing buildings to meet eessh in 2020"
+     ]
+    },
+    "council_housing.improvements": {
+     "title": "Council homes, other improvements",
+     "names": [
+      "all other enhancements to existing buildings"
+     ]
+    },
+    "council_housing.new": {
+     "title": "New council homes",
+     "names": [
+      "new construction and conversion"
+     ]
+    },
+    "council_housing.other": {
+     "title": "Council housing, other",
+     "names": [
+      "other capital expenditure"
+     ]
+    },
+    "council_housing.right_to_buy": {
+     "title": "Right to Buy sales",
+     "names": [
+      "right to buy sales"
+     ]
+    },
+    "council_housing.land_sales": {
+     "title": "Council housing, other sales",
+     "names": [
+      "capital receipts from sales of other land fixed assets"
+     ]
+    },
+    "council_housing": {
+     "title": "Council housing",
+     "names": [
+      "total hra"
+     ],
+     "total_of": [
+      "council_housing.quality",
+      "council_housing.energy",
+      "council_housing.improvements",
+      "council_housing.new",
+      "council_housing.other",
+      "council_housing.right_to_buy",
+      "council_housing.land_sales"
+     ]
+    },
+    "everything": {
+     "title": "All services",
+     "names": [
+      "total all services general fund hra",
+      "total general fund and hra"
+     ],
+     "total_of": [
+      "general_fund",
+      "council_housing"
+     ]
+    }
+   },
+   "lines": {
+    "land": {
+     "title": "Buying land and buildings",
+     "names": [
+      "acquisition of land leases existing buildings or works",
+      "acquisition of land existing buildings or works"
+     ]
+    },
+    "building": {
+     "title": "New building and improvements",
+     "names": [
+      "new construction conversions and enhancement to existing buildings"
+     ]
+    },
+    "vehicles": {
+     "title": "Vehicles, plant and equipment",
+     "names": [
+      "vehicles plant machinery and equipment"
+     ]
+    },
+    "intangible": {
+     "title": "Intangible assets",
+     "names": [
+      "intangible assets"
+     ]
+    },
+    "capital": {
+     "title": "Capital spending",
+     "names": [
+      "total gross capital expenditure",
+      "capital expenditure > total"
+     ],
+     "total_of": [
+      "land",
+      "building",
+      "vehicles",
+      "intangible"
+     ]
+    },
+    "third_party_all": {
+     "title": "Other bodies' projects, from any capital money",
+     "names": [
+      "revenue expenditure funded from capital resources > third party capital projects",
+      "revenue expenditure funded from capital resources > third capital party projects"
+     ],
+     "sum_of": [
+      "third_party_borrowing",
+      "third_party_grant"
+     ]
+    },
+    "third_party_borrowing": {
+     "title": "Other bodies' projects, from borrowing",
+     "names": [
+      "revenue expenditure funded from borrowing > third party capital projects"
+     ]
+    },
+    "third_party_grant": {
+     "title": "Other bodies' projects, from capital grant",
+     "names": [
+      "third party capital projects funded from capital grant"
+     ]
+    },
+    "lending": {
+     "title": "Borrowing to lend on, with consent",
+     "names": [
+      "consented borrowing"
+     ]
+    },
+    "revenue_from_capital": {
+     "title": "Revenue spending paid from capital money",
+     "names": [
+      "total revenue expenditure funded from capital resources"
+     ],
+     "sum_of": [
+      "third_party_borrowing",
+      "third_party_grant",
+      "lending"
+     ],
+     "total_of": [
+      "third_party_all",
+      "lending"
+     ]
+    },
+    "revenue_from_borrowing": {
+     "title": "Revenue spending paid from borrowing",
+     "names": [
+      "revenue expenditure funded from borrowing > total"
+     ]
+    },
+    "capital_all": {
+     "title": "All spending met from capital money",
+     "names": [
+      "total expenditure to be met from capital resources"
+     ],
+     "total_of": [
+      "capital",
+      "revenue_from_capital"
+     ]
+    },
+    "sales_property": {
+     "title": "Sales of property and equipment",
+     "names": [
+      "sale and disposal of tangible fixed assets"
+     ]
+    },
+    "sales_intangible": {
+     "title": "Sales of intangible assets",
+     "names": [
+      "sale and disposal of intangible fixed assets",
+      "sale and disposal of intangible assets"
+     ]
+    },
+    "sales": {
+     "title": "All sales",
+     "names": [
+      "total receipts"
+     ],
+     "total_of": [
+      "sales_property",
+      "sales_intangible"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [
+     "148a",
+     "147a"
+    ],
+    "lines": []
+   }
+  }
+ },
+ "adjustments": [
+  {
+   "line": "gross",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19."
+  },
+  {
+   "line": "gross_adjusted",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "net_to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19."
+  },
+  {
+   "line": "net",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "to_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19."
+  },
+  {
+   "line": "income_adjusted",
+   "years": [
+    "2017-18",
+    "2018-19"
+   ],
+   "add": {
+    "net_from_ijb": -1
+   },
+   "why": "The Scottish Government's notes on comparing years, February 2023: payments to integration joint boards were spread across services until 2018-19."
+  }
+ ],
+ "breaks": [
+  {
+   "return": "01",
+   "line": "meals",
+   "year": "2020-21",
+   "why": "Holiday meals and meals during lockdown were asked for separately from 2020-21. This adds them up, but earlier years may leave holiday meals out."
+  },
+  {
+   "return": "01",
+   "line": "meals_served",
+   "year": "2020-21",
+   "why": "Counts only meals served when schools were open. Dundee City and East Lothian couldn't split theirs in 2020-21."
+  },
+  {
+   "return": "05",
+   "service": "own_transport.buses",
+   "year": "2019-20",
+   "why": "From 2019-20 the form asks for council buses, ferries and other transport as one figure."
+  },
+  {
+   "return": "05",
+   "line": "bus_subsidy",
+   "year": "2019-20",
+   "why": "From 2019-20 the form asks for one bus figure. Before, the subsidy and other bus costs were separate."
+  },
+  {
+   "return": "06",
+   "line": "trading_standards_net",
+   "year": "2021-22",
+   "why": "From 2021-22 the form asks for advice services and animal health separately, not trading standards without them."
+  },
+  {
+   "return": "cr",
+   "line": "third_party_all",
+   "year": "2019-20",
+   "why": "From 2019-20 the form splits other bodies' projects by whether borrowing or capital grant paid for them. This adds both up."
+  },
+  {
+   "return": "cr",
+   "service": "social_work.adults",
+   "year": "2019-20",
+   "why": "Adult client groups became one figure in 2019-20. Before, this adds up older people, mental health, learning disabilities and other adults."
+  },
+  {
+   "return": "cr",
+   "service": "social_work.other",
+   "year": "2019-20",
+   "why": "New in 2019-20. Before, this spending was recorded in the other social work lines."
+  },
+  {
+   "return": "cr",
+   "service": "trading.harbours",
+   "year": "2019-20",
+   "why": "The trading services lines were redrawn in 2019-20. Only their total can be compared."
+  }
+ ]
+}

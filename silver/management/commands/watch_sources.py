@@ -60,7 +60,7 @@ class Command(BaseCommand):
         if propose and not (self.github and settings.GH_TOKEN):
             raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
         try:
-            failed = [name for name in packs.SOURCES if not self.watch(name, propose)]
+            failed = [name for name in packs.WATCHED if not self.watch(name, propose)]
             compact()
             self.still_watching()
         finally:

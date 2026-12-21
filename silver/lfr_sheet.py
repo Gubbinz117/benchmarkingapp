@@ -1,0 +1,138 @@
+"""Read one sheet of a Local Financial Returns workbook into figures with their headings.
+
+The workbooks are forms laid out for people: services across, with headings over up to three
+rows, and lines of spending down, under section headings. Lines and services move between
+years, so nothing here depends on a row or column number. It only says what the sheet says:
+which names mean what is up to the rules (`lfr.py`).
+"""
+
+import re
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
+
+MARKS = re.compile(r"^(pass|fail|ok|check\b.*|£ ?(thousands|000s?)|\d{4}-\d\d)$", re.IGNORECASE)
+YEAR = re.compile(r"\b20\d\d-\d\d\b")
+ERRORS = ("#DIV/0!", "#REF!", "#N/A", "#VALUE!", "#NAME?", "#NUM!", "#NULL!")
+
+
+@dataclass(frozen=True)
+class Figure:
+    section: str  # the last heading above, such as "Income"
+    line: str
+    service: tuple[str, ...]  # headings from the widest down, such as ("Roads", "Lighting")
+    value: float | str  # text only where the sheet has text instead of a number
+    row: int  # from 1, for tracing a figure back to the file
+    column: int
+
+
+def clean(value) -> str:
+    return " ".join(str(value).split())
+
+
+def plain(name: str) -> str:
+    """For comparing names: case, spacing, punctuation, years and `&` don't matter."""
+    name = YEAR.sub("", name).casefold().replace("&", " and ")
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", name.replace("'", "").replace("’", "")).split())
+
+
+def is_number(value) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def is_heading(cells: dict[int, object], label: int) -> bool:
+    """Whether a line names the columns: two or more names, and no figures."""
+    beyond = [value for column, value in cells.items() if column > label]
+    if any(is_number(value) for value in beyond):
+        return False
+    return sum(1 for v in beyond if not MARKS.match(clean(v)) and clean(v) not in ERRORS) >= 2
+
+
+def services(headings: list[dict[int, str]], width: int) -> dict[int, tuple[str, ...]]:
+    """Each column's headings. A wide heading covers the columns after it, until the next one."""
+    open_names = [""] * len(headings)
+    found = {}
+    for column in range(1, width + 1):
+        for level, names in enumerate(headings):
+            if column in names:
+                open_names[level] = names[column]
+                open_names[level + 1 :] = [""] * (len(headings) - level - 1)
+        found[column] = tuple(name for name in open_names if name)
+    return found
+
+
+def label_column(rows: list[list]) -> int:
+    """Where the line names are: the column with the most text beside figures."""
+    counts: dict[int, int] = {}
+    for row in rows:
+        words = [
+            column
+            for column, value in enumerate(row, 1)
+            if isinstance(value, str) and re.search(r"[A-Za-z]{3}", value)
+        ]
+        if words and any(is_number(value) for value in row[words[0] :]):
+            counts[words[0]] = counts.get(words[0], 0) + 1
+    return max(counts, key=counts.get) if counts else 0
+
+
+def figures(
+    rows: Iterable[Iterable],
+    start: str = "",
+    stop: str = "",
+    is_line: Callable[[str], bool] = lambda name: False,
+    sections: Iterable[str] = (),
+) -> Iterator[Figure]:
+    """Every figure on a sheet, or in its part between two headings that contain these words.
+
+    A line with a name but no figures is a section heading, unless `is_line` knows better.
+    `sections` are always headings: 2017-18 has a stray 0 beside one.
+    """
+    rows = [list(row) for row in rows]
+    label, width = label_column(rows), max(map(len, rows), default=0)
+    reading, section, headings, columns, in_headings = not start, "", [], {}, False
+    for number, row in enumerate(rows, 1):
+        cells = {c: v for c, v in enumerate(row, 1) if v not in (None, "") and clean(v)}
+        name = clean(cells.get(label) or cells.get(label - 1) or "")
+        name = "" if is_number(cells.get(label) or cells.get(label - 1)) else name
+        if start and name and start in plain(name):
+            reading, section, headings, columns, in_headings = True, "", [], {}, False
+            continue
+        if stop and reading and name and stop in plain(name):
+            return
+        if not reading or not cells:
+            continue
+        if is_heading(cells, label) or (in_headings and has_names(cells, label)):
+            if not in_headings:
+                headings, columns, section = [], {}, ""
+            in_headings = True
+            headings.append(
+                {c: clean(v) for c, v in cells.items() if c > label and not MARKS.match(clean(v))}
+            )
+            columns = services(headings, width)
+            continue
+        beyond = {c: v for c, v in cells.items() if c > label and columns.get(c)}
+        if not name:
+            continue
+        if plain(name) in sections:
+            section, in_headings = name, False
+            continue
+        shown = {c: v for c, v in beyond.items() if is_number(v) or not MARKS.match(clean(v))}
+        if not any(is_number(v) for v in beyond.values()):
+            if not shown:
+                if not is_line(plain(name)):
+                    section = name
+                in_headings = False
+                continue
+        in_headings = False
+        for column, value in shown.items():
+            value = value if is_number(value) else clean(value)
+            yield Figure(section, name, columns[column], value, number, column)
+
+
+def has_names(cells: dict[int, object], label: int) -> bool:
+    """Whether a line inside a block of headings goes on with it, such as one more heading."""
+    beyond = [value for column, value in cells.items() if column > label]
+    return (
+        bool(beyond)
+        and not any(is_number(value) for value in beyond)
+        and any(re.search(r"[A-Za-z]{3}", clean(value)) for value in beyond)
+    )

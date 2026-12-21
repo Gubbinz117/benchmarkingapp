@@ -1,7 +1,7 @@
 # Rule packs: each source's transform rules, released separately
 
 The user's idea, 2026-12-18. **Built for the LGBF 2026-12-21** (`silver/packs.py`, `packs/lgbf/`); the LFR's comes
-with the LFR. **The watcher was built 2026-12-21** (see [as built](#the-watcher-as-built)). Not built yet: editions with
+2026-12-21 too (`silver/lfr.py`, `packs/lfr/`, below). **The watcher was built 2026-12-21** (see [as built](#the-watcher-as-built)). Not built yet: editions with
 fingerprints, and steps such as pick and add, which the LFR needs. How it works now:
 - A new install uses the newest pack in the image. The scheduler tries any newer one in the image every minute, and
   looks for releases tagged `pack-lgbf-N` in `PACKS_REPO` once a day, before the ingest.
@@ -134,6 +134,16 @@ Installs pick the new pack up the next day. The watcher reports nothing about an
 
 Build note: the watcher may only push `pack/...` branches and open pull requests. It never merges, tags, publishes a
 pack or touches `release`.
+
+### The LFR's pack, as built (2026-12-21)
+- **Lasting ids for services and lines**, each with every name it has had. No editions or fingerprints: names cover
+  eight years of forms, and a name only counts under its own headings ("roads > maintenance > other").
+- `sum_of` adds up parts in years the whole wasn't asked for, `total_of` is what it must equal, `adjustments` are the
+  government's own sums that make older years comparable, and `breaks` say where years can't be compared, and why.
+- A figure under a name the pack doesn't know is left out and reported, never guessed. A line typed in by a council with
+  only zeros beside it is ignored.
+- `manage.py check_packs` reads every saved workbook with the newest pack and lists unknown names and sums that don't add up.
+- Packs need engine 2. The collector doesn't watch the LFR yet (`packs.WATCHED`).
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the
