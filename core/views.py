@@ -15,6 +15,9 @@ from reports.pictures import picture_svg
 from silver import layer
 from silver.models import Build
 
+from . import upkeep
+from .models import Backup
+
 logger = logging.getLogger(__name__)
 
 GROUPS = {
@@ -158,7 +161,16 @@ def data(request):
                 "refused": [p for p in stored if p.state == RulePack.State.REFUSED][:3],
             }
         )
-    return render(request, "core/data.html", {"files": data_files(), "rules": rules})
+    context = {"files": data_files(), "rules": rules}
+    if request.user.is_staff:
+        context |= {
+            "disks": upkeep.disks(),
+            "backup": Backup.objects.first(),
+            "good_backup": Backup.objects.filter(ok=True).first(),
+            "backups_on": settings.BACKUP_DAILY,
+            "drive_missing": upkeep.drive_missing(),
+        }
+    return render(request, "core/data.html", context)
 
 
 @never_cache

@@ -240,6 +240,14 @@ try:
 except ValueError as error:
     raise ImproperlyConfigured("INGEST_TIME must look like 06:00.") from error
 
+# Nightly backups (core/upkeep.py runs deploy/sqlite-backup.py), in TIME_ZONE.
+BACKUP_DAILY = env_bool("BACKUP_DAILY", True)
+BACKUP_DIR = os.environ.get("BACKUP_DIR", "")
+try:
+    BACKUP_TIME = time.fromisoformat(os.environ.get("BACKUP_TIME") or "02:00")
+except ValueError as error:
+    raise ImproperlyConfigured("BACKUP_TIME must look like 02:00.") from error
+
 # The most memory one notebook run can use. They run one at a time.
 try:
     NOTEBOOK_MEMORY_MB = int(os.environ.get("NOTEBOOK_MEMORY_MB") or 768)

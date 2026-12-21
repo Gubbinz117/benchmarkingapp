@@ -249,7 +249,10 @@ causes are publishers that reissue their whole history at every update (the LGBF
 year, PHS and the Care Inspectorate monthly, the UK-wide emissions file yearly) and the parsed
 rows for every old version.
 
-Ways to cut it, to decide before adding sources:
+**Decided and built 2026-12-21:** option 1, with originals kept whole. Checked against the file sizes found while studying
+each source, 10 years would be about 15-18 GB without it and about 6-9 GB with it. Both fit the server's SSD.
+
+Ways to cut it that were considered:
 1. Keep every original (gzipped), but parsed rows only for the latest version or two. Older
    versions can be parsed again when needed. Bronze then falls to about a tenth of the size.
 2. Or store each new version's rows as the difference from the one before.

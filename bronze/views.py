@@ -14,8 +14,8 @@ from .sources import SOURCES
 @never_cache
 def snapshot(request, pk):
     item = get_object_or_404(Snapshot, pk=pk)
-    page = Paginator(item.rows.all(), 100)
-    page.count = item.row_count  # already known, so skip counting the rows
+    page = Paginator(range(item.row_count), 100).get_page(request.GET.get("page"))
+    numbers = page.object_list
     titles = {source.key: source.title for source in SOURCES}
     return render(
         request,
@@ -23,7 +23,8 @@ def snapshot(request, pk):
         {
             "snapshot": item,
             "title": titles.get(item.source, item.source),
-            "page": page.get_page(request.GET.get("page")),
+            "page": page,
+            "rows": item.cells(numbers.start, numbers.stop),
         },
     )
 

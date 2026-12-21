@@ -19,7 +19,7 @@ AUTO, NONE = "auto", "none"
 def examples(snapshot: Snapshot) -> list[str]:
     """A few different values from each source column."""
     found = [[] for _ in snapshot.columns]
-    for values in snapshot.rows.values_list("values", flat=True)[:200]:
+    for _, values in snapshot.cells(stop=200):
         for seen, value in zip(found, values, strict=False):
             value = value.strip()
             if value and len(seen) < 3 and value[:40] not in seen:

@@ -30,7 +30,12 @@
 - **Changed:** the backup made before each update goes to the server's backup drive (`/mnt/data/app-backups`), in a
   folder named `benchmarkingapp`. If the drive isn't there, it goes to `/data/backups` as before. Earlier backups stay
   where they are. Change `BACKUP_TARGET` or `BACKUP_NAME` only if your drive is somewhere else.
-- **Optional settings in Portainer:** `PACKS_REPO`, `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
+- **New: a backup every night** at 02:00, kept for 14 days on the backup drive and checked after it's made. The Data
+  page shows administrators the last one and the space left on both disks.
+- **New:** administrators get a notice if a nightly backup fails, the backup drive isn't there, or a disk is running low.
+- **Changed:** older versions of each published file take far less space. Every original is still kept and can be
+  opened as before.
+- **Optional settings in Portainer:** `PACKS_REPO`, `BACKUP_DAILY`, `BACKUP_TIME`, `BACKUP_DAILY_KEEP`, `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
   `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
 
 ## 0.4.0 (2026-12-18)

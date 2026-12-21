@@ -1,22 +1,20 @@
 """Fetch source files and append a full copy of any that changed."""
 
-import csv
 import gzip
 import hashlib
-import io
 import json
 import logging
 import time
 import urllib.error
 import urllib.request
-from datetime import date, datetime
+from datetime import datetime
 from urllib.parse import urlsplit
 
-import openpyxl
 from django.db import transaction
 from django.utils import timezone
 
 from .models import Check, OriginalFile, Row, Snapshot
+from .parse import parse
 from .sources import HOST, PACKAGE_URL, SOURCES
 
 logger = logging.getLogger(__name__)
@@ -79,33 +77,6 @@ def find_resource(source, resources: dict) -> tuple[dict, str]:
     if found:
         raise LookupError("The file's id changed, and more than one file has its name")
     raise LookupError("The file is no longer listed on Spatial Hub")
-
-
-def cell_text(value) -> str:
-    if value is None:
-        return ""
-    return value.isoformat() if isinstance(value, date | datetime) else str(value)
-
-
-def parse(content: bytes, file_format: str) -> tuple[str, list[str], list[list[str]]]:
-    """Return (encoding, columns, rows) with every cell as text, nothing dropped."""
-    if file_format == "xlsx":
-        encoding = "xlsx"
-        book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-        if len(book.sheetnames) != 1:
-            raise ValueError(f"Expected one sheet, found {book.sheetnames}")
-        table = [[cell_text(v) for v in row] for row in book.worksheets[0].values]
-    else:
-        if content.lstrip()[:1] == b"<":
-            raise ValueError("Got a web page instead of a CSV file")
-        try:
-            encoding, text = "utf-8", content.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            encoding, text = "cp1252", content.decode("cp1252")
-        table = list(csv.reader(io.StringIO(text, newline="")))
-    if len(table) < 2:
-        raise ValueError("The file has no data rows")
-    return encoding, table[0], table[1:]
 
 
 def ingest_source(source, resource: dict, now: datetime) -> Check:

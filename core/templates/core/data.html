@@ -62,4 +62,12 @@
   {% for pack in rule.refused %}<div><span><span class="badge danger">Refused</span> LGBF rules no. {{ pack.number }}<br><small>{{ pack.reason }}</small></span></div>{% endfor %}
 {% endfor %}
 </div>
+{% if user.is_staff %}<h2>Backups and space</h2>
+<div class="card rows">
+  <div><span>{% if good_backup %}<strong>Last nightly backup</strong> {{ good_backup.started_at|date:"j M Y, H:i" }}, {{ good_backup.size|filesizeformat }}, {% if good_backup.on_drive %}on the backup drive{% else %}on the app's own disk{% endif %}
+    {% else %}{% if backups_on %}No nightly backup yet.{% else %}Nightly backups are turned off.{% endif %}{% endif %}
+    {% if backup and not backup.ok %}<br><span class="badge danger">Failed</span> {{ backup.started_at|date:"j M Y, H:i" }}: {{ backup.detail }}{% endif %}
+    {% if drive_missing %}<br><span class="badge warning">Backup drive missing</span> Backups stay on the app's own disk until it's back.{% endif %}</span></div>
+  {% for disk in disks %}<div><span><strong>{{ disk.name }}</strong> {{ disk.free|filesizeformat }} free of {{ disk.total|filesizeformat }}{% if disk.low %} <span class="badge danger">Running low</span>{% endif %}</span></div>{% endfor %}
+</div>{% endif %}
 {% endblock %}

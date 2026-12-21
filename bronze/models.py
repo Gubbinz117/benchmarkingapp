@@ -1,10 +1,18 @@
 """Bronze layer: source files exactly as published, append-only.
 
-Nothing here is ever updated or deleted: database triggers (migration 0002)
-reject it. Cleaning, typing and renaming belong in the silver layer.
+Nothing here is ever updated or deleted: database triggers (migrations 0002 and 0003)
+reject it. The one exception is the parsed rows of a version that a newer one replaced:
+they can be read again from its original, which is always kept (`storage.py`).
+Cleaning, typing and renaming belong in the silver layer.
 """
 
+import gzip
+from collections.abc import Iterator
+from itertools import islice
+
 from django.db import models
+
+from .parse import lines
 
 
 class Snapshot(models.Model):
@@ -27,6 +35,23 @@ class Snapshot(models.Model):
     def __str__(self):
         return f"{self.source} {self.ingested_at:%Y-%m-%d %H:%M}"
 
+    def cells(self, start: int = 0, stop: int | None = None) -> Iterator[tuple[int, list[str]]]:
+        """(row number, cells) for each row, whether or not its rows are still stored.
+
+        Always read rows through this. `start` and `stop` count rows from 0, as in a slice.
+        """
+        if self.rows.exists():
+            stored = self.rows.values_list("row_number", "values")[start:stop]
+            return stored.iterator(chunk_size=5000)
+        return islice(self.original_cells(), start, stop)
+
+    def original_cells(self) -> Iterator[tuple[int, list[str]]]:
+        """The same, read from the saved original."""
+        file_format = "xlsx" if self.encoding == "xlsx" else "csv"
+        _, found = lines(gzip.decompress(self.original.content), file_format)
+        next(found)  # the header
+        return enumerate(found, start=1)
+
 
 class OriginalFile(models.Model):
     """The published file itself, byte for byte (gzipped)."""
@@ -39,7 +64,10 @@ class OriginalFile(models.Model):
 
 
 class Row(models.Model):
-    """One source row. `values` holds its cells as text, in `snapshot.columns` order."""
+    """One source row. `values` holds its cells as text, in `snapshot.columns` order.
+
+    Kept only for each source's latest version. Read them with `Snapshot.cells`.
+    """
 
     snapshot = models.ForeignKey(Snapshot, on_delete=models.PROTECT, related_name="rows")
     ingested_at = models.DateTimeField()

@@ -14,8 +14,8 @@
 <table>
   <thead><tr><th>Row</th>{% for column in snapshot.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
   <tbody>
-  {% for row in page %}
-    <tr><th scope="row">{{ row.row_number }}</th>{% for value in row.values %}<td>{{ value }}</td>{% endfor %}</tr>
+  {% for number, values in rows %}
+    <tr><th scope="row">{{ number }}</th>{% for value in values %}<td>{{ value }}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>

@@ -26,6 +26,11 @@
 - **Medallion layers:** bronze keeps each published file whole (original bytes and every row
   as text) whenever its content changes, compared per file by SHA-256. The user expects the
   source to rename, add and remove columns, and it does: three layouts were seen in 2026.
+- **Old versions keep only their original** (user agreed, 2026-12-21): parsed rows are kept for each source's latest
+  version, and older ones are read from the gzipped original when needed. Rows go only after they've been compared
+  with the original. Originals stay whole, even the big climate and broadband files, as there's room on the SSD.
+- **Nightly backups** (user agreed, 2026-12-21), since updates alone could leave weeks unprotected. They have their own
+  folder and count, so restarts can't push them out.
 - **Silver holds only the latest version**, because it can be rebuilt from bronze. Two tables
   are the user's own and can't be: `MappingChoice` and `IndicatorEdit`.
 - **Ranks, changes, averages and indicator properties are in silver** (user's decision).
@@ -174,12 +179,13 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    files: see "When the files change" in `docs/datasets/02-lfr.md`,
    and `docs/datasets/rule-packs.md` for releasing its rules separately from the app.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
-   order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
+   order and a storage estimate.
    **Backups onto a separate drive** (user's decision, 2026-12-21): the stack now binds the server's
    `/mnt/data/app-backups` to `/backups`, and backups go to its `benchmarkingapp` folder if the drive's
-   `.devenv-backups` marker is there, else to `/data/backups` with a warning. Committed, not released. Before
-   releasing, confirm that the drive folder exists and user 10001 can write to it: with the marker but no write
-   access, the backup fails and the app deliberately doesn't start. Old copies in `/data/backups` aren't moved or
+   `.devenv-backups` marker is there, else to `/data/backups` with a warning. Committed, not released. The user
+   confirmed on 2026-12-21 that the folder and marker exist and that any user can create a folder there. The server has
+   a 250 GB SSD (Docker and live data, 124 GB free) and an 8 TB hard disk (backups). If the app couldn't write to a
+   marked drive, the backup would fail and the app deliberately wouldn't start. Old copies in `/data/backups` aren't moved or
    deleted. Don't add more data sources until this works (user's request).
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
 5. **Built 2026-12-21, not released:** account requests that an administrator approves, email addresses with

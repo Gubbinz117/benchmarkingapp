@@ -12,6 +12,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 ## Data layers
 - `bronze/`: source files exactly as published, append-only (database triggers enforce it).
   Never clean or rename here. Files are listed in `bronze/sources.py`.
+  Every original is kept, but parsed rows only for each source's latest version (`storage.py`; the triggers allow
+  only that). **Read rows with `Snapshot.cells()`**, never `snapshot.rows`: it reads old versions from the original.
 - `silver/`: latest version, uniform names, typed, one row per key. `mappings.py` holds the known names,
   `automap.py` picks columns (user's choice, then known name, then best guess), and
   `build.py` rebuilds the tables. Choices made on the mapping page live in the database.
@@ -81,7 +83,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - Design: few clicks matter most (user's request). Act on choices straight away (`data-submit` and
   `data-go` in `nav.js`, `filter.js`), and put actions in lists. Colours are variables in `app.css`,
   for light and dark; the purple is the reports' own.
-- `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds.
+- `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds. `upkeep.py` makes nightly
+  backups with `deploy/sqlite-backup.py --daily` and warns about failed backups, a missing drive and low space.
 - By hand: `uv run python manage.py ingest_spatialhub`, `... automap [--dry-run]`.
 
 The repo is **public**: no secrets, LAN addresses or personal emails, including in commits.

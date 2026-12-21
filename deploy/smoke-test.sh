@@ -110,6 +110,10 @@ PY
   pid=
 done
 ls "$BACKUP_DIR"/smoke/app-*.sqlite3
+# The scheduler makes the first nightly copy as soon as it starts; the drive wasn't there yet.
+ls /data/backups/daily/app-*.sqlite3
+python deploy/sqlite-backup.py --daily
+ls "$BACKUP_DIR"/smoke/daily/app-*.sqlite3
 # Every rule pack in the image must be valid, or a new install would start without one.
 python manage.py check_packs
 python manage.py shell -c "from silver.models import RulePack as P; assert P.objects.filter(state='active').exists()"

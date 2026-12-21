@@ -30,7 +30,10 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `WEB_WORKERS`, `WEB_THREADS` | `2`, `4` | Web server processes, and threads in each |
 | `NOTEBOOK_MEMORY_MB` | `768` | The most memory one flow run can use |
 | `BACKUP_ON_START` | `true` | Back up the database before migrations on every start |
-| `BACKUP_KEEP` | `10` | Number of backups to keep |
+| `BACKUP_KEEP` | `10` | Number of backups made at start to keep |
+| `BACKUP_DAILY` | `true` | Also back up the database every night, in a `daily` folder |
+| `BACKUP_TIME` | `02:00` | When, in `TZ` |
+| `BACKUP_DAILY_KEEP` | `14` | Number of nightly backups to keep (2 if the backup drive is missing) |
 | `BACKUP_DIR` | empty (`/backups` in the stack) | Where the backup drive is mounted. Used only if it holds a `.devenv-backups` file; otherwise backups go to `/data/backups`, with a warning in the log |
 | `BACKUP_NAME` | `benchmarkingapp` | This app's folder in `BACKUP_DIR` |
 | `BACKUP_TARGET` | `/mnt/data/app-backups` | Stack only: the backup drive's folder on the server, mounted at `/backups`. The app's user (10001) must be able to write there |

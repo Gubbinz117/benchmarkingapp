@@ -75,7 +75,7 @@ def all_numbers(values: set[str]) -> bool:
 def sample(snapshot: Snapshot) -> list[set[str]]:
     """The distinct values in the first rows of each source column."""
     columns = [set() for _ in snapshot.columns]
-    for values in snapshot.rows.values_list("values", flat=True)[:SAMPLE_ROWS]:
+    for _, values in snapshot.cells(stop=SAMPLE_ROWS):
         for seen, value in zip(columns, values, strict=False):
             if value := value.strip():
                 seen.add(value)

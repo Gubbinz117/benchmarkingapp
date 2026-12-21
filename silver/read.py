@@ -19,8 +19,7 @@ def read_rows(mapping: Mapping, resolution: Resolution, snapshot: Snapshot):
     """
     positions, width = resolution.positions, len(snapshot.columns)
     items, unreadable, duplicates = {}, {}, {}
-    rows = snapshot.rows.values_list("row_number", "values").iterator(chunk_size=5000)
-    for source_row, values in rows:
+    for source_row, values in snapshot.cells():
         if values and len(values) != width:
             raise MappingError(f"Row {source_row} has {len(values)} cells, expected {width}")
         if not any(values[position].strip() for position in positions.values() if values):

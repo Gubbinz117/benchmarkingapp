@@ -10,10 +10,12 @@ from django.test import TestCase
 from accounts.testing import SignedIn
 
 from . import ingest as ingest_module
+from . import storage as storage_module
 from .ingest import fetch, ingest, parse
 from .models import Check, OriginalFile, Row, Snapshot
 from .schedule import is_due
 from .sources import HOST, SOURCES
+from .storage import compact
 
 SOURCE = SOURCES[0]
 V1 = b"\xef\xbb\xbfCode,LGBF Year,Value\r\nC&L01,2010-11, 1.50 \r\n,,\r\n"
@@ -133,3 +135,51 @@ class SnapshotPageTests(SignedIn, TestCase):
         self.assertContains(self.client.get(f"/raw/{pk}/"), "C&amp;L01")
         self.assertEqual(self.client.get(f"/raw/{pk}/file").content, V1)
         self.assertEqual(self.client.get("/raw/999/").status_code, 404)
+
+
+class StorageTests(SignedIn, TestCase):
+    """Only the latest version keeps its rows; older ones are read from their originals."""
+
+    def test_old_versions_read_the_same_after_their_rows_go(self):
+        old = run(V1).snapshot
+        new = run(V1.replace(b"1.50", b"1.51")).snapshot
+        before = list(old.cells())
+        table = lambda: self.client.get(f"/raw/{old.pk}/").content.split(b"<table>")[1][:500]  # noqa: E731
+        page = table()
+        self.assertEqual(compact(), 2)
+        self.assertFalse(old.rows.exists())
+        self.assertEqual(list(old.cells()), before)
+        self.assertEqual(list(old.cells(1, 2)), before[1:2])
+        self.assertEqual(table(), page)
+        self.assertEqual(self.client.get(f"/raw/{old.pk}/file").content, V1)
+        self.assertEqual(new.rows.count(), 2)
+        self.assertEqual(compact(), 0)
+
+    def test_spreadsheets_too(self):
+        source = next(source for source in SOURCES if source.format == "xlsx")
+        for value in (3.42, 5):
+            book, file = openpyxl.Workbook(), io.BytesIO()
+            for row in (["Code", "Old", "When"], ["C&L01", value, datetime(2026, 1, 2)]):
+                book.active.append(row)
+            book.save(file)
+            run(file.getvalue(), source)
+        old = Snapshot.objects.last()
+        self.assertEqual(compact(), 1)
+        self.assertEqual(list(old.cells()), [(1, ["C&L01", "3.42", "2026-01-02T00:00:00"])])
+
+    def test_the_database_protects_the_latest_rows_and_every_original(self):
+        old, new = run(V1).snapshot, run(V1.replace(b"1.50", b"1.51")).snapshot
+        for table in (new.rows.all(), OriginalFile.objects.filter(snapshot=old)):
+            with self.assertRaisesMessage(DatabaseError, "append-only"), transaction.atomic():
+                table._raw_delete("default")
+
+    def test_rows_stay_if_the_original_reads_differently(self):
+        old = run(V1).snapshot
+        run(V1.replace(b"1.50", b"1.51"))
+        different = iter([(1, ["C&L01", "2010-11", "1.5"])])
+        with (
+            patch.object(Snapshot, "original_cells", return_value=different),
+            patch.object(storage_module, "logger"),
+        ):
+            self.assertEqual(compact(), 0)
+        self.assertEqual(old.rows.count(), 2)

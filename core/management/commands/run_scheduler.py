@@ -9,6 +9,8 @@ from accounts.outbox import notify
 from accounts.views import clean_up_requests
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
+from bronze.storage import compact
+from core import upkeep
 from silver import packs
 from silver.build import build_stale
 
@@ -20,8 +22,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         logger.info("Scheduler started: daily ingest at %s", settings.INGEST_TIME)
-        failing = False
+        failing, tidy = False, True
         while True:
+            upkeep.look_after()  # before an update, so last night's copy predates it
             try:
                 due = due_sources(timezone.now(), settings.INGEST_TIME)
                 # Rule packs first, so new files are read with the newest rules.
@@ -30,6 +33,9 @@ class Command(BaseCommand):
                     ingest(due)
                     clean_up_requests()
                 build_stale()
+                if due or tidy:
+                    compact()
+                    tidy = False
                 failing = False
             except Exception:
                 logger.exception("Scheduled run failed; trying again in a minute")

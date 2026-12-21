@@ -28,6 +28,9 @@ services:
       NOTEBOOK_MEMORY_MB: ${NOTEBOOK_MEMORY_MB:-768}
       BACKUP_ON_START: ${BACKUP_ON_START:-true}
       BACKUP_KEEP: ${BACKUP_KEEP:-10}
+      BACKUP_DAILY: ${BACKUP_DAILY:-true}
+      BACKUP_TIME: "${BACKUP_TIME:-02:00}"
+      BACKUP_DAILY_KEEP: ${BACKUP_DAILY_KEEP:-14}
       BACKUP_DIR: /backups
       BACKUP_NAME: ${BACKUP_NAME:-benchmarkingapp}
       APP_URL: ${APP_URL:-}
