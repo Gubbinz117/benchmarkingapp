@@ -1,0 +1,9 @@
+{% if error %}<div class="message danger" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="card group-form">{% csrf_token %}
+  {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+  <label>Name <input name="name" maxlength="60" required value="{{ group.name|default:'' }}"></label>
+  <fieldset><legend>Councils, at least two</legend>
+    <div class="checks">{% for name in councils %}<label><input type="checkbox" name="councils" value="{{ name }}"{% if name in group.councils %} checked{% endif %}> {{ name }}</label>{% endfor %}</div>
+  </fieldset>
+  <button type="submit">{% if group %}Save{% else %}Make the group{% endif %}</button>
+</form>

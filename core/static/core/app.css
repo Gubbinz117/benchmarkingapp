@@ -304,3 +304,83 @@ th small { white-space: nowrap; }
 }
 
 .check-now { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 1rem; }
+
+/* Councils: one council over a range of years, beside what it's compared with. */
+.council-head { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.5rem; margin: 0 0 .75rem; }
+.council-head .grow { flex: 1 1 12rem; }
+.council-head h1 { margin: 0; }
+.council-head .filters { margin: 0; }
+.compare { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.compare > span, .compare > small { color: var(--fg-3); font-size: .875rem; }
+.compare .add { display: contents; }
+.compare .add select { border-radius: 999px; border-style: dashed; padding: .3rem .75rem; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .875rem; border-radius: 999px;
+  border: 1px solid var(--line-control); background: var(--bg-card); color: var(--fg); text-decoration: none; }
+.chip:hover { background: var(--bg-hover); }
+.chip.on { border-color: var(--line-strong); background: var(--bg-selected); font-weight: 600; }
+.chip.new { border-style: dashed; background: transparent; }
+.series-card { margin: 0 0 1rem; }
+.series-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 0 0 .5rem; }
+.series-head h2 { margin: 0; font-size: 1.125rem; flex: 1 1 auto; }
+.series-head .badge { text-decoration: none; }
+.table-scroll { overflow-x: auto; }
+table.numbers { width: 100%; border-collapse: collapse; font-size: .875rem; }
+table.numbers th, table.numbers td { padding: .375rem .5rem; white-space: nowrap; }
+table.numbers thead th { background: transparent; color: var(--fg-3); font-weight: 600; }
+table.numbers tr.own > * { font-weight: 700; }
+.key { display: inline-block; width: .875rem; height: .25rem; margin: 0 .5rem .2rem 0; border-radius: 2px; background: var(--series); }
+
+/* Each kind of line keeps its colour: never by rank. Dashed too for Scotland, and every line is named. */
+.k-council { --series: #5d2381; } .k-scotland { --series: #6b6475; } .k-family { --series: #0f7c7a; }
+.k-group.x0, .k-other.x0 { --series: #c2620a; } .k-group.x1, .k-other.x1 { --series: #2f63b5; }
+.k-group.x2, .k-other.x2 { --series: #3d7d2a; } .k-group.x3, .k-other.x3 { --series: #b0306e; }
+.k-group.x4, .k-other.x4 { --series: #7a5a1e; }
+@media (prefers-color-scheme: dark) {
+  .k-council { --series: #c58cf0; } .k-scotland { --series: #a99fb3; } .k-family { --series: #4fc4c0; }
+  .k-group.x0, .k-other.x0 { --series: #f0a058; } .k-group.x1, .k-other.x1 { --series: #7aa6f0; }
+  .k-group.x2, .k-other.x2 { --series: #85c46c; } .k-group.x3, .k-other.x3 { --series: #ef7fb4; }
+  .k-group.x4, .k-other.x4 { --series: #d6b26a; }
+}
+.chip.k-group.on, .chip.k-other.on { border-left: 6px solid var(--series); }
+svg.chart { display: block; width: 100%; min-width: 36rem; height: auto; max-height: 18rem; margin: 0 0 .5rem; overflow: visible; }
+.chart-scroll { overflow-x: auto; }
+svg.chart .grid line { stroke: var(--line); stroke-width: 1; }
+svg.chart text { font: 12px system-ui, sans-serif; fill: var(--fg-3); }
+svg.chart text.end { fill: var(--fg); }
+svg.chart .series polyline { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+svg.chart .series.k-council polyline { stroke-width: 3; }
+svg.chart .series.k-scotland polyline { stroke-dasharray: 6 4; }
+svg.chart .series circle { fill: var(--series); stroke: var(--bg-card); stroke-width: 2; }
+svg.chart .series circle:hover { r: 6; }
+@media (forced-colors: active) { svg.chart .series polyline { stroke: CanvasText; } svg.chart .series circle { fill: CanvasText; } }
+
+/* My groups */
+.group-form { display: grid; gap: 1rem; max-width: 48rem; }
+.group-form label { font-weight: 600; }
+.group-form input[name=name] { display: block; margin-top: .25rem; }
+.group-form fieldset { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
+.group-form legend { float: none; display: block; width: 100%; padding: 0; font-weight: 600; margin: 0 0 .5rem; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .25rem .75rem; }
+.checks label { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.checks input { width: 1.125rem; height: 1.125rem; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; }
+.group-form button { justify-self: start; }
+
+/* Data map */
+.diagram-card { overflow-x: auto; margin: 0 0 1.5rem; }
+svg.diagram { display: block; min-width: 60rem; width: 100%; height: auto; }
+svg.diagram text { font: 12px system-ui, sans-serif; fill: var(--fg-2); }
+svg.diagram .col { font-weight: 600; fill: var(--fg-3); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+svg.diagram .source { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg.diagram .source-name { font-weight: 700; font-size: 13px; fill: var(--fg); }
+svg.diagram .table rect { fill: var(--bg-card); stroke: var(--line-control); }
+svg.diagram .table rect.head { fill: var(--bg-head); stroke: none; }
+svg.diagram .shared rect { stroke: var(--brand); stroke-width: 2; }
+svg.diagram .shared rect.head { fill: var(--brand-bg); }
+svg.diagram .table-name { font-weight: 700; fill: var(--fg); }
+svg.diagram a .table-name { fill: var(--link); text-decoration: underline; }
+svg.diagram .join-field { fill: var(--fg); }
+svg.diagram .note { fill: var(--fg-3); font-style: italic; }
+svg.diagram .join { fill: none; stroke-width: 1.5; opacity: .8; }
+svg.diagram .j-councils { stroke: #5d2381; } svg.diagram .j-periods { stroke: #0f7c7a; stroke-dasharray: 5 3; }
+@media (prefers-color-scheme: dark) { svg.diagram .j-councils { stroke: #c58cf0; } svg.diagram .j-periods { stroke: #4fc4c0; } }
+.sidebar .nav-heading { margin: 1rem .75rem .25rem; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--side-fg); opacity: .8; }

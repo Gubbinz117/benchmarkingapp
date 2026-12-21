@@ -2,6 +2,14 @@
 
 ## Not released yet
 
+- **New layout: council first.** The sidebar now has **Councils**, **Data map** and **My groups**.
+  - **Councils** shows one council's figures from every source, topic by topic: each LGBF service area, council spending
+    (every return, service and line) and the other sources. Each figure is a chart and a table over a range of years
+    (From and To), beside what you choose to compare with: Scotland, the family group, your own groups and other councils.
+    Your choices stay as you move between councils.
+  - **My groups**: make your own sets of councils, such as neighbours, and compare with their median.
+  - **Data map**: every source and table, and how they join on councils and periods, as a diagram and as a list.
+  - Try: Councils, pick yours, add a council and a group, then change the years.
 - **New source: the Scottish Housing Regulator.** Every council's and housing association's yearly Charter return since 2013-14,
   450 measures each: tenant satisfaction, repairs, lets, evictions, rent and more, beside the LGBF's housing indicators. It
   checks four of them and finds seven figures the regulator has corrected since.

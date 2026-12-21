@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+{% load indicators %}
+{% block title %}{{ council }}{% endblock %}
+{% block content %}
+<div class="council-head">
+  <div class="grow"><small>Council</small><h1>{{ council }}</h1></div>
+  <form method="get" class="filters" aria-label="Council and years">
+    {% for key, value in hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label>Council <select data-go>{% for name, href in council_links %}<option value="{{ href }}"{% if name == council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>From <select name="from" data-submit><option value="">Latest 10 years</option>{% for year, label in years.options %}<option value="{{ year }}"{% if year == years.start %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>To <select name="to" data-submit><option value="">Latest</option>{% for year, label in years.options %}<option value="{{ year }}"{% if year == years.end %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  </form>
+</div>
+
+<div class="compare" role="group" aria-labelledby="compare-label">
+  <span id="compare-label">Compare with</span>
+  {% for chip in chips %}<a class="chip k-{{ chip.kind }}{% if chip.on %} on{% endif %}" href="{{ chip.href }}">{% if chip.on %}<span aria-hidden="true">✓ </span>{% endif %}{{ chip.label }}<span class="hidden">{% if chip.on %}, shown: select to remove{% else %}, not shown: select to add{% endif %}</span></a>{% endfor %}
+  {% if not choice.full %}
+  <form method="get" class="add">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label><span class="hidden">Add a council</span><select name="add" data-submit><option value="">+ Council</option>{% for name in addable %}<option value="c{{ name }}">{{ name }}</option>{% endfor %}</select></label>
+  </form>
+  {% if add_groups %}<form method="get" class="add">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label><span class="hidden">Add one of your groups</span><select name="add" data-submit><option value="">+ My group</option>{% for pk, name, members in add_groups %}<option value="g{{ pk }}">{{ name }} ({{ members|length }})</option>{% endfor %}</select></label>
+  </form>{% endif %}
+  {% endif %}
+  <a class="chip new" href="{% url 'groups' %}?back={{ here|urlencode }}">+ New group</a>
+</div>
+
+<nav class="tabs" aria-label="Topics">{% for key, title, href in topic_links %}
+  <a href="{{ href }}"{% if key == topic %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+</nav>
+
+{% if topic == "overview" %}
+  {% if results %}
+  <div class="card table">
+  <table class="stack">
+    <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Period</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Since previous</th></tr></thead>
+    <tbody>{% for item in results %}{% with row=item.row indicator=item.indicator %}
+      <tr><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
+        <td data-label="Latest" class="number">{{ row.value|as_format:indicator.number_format }}</td>
+        <td data-label="Period" class="nowrap">{{ row|period }}{% with note=row|period_note %}{% if note %}<br><small>{{ note }}</small>{% endif %}{% endwith %}</td>
+        <td data-label="Rank in Scotland" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
+        <td data-label="Rank in family group" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
+        <td data-label="Since previous" class="nowrap">{% change indicator row "previous" %}</td></tr>{% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<div class="message">No LGBF figures for {{ council }} yet.</div>{% endif %}
+{% else %}
+  {% if topic != "sources" %}
+  <div class="compare" role="group" aria-label="Money">{% for key, title, href in basis_links %}<a class="chip{% if key == basis %} on{% endif %}" href="{{ href }}"{% if key == basis %} aria-current="true"{% endif %}>{{ title }}</a>{% endfor %}
+    <small>Real terms use the LGBF's own price factors, for money only.</small></div>
+  {% endif %}
+  {% if spend %}
+  <form method="get" class="filters">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label>Return <select name="area" data-submit>{% for name in spend.areas %}<option{% if name == spend.area %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>Service <select name="service" data-submit>{% for code, name, total in spend.services %}<option value="{{ code }}"{% if code == spend.service %} selected{% endif %}>{{ name }}{% if total %} (total){% endif %}</option>{% endfor %}</select></label>
+    <label>Line <select name="measure" data-submit>{% for code, name, total, unit in spend.measures %}<option value="{{ code }}"{% if code == spend.measure %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  </form>
+  {% if spend.breaks %}<div class="message">The form changed in {{ spend.breaks|join:", " }}: figures before then aren't directly comparable.</div>{% endif %}
+  {% endif %}
+  {% if src %}
+  <form method="get" class="filters">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label>Table <select name="table" data-submit>{% for item in src.tables %}<option value="{{ item.key }}"{% if item.key == src.table.key %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>
+    <label>Measure <select name="measure" data-submit>{% for key, title, unit in src.measures %}<option value="{{ key }}"{% if key == src.measure %} selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+    {% for dim in src.dims %}<label>{{ dim.title }} <select name="dim_{{ dim.key }}" data-submit>{% for value in dim.values %}<option{% if value == dim.value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endfor %}
+  </form>
+  {% endif %}
+  {% if empty %}<div class="message">{{ empty }}</div>{% endif %}
+  {% for item in sections %}{% include "silver/council_section.html" %}{% empty %}
+  {% if not empty %}<div class="message">No figures for these years.</div>{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

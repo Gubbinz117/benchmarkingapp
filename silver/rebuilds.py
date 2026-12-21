@@ -25,6 +25,7 @@ class Rebuild:
     field: str  # "value" or "numerator": what the LGBF publishes that we can rebuild
     tolerance: float | None  # the largest difference that's only rounding; None: the LGBF's own
     make: Callable[[], dict[tuple[str, str], float]]  # {(council, LGBF year): figure}
+    table: str = ""  # the source table it reads, for the data map
 
 
 def figures(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -91,24 +92,30 @@ def charter(numerator: str, denominator: str) -> Callable[[], dict]:
 
 CHECKS = {
     "phs": (
-        Rebuild("CHN17", "value", 0.00006, chn17),
-        Rebuild("SW08", "numerator", 0.5, sw08),
+        Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
+        Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
     ),
     "shr": (
         Rebuild(
-            "HSN01b", "value", None, charter("gross_rent_arrears_year_end", "rent_due_in_year")
+            "HSN01b",
+            "value",
+            None,
+            charter("gross_rent_arrears_year_end", "rent_due_in_year"),
+            "shr.charter",
         ),
         Rebuild(
             "HSN02",
             "value",
             None,
             charter("rent_lost_through_empty_properties", "rent_due_in_year"),
+            "shr.charter",
         ),
         Rebuild(
             "HSN03",
             "value",
             None,
             charter("properties_meeting_shqs_year_end", "properties_within_scope_of_shqs_year_end"),
+            "shr.charter",
         ),
         Rebuild(
             "HSN04b",
@@ -117,6 +124,7 @@ CHECKS = {
             charter(
                 "working_days_to_complete_non_emergency_repairs", "non_emergency_repairs_completed"
             ),
+            "shr.charter",
         ),
     ),
 }

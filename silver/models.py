@@ -263,6 +263,11 @@ class CouncilSpending(models.Model):
                 name="silver_councilspending_unique",
             )
         ]
+        # The council pages pick a return, then a service, then a line.
+        indexes = [
+            models.Index(fields=["service_area", "service_code", "measure_code"],
+                         name="silver_spending_pick"),
+        ]  # fmt: skip
 
     def __str__(self):
         return f"{self.service}, {self.measure} {self.local_authority} {self.year}"

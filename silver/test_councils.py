@@ -1,0 +1,235 @@
+"""The council pages, My groups and the data map (the user's "council first" layout)."""
+
+from unittest.mock import patch
+
+from django.test import SimpleTestCase, TestCase
+
+from accounts.models import User
+from accounts.testing import SignedIn
+from core.linechart import line_chart
+from core.models import CouncilGroup
+
+from . import compare
+from . import enrich as enrich_module
+from .enrich import enrich_stale
+from .models import (
+    CouncilSpending,
+    IndicatorInfo,
+    IndicatorMetadata,
+    IndicatorValue,
+    SourceTable,
+    SourceValue,
+)
+
+KNOWN = {"Fife", "Angus", "Falkirk", "Moray"}
+FIGURES = {
+    ("Fife", "2023-24"): 10,
+    ("Fife", "2024-25"): 12,
+    ("Angus", "2024-25"): 8,
+    ("Falkirk", "2023-24"): 4,
+    ("Falkirk", "2024-25"): 6,
+    ("Moray", "2024-25"): 20,
+}
+
+
+class CompareTests(SimpleTestCase):
+    def test_a_choice_keeps_only_what_exists_and_at_most_five(self):
+        groups = {3: (3, "Neighbours", ["Angus", "Falkirk"])}
+        tokens = ["scotland", "g3", "g9", "cAngus", "cNowhere", "cFife", "cAngus"]
+        choice = compare.Choice.read(tokens, groups, KNOWN, "Fife")
+        self.assertEqual(choice.tokens(), ["scotland", "g3", "cAngus"])  # not itself, nor twice
+        many = compare.Choice.read(
+            [f"c{n}" for n in sorted(KNOWN)] * 3, {}, KNOWN | {"A", "B", "C", "D"}, "Nowhere"
+        )
+        self.assertLessEqual(len(many.councils), compare.MOST)
+
+    def test_series_say_what_they_are(self):
+        groups = {3: (3, "Neighbours", ["Angus", "Falkirk"])}
+        choice = compare.Choice.read(["scotland", "g3", "cMoray"], groups, KNOWN, "Fife")
+        keys = ["2023-24", "2024-25"]
+        found = compare.series("Fife", keys, FIGURES, choice)
+        self.assertEqual(
+            [s.label for s in found],
+            ["Fife", "Scotland, median of 2 to 4", "Neighbours, median of 1 to 2", "Moray"],
+        )
+        self.assertEqual(found[1].values, [7, 10])  # medians of every council with a figure
+        self.assertEqual(found[2].values, [4, 7])
+        published = compare.series("Fife", keys, FIGURES, choice, ("Scotland (LGBF)", [9, 11]))
+        self.assertEqual((published[1].label, published[1].values), ("Scotland (LGBF)", [9, 11]))
+
+    def test_a_range_of_years(self):
+        keys = ["2019-20", "2020", "2021-22", "2023-24"]
+        self.assertEqual(compare.within(keys, 2020, 2022), ["2020", "2021-22"])
+        self.assertEqual(compare.within(keys, None, None), keys)
+
+
+class ChartTests(SimpleTestCase):
+    def test_lines_are_named_and_escaped_and_empty_without_figures(self):
+        series = [
+            compare.Series("Fife", "council", [1.0, None, 3.0]),
+            compare.Series("<b>Mine</b>", "group", [2.0, 2.5, 2.0]),
+        ]
+        svg = line_chart(["2022-23", "2023-24", "2024-25"], series, str, "#,##0", "Cost")
+        self.assertIn('role="img"', svg)
+        self.assertIn("Line chart of Cost, 2022-23 to 2024-25", svg)
+        self.assertNotIn("<b>", svg)
+        self.assertIn("&lt;b&gt;Mine", svg)
+        self.assertEqual(svg.count("<polyline"), 1)  # Fife's gap leaves one point on its own
+        nothing = [compare.Series("Fife", "council", [None])]
+        self.assertEqual(line_chart(["2024-25"], nothing, str, "#,##0", "Cost"), "")
+
+
+class PageTests(SignedIn, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        IndicatorInfo.objects.create(
+            source_row=1,
+            code="CHN01",
+            title="Cost per pupil",
+            ranking_type="Ascending",
+            number_format="£#,##0",
+            service_area="Children's Services",
+        )
+        IndicatorMetadata.objects.create(
+            source_row=1, code="CHN01", reporting_period="Financial Year"
+        )
+        for (council, year), value in FIGURES.items():
+            for basis in ("real", "cash"):
+                IndicatorValue.objects.create(
+                    source_row=1,
+                    price_basis=basis,
+                    code="CHN01",
+                    local_authority=council,
+                    year=year,
+                    family_group="2",
+                    value=value,
+                    scotland_value=9.5,
+                    family_value=8.5,
+                )
+        for council, amount in (("Fife", 100.0), ("Angus", 50.0)):
+            CouncilSpending.objects.create(
+                workbook="lfr_2024-25_01",
+                local_authority=council,
+                year="2024-25",
+                service_area="Education",
+                service_code="all",
+                service="All education",
+                measure_code="net",
+                measure="Net expenditure",
+                unit="thousand",
+                amount=amount,
+                comparable_amount=amount,
+                real_amount=amount,
+                real_comparable_amount=amount,
+                service_is_total=True,
+                measure_is_total=True,
+            )
+        table = SourceTable.objects.create(
+            source="shr",
+            key="shr.charter",
+            title="Charter returns",
+            about="About it",
+            dims={},
+            measures={
+                "arrears": {"title": "Rent arrears", "unit": "pounds"},
+                "type": {"title": "Landlord type", "unit": "text"},
+            },
+            row_count=2,
+        )
+        for area, kind, value in (("Fife", "council", 5.0), ("Scotland", "scotland", 7.0)):
+            SourceValue.objects.create(
+                table=table,
+                area=area,
+                area_type=kind,
+                period="2024-25",
+                lgbf_year="2024-25",
+                measure="arrears",
+                dims={},
+                value=value,
+            )
+
+    def setUp(self):
+        super().setUp()
+        with patch.object(enrich_module, "logger"):
+            enrich_stale()
+
+    def test_councils_opens_their_own_council(self):
+        self.user.council = "Angus"
+        self.user.save()
+        self.assertRedirects(
+            self.client.get("/councils/"), "/councils/Angus/", fetch_redirect_response=False
+        )
+        self.assertEqual(self.client.get("/councils/Nowhere/").status_code, 404)
+
+    def test_every_topic_shows_its_figures_with_what_they_are(self):
+        page = self.client.get(
+            "/councils/Fife/?topic=childrens-services&c=1&with=scotland&with=family"
+        )
+        self.assertContains(page, "Cost per pupil")
+        self.assertContains(page, "Scotland (LGBF)")  # the LGBF's own figure, not ours
+        self.assertContains(page, "Family group 2 (LGBF)")
+        self.assertContains(page, 'class="chart"', count=1)
+        self.assertContains(page, "£12")
+        spending = self.client.get("/councils/Fife/?topic=spending")
+        self.assertContains(spending, "All education: Net expenditure")
+        self.assertContains(spending, "Scotland, median of 2")
+        sources = self.client.get("/councils/Fife/?topic=sources")
+        self.assertContains(sources, "Rent arrears")
+        self.assertNotContains(sources, "Landlord type")  # text isn't charted
+        self.assertContains(sources, "Scotland (Scottish Housing Regulator)")
+        self.assertContains(self.client.get("/councils/Fife/"), "Cost per pupil")  # overview
+
+    def test_comparisons_are_remembered_and_added_from_a_list(self):
+        self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=cAngus")
+        page = self.client.get("/councils/Falkirk/?topic=childrens-services")
+        self.assertEqual(page.context["choice"].tokens(), ["cAngus"])
+        page = self.client.get("/councils/Falkirk/?add=cMoray")
+        self.assertEqual(page.context["choice"].tokens(), ["cAngus", "cMoray"])
+        page = self.client.get("/councils/Falkirk/?from=2024&to=2024&topic=childrens-services")
+        self.assertEqual([h for h, _ in page.context["sections"][0]["heads"]], ["2024-25"])
+
+    def test_groups_are_their_owners_alone(self):
+        response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
+        self.assertContains(response, "at least two councils", status_code=400)
+        self.assertFalse(CouncilGroup.objects.exists())
+        back = "/councils/Fife/?topic=childrens-services"
+        response = self.client.post(
+            "/groups/",
+            {
+                "name": "<i>Neighbours</i>",
+                "councils": ["Angus", "Falkirk", "Nowhere"],
+                "back": back,
+            },
+        )
+        group = CouncilGroup.objects.get()
+        self.assertEqual(group.councils, ["Angus", "Falkirk"])
+        self.assertRedirects(response, f"{back}&add=g{group.pk}", fetch_redirect_response=False)
+        page = self.client.get(f"{back}&add=g{group.pk}")
+        self.assertContains(page, "&lt;i&gt;Neighbours&lt;/i&gt;, median of")
+        self.assertNotContains(page, "<i>Neighbours</i>")
+        other = User.objects.create(username="other")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(f"/groups/{group.pk}/").status_code, 404)
+        self.assertEqual(self.client.post(f"/groups/{group.pk}/delete").status_code, 404)
+        page = self.client.get(f"/councils/Fife/?c=1&with=g{group.pk}")
+        self.assertEqual(page.context["choice"].groups, [])  # someone else's group is ignored
+        self.client.force_login(self.user)
+        self.client.post(f"/groups/{group.pk}/delete")
+        self.assertFalse(CouncilGroup.objects.exists())
+
+    def test_going_back_only_to_this_apps_council_pages(self):
+        response = self.client.post(
+            "/groups/",
+            {"name": "Two", "councils": ["Angus", "Fife"], "back": "https://elsewhere.example/"},
+        )
+        self.assertRedirects(response, "/groups/", fetch_redirect_response=False)
+
+    def test_the_data_map_draws_every_table_and_lists_it(self):
+        page = self.client.get("/map/")
+        self.assertContains(page, 'class="diagram"')
+        self.assertContains(page, "Charter returns")
+        self.assertContains(
+            page, '<th scope="row"><a href="/councils/?topic=sources&amp;table=shr.charter">'
+        )
+        self.assertContains(page, "Council spending")
+        self.assertContains(page, "Councils, Periods")

@@ -47,3 +47,21 @@ class UpdateRequest(models.Model):
 
     def __str__(self):
         return f"{self.asked_at:%Y-%m-%d %H:%M}"
+
+
+class CouncilGroup(models.Model):
+    """A set of councils someone compares with: My groups. Only its owner sees it."""
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="+")
+    name = models.CharField(max_length=60)
+    councils = models.JSONField(default=list)  # the LGBF's names
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="core_councilgroup_name")
+        ]
+
+    def __str__(self):
+        return self.name

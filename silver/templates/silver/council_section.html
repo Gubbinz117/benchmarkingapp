@@ -1,0 +1,17 @@
+<section class="card series-card" aria-labelledby="s{{ forloop.counter }}">
+  <div class="series-head">
+    <h2 id="s{{ forloop.counter }}">{{ item.title }}</h2>
+    {% if item.code %}<a class="badge brand" href="{% url 'indicator' item.code %}">LGBF {{ item.sort_code|default:item.code }}</a>{% endif %}
+    {% if item.unit %}<small>{{ item.unit }}</small>{% endif %}
+  </div>
+  {% if item.missing %}<p><small>No figure for {{ council }} in the latest year shown.</small></p>{% endif %}
+  {% if item.svg %}<div class="chart-scroll">{{ item.svg|safe }}</div>{% endif %}
+  <div class="table-scroll">
+  <table class="numbers">
+    <caption class="hidden">{{ item.title }}, by period</caption>
+    <thead><tr><th scope="col">Shown</th>{% for label, note in item.heads %}<th scope="col" class="number">{{ label }}{% if note %}<br><small>{{ note }}</small>{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody>{% for series, cells in item.rows %}<tr{% if series.kind == "council" %} class="own"{% endif %}><th scope="row"><span class="key k-{{ series.kind }} x{{ series.slot }}" aria-hidden="true"></span>{{ series.label }}</th>{% for cell in cells %}<td class="number">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% if item.about %}<p><small>{{ item.about }}</small></p>{% endif %}
+</section>

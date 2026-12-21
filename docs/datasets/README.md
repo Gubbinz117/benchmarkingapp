@@ -74,7 +74,7 @@ The other sources hold much the LGBF doesn't, so the app will become a home for 
 layout will change to match. The app is for **exploring data and comparing councils**: sources are joined wherever
 they share a dimension (council, year, service, age, ward, a school or landlord). The user also wants an **accessible data map**:
 one diagram of every source, its tables and how they join, for people to explore (with a list view for screen readers).
-Three layout options and the data map were drawn up on 2026-12-21. **The user chose "council first"**, with changes:
+Three layout options and the data map were drawn up on 2026-12-21. **The user chose "council first"**, with changes (built the same day: Councils, My groups and the data map):
 - Keep the app's sidebar for everything else (My datasets, Reports, Sources, Connect and so on), as today.
 - Years are a range (from, to) shown as time series, never a single-year drop-down.
 - Compare with Scotland, the LGBF family groups, chosen councils, and **groups people define themselves** (My groups). For the LFR this means every return, not only the eight

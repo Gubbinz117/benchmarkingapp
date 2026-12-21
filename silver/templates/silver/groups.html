@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}My groups{% endblock %}
+{% block content %}
+<h1>My groups</h1>
+<p>Your own sets of councils to compare with, such as your neighbours or councils like yours. Each shows as the median
+  of its councils. Only you see them.</p>
+{% if groups %}
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Group</th><th>Councils</th><th><span class="hidden">Actions</span></th></tr></thead>
+  <tbody>{% for item in groups %}<tr>
+    <th scope="row"><a href="{% url 'group' item.pk %}">{{ item.name }}</a></th>
+    <td data-label="Councils">{{ item.councils|join:", " }}</td>
+    <td><form method="post" action="{% url 'group-delete' item.pk %}">{% csrf_token %}<button class="quiet" type="submit">Delete<span class="hidden"> {{ item.name }}</span></button></form></td>
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+<h2>New group</h2>
+{% include "silver/group_form.html" %}
+{% endblock %}

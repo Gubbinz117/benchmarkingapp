@@ -23,7 +23,10 @@
   every landlord's 450 measures, 615,369 values. HSN01b, 02, 03 and 04b rebuild exactly but for 7 council-years, the
   regulator's corrections. Not yet: its correction logs and stock workbook (addresses change, so they need a page finder).
   Next source: the Care Inspectorate (Windows-encoded CSVs, a removal process first, `03-care-inspectorate.md`).
-  The app's layout will then change to the user's chosen "council first" design (`docs/datasets/README.md`).
+  **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
+  Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
+  tables over a range of years. Still to move over: the indicator pages, reports and flows still show the LGBF's
+  `year`; the Overview page is the old one. Then carry on with the Care Inspectorate (removal process first).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.

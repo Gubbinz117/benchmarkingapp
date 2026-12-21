@@ -10,6 +10,7 @@ from bronze.views import document, original, snapshot
 from core import views
 from gold import views as gold
 from reports import views as reports
+from silver import council_views
 from silver.indicator_views import (
     indicator_edit,
     indicator_list,
@@ -22,6 +23,12 @@ from silver.views import accept, choose_pack, mapping_page
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("councils/", council_views.councils, name="councils"),
+    path("councils/<str:name>/", council_views.council, name="council"),
+    path("groups/", council_views.groups, name="groups"),
+    path("groups/<int:pk>/", council_views.group, name="group"),
+    path("groups/<int:pk>/delete", council_views.delete_group, name="group-delete"),
+    path("map/", council_views.data_map, name="data-map"),
     path("indicators/", indicator_list, name="indicators"),
     path("indicators/edit", indicator_edit, name="indicator-edit"),
     path("indicators/<str:code>/", indicator_results, name="indicator"),

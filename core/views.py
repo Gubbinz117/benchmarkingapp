@@ -73,13 +73,14 @@ def data_files() -> list[dict]:
     return files
 
 
-def council_results(user) -> list[dict]:
-    """Their council's latest figure for every indicator, with the groups it belongs to."""
+def council_results(user, council: str = "") -> list[dict]:
+    """A council's latest figure for every indicator (theirs by default), with its groups."""
+    council = council or user.council
     indicators = {item.code: item for item in layer.indicators(user)}
     found = {
         row.code: row
         for row in layer.values(user)
-        .filter(local_authority=user.council, price_basis="real", is_latest=True)
+        .filter(local_authority=council, price_basis="real", is_latest=True)
         .exclude(value=None)
         if row.code in indicators
     }

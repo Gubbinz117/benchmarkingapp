@@ -72,6 +72,16 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - **Never override the LGBF's own figures.** Other sources sit behind the indicators as detail; figures rebuilt from
     them are checks, and differences become mismatch notes (`docs/datasets/README.md`).
     Log them in `docs/datasets/to-review.md` and carry on: the user goes through them all at the end.
+- **Layout: council first** (user's choice, 2026-12-21). The sidebar: Overview, Councils, Indicators (LGBF), Data map,
+  Sources and data; then Yours: My groups, My datasets, Reports, Connect.
+  - `silver/council_views.py`: a council's figures from every source by topic (LGBF service areas, council spending,
+    other sources), **over a range of years, never one year**, beside Scotland, the family group, people's own groups
+    (`core.models.CouncilGroup`, owner only) and chosen councils. `compare.py` (no Django) makes the series: the LGBF's
+    own Scotland and family figures where it gives them; otherwise medians that say what they're the median of.
+  - `core/linechart.py` draws the charts as SVG on the server: colours by kind (`.k-council` and so on in `app.css`),
+    never by rank; every line named at its end, a tooltip on each point, and a table beside it.
+  - `core/diagram.py` draws the data map (`/map/`): each source's tables in a dashed box, joined to the shared councils
+    and periods. A new source table appears by itself; its checks show where `Rebuild.table` names it.
 - `gold/`: people's own datasets, made by flows of building blocks from their own silver layer (`docs/TRANSFORMS.md`).
   The model is still called `Notebook`, with the flow in `flow`. Old Python notebooks can't run (`NOTEBOOKS_RUN`).
   - `formula.py`, `blocks.py` and `flow.py` have no Django: they also run in `flow_kernel.py`. A new block needs its

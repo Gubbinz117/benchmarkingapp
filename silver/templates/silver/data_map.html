@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Data map{% endblock %}
+{% block main %} class="fill"{% endblock %}
+{% block content %}
+<h1 id="map-title">Data map</h1>
+<p>Every source, its tables, and how they join. Each source's tables are in a dashed box. Lines run from the fields that
+  join to the tables every source shares: councils and periods. Select a table's name to explore it.</p>
+<div class="card diagram-card">{{ svg|safe }}</div>
+<h2>The same, as a list</h2>
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>Table</th><th>Source</th><th>Fields</th><th>Joins</th><th>Holds</th></tr></thead>
+  <tbody>{% for item in listing %}<tr>
+    <th scope="row">{% if item.table.href %}<a href="{{ item.table.href }}">{{ item.table.title }}</a>{% else %}{{ item.table.title }}{% endif %}</th>
+    <td data-label="Source">{{ item.source }}</td>
+    <td data-label="Fields">{% for f in item.table.fields %}{{ f.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td data-label="Joins">{{ item.joins|join:", "|default:"–" }}</td>
+    <td data-label="Holds">{{ item.table.note }}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

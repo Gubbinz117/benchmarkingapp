@@ -1,0 +1,599 @@
+"""The council pages: one council's figures from every source, over a range of years, beside
+what it's compared with (Scotland, its family group, people's own groups, chosen councils).
+
+The user's chosen layout (2026-12-21, "council first"): years are a range shown as time series,
+never one year at a time. Topics are the LGBF's service areas, council spending and the other
+sources. The LGBF's figures are shown as it published them, beside its own Scotland and family
+group figures; medians we work out say what they're the median of.
+"""
+
+from urllib.parse import urlencode
+
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.text import slugify
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from core.linechart import line_chart
+from core.models import CouncilGroup
+
+from . import areas, compare, layer
+from .formats import format_number
+from .models import CouncilSpending, SourceTable, SourceValue
+from .periods import shown
+
+BASES = {"real": "Real terms", "cash": "Cash"}
+YEARS = 10  # shown at first: the latest ten
+UNITS = {
+    "thousand": "£ thousands",
+    "pounds": "£",
+    "percent": "%",
+    "rate": "rate",
+    "count": "count",
+    "number": "number",
+    "tonnes": "tonnes",
+}
+FORMATS = {"percent": "#,##0.0", "thousand": "#,##0", "pounds": "#,##0", "count": "#,##0"}
+
+
+def known_councils() -> list[str]:
+    return sorted(areas.councils())
+
+
+@never_cache
+def councils(request):
+    """Their own council, or the first."""
+    known = known_councils()
+    name = request.user.council if request.user.council in known else known[0]
+    return redirect("council", name)
+
+
+def own_groups(user) -> dict:
+    return {g.pk: (g.pk, g.name, g.councils) for g in CouncilGroup.objects.filter(owner=user)}
+
+
+@never_cache
+def council(request, name):
+    known = known_councils()
+    if name not in known:
+        raise Http404("No such council")
+    groups = own_groups(request.user)
+    if "c" in request.GET:
+        tokens = request.GET.getlist("with")
+    else:
+        tokens = request.session.get("council_with", ["scotland", "family"])
+    tokens = tokens + request.GET.getlist("add")  # a group or council added from a list
+    choice = compare.Choice.read(tokens, groups, set(known), name)
+    request.session["council_with"] = choice.tokens()
+    years = year_range(request)
+    topics = topic_list(request.user)
+    topic = request.GET.get("topic", "")
+    topic = topic if topic in dict(topics) else "overview"
+    basis = request.GET.get("basis") or request.session.get("council_basis", "real")
+    basis = basis if basis in BASES else "real"
+    request.session["council_basis"] = basis
+    state = {
+        "topic": topic,
+        "from": years["start"],
+        "to": years["end"],
+        "basis": basis,
+        "with": choice.tokens(),
+        "c": 1,
+    }
+
+    def link(**changes) -> str:
+        found = {**state, **changes}
+        return "?" + urlencode({k: v for k, v in found.items() if v not in (None, "")}, doseq=True)
+
+    context = {
+        "council": name,
+        "councils": known,
+        "topics": topics,
+        "topic": topic,
+        "years": years,
+        "basis": basis,
+        "bases": BASES,
+        "choice": choice,
+        "groups": groups.values(),
+        "chips": chips(choice, groups, link),
+        "link": link,
+        "state": state,
+        "addable": [c for c in known if c != name and c not in choice.councils],
+        "add_groups": [g for g in groups.values() if g not in choice.groups],
+    }
+    context["topic_links"] = [(key, title, link(topic=key)) for key, title in topics]
+    context["basis_links"] = [(key, title, link(basis=key)) for key, title in BASES.items()]
+    context["council_links"] = [(c, reverse("council", args=[c]) + link()) for c in known]
+    context["hidden"] = pairs({k: v for k, v in state.items() if k not in ("from", "to")})
+    context["hidden_all"] = pairs(state)
+    context["here"] = request.get_full_path()
+    if topic == "overview":
+        from core.views import council_results
+
+        context["results"] = council_results(request.user, name)
+    elif topic == "spending":
+        context.update(spending(request, name, choice, years, basis))
+    elif topic == "sources":
+        context.update(sources(request, name, choice, years))
+    else:
+        context["sections"] = lgbf_sections(
+            request.user, name, dict(topics)[topic], choice, years, basis
+        )
+    return render(request, "silver/council.html", context)
+
+
+def pairs(state: dict) -> list[tuple[str, str]]:
+    """Hidden form fields that keep the page's other choices."""
+    found = []
+    for key, value in state.items():
+        for item in value if isinstance(value, list) else [value]:
+            if item not in (None, ""):
+                found.append((key, item))
+    return found
+
+
+def year_range(request) -> dict:
+    """From and to, as the first year of each: 2017 is 2017-18, or 2017 for calendar years."""
+    options = list(range(2010, 2031))
+    found = {}
+    for part in ("from", "to"):
+        value = request.GET.get(part) or request.session.get(f"council_{part}")
+        found[part] = int(value) if str(value).isdigit() and int(value) in options else None
+    start, end = found["from"], found["to"]
+    if start and end and start > end:
+        start, end = end, start
+    for part, value in (("from", start), ("to", end)):
+        request.session[f"council_{part}"] = value
+    return {
+        "start": start,
+        "end": end,
+        "options": [(y, f"{y}-{(y + 1) % 100:02d}") for y in options],
+    }
+
+
+def latest(keys: list, years: dict) -> list:
+    """The keys in the range, or the latest ten if no start is set."""
+    found = compare.within(sorted(keys), years["start"], years["end"])
+    return found if years["start"] else found[-YEARS:]
+
+
+def chips(choice, groups, link) -> list[dict]:
+    """The comparisons, each a link that turns it on or off."""
+    found = []
+    for token, label in (("scotland", "Scotland"), ("family", "Family group (LGBF)")):
+        on = token in choice.tokens()
+        tokens = choice.without(token) if on else choice.tokens() + [token]
+        found.append({"label": label, "on": on, "href": link(**{"with": tokens}), "kind": token})
+    for pk, name, members in choice.groups:
+        found.append(
+            {
+                "label": f"{name} ({len(members)})",
+                "on": True,
+                "kind": "group",
+                "href": link(**{"with": choice.without(f"g{pk}")}),
+            }
+        )
+    for name in choice.councils:
+        found.append(
+            {
+                "label": name,
+                "on": True,
+                "kind": "other",
+                "href": link(**{"with": choice.without(f"c{name}")}),
+            }
+        )
+    return found
+
+
+def topic_list(user) -> list[tuple[str, str]]:
+    found = [("overview", "Overview")]
+    service_areas = sorted(set(layer.indicators(user).values_list("service_area", flat=True)))
+    found += [(slugify(area), area) for area in service_areas if area]
+    found += [("spending", "Council spending")]
+    if SourceTable.objects.exists():
+        found += [("sources", "Other sources")]
+    return found
+
+
+def section(title, labels, heads, series, show, pattern, axis=(None, None), **extra) -> dict:
+    """One chart and its table. `heads` are the table's column headings, one per key."""
+    return {
+        "title": title,
+        "svg": line_chart(labels, series, show, pattern, title, axis),
+        "heads": heads,
+        "rows": [(s, [show(v) if v is not None else "" for v in s.values]) for s in series],
+        **extra,
+    }
+
+
+def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dict]:
+    indicators = list(layer.indicators(user).filter(service_area=service_area))
+    indicators.sort(key=lambda i: (i.sort_code or i.code, i.code))
+    codes = [i.code for i in indicators]
+    rows = (
+        layer.values(user)
+        .filter(code__in=codes, price_basis=basis)
+        .values_list(
+            "code",
+            "local_authority",
+            "year",
+            "value",
+            "scotland_value",
+            "family_value",
+            "family_group",
+            "period",
+            "period_kind",
+            "period_basis",
+        )
+    )
+    by_code: dict[str, dict] = {
+        code: {"figures": {}, "scot": {}, "family": {}, "group": "", "periods": {}}
+        for code in codes
+    }
+    for code, area, year, value, scot, family, group, period, kind, known in rows:
+        item = by_code[code]
+        if value is not None:
+            item["figures"][area, year] = value
+        if scot is not None:
+            item["scot"].setdefault(year, scot)
+        if area == council:
+            if family is not None:
+                item["family"][year] = family
+            item["group"] = group or item["group"]
+        if area == council or year not in item["periods"]:
+            item["periods"][year] = (period, kind, known)
+    found = []
+    for indicator in indicators:
+        item = by_code[indicator.code]
+        keys = latest({year for _, year in item["figures"]}, years)
+        if not keys:
+            continue
+        family = (f"Family group {item['group']} (LGBF)", [item["family"].get(k) for k in keys])
+        scotland = ("Scotland (LGBF)", [item["scot"].get(k) for k in keys])
+        series = compare.series(council, keys, item["figures"], choice, scotland, family)
+        labels, heads = [], []
+        for key in keys:
+            period, kind, known = item["periods"].get(key, ("", "", ""))
+            label = shown(period, kind) if period else key
+            labels.append(label)
+            note = f"LGBF {key}" if label != key else ""
+            note = "period not confirmed" if not known else note
+            heads.append((label, note))
+        pattern = indicator.number_format or "#,##0.##"
+
+        def show(value, pattern=pattern):
+            return format_number(value, pattern)
+
+        found.append(
+            section(
+                indicator.title,
+                labels,
+                heads,
+                series,
+                show,
+                pattern,
+                (indicator.axis_min, indicator.axis_max),
+                code=indicator.code,
+                sort_code=indicator.sort_code,
+                missing=series[0].values[-1] is None,
+            )
+        )
+    return found
+
+
+def spending(request, council, choice, years, basis) -> dict:
+    """One spending line of one service, from the councils' spending returns (LFR)."""
+    rows = CouncilSpending.objects.order_by()
+    service_areas = sorted(set(rows.values_list("service_area", flat=True)))
+    if not service_areas:
+        return {"empty": "No council spending is loaded yet."}
+    area = request.GET.get("area")
+    area = area if area in service_areas else service_areas[0]
+    in_area = rows.filter(service_area=area)
+    services = list(in_area.values_list("service_code", "service", "service_is_total").distinct())
+    services.sort(key=lambda s: (not s[2], s[1]))
+    service = request.GET.get("service")
+    codes = [code for code, _, _ in services]
+    service = service if service in codes else codes[0]
+    in_service = in_area.filter(service_code=service)
+    measures = list(
+        in_service.values_list("measure_code", "measure", "measure_is_total", "unit").distinct()
+    )
+    measures.sort(key=lambda m: (not m[2], m[1]))
+    measure = request.GET.get("measure")
+    measure = measure if measure in [m[0] for m in measures] else measures[0][0]
+    unit = next(m[3] for m in measures if m[0] == measure)
+    field = "real_comparable_amount" if basis == "real" else "comparable_amount"
+    figures = {
+        (la, year): value
+        for la, year, value in in_service.filter(measure_code=measure).values_list(
+            "local_authority", "year", field
+        )
+        if value is not None
+    }
+    keys = latest({year for _, year in figures}, years)
+    pattern = FORMATS.get(unit, "#,##0")
+
+    def show(value):
+        return format_number(value, pattern)
+
+    title = f"{dict((c, n) for c, n, _ in services)[service]}: " + next(
+        m[1] for m in measures if m[0] == measure
+    )
+    series = compare.series(council, keys, figures, choice)
+    found = section(
+        title, keys, [(k, "") for k in keys], series, show, pattern, unit=UNITS.get(unit, unit)
+    )
+    breaks = sorted(set(in_service.exclude(break_year="").values_list("break_year", flat=True)))
+    return {
+        "spend": {
+            "areas": service_areas,
+            "area": area,
+            "services": services,
+            "service": service,
+            "measures": measures,
+            "measure": measure,
+            "breaks": breaks,
+        },
+        "sections": [found] if keys else [],
+    }
+
+
+def sources(request, council, choice, years) -> dict:
+    """One measure of one table from the other sources, with its breakdowns chosen."""
+    tables = list(SourceTable.objects.order_by("source", "title"))
+    key = request.GET.get("table")
+    table = next((t for t in tables if t.key == key), tables[0])
+    measures = [
+        (k, m["title"], m["unit"])
+        for k, m in table.measures.items()
+        if m["unit"] not in ("text", "date")
+    ]
+    if not measures:
+        return {"tables": tables, "table": table, "empty": "This table holds only text."}
+    measure = request.GET.get("measure")
+    measure = measure if measure in [m[0] for m in measures] else measures[0][0]
+    unit = next(m[2] for m in measures if m[0] == measure)
+    rows = SourceValue.objects.filter(table=table, measure=measure).order_by()
+    combos = [
+        dict(d)
+        for d in {
+            tuple(sorted(d.items()))
+            for d in rows.filter(area_type="council").values_list("dims", flat=True)
+        }
+    ]
+    dims, chosen = [], {}
+    for dim, about in table.dims.items():
+        values = sorted({c[dim] for c in combos if dim in c})
+        if not values:
+            continue
+        totals = [v for v in about.get("totals", []) if v in values]
+        pick = request.GET.get(f"dim_{dim}")
+        pick = pick if pick in values else (totals[0] if totals else values[0])
+        chosen[dim] = pick
+        dims.append({"key": dim, "title": about["title"], "values": values, "value": pick})
+    rows = rows.filter(dims=chosen)
+    figures, scot = {}, {}
+    for area, kind, period, value in rows.values_list("area", "area_type", "period", "value"):
+        if value is None:
+            continue
+        if kind == "council":
+            figures[area, period] = value
+        elif kind == "scotland":
+            scot[period] = value
+    keys = latest({period for _, period in figures}, years)
+    pattern = FORMATS.get(unit, "#,##0.##")
+
+    def show(value):
+        return format_number(value, pattern)
+
+    title = next(m[1] for m in measures if m[0] == measure)
+    scotland = (f"Scotland ({table_source(table)})", [scot.get(k) for k in keys])
+    series = compare.series(council, keys, figures, choice, scotland)
+    found = section(
+        title,
+        keys,
+        [(k, "") for k in keys],
+        series,
+        show,
+        pattern,
+        unit=UNITS.get(unit, unit),
+        about=table.about,
+    )
+    return {
+        "src": {
+            "tables": tables,
+            "table": table,
+            "measures": measures,
+            "measure": measure,
+            "dims": dims,
+        },
+        "sections": [found] if keys else [],
+    }
+
+
+def table_source(table) -> str:
+    from bronze.public import SOURCES
+
+    return SOURCES.get(table.source, table.source)
+
+
+# My groups.
+
+
+@never_cache
+def groups(request):
+    known = known_councils()
+    if request.method == "POST":
+        return save_group(request, None, known)
+    return groups_page(request, known, safe_back(request.GET.get("back", "")))
+
+
+def groups_page(request, known, back="", error="", group=None, status=200):
+    template = "silver/group.html" if group and group.pk else "silver/groups.html"
+    context = {
+        "groups": CouncilGroup.objects.filter(owner=request.user),
+        "councils": known,
+        "back": back,
+        "error": error,
+        "group": group,
+    }
+    return render(request, template, context, status=status)
+
+
+@never_cache
+def group(request, pk):
+    item = get_object_or_404(CouncilGroup, pk=pk, owner=request.user)
+    known = known_councils()
+    if request.method == "POST":
+        return save_group(request, item, known)
+    return groups_page(request, known, group=item)
+
+
+def save_group(request, item, known):
+    name = " ".join(request.POST.get("name", "").split())[:60]
+    members = [c for c in known if c in request.POST.getlist("councils")]
+    back = safe_back(request.POST.get("back", ""))
+    taken = CouncilGroup.objects.filter(owner=request.user, name=name)
+    if item:
+        taken = taken.exclude(pk=item.pk)
+    error = ""
+    if not name or len(members) < 2:
+        error = "A group needs a name and at least two councils."
+    elif taken.exists():
+        error = f"You already have a group called {name}."
+    if error:
+        draft = CouncilGroup(pk=item.pk if item else None, name=name, councils=members)
+        return groups_page(request, known, back, error, draft, status=400)
+    if item is None:
+        item = CouncilGroup(owner=request.user)
+    item.name, item.councils = name, members
+    item.save()
+    if back:
+        joiner = "&" if "?" in back else "?"
+        return redirect(f"{back}{joiner}add=g{item.pk}")
+    return redirect("groups")
+
+
+@require_POST
+def delete_group(request, pk):
+    item = get_object_or_404(CouncilGroup, pk=pk, owner=request.user)
+    item.delete()
+    return redirect("groups")
+
+
+def safe_back(back: str) -> str:
+    """Only back to a council page of this app, never elsewhere."""
+    return back if back.startswith("/councils/") and "//" not in back else ""
+
+
+# The data map.
+
+
+@never_cache
+def data_map(request):
+    """Every source, its tables and how they join, as a diagram and as a list."""
+    from core.diagram import Field, Source, Table, draw
+
+    from .models import IndicatorValue
+    from .rebuilds import CHECKS
+
+    first = reverse("councils")
+    figures = IndicatorValue.objects.filter(owner=None).count()
+    lgbf = Source(
+        "LGBF (Improvement Service)",
+        [
+            Table(
+                "Indicators",
+                [
+                    Field("code", key=True),
+                    Field("title"),
+                    Field("service area"),
+                    Field("family grouping"),
+                ],
+                href=reverse("indicators"),
+                note=f"{layer.indicators(request.user).count()} indicators",
+            ),
+            Table(
+                "Indicator figures",
+                [
+                    Field("council", "councils"),
+                    Field("year", "periods"),
+                    Field("period it covers"),
+                    Field("indicator code"),
+                    Field("value, numerator, denominator"),
+                    Field("ranks, changes"),
+                ],
+                href=first,
+                note=f"{figures:,} figures, real terms and cash",
+            ),
+            Table(
+                "Averages",
+                [
+                    Field("group: Scotland or family"),
+                    Field("year", "periods"),
+                    Field("indicator code"),
+                    Field("mean, median, LGBF's own"),
+                ],
+            ),
+        ],
+    )
+    spending = CouncilSpending.objects.count()
+    lfr = Source(
+        "Council spending returns (LFR)",
+        [
+            Table(
+                "Council spending",
+                [
+                    Field("council", "councils"),
+                    Field("year", "periods"),
+                    Field("return and service"),
+                    Field("spending line"),
+                    Field("cash, comparable, real terms"),
+                ],
+                href=f"{first}?topic=spending",
+                note=f"{spending:,} figures; builds 21 LGBF costs as a check",
+            ),
+        ],
+    )
+    others: dict[str, Source] = {}
+    for table in SourceTable.objects.order_by("source", "title"):
+        source = others.setdefault(table.source, Source(table_source(table)))
+        fields = [Field("area", "councils"), Field("period", "periods")]
+        fields += [Field(item["title"].lower()) for item in table.dims.values()]
+        fields.append(Field(f"{len(table.measures)} measures"))
+        checks = [r.indicator for r in CHECKS.get(table.source, ()) if r.table == table.key]
+        note = f"{table.row_count:,} values" + (f"; checks {', '.join(checks)}" if checks else "")
+        source.tables.append(
+            Table(table.title, fields, note=note, href=f"{first}?topic=sources&table={table.key}")
+        )
+    shared = [
+        Table(
+            "Councils",
+            [
+                Field("council", key=True),
+                Field("official codes"),
+                Field("other spellings"),
+                Field("health board, partnership"),
+            ],
+            note="32, by the LGBF's names",
+        ),
+        Table(
+            "Periods",
+            [
+                Field("period", key=True),
+                Field("kind: financial, calendar, month…"),
+                Field("LGBF year, by a proved rule"),
+            ],
+        ),
+    ]
+    right = list(others.values())
+    svg, _ = draw([lgbf, lfr], right, shared)
+    listing = []
+    for source in [lgbf, lfr, *right]:
+        for table in source.tables:
+            joins = sorted({f.joins.title() for f in table.fields if f.joins})
+            listing.append({"source": source.title, "table": table, "joins": joins})
+    return render(request, "silver/data_map.html", {"svg": svg, "listing": listing})
