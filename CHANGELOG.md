@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.6.0 (2026-12-21)
 
 - **New:** the app saves the Scottish Government's council spending workbooks (Local Financial Returns), every year from
   2017-18, with the guidance and next year's blank form. It looks for new and reissued files daily and keeps every
@@ -8,9 +8,11 @@
 - **New: council spending in detail.** Education, early learning, culture, roads, environment, planning and capital are read
   from those workbooks, for every council from 2017-18. 15 cost indicators have a new **Spending** tab with what makes up
   their cost: per pupil, per premises and so on, so it adds up to the indicator's value, or as totals. It's in real terms with
-  the LGBF's own inflation adjustment, or in cash. In flows, read "Council spending in detail"; in Power BI, `CouncilSpending`. The LGBF's figures don't change.
+  the LGBF's own inflation adjustment, or in cash. In flows, read "Council spending in detail"; in Power BI, `CouncilSpending`.
+  The LGBF's figures don't change.
   A workbook that doesn't add up, or lacks a council, is held back on the Data page. About 75 MB more, loaded by itself in a
   minute or two after the first download.
+- Nothing to change in Portainer.
 
 ## 0.5.1 (2026-12-21)
 

@@ -1,6 +1,7 @@
 # Handover
 
 ## Current state (2026-12-21)
+- **0.6.0 is prepared, not live:** council spending (LFR stages 1 to 3). Promote only when the user asks. No new settings.
 - 0.5.1 is live (version confirmed on the server on 2026-12-21). It adds remembered devices for two-step sign-in, finding the
   LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
 - 0.5.0 was live before that, the same day. It added flows in place of notebooks, account requests, email
@@ -210,9 +211,9 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    the summary (LFR 00) need pack 2. **Stage 3 built the same day:**
    `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
    the LGBF's real terms. The user
-   agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). Next is stage 4:
-   notes where the workbooks and the LGBF differ (seven cases, in `docs/datasets/02-lfr.md`). Held for release until then or when
-   the user asks. The database grows by about 140 MB in all for the LFR, and so does every backup. The
+   agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). **Small differences wait for the end**
+   (user, 2026-12-21): log them in `docs/datasets/to-review.md` for each dataset, then go through them all together. Next: social
+   work (LFR 03) and the summary (LFR 00) in pack 2, then history sharing and the other datasets. In 0.6.0. The database grows by about 140 MB in all for the LFR, and so does every backup. The
    collector doesn't watch the LFR yet.
 7. **The collector is built, in 0.5.1** (`docs/COLLECTOR.md`): a separate stack that runs the watcher, so the dev container
    needn't keep running. **Running since 2026-12-21** (the user

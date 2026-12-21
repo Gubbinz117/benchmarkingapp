@@ -50,6 +50,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - The user wants all of this in silver. Gold is only for what people make themselves.
   - **Never override the LGBF's own figures.** Other sources sit behind the indicators as detail; figures rebuilt from
     them are checks, and differences become mismatch notes (`docs/datasets/README.md`).
+    Log them in `docs/datasets/to-review.md` and carry on: the user goes through them all at the end.
 - `gold/`: people's own datasets, made by flows of building blocks from their own silver layer (`docs/TRANSFORMS.md`).
   The model is still called `Notebook`, with the flow in `flow`. Old Python notebooks can't run (`NOTEBOOKS_RUN`).
   - `formula.py`, `blocks.py` and `flow.py` have no Django: they also run in `flow_kernel.py`. A new block needs its
