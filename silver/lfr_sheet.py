@@ -12,6 +12,8 @@ from dataclasses import dataclass
 
 MARKS = re.compile(r"^(pass|fail|ok|check\b.*|£ ?(thousands|000s?)|\d{4}-\d\d)$", re.IGNORECASE)
 YEAR = re.compile(r"\b20\d\d-\d\d\b")
+UNIT = re.compile(r"^£ ?(thousands|000s?)$", re.IGNORECASE)
+BLANKS = ("n/a", "n.a.", "na")  # a row of these in a check is no heading
 ERRORS = ("#DIV/0!", "#REF!", "#N/A", "#VALUE!", "#NAME?", "#NUM!", "#NULL!")
 
 
@@ -39,12 +41,23 @@ def is_number(value) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
-def is_heading(cells: dict[int, object], label: int) -> bool:
-    """Whether a line names the columns: two or more names, and no figures."""
+def is_heading(cells: dict[int, object], label: int, units: bool = False) -> bool:
+    """Whether a line names the columns: two or more names, and no figures.
+
+    With `units`, a column headed only by its unit ("£ thousands") counts as named.
+    """
     beyond = [value for column, value in cells.items() if column > label]
     if any(is_number(value) for value in beyond):
         return False
-    return sum(1 for v in beyond if not MARKS.match(clean(v)) and clean(v) not in ERRORS) >= 2
+    if units and any(UNIT.match(clean(value)) for value in beyond):
+        return True
+    return sum(1 for v in beyond if is_name(v)) >= 2
+
+
+def is_name(value) -> bool:
+    """Whether a cell could name a column: not a check mark, an error or "n/a"."""
+    text = clean(value)
+    return not MARKS.match(text) and text not in ERRORS and text.casefold() not in BLANKS
 
 
 def services(headings: list[dict[int, str]], width: int) -> dict[int, tuple[str, ...]]:
@@ -84,11 +97,13 @@ def figures(
     stop: str = "",
     is_line: Callable[[str], bool] = lambda name: False,
     sections: Iterable[str] = (),
+    units: bool = False,
 ) -> Iterator[Figure]:
     """Every figure on a sheet, or in its part between two headings that contain these words.
 
     A line with a name but no figures is a section heading, unless `is_line` knows better.
-    `sections` are always headings: 2017-18 has a stray 0 beside one.
+    `sections` are always headings: 2017-18 has a stray 0 beside one. With `units`, a column
+    headed only "£ thousands" is read, for returns with one column of figures.
     """
     rows = [list(row) for row in rows]
     label, width = label_column(rows), max(map(len, rows), default=0)
@@ -104,12 +119,16 @@ def figures(
             return
         if not reading or not cells:
             continue
-        if is_heading(cells, label) or (in_headings and has_names(cells, label)):
+        if is_heading(cells, label, units) or (in_headings and has_names(cells, label)):
             if not in_headings:
                 headings, columns, section = [], {}, ""
             in_headings = True
             headings.append(
-                {c: clean(v) for c, v in cells.items() if c > label and not MARKS.match(clean(v))}
+                {
+                    c: clean(v)
+                    for c, v in cells.items()
+                    if c > label and (not MARKS.match(clean(v)) or (units and UNIT.match(clean(v))))
+                }
             )
             columns = services(headings, width)
             continue

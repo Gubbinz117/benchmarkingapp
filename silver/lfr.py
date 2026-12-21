@@ -19,6 +19,11 @@ Shape of a pack, besides the parts all packs have:
   own file, word for word. If a figure in one changes, it's no longer known and is found again.
 - `returns.<code>.subheadings` (engine 3): headings to read past, because they repeat inside
   bigger sections, whose own heading is the one that tells their lines apart.
+- Engine 4: a row of "n/a" (in a year's checks) is no heading, so the lines below it keep their
+  columns.
+  `returns.<code>.headings`: names that head a section when their row has no figures, though a
+  line of the same name (the section's total) has them.
+  `returns.<code>.units`: read a column headed only "£ thousands", whose plain name is "thousands".
 - `sections` are headings even with a figure beside them. `last_year` starts the headings of
   figures that repeat the year before, which are only used as evidence.
 - `adjustments`: lines to add or take away in some years to make them comparable with now.
@@ -95,7 +100,7 @@ def validate(data: dict) -> None:
     for code, spec in data["returns"].items():
         need(RETURN.match(code), "A return has an unknown code")
         parts = ("title", "across", "start", "stop", "services", "lines", "ignore", "common")
-        parts += ("caveat", "subheadings", "known_differences")
+        parts += ("caveat", "subheadings", "known_differences", "units", "headings")
         keys(spec, parts, ("title", "across", "services", "lines", "ignore", "common"), code)
         prose(spec["title"], code)
         prose(spec.get("caveat", "-"), f"{code}.caveat")
@@ -109,6 +114,7 @@ def validate(data: dict) -> None:
             for item in items:
                 prose(item, f"{code}.known_differences")
         texts(spec.get("subheadings", []), f"{code}.subheadings", PLAIN)
+        texts(spec.get("headings", []), f"{code}.headings", PLAIN)
         texts([spec[k] for k in ("start", "stop") if k in spec], code, PLAIN)
         specs(spec["services"], f"{code}.services")
         specs(spec["lines"], f"{code}.lines")
@@ -195,6 +201,8 @@ class Rules:
         """Whether this is the name of a row we know, so one left blank isn't a heading."""
         if name in self.spec.get("subheadings", ()):
             return True
+        if name in self.spec.get("headings", ()):
+            return False
         kind = "lines" if self.spec["across"] == "services" else "services"
         return any(
             known.split(" > ")[-1] == name
@@ -292,7 +300,8 @@ def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) ->
     values: dict[tuple[str, str], Amount] = {}
     last_year_sections = tuple(rules.pack["last_year"])
     start, stop = rules.spec.get("start", ""), rules.spec.get("stop", "")
-    for figure in figures(rows, start, stop, rules.is_line, rules.pack["sections"]):
+    units = rules.spec.get("units", False)
+    for figure in figures(rows, start, stop, rules.is_line, rules.pack["sections"], units):
         past = plain(figure.section).startswith(last_year_sections)
         ids = {
             across: rules.find(across, list(figure.service)),

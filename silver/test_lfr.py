@@ -138,6 +138,64 @@ class SheetTests(SimpleTestCase):
         self.assertNotEqual(plain("Other Income"), plain("All other income"))
 
 
+class EngineFourTests(SimpleTestCase):
+    """What the reader learned for the returns no LGBF cost uses."""
+
+    def test_a_row_of_na_is_no_heading(self):
+        rows = [
+            [None, None, "Finance", "Legal"],
+            [None, "All other expenditure", 5, 6],
+            [None, "Validation checks"],
+            [None, "Net expenditure: 2016-17", "n/a", "n/a"],
+            [None, "Additional information"],
+            [None, "Employee costs", 3, 4],
+        ]
+        found = {(f.line, f.service) for f in figures(rows) if isinstance(f.value, int)}
+        self.assertIn(("Employee costs", ("Finance",)), found)
+        self.assertIn(("Employee costs", ("Legal",)), found)
+
+    def test_a_column_headed_only_by_its_unit(self):
+        rows = [
+            [None, None, "£ thousands", None, "Control Total", "Difference"],
+            [None, "Discounts", 22077],
+            [None, "Exemptions", 11038],
+            [None, "Net income", -194348, None, -194348, 0],
+        ]
+        self.assertNotIn("Discounts", [f.line for f in figures(rows)])
+        found = {(f.line, f.service, f.value) for f in figures(rows, units=True)}
+        self.assertIn(("Discounts", ("£ thousands",), 22077), found)
+        self.assertIn(("Net income", ("Control Total",), -194348), found)
+        self.assertEqual(plain("£ thousands"), "thousands")
+
+    def test_a_heading_with_the_same_name_as_its_total(self):
+        rows = [
+            [None, None, "General Fund", "HRA"],
+            [None, "MOVEMENT IN RESERVES"],
+            [None, "Other transfers", 1, 2],
+            [None, "Movement in Reserves", 1, 2],
+        ]
+        spec = {
+            "title": "Reserves", "across": "services", "common": False,
+            "services": {"gf": {"title": "GF", "names": ["general fund"]},
+                         "hra": {"title": "HRA", "names": ["hra"]}},
+            "lines": {"other": {"title": "Other",
+                                "names": ["movement in reserves > other transfers"]},
+                      "movement": {"title": "Movement",
+                                   "names": ["movement in reserves > movement in reserves"]}},
+            "ignore": {"services": [], "lines": []},
+        }  # fmt: skip
+        pack = {"lines": {}, "sections": [], "last_year": [], "adjustments": [],
+                "returns": {"23": spec}}  # fmt: skip
+        reading = lfr.Reading()
+        lfr.read_sheet(rows, "Fife", lfr.Rules(pack, "23"), "2024-25", reading)
+        self.assertIn(("lines", "other transfers"), reading.unknown)
+        spec["headings"] = ["movement in reserves"]
+        reading = lfr.Reading()
+        lfr.read_sheet(rows, "Fife", lfr.Rules(pack, "23"), "2024-25", reading)
+        self.assertEqual(dict(reading.unknown), {})
+        self.assertEqual(reading.amounts["Fife", "hra", "other"].value, 2)
+
+
 class ReadTests(SimpleTestCase):
     def test_reads_figures_by_service_and_line(self):
         reading = read(roads())

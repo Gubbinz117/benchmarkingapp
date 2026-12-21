@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 3  # raise when the app learns something new that packs may use
+ENGINE = 4  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
            "lfr": ()}  # fmt: skip
