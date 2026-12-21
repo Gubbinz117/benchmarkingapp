@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.7.0 (2026-12-21)
 
 - **New: social work spending**, and a summary of what every service spent its money on (staff, buildings, supplies, grants and so
   on), for every council from 2017-18. Six more indicators have a **Spending** tab: children in residential and community
@@ -11,6 +11,7 @@
   integration joint boards. 35 figures change. Indicators and the Spending tab weren't affected.
 - **To do after updating:** on the Data page, choose **Use them** beside "LFR rules no. 2". They wait for you because they
   correct those 35 figures. Social work appears a minute or two later.
+- Nothing to change in Portainer. The database grows by about 60 MB.
 
 ## 0.6.0 (2026-12-21)
 

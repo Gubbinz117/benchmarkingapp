@@ -1,6 +1,8 @@
 # Handover
 
 ## Current state (2026-12-21)
+- **0.7.0 is prepared, not live** (2026-12-21): social work and the summary of all services (LFR pack 2). After it goes live,
+  the user must choose "Use them" beside LFR rules no. 2 on the Data page.
 - **0.6.0 is live** (version confirmed on the server on 2026-12-21): council spending (LFR stages 1 to 3). The user hasn't
   confirmed the first workbook load yet.
 - 0.5.1 was live before that, the same day. It adds remembered devices for two-step sign-in, finding the
@@ -209,7 +211,7 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    (138 files, 85 MB, 67 MB in the database, so every backup grows by about that). Tested on the real site. **Stage 2 built the same
    day:** the first rule pack (`packs/lfr/1.json`, `silver/lfr.py`) for education, culture, roads, environment, planning and
    capital; it rebuilds 3,796 of 3,803 LGBF costs. Pushing `main` will publish it as `pack-lfr-1`. Social work (LFR 03) and
-   the summary (LFR 00) are in pack 2 (built 2026-12-21, **not released**; it waits for an administrator, as it corrects 35 figures. Release it with the app: 0.6.0 refuses it). **Stage 3 built the same day:**
+   the summary (LFR 00) are in pack 2 (built 2026-12-21, in 0.7.0; it waits for an administrator, as it corrects 35 figures. Release it with the app: 0.6.0 refuses it). **Stage 3 built the same day:**
    `CouncilSpending` (`silver/spending.py`), a Spending tab on 15 cost indicators, and the table in flows and Power BI, in cash and in
    the LGBF's real terms. The user
    agreed the three judgements in the pack (school meals, adult social care capital, integration joint boards). **Small differences wait for the end**
