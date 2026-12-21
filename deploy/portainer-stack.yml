@@ -1,7 +1,7 @@
 # The release's deployment unit: one service from one image. Portainer deploys
 # this file from the `release` branch, so moving that branch redeploys.
-# The image tag is pinned here and bumped on every release. Settings and
-# secrets come from the stack's environment variables in Portainer.
+# The image tag is pinned here and must be a new version on every release:
+# Portainer CE only pulls tags the server doesn't have. Settings and secrets come from the stack's environment variables in Portainer.
 
 services:
   app:
@@ -28,6 +28,8 @@ services:
       NOTEBOOK_MEMORY_MB: ${NOTEBOOK_MEMORY_MB:-768}
       BACKUP_ON_START: ${BACKUP_ON_START:-true}
       BACKUP_KEEP: ${BACKUP_KEEP:-10}
+      BACKUP_DIR: /backups
+      BACKUP_NAME: ${BACKUP_NAME:-benchmarkingapp}
       APP_URL: ${APP_URL:-}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
@@ -40,6 +42,11 @@ services:
       PACKS_REPO: ${PACKS_REPO:-Gubbinz117/benchmarkingapp}
     volumes:
       - data:/data
+      # Pre-migration backups go to the server's backup drive, not the system
+      # SSD. /mnt/data/app-backups is made by the drive setup, with a
+      # .devenv-backups marker; each app writes to its own BACKUP_NAME folder.
+      # If the drive is missing, the backup script falls back to /data/backups.
+      - ${BACKUP_TARGET:-/mnt/data/app-backups}:/backups
     mem_limit: ${APP_MEM_LIMIT:-2g}
     cpus: ${APP_CPUS:-2}
     healthcheck:

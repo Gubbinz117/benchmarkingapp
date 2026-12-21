@@ -27,6 +27,9 @@
   change figures you have wait for an administrator on the Data page, and you can go back to older ones.
 - **New:** on the column mapping page, your choices are written out as text to send Claude, so they can become
   rules for everyone.
+- **Changed:** the backup made before each update goes to the server's backup drive (`/mnt/data/app-backups`), in a
+  folder named `benchmarkingapp`. If the drive isn't there, it goes to `/data/backups` as before. Earlier backups stay
+  where they are. Change `BACKUP_TARGET` or `BACKUP_NAME` only if your drive is somewhere else.
 - **Optional settings in Portainer:** `PACKS_REPO`, `APP_URL`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURITY`, `EMAIL_HOST_USER`,
   `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`, `NTFY_URL`, `NTFY_TOKEN`. None is needed to update.
 

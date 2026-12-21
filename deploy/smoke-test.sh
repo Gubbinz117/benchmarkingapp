@@ -7,6 +7,8 @@ export SECRET_KEY=smoke-test-only ALLOWED_HOSTS=smoke.test PACKS_REPO=off
 # Builds can share a network, so don't assume port 8000 is free.
 PORT=$(python -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
 export PORT
+BACKUP_DIR=$(mktemp -d)
+export BACKUP_DIR BACKUP_NAME=smoke
 pid=
 trap '[ -z "$pid" ] || { kill -TERM "$pid" && wait "$pid"; } 2>/dev/null || true' EXIT
 [ "$(id -u)" != 0 ] || { echo "image runs as root"; exit 1; }
@@ -14,6 +16,8 @@ trap '[ -z "$pid" ] || { kill -TERM "$pid" && wait "$pid"; } 2>/dev/null || true
 for run in first second; do
   # Nobody approves the sign-in here, so this also checks that the app doesn't depend on it.
   if [ "$run" = first ]; then export TAILSCALE=private; else export TAILSCALE=off; fi
+  # The first run has no marker, like a missing drive, so its backups stay in /data/backups.
+  if [ "$run" = second ]; then touch "$BACKUP_DIR/.devenv-backups"; fi
   deploy/entrypoint.sh &
   pid=$!
   n=0
@@ -105,7 +109,7 @@ PY
   fi
   pid=
 done
-ls /data/backups/app-*.sqlite3
+ls "$BACKUP_DIR"/smoke/app-*.sqlite3
 # Every rule pack in the image must be valid, or a new install would start without one.
 python manage.py check_packs
 python manage.py shell -c "from silver.models import RulePack as P; assert P.objects.filter(state='active').exists()"

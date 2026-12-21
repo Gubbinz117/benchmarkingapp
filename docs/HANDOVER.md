@@ -144,7 +144,7 @@
   `/healthz` still answers there. That address must stay in `ALLOWED_HOSTS` for checks.
 - Signing in can wait up to about 20 seconds while a data build is writing to the database.
 - Authenticator secrets are stored as they are in the database, and so in its backups.
-- Every database backup is a full copy, so `/data/backups` grows with bronze.
+- Every database backup is a full copy, so the backup folder grows with bronze.
 - The user says automatic redeploy needs Portainer Business, so each release needs
   **Pull and redeploy** on the stack.
 
@@ -175,9 +175,12 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    and `docs/datasets/rule-packs.md` for releasing its rules separately from the app.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
    order and a storage estimate. Before adding sources, decide how bronze keeps old versions.
-   **Backups onto a separate drive** (user's decision, 2026-12-21): a separate chat sets the drives up, starting
-   with the dev container, because they affect it. Only once that works does Claude change the release app's stack
-   (probably a separate mount for `/data/backups`). Don't add more data sources before then (user's request).
+   **Backups onto a separate drive** (user's decision, 2026-12-21): the stack now binds the server's
+   `/mnt/data/app-backups` to `/backups`, and backups go to its `benchmarkingapp` folder if the drive's
+   `.devenv-backups` marker is there, else to `/data/backups` with a warning. Committed, not released. Before
+   releasing, confirm that the drive folder exists and user 10001 can write to it: with the marker but no write
+   access, the backup fails and the app deliberately doesn't start. Old copies in `/data/backups` aren't moved or
+   deleted. Don't add more data sources until this works (user's request).
 4. A demo link without sign-in: designed in `docs/DEMO.md`. Build it after all the other datasets (user's decision).
 5. **Built 2026-12-21, not released:** account requests that an administrator approves, email addresses with
    password resets, and ntfy notices (`docs/SIGN_UP.md`, `docs/EMAIL.md`). The user still has to choose a mail
