@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026-12-21)
 
 - **New:** two-step sign-in can remember a device. After your code, choose "Remember it" and that browser needs only
   your password for 30 days. Changing your password, or your two-step sign-in, makes every device need a code again.

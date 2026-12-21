@@ -5,7 +5,7 @@
 
 services:
   collector:
-    image: ghcr.io/gubbinz117/benchmarkingapp:0.5.0
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.5.1
     command: ["/app/deploy/collector.sh"]
     restart: unless-stopped
     environment:

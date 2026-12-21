@@ -1,6 +1,8 @@
 # Handover
 
 ## Current state (2026-12-21)
+- 0.5.1 is prepared, and goes live only when the user asks. It adds remembered devices for two-step sign-in, finding the
+  LGBF tables wherever they move in a file, and the optional collector stack (`docs/COLLECTOR.md`).
 - 0.5.0 is live (version confirmed on the server on 2026-12-21). It adds flows in place of notebooks, account requests, email
   and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
   compact old versions. Not confirmed yet: that Data says the nightly backup is "on the backup drive".
