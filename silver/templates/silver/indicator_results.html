@@ -41,15 +41,15 @@
 <h2>Averages</h2>
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Group</th><th>Councils</th><th>Published average</th><th>Mean</th><th>Median</th></tr></thead>
+  <thead><tr><th>Group</th><th>Councils</th><th>Median</th><th>Mean</th><th>Published average</th></tr></thead>
   <tbody>
   {% for row in averages %}
     <tr>
       <th scope="row">{{ row.group }}</th>
       <td data-label="Councils">{{ row.councils }}</td>
-      <td data-label="Published average">{{ row.published|as_format:indicator.number_format }}</td>
+      <td data-label="Median"><strong>{{ row.value_median|as_format:indicator.number_format }}</strong></td>
       <td data-label="Mean">{{ row.value_mean|as_format:indicator.number_format }}</td>
-      <td data-label="Median">{{ row.value_median|as_format:indicator.number_format }}</td>
+      <td data-label="Published average">{{ row.published|as_format:indicator.number_format }}</td>
     </tr>
   {% endfor %}
   </tbody>

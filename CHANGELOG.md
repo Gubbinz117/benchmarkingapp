@@ -7,6 +7,7 @@
     (every return, service and line) and the other sources. Each figure is a chart and a table over a range of years
     (From and To), beside what you choose to compare with: Scotland, the family group, your own groups and other councils.
     Your choices stay as you move between councils.
+    Scotland and family groups are the **median** of their councils, as in your own LGBF report, not the published averages.
   - **My groups**: make your own sets of councils, such as neighbours, and compare with their median.
   - **Data map**: every source and table, and how they join on councils and periods, as a diagram and as a list.
   - Try: Councils, pick yours, add a council and a group, then change the years.

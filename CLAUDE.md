@@ -76,8 +76,9 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   Sources and data; then Yours: My groups, My datasets, Reports, Connect.
   - `silver/council_views.py`: a council's figures from every source by topic (LGBF service areas, council spending,
     other sources), **over a range of years, never one year**, beside Scotland, the family group, people's own groups
-    (`core.models.CouncilGroup`, owner only) and chosen councils. `compare.py` (no Django) makes the series: the LGBF's
-    own Scotland and family figures where it gives them; otherwise medians that say what they're the median of.
+    (`core.models.CouncilGroup`, owner only) and chosen councils. `compare.py` (no Django) makes the series.
+    **Comparisons are calculated medians, never the publishers' averages** (user's choice, as in their LGBF report
+    repo): Scotland and family groups from `IndicatorAverage.value_median`; labels say what they're the median of.
   - `core/linechart.py` draws the charts as SVG on the server: colours by kind (`.k-council` and so on in `app.css`),
     never by rank; every line named at its end, a tooltip on each point, and a table beside it.
   - `core/diagram.py` draws the data map (`/map/`): each source's tables in a dashed box, joined to the shared councils

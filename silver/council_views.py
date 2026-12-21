@@ -24,6 +24,8 @@ from .formats import format_number
 from .models import CouncilSpending, SourceTable, SourceValue
 from .periods import shown
 
+SCOTLAND = "Scotland"
+
 BASES = {"real": "Real terms", "cash": "Cash"}
 YEARS = 10  # shown at first: the latest ten
 UNITS = {
@@ -220,8 +222,6 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
             "local_authority",
             "year",
             "value",
-            "scotland_value",
-            "family_value",
             "family_group",
             "period",
             "period_kind",
@@ -229,29 +229,38 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
         )
     )
     by_code: dict[str, dict] = {
-        code: {"figures": {}, "scot": {}, "family": {}, "group": "", "periods": {}}
-        for code in codes
+        code: {"figures": {}, "groups": {}, "periods": {}} for code in codes
     }
-    for code, area, year, value, scot, family, group, period, kind, known in rows:
+    for code, area, year, value, group, period, kind, known in rows:
         item = by_code[code]
         if value is not None:
             item["figures"][area, year] = value
-        if scot is not None:
-            item["scot"].setdefault(year, scot)
-        if area == council:
-            if family is not None:
-                item["family"][year] = family
-            item["group"] = group or item["group"]
+        if area == council and group:
+            item["groups"][year] = group  # its family group, which may change between years
         if area == council or year not in item["periods"]:
             item["periods"][year] = (period, kind, known)
+    # Medians, not the LGBF's averages (user's request, 2026-12-21): the same ones the indicator
+    # pages show, worked out by enrich.py from this person's own view of the figures.
+    medians: dict[tuple, tuple] = {}
+    for code, year, group, middle, count in (
+        layer.averages(user)
+        .filter(code__in=codes, price_basis=basis)
+        .values_list("code", "year", "group", "value_median", "councils")
+    ):
+        medians[code, year, group] = (middle, count)
     found = []
     for indicator in indicators:
         item = by_code[indicator.code]
         keys = latest({year for _, year in item["figures"]}, years)
         if not keys:
             continue
-        family = (f"Family group {item['group']} (LGBF)", [item["family"].get(k) for k in keys])
-        scotland = ("Scotland (LGBF)", [item["scot"].get(k) for k in keys])
+        code = indicator.code
+        scot = [medians.get((code, k, SCOTLAND), (None, 0)) for k in keys]
+        scotland = (f"Scotland, {compare.of([n for _, n in scot])}", [v for v, _ in scot])
+        latest_group = next((item["groups"][k] for k in reversed(keys) if k in item["groups"]), "")
+        fam = [medians.get((code, k, item["groups"].get(k)), (None, 0)) for k in keys]
+        family = (f"Family group {latest_group}, {compare.of([n for _, n in fam])}",
+                  [v for v, _ in fam])  # fmt: skip
         series = compare.series(council, keys, item["figures"], choice, scotland, family)
         labels, heads = [], []
         for key in keys:
@@ -375,14 +384,12 @@ def sources(request, council, choice, years) -> dict:
         chosen[dim] = pick
         dims.append({"key": dim, "title": about["title"], "values": values, "value": pick})
     rows = rows.filter(dims=chosen)
-    figures, scot = {}, {}
+    figures = {}
     for area, kind, period, value in rows.values_list("area", "area_type", "period", "value"):
         if value is None:
             continue
         if kind == "council":
             figures[area, period] = value
-        elif kind == "scotland":
-            scot[period] = value
     keys = latest({period for _, period in figures}, years)
     pattern = FORMATS.get(unit, "#,##0.##")
 
@@ -390,8 +397,9 @@ def sources(request, council, choice, years) -> dict:
         return format_number(value, pattern)
 
     title = next(m[1] for m in measures if m[0] == measure)
-    scotland = (f"Scotland ({table_source(table)})", [scot.get(k) for k in keys])
-    series = compare.series(council, keys, figures, choice, scotland)
+    # Medians where possible (user's request): the publisher's own Scottish figure is often an
+    # average or a total, so it's left for the table itself.
+    series = compare.series(council, keys, figures, choice)
     found = section(
         title,
         keys,

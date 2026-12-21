@@ -166,8 +166,11 @@ class PageTests(SignedIn, TestCase):
             "/councils/Fife/?topic=childrens-services&c=1&with=scotland&with=family"
         )
         self.assertContains(page, "Cost per pupil")
-        self.assertContains(page, "Scotland (LGBF)")  # the LGBF's own figure, not ours
-        self.assertContains(page, "Family group 2 (LGBF)")
+        # Medians, not the LGBF's averages (user's request).
+        self.assertContains(page, "Scotland, median of 2 to 4")
+        self.assertContains(page, "Family group 2, median of 2 to 4")
+        scotland = page.context["sections"][0]["rows"][1][0]
+        self.assertEqual(scotland.values, [7, 10])  # not the LGBF's average, 9.5
         self.assertContains(page, 'class="chart"', count=1)
         self.assertContains(page, "£12")
         spending = self.client.get("/councils/Fife/?topic=spending")
@@ -176,7 +179,7 @@ class PageTests(SignedIn, TestCase):
         sources = self.client.get("/councils/Fife/?topic=sources")
         self.assertContains(sources, "Rent arrears")
         self.assertNotContains(sources, "Landlord type")  # text isn't charted
-        self.assertContains(sources, "Scotland (Scottish Housing Regulator)")
+        self.assertContains(sources, "Scotland, median of 1")  # not the regulator's average
         self.assertContains(self.client.get("/councils/Fife/"), "Cost per pupil")  # overview
 
     def test_comparisons_are_remembered_and_added_from_a_list(self):
