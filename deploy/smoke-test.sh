@@ -49,21 +49,20 @@ if "Create the first account" in page:
     for path, start in (("", '{"@odata'), ("$metadata", "<?xml"), ("Indicators?$format=csv", "code,")):
         asked = urllib.request.Request(f"{base}/api/odata/{path}", headers={"Authorization": f"Bearer {secret}"})
         assert urllib.request.urlopen(asked, timeout=90).read().decode().startswith(start), path
-    # Run a notebook that tries to read the app's files.
-    page = get("/notebooks/", {"csrfmiddlewaretoken": token(get("/notebooks/")), "name": "smoke"})
-    place = re.search(r'data-url="(/notebooks/[0-9]+/)status"', page)[1]
-    code = "import pandas\nprint('pandas', 'works')\nopen('/app/manage.py')"
-    get(place, {"csrfmiddlewaretoken": token(page), "name": "smoke", "kind": "code", "source": code, "run": "1"})
+    # Make a flow (Read, then Save) and run it in the sandbox.
+    page = get("/flows/", {"csrfmiddlewaretoken": token(get("/flows/")), "name": "smoke"})
+    place = re.search(r'"/flows/([0-9]+)/', page)[1]
+    place = f"/flows/{place}/"
+    get(place + "run", {"csrfmiddlewaretoken": token(page)})
     for _ in range(180):  # the first data build can hold it up
-        status = json.loads(get(place + "status"))
+        status = json.loads(get(place + "status"))["run"]
         if not status["active"]:
             break
         time.sleep(0.5)
-    page = get(place)
-    if "turned off" in page:
-        print("NOTE: this builder has no notebook sandbox, so notebooks were refused")
+    if "turned off" in status["error"]:
+        print("NOTE: this builder has no sandbox, so flows were refused")
     else:
-        assert "pandas works" in page and "PermissionError" in page, status
+        assert status["state"] == "done", status
         # Design a page and print it with Chrome.
         page = get("/reports/", {"csrfmiddlewaretoken": token(get("/reports/")), "name": "smoke", "start": "blank"})
         place = re.search(r'data-url="(/reports/[0-9]+/)status"', page)[1]
