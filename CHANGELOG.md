@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.9.1 (2026-12-21)
 
 - **New: the evidence for each new name.** The page shows what the government's guidance says about a line, with a link to that page
   of the PDF, last year's description of the likeliest matches, some councils' figures for both years, where to find the line in
@@ -11,6 +11,7 @@
   the sentence it relied on, can undo it, and still merge the pull request.
 - **Safer:** the collector rebuilds the LGBF's costs with new rules before it offers them to anyone.
 - **New names is now called To settle.** It also lists files held back and rules waiting, so everything that needs you is in one place.
+- Nothing you must change in Portainer. If you skipped 0.9.0, see its notes below for linking your own collector.
 
 ## 0.9.0 (2026-12-21)
 
