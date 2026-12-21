@@ -169,8 +169,8 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
    decided to keep the names and contact details in the Care Inspectorate files, as they're already public.
    They also want administrators to be able to remove someone's details: design in
    `docs/datasets/03-care-inspectorate.md`, to build before that source is loaded.
-   **Once all have a strategy, build the LGBF checks and rule pack (`docs/datasets/lgbf.md`), then the LFR**
-   (agreed with the user). The LFR must cope with yearly changes to the
+   **Once all have a strategy: building blocks first (`docs/TRANSFORMS.md`), then the LGBF checks and rule pack
+   (`docs/datasets/lgbf.md`), then the LFR** (user's decisions). The LFR must cope with yearly changes to the
    files: see "When the files change" in `docs/datasets/02-lfr.md`,
    and `docs/datasets/rule-packs.md` for releasing its rules separately from the app.
    Background: `docs/DATA_SOURCES.md` lists the public datasets behind each indicator, a priority
@@ -181,5 +181,5 @@ Never clear the user's ticks or their own tasks. These files stay the full recor
 5. Account requests that an administrator approves, and email addresses with password resets (user's decisions):
    designed in `docs/SIGN_UP.md` and `docs/EMAIL.md`. Both go in the LGBF release, with the notifications.
 6. **Python notebooks are to be replaced by building blocks** (user's decision, 2026-12-21): `docs/TRANSFORMS.md`.
-   The block engine also runs rule packs, so build it with the LGBF rule pack. When the editor is built isn't settled.
+   **Built before any dataset strategy is implemented** (user's decision), engine and editor both.
 7. Maybe: sharing notebooks, datasets and reports, loading one dataset from another notebook, plotting.

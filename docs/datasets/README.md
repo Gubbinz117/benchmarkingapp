@@ -30,8 +30,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
 | 19 | Councils' climate reports | CLIM03-05 | To do | |
 
-**Order agreed with the user on 2026-12-18:** finish every strategy, then build the [LGBF checks and rule pack](lgbf.md),
-then the LFR.
+**Order (user's decisions, latest 2026-12-21):** finish every strategy, then [building blocks](../TRANSFORMS.md), then the
+[LGBF checks and rule pack](lgbf.md), then the LFR, then the other sources, then the demo.
 
 The LGBF files need the same care: see [the LGBF itself](lgbf.md), the first rule pack.
 Sources whose files change each year get their rules from [rule packs](rule-packs.md), released separately from the app.

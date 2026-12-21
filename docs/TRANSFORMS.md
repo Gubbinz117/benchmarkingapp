@@ -61,4 +61,5 @@ Each block has a short form with columns picked from lists, so it never needs ty
 - Reports' own code (`use_code`, Jinja templates) isn't Python and stays as it is, rendered in its locked-down process.
 
 ## Effort
-Large: engine, formula language, editor and moving the ready-made report. Build the engine first, as the LGBF rule pack can use it.
+Large: engine, formula language, editor and moving the ready-made report. **Built before any dataset strategy is implemented,
+including the LGBF rule pack** (user's decision, 2026-12-21).
