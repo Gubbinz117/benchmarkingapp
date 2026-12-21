@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from bronze.models import Snapshot
 
-from . import lfr, packs, prices
+from . import cost_checks, lfr, packs, prices
 from .amendments import History, same
 from .models import Acceptance, Build, CouncilSpending
 
@@ -86,6 +86,7 @@ def build_spending(only: str = "") -> list[Build]:
         covered = source.split("_", 2)[2] in pack["returns"] and snapshot.encoding == "xlsx"
         if covered or last:  # `last`: older rules may have loaded it, and these don't cover it
             done.append(build(snapshot, pack, covered))
+    cost_checks.run(pack["costs"], rules)
     return done
 
 

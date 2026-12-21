@@ -274,6 +274,23 @@ class PriceFactor(models.Model):
         return f"{self.year}: {self.factor}"
 
 
+class CostCheck(models.Model):
+    """The LGBF's costs last compared with council spending. One row; see cost_checks.py."""
+
+    key = models.CharField(max_length=100)  # what it compared
+    checked_at = models.DateTimeField()
+    compared = models.JSONField()  # {cost: {year: how many councils}}
+    differences = models.JSONField()
+    lost = models.JSONField()  # [cost, year] pairs that could be rebuilt before
+
+    def __str__(self):
+        return f"{len(self.differences)} of {self.total} costs differ"
+
+    @property
+    def total(self) -> int:
+        return sum(sum(years.values()) for years in self.compared.values())
+
+
 class IndicatorInfo(SilverRow):
     """What each indicator is and how it's ranked."""
 

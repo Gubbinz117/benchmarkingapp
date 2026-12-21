@@ -87,6 +87,24 @@
     </tbody></table></div>
 </details>
 {% endfor %}
+{% if cost_check %}
+<h3 id="costs">Do they match the LGBF?</h3>
+<p>After each load, the app rebuilds the LGBF's costs from these workbooks and compares them, to check the files were read correctly. The LGBF's own figures are never changed.
+  <strong>{{ cost_check.total|intcomma }}</strong> costs compared on {{ cost_check.checked_at|date:"j M Y" }}: {% if cost_check.differences %}<strong>{{ cost_check.differences|length|intcomma }}</strong> differ.{% else %}all match.{% endif %}
+  A few always do, as councils correct their returns at different times.</p>
+{% if cost_check.lost %}<p class="message warning">Can't be rebuilt any more: {% for code, year in cost_check.lost %}{{ code }} {{ year }}{% if not forloop.last %}, {% endif %}{% endfor %}. A form or a rule may have changed.</p>{% endif %}
+{% if cost_differences %}<details class="card">
+  <summary><strong>Differences</strong> <small>£000, in the money of each year</small></summary>
+  <div class="table"><table class="stack">
+    <thead><tr><th>Indicator</th><th>Year</th><th>Council</th><th>From the workbooks</th><th>LGBF</th><th>Found</th></tr></thead>
+    <tbody>{% for group in cost_differences %}{% for item in group.rows %}
+      <tr><th scope="row"><a href="{% url 'indicator-spending' group.code %}?council={{ item.council|urlencode }}&amp;basis=cash">{{ group.code }}</a>{% if group.many %} <span class="badge warning">Most councils differ</span>{% endif %}</th>
+        <td data-label="Year">{{ group.year }}</td><td data-label="Council">{{ item.council }}</td>
+        <td data-label="From the workbooks">{{ item.rebuilt|floatformat:0|intcomma }}</td><td data-label="LGBF">{{ item.published|floatformat:0|intcomma }}</td>
+        <td data-label="Found">{{ item.since|date:"j M Y" }}</td></tr>{% endfor %}{% endfor %}
+    </tbody></table></div>
+</details>{% endif %}
+{% endif %}
 <h2>Rules for reading the files</h2>
 <p>Rules say where each file is and what its columns and councils are called. New rules are released apart from
   the app, checked against every saved version, and used by themselves unless they'd change figures you already have.</p>

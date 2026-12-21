@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- **New: the app checks its own reading of the council spending workbooks.** After each load it rebuilds the LGBF's costs from
+  them and compares the two. The Data page says how many match and lists those that don't, with a link to each. You get a
+  notice only about something new. The LGBF's own figures are never changed.
+
 ## 0.8.1 (2026-12-21)
 
 - **New: council spending workbooks have history too.** The Scottish Government replaces a workbook when it corrects it. The

@@ -1,6 +1,8 @@
 # Handover
 
 ## Current state (2026-12-21)
+- **Built, not released:** the cost check (`silver/cost_checks.py`, silver migration 0008), shown on the Data page under council
+  spending. On the real workbooks it finds the 24 differences already in `docs/datasets/to-review.md` and nothing else.
 - **0.8.1 is live** (version confirmed on the server on 2026-12-21): the collector saves and can share the council spending workbooks too. The user was
   advised to set `SHARE_HISTORY` = `lgbf,lfr` in the collector: check the first upload (a release tagged `history-lgbf` and one `history-lfr`).
 - 0.8.0 was live before that, the same day (version confirmed on the server on 2026-12-21): "Get historic files" and "Check for new files now" on the Data page, and sharing

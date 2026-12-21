@@ -174,7 +174,7 @@ The blank return's page is replaced each year, so **save the blank return and gu
    An unrecognised layout loads to bronze, changes nothing in silver, and shows on the home page.
 6. **Mark breaks.** Where meaning changed, not just the name, keep separate identities, link them with the reason, and
    show a break in charts. Never join them into one trend.
-7. **Prove it after every load:** rebuild the LGBF figures. If a rule that matched 32 councils stops matching,
+7. **Prove it after every load** (built in December 2026, `silver/cost_checks.py`): rebuild the LGBF figures. If a rule that matched 32 councils stops matching,
    flag it before anyone uses the data. This catches a wrong match that looked right.
 
 ### Yearly prework, months ahead (agreed approach)

@@ -5,16 +5,18 @@ import json
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from accounts.models import Outbox
 from accounts.testing import SignedIn
 from bronze.models import OriginalFile, Snapshot
 
-from . import packs, prices, spending
+from . import cost_checks, packs, prices, spending
 from .indicator_views import per_what
 from .models import (
     Build,
+    CostCheck,
     CouncilSpending,
     Indicator,
     IndicatorValue,
@@ -364,3 +366,90 @@ class PageTests(SignedIn, TestCase):
         pack["costs"]["ENV04a"][0]["line"] = "nothing"
         with self.assertRaises(packs.PackError):
             packs.validate(pack)
+
+
+@override_settings(NTFY_URL="https://ntfy.example/topic")
+class CostCheckTests(SignedIn, TestCase):
+    """ENV04a is rebuilt as 1 on the small forms: capital of 6, less support of 5."""
+
+    def setUp(self):
+        super().setUp()
+        use_small_pack()
+        Indicator.objects.create(code="ENV04a", sort_code="ENV04a", title="Roads", aim="lower")
+
+    load = PageTests.load
+
+    def publish(self, **figures):
+        """The LGBF's figures, by council, as a new version."""
+        IndicatorValue.objects.all().delete()
+        for council, figure in figures.items():
+            IndicatorValue.objects.create(
+                source_row=1, price_basis="cash", code="ENV04a", local_authority=council,
+                year="2024-25", family_group="", numerator=figure, value=1,
+            )  # fmt: skip
+        snapshot = save(b"", "lgbf_cash")
+        Build.objects.create(
+            source="lgbf_cash", snapshot=snapshot, mapping_hash="", built_at=timezone.now(), ok=True
+        )
+
+    def differ(self):
+        found = CostCheck.objects.get().differences
+        return [(item["council"], item["rebuilt"], item["published"]) for item in found]
+
+    def told(self):
+        return [notice.body for notice in Outbox.objects.order_by("pk")]
+
+    def test_costs_that_match_say_nothing(self):
+        self.publish(Fife=1, Moray=1.4)
+        self.load()
+        self.assertEqual((CostCheck.objects.get().total, self.differ()), (2, []))
+        self.assertEqual(self.told(), [])
+        self.assertContains(self.client.get("/data/"), "all match")
+
+    def test_only_new_differences_are_told_and_only_once(self):
+        self.publish(Fife=61, Moray=1)
+        self.load()
+        self.assertEqual(self.differ(), [("Fife", 1, 61)])
+        self.assertEqual(self.told(), [])  # one council of two, at a first check
+        since = CostCheck.objects.get().differences[0]["since"]
+        self.publish(Fife=61, Moray=9)
+        spending.build_spending()
+        self.assertEqual(self.differ(), [("Fife", 1, 61), ("Moray", 1, 9)])
+        self.assertEqual(CostCheck.objects.get().differences[0]["since"], since)
+        self.assertEqual(len(self.told()), 1)
+        self.assertIn("1 new difference (ENV04a).", self.told()[0])
+        self.assertNotIn("Moray", self.told()[0])
+        self.publish(Fife=61, Moray=9)
+        spending.build_spending()
+        self.assertEqual(len(self.told()), 1)
+        page = self.client.get("/data/")
+        self.assertContains(page, "/indicators/ENV04a/spending/?council=Moray&amp;basis=cash")
+        self.assertContains(page, "Most councils differ")
+
+    def test_a_first_check_warns_if_a_whole_cost_is_wrong(self):
+        self.publish(Fife=61, Moray=61)
+        self.load()
+        self.assertIn("Most councils differ for ENV04a", self.told()[0])
+
+    def test_a_cost_that_can_no_longer_be_rebuilt_is_told(self):
+        self.publish(Fife=1, Moray=1)
+        self.load()
+        CouncilSpending.objects.filter(workbook="lfr_2024-25_cr").delete()
+        self.publish(Fife=1, Moray=1)
+        spending.build_spending()
+        self.assertEqual(CostCheck.objects.get().lost, [["ENV04a", "2024-25"]])
+        self.assertIn("can't be rebuilt any more (ENV04a)", self.told()[0])
+        self.assertContains(self.client.get("/data/"), "ENV04a 2024-25")
+
+    def test_a_workbook_not_loaded_or_a_question_not_asked_is_not_a_difference(self):
+        self.publish(Fife=61)
+        save(both())  # without the capital form
+        spending.build_spending()
+        self.assertFalse(CostCheck.objects.exists())
+
+    def test_runs_only_when_something_changed(self):
+        self.publish(Fife=1)
+        self.load()
+        with patch.object(cost_checks, "compare") as compare:
+            spending.build_spending()
+        compare.assert_not_called()

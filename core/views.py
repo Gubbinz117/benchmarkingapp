@@ -14,8 +14,8 @@ from bronze import lfr
 from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
-from silver import layer, prices, spending
-from silver.models import Build
+from silver import cost_checks, layer, prices, spending
+from silver.models import Build, CostCheck
 
 from . import updates, upkeep
 from .models import Backup, UpdateRequest
@@ -166,7 +166,7 @@ def data(request):
                 "refused": [p for p in stored if p.state == RulePack.State.REFUSED][:3],
             }
         )
-    lfr_years = lfr.years()
+    lfr_years, cost_check = lfr.years(), CostCheck.objects.first()
     builds = spending.last_builds()
     for year in lfr_years:
         for file in year["files"]:
@@ -180,6 +180,8 @@ def data(request):
         "lfr_check": Check.objects.filter(source=lfr.SOURCE).first(),
         "lfr_years": lfr_years,
         "price_base": prices.base_year(),
+        "cost_check": cost_check,
+        "cost_differences": cost_checks.groups(cost_check) if cost_check else [],
         "unpriced": sorted({y["year"] for y in lfr_years if y["rows"]} - prices.factors().keys()),
     }
     if request.user.is_staff:
