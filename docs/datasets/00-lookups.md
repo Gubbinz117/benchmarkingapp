@@ -17,6 +17,7 @@ Added to as each source shows what it needs.
 - Housing Regulator: `Stirling Council`, `Comhairle nan Eilean Siar`; years as `2025/2026`. Six councils own no homes.
 - School workbooks use old Scottish Government council codes (Stirling `390`), and `Edinburgh City`, `Grant Aided`.
 - **Clackmannanshire and Stirling share one health and social care partnership.** PHS integration figures are joint.
+- `Orkney` alone in the Welfare Fund tables.
 - **Health boards share names with councils** (Highland, Fife) in NRS files. Match on the `S12` code or area type.
 - HSCP is many-to-one: Clackmannanshire and Stirling share one. Never split its figures.
 

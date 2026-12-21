@@ -25,8 +25,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 13 | [Children's social work](13-childrens-social-work.md) | CHN09, 22, 23 | **Done** | CHN09 matches; CHN22 and CHN23 aren't published by council |
 | 14 | [Free personal care](14-free-personal-care.md) | SW03a | **Done** | Exact to 2020-21; published counts rounded since |
 | 15 | [PHS integration indicators](15-phs-integration.md) | SW06 | **Done** | Exact, every year |
-| 16 | Welfare Fund and DHP | CORP09-12 | Next | |
-| 17 | Planning and Council Tax | ECON03, CORP07 | To do | |
+| 16 | [Welfare Fund and DHP](16-welfare-fund-dhp.md) | CORP09-12 | **Done** | Spending exact; processing times close |
+| 17 | Planning and Council Tax | ECON03, CORP07 | Next | |
 | 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
 | 19 | Councils' climate reports | CLIM03-05 | To do | |
 
