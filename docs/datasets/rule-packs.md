@@ -89,19 +89,26 @@ The `automap.py` guesses used straight away today become step 3: used only when 
 The user's rule, 2026-12-21: **each time a change to a source's layout, column names or anything else the rules read is
 detected, a new pack is released for it**, and parsing must never fail.
 
-**A watcher in the repo, not in anyone's install.** The sources are public, so one scheduled GitHub Actions job (daily)
-can watch them for everybody:
-1. Fetch each source's newest files and compare their layout with every edition the latest pack knows.
+**The watcher runs in the dev environment on the user's server** (the user's choice, 2026-12-21: not GitHub). It is a
+management command in this repo, `watch_sources`, started daily by a scheduler that `.devenv/setup.sh` sets up, so a
+re-created environment gets it back. It uses the GitHub token the dev environment already has.
+1. Fetch each source's newest files, keep them in the dev environment's own data, and compare their layout with every
+   edition the latest pack knows.
 2. Same layout: nothing to do. Different in any way the rules read (a header, a column name, a sheet, a line code,
    a file name), even if the app could cope by itself: **draft a new pack**.
 3. The draft adds the new edition, with the steps of [unannounced changes](#unannounced-changes) already applied:
    renames proved from the data, and the evidence attached.
 4. Test it: replay every saved edition, the new file included, and rebuild the LGBF figures. A draft that can't read
    every file, or misses a check, is marked as failing and says why.
-5. Open a pull request, and send the ntfy notice: "LFR 2025-26 layout changed. Pack 13 is ready to review" or
-   "... needs Claude: column split in two".
+5. Push it to its own branch (`pack/<source>-<number>`, never `main` or `release`), open a pull request, and send the
+   ntfy notice: "LFR 2025-26 layout changed. Pack 13 is ready to review" or "... needs Claude: column split in two".
+   The ntfy topic is kept in the dev environment's own settings, never in the repo.
 6. **The user merges it in the GitHub app** (one tap), which releases `pack-<source>-<number>`. A change needing real
    work is done by Claude in the same pull request.
+
+If the dev environment is off or deleted, the watcher stops, but each install still notices changes itself (step 1 of
+unannounced changes) and tells its administrator: "LFR's layout changed and no pack covers it yet". The watcher also
+sends a weekly "still watching" notice, so silence never hides a stopped watcher.
 
 Installs pick the new pack up the next day. The watcher reports nothing about anyone's install.
 
@@ -114,8 +121,8 @@ Installs pick the new pack up the next day. The watcher reports nothing about an
   on its own files, keeps the one before and says so.
 - The install's own steps (bend, prove, ask) cover the gap of a day or so. Anything they can't prove waits for the pack.
 
-Build note: adding the watcher's workflow needs the GitHub token's Workflows permission, and the workflow must never
-be able to publish a pack or move `release` without the merge.
+Build note: the watcher may only push `pack/...` branches and open pull requests. It never merges, tags, publishes a
+pack or touches `release`.
 
 ## Publishing
 - Packs live in this repo under `packs/lfr/`, tested by replaying every year and rebuilding the LGBF figures.
