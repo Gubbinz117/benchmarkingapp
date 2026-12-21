@@ -23,8 +23,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 11 | [School statistics](11-school-statistics.md) | CHN04-07, 11-14, 19-20 | **Done** | 15 of 17 exact; tariff scores aren't public |
 | 12 | [SDS participation](12-sds-participation.md) | CHN21 | **Done** | Exact, every year |
 | 13 | [Children's social work](13-childrens-social-work.md) | CHN09, 22, 23 | **Done** | CHN09 matches; CHN22 and CHN23 aren't published by council |
-| 14 | Free personal care | SW03a | Next | |
-| 15 | PHS integration indicators | SW06 | To do | |
+| 14 | [Free personal care](14-free-personal-care.md) | SW03a | **Done** | Exact to 2020-21; published counts rounded since |
+| 15 | PHS integration indicators | SW06 | Next | |
 | 16 | Welfare Fund and DHP | CORP09-12 | To do | |
 | 17 | Planning and Council Tax | ECON03, CORP07 | To do | |
 | 18 | Household survey | C&L05, CHN10, ENV07 | To do | |
