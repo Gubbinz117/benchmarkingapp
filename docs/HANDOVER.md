@@ -1,10 +1,10 @@
 # Handover
 
 ## Current state (2026-12-21)
-- 0.5.0 is prepared, and goes live only when the user asks. It adds flows in place of notebooks, account requests, email
+- 0.5.0 is live (version confirmed on the server on 2026-12-21). It adds flows in place of notebooks, account requests, email
   and ntfy, rank changes from amendments, the LGBF checks and rule packs, backups on the separate drive every night, and
-  compact old versions. To check once it's live: Data says the nightly backup is "on the backup drive".
-- 0.4.0 is live (version confirmed on the server on 2026-12-18). It adds the new look and
+  compact old versions. Not confirmed yet: that Data says the nightly backup is "on the backup drive".
+- 0.4.0 was live before that (from 2026-12-18). It added the new look and
   editable indicator table, the OData API, sign-in security, optional HTTPS through Tailscale, the
   condensed report and more snippets.
   Public HTTPS through Tailscale is on. The user confirmed that it opens from outside and that failed
