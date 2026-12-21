@@ -11,6 +11,12 @@
   - **My groups**: make your own sets of councils, such as neighbours, and compare with their median.
   - **Data map**: every source and table, and how they join on councils and periods, as a diagram and as a list.
   - Try: Councils, pick yours, add a council and a group, then change the years.
+- **True periods everywhere.** The indicator pages and the ready-made report now show the period each figure
+  really covers (such as 2024, March 2026 or 2023 to 2025), with the LGBF's own label beside it where it differs.
+  Existing reports pick this up on their next run; the LGBF's label is kept in a new `lgbf_year` column.
+- **Where other sources disagree.** A note now sits beside an LGBF figure when another source, or the council's
+  own spending returns, gives a different figure. The LGBF's figure is always shown as published.
+- The **Overview** links straight to your council's topics on the Councils page.
 - **New source: the Scottish Housing Regulator.** Every council's and housing association's yearly Charter return since 2013-14,
   450 measures each: tenant satisfaction, repairs, lets, evictions, rent and more, beside the LGBF's housing indicators. It
   checks four of them and finds seven figures the regulator has corrected since.

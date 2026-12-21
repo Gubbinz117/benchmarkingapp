@@ -384,3 +384,18 @@ svg.diagram .join { fill: none; stroke-width: 1.5; opacity: .8; }
 svg.diagram .j-councils { stroke: #5d2381; } svg.diagram .j-periods { stroke: #0f7c7a; stroke-dasharray: 5 3; }
 @media (prefers-color-scheme: dark) { svg.diagram .j-councils { stroke: #c58cf0; } svg.diagram .j-periods { stroke: #4fc4c0; } }
 .sidebar .nav-heading { margin: 1rem .75rem .25rem; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--side-fg); opacity: .8; }
+
+/* The Overview's links into the council pages */
+.hero-links { margin: .75rem 0 .5rem; }
+.topic-links { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0 0 .75rem; }
+.topic-links .chip { text-decoration: none; color: inherit; }
+
+/* Where another source disagrees with an LGBF figure */
+details.differs { margin: .5rem 0 0; font-size: .875rem; }
+details.differs summary { cursor: pointer; color: var(--warn-fg); }
+details.differs summary::before { content: "≠ "; font-weight: 700; }
+details.differs ul { margin: .375rem 0; padding-left: 1.25rem; }
+details.differs p { margin: .25rem 0; }
+.hero .topic-links .chip { background: transparent; border-color: rgb(255 255 255 / .55); color: #fff; }
+.hero .topic-links .chip:hover { background: rgb(255 255 255 / .15); }
+.hero-links a { color: #fff; }

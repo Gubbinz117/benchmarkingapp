@@ -1,0 +1,47 @@
+"""Where other sources disagree with an LGBF figure: notes to show beside it, never a change to it.
+
+Two checks record differences: `rebuilds.py` (other sources, in `SourceCheck`) and `cost_checks.py`
+(council spending, in `CostCheck`). This reads both, for one indicator.
+"""
+
+from collections import defaultdict
+
+from bronze.public import SOURCES
+
+from .models import CostCheck, SourceCheck
+from .rebuilds import CHECKS
+
+FIELDS = {"value": "figure", "numerator": "numerator", "denominator": "denominator"}
+
+
+def number(figure) -> str:
+    return f"{figure:,.6g}" if abs(figure) < 1e6 else f"{figure:,.0f}"
+
+
+def notes(code: str) -> dict[tuple[str, str], list[str]]:
+    """{(council, LGBF year): [note]} for one indicator."""
+    return every_note().get(code, {})
+
+
+def every_note() -> dict[str, dict[tuple[str, str], list[str]]]:
+    """{indicator: {(council, LGBF year): [note]}}."""
+    found: dict[str, dict] = defaultdict(lambda: defaultdict(list))
+    # Older records don't say which figure was checked.
+    checked = {(source, r.indicator): r.field for source, items in CHECKS.items() for r in items}
+    for check in SourceCheck.objects.all():
+        name = SOURCES.get(check.source, check.source)
+        for item in check.differences:
+            code = item.get("indicator", "")
+            field = item.get("field") or checked.get((check.source, code), "value")
+            what = FIELDS.get(field, "figure")
+            found[code][item["council"], item["year"]].append(
+                f"{name}'s figures give a {what} of {number(item['source'])}; "
+                f"the LGBF's is {number(item['lgbf'])}."
+            )
+    costs = CostCheck.objects.first()
+    for item in costs.differences if costs else []:
+        found[item.get("code", "")][item["council"], item["year"]].append(
+            f"The council's spending returns add up to £{number(item['rebuilt'])} thousand; "
+            f"the LGBF's cost is £{number(item['published'])} thousand."
+        )
+    return found

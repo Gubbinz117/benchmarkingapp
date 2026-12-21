@@ -14,6 +14,7 @@ from silver.formats import format_ticks
 WIDTH, HEIGHT = 760, 250
 LEFT, RIGHT, TOP, BOTTOM = 56, 190, 12, 28
 LINE = 15  # the least room between two end labels
+ROOM = 30  # the most characters at a line's end, figure included
 
 
 def ticks(low: float, high: float, wanted: int = 5) -> list[float]:
@@ -119,7 +120,8 @@ def line_chart(
             ends.append((slot, item, last))
     places = spread([y(item.values[last]) + 4 for _, item, last in ends], TOP + 8, bottom)
     for (_, item, last), place in zip(ends, places, strict=False):
-        text = f"{shorten(item.label)} {show(item.values[last])}"
+        figure = show(item.values[last])
+        text = f"{shorten(item.label, ROOM - len(figure) - 1)} {figure}"
         weight = ' font-weight="600"' if item.kind == "council" else ""
         parts.append(
             f'<text class="end" x="{right + 8}" y="{place:.1f}"{weight}>{escape(text)}</text>'
@@ -136,4 +138,8 @@ def line_chart(
 
 
 def shorten(text: str, room: int = 26) -> str:
+    """Fit an end label: first without what follows a comma (the table says it in full)."""
+    room = max(room, 10)
+    if len(text) > room and ", " in text:
+        text = text.split(", ")[0]
     return text if len(text) <= room else text[: room - 1].rstrip() + "…"

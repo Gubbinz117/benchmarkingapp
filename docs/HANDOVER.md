@@ -25,8 +25,9 @@
   Next source: the Care Inspectorate (Windows-encoded CSVs, a removal process first, `03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
-  tables over a range of years. Still to move over: the indicator pages, reports and flows still show the LGBF's
-  `year`; the Overview page is the old one. Then carry on with the Care Inspectorate (removal process first).
+  tables over a range of years. The indicator pages and the ready-made report show true periods (flows
+  and the API already had `period`), notes show where other sources differ, and the Overview links into the
+  council pages. Not done: spending "per head" in the council pages (in the design). Then carry on with the Care Inspectorate (removal process first).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.
 - 0.9.0 was prepared, never live (2026-12-21): the three items below.

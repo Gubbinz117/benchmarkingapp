@@ -14,6 +14,8 @@
         <select name="council" data-submit>{% if not results %}<option value="">Choose…</option>{% endif %}
           {% for name in councils %}<option{% if name == user.council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
       <noscript><button type="submit">Show</button></noscript></form>{% endif %}
+    {% if results %}<p class="hero-links"><a href="{% url 'council' user.council %}"><strong>{{ user.council }} over the years</strong>, beside Scotland, its family group and your groups</a></p>
+    <nav class="topic-links" aria-label="{{ user.council }} by topic">{% for name in areas %}<a href="{% url 'council' user.council %}?topic={{ name|slugify }}" class="chip">{{ name }}</a>{% endfor %}<a href="{% url 'council' user.council %}?topic=spending" class="chip">Council spending</a><a href="{% url 'council' user.council %}?topic=sources" class="chip">Other sources</a></nav>{% endif %}
     <p>{% if last_check %}Data checked {{ last_check.checked_at|date:"j M Y, H:i" }}. Next check at {{ check_time|time:"H:i" }}.{% else %}The first download is about to start. Reload this page in a minute.{% endif %}</p>
   </div>
   <img src="{% url 'council-map' %}?council={{ user.council|urlencode }}" alt="" width="162" height="240">

@@ -116,6 +116,35 @@ for rank in ("family_rank", "scot_rank"):
     data[f"{rank}_gain"] = data[f"previous_{rank}_change"]
     data[f"previous_{rank}"] = data[rank] + data[f"{rank}_gain"]
 data = data[data["value"].notna()]
+
+# The period each result really covers, such as 2024 for a calendar year the LGBF labels 2023-24.
+# It replaces "year" at the end; the LGBF's own label stays as "lgbf_year".
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+
+def shown(period, kind, year):
+    period, kind = str(period or ""), str(kind or "")
+    if not period or period == "nan":
+        return year
+    if kind == "month" and len(period) == 7:
+        return f"{MONTHS[int(period[5:]) - 1]} {period[:4]}"
+    if kind == "date" and len(period) == 10:
+        return f"{int(period[8:])} {MONTHS[int(period[5:7]) - 1]} {period[:4]}"
+    if kind == "pooled" and "+" in period:
+        parts = period.split("+")
+        numbers = [int(part[:4]) for part in parts]
+        if numbers == list(range(numbers[0], numbers[0] + len(numbers))):
+            return f"{parts[0]} to {parts[-1]}"
+        return ", ".join(parts[:-1]) + f" and {parts[-1]}"
+    return period
+
+def periods_of(rows):
+    kinds = rows["period_kind"] if "period_kind" in rows else [""] * len(rows)
+    found = rows["period"] if "period" in rows else [""] * len(rows)
+    return [shown(p, k, y) for p, k, y in zip(found, kinds, rows["year"])]
+
+data["period_shown"] = periods_of(data)
+labels = dict(zip(zip(data["code"], data["year"]), data["period_shown"]))
 data["label"] = data["sort_code"] + ": " + data["title"]
 data["council"] = COUNCIL
 
@@ -212,7 +241,9 @@ data["history"] = data["sort_code"].map(
 first, last = data["sort_code"].map(recent["year"].first()), data["sort_code"].map(
     recent["year"].last()
 )
-data["history_span"] = (first + " to " + last).where(first != last, last)
+first_shown = data["sort_code"].map(recent["period_shown"].first())
+last_shown = data["sort_code"].map(recent["period_shown"].last())
+data["history_span"] = (first_shown + " to " + last_shown).where(first != last, last_shown)
 
 def since(name):
     # Such as: Up 18% since 2016-17
@@ -223,7 +254,7 @@ def since(name):
         "About the same as in" if abs(part) < 0.005 else
         f"{'Up' if part > 0 else 'Down'} {abs(part):.0%} since"
     )
-    return (words + " " + first).where((words != "") & (data["year"] != first), "")
+    return (words + " " + first_shown).where((words != "") & (data["year"] != first), "")
 
 for name in ("value", "numerator", "denominator"):
     data[f"{name}_since"] = since(name)
@@ -234,7 +265,7 @@ everyone = everyone.merge(indicators[["code", "family_grouping"]], on="code")
 # Say so if other councils have newer results than yours.
 newest = data["code"].map(everyone.groupby("code")["year"].max())
 late = (data["is_latest"] == 1) & (data["year"] < newest)
-data["year_note"] = data["year"] + late.map({True: ", none since", False: ""})
+data["year_note"] = data["period_shown"] + late.map({True: ", none since", False: ""})
 data["history_span"] += late.map({True: ", none since", False: ""})
 
 # Indicators that you have no results for at all
@@ -273,6 +304,8 @@ family = mine.merge(members, on=["family_grouping", "family_group"]).merge(
     everyone[["code", "year", "local_authority", "value", "family_rank"]],
     on=["code", "year", "local_authority"], how="left",
 )
+family["lgbf_year"] = family["year"]
+family["year"] = [labels.get(key, key[1]) for key in zip(family["code"], family["year"])]
 family["family_total"] = family.groupby("code")["local_authority"].transform("count")
 family = family.sort_values(["position", "sort_code", "family_rank", "local_authority"])
 save(family.drop(columns=["code", "position"]), "Family comparison")
@@ -411,9 +444,22 @@ CONDENSED_COLUMNS = [
     "family_low", "family_high", "is_cost",
 ]
 
+# Show the true periods (the column is labelled Period in the designs).
+data["lgbf_year"] = data["year"]
+data["year"] = data["period_shown"]
+data["previous_year"] = [
+    labels.get((code, year), year) if isinstance(year, str) and year else year
+    for code, year in zip(data["code"], data["previous_year"])
+]
+data["dashed_years"] = [
+    ";".join(labels.get((code, part.strip()), part.strip()) for part in str(dashed).split(";"))
+    if isinstance(dashed, str) and dashed else dashed
+    for code, dashed in zip(data["code"], data["dashed_years"])
+]
 data = data[[
     "overview", "theme", "theme_name", "page_title", "note", "layout", "side",
-    "section", "report_group", "report_subgroup", "sort_code", "title", "year", "value",
+    "section", "report_group", "report_subgroup", "sort_code", "title", "year", "lgbf_year",
+    "value",
     "family_median", "previous_value", "value_change", "value_better",
     "family_rank", "previous_family_rank", "family_rank_gain",
     "scot_rank", "previous_scot_rank", "scot_rank_gain",
@@ -1281,8 +1327,11 @@ def free_name(taken, name: str) -> str:
     return name
 
 
-# What 0.3.0 made, to replace it only if nobody has changed it
-OLD_DATA = {"58a86b1bc0474f6af561c52ae7986042e157c33a24d18c60d0ea8f8d688432ac"}
+# What 0.3.0 and 0.9.1 made, to replace it only if nobody has changed it
+OLD_DATA = {
+    "58a86b1bc0474f6af561c52ae7986042e157c33a24d18c60d0ea8f8d688432ac",
+    "bd31f7b7dae076dd9bf8683ed7f6fa6bb20d321c7cb671e6fe9fcf6de3693977",
+}
 OLD_DATA_CARD = "abac3fb1b2cf31c9bcfe09444517cc12757025b3b353267973d34522bdac344e"
 
 

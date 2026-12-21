@@ -13,10 +13,12 @@ from . import compare
 from . import enrich as enrich_module
 from .enrich import enrich_stale
 from .models import (
+    CostCheck,
     CouncilSpending,
     IndicatorInfo,
     IndicatorMetadata,
     IndicatorValue,
+    SourceCheck,
     SourceTable,
     SourceValue,
 )
@@ -181,6 +183,43 @@ class PageTests(SignedIn, TestCase):
         self.assertNotContains(sources, "Landlord type")  # text isn't charted
         self.assertContains(sources, "Scotland, median of 1")  # not the regulator's average
         self.assertContains(self.client.get("/councils/Fife/"), "Cost per pupil")  # overview
+
+    def test_where_other_sources_differ_it_says_so_beside_the_lgbfs_figure(self):
+        from django.utils import timezone
+
+        SourceCheck.objects.create(
+            source="shr",
+            checked_at=timezone.now(),
+            differences=[{"indicator": "CHN01", "field": "numerator", "year": "2024-25",
+                          "council": "Fife", "source": 11.5, "lgbf": 12}],
+        )  # fmt: skip
+        CostCheck.objects.create(
+            key="k",
+            checked_at=timezone.now(),
+            compared={},
+            lost=[],
+            differences=[{"code": "CHN01", "year": "2023-24", "council": "Fife",
+                          "rebuilt": 900.0, "published": 1000.0}],
+        )  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=childrens-services")
+        self.assertContains(page, "Other sources differ from the LGBF here (2)")
+        self.assertContains(
+            page, "Scottish Housing Regulator&#x27;s figures give a numerator of 11.5"
+        )
+        self.assertContains(page, "add up to £900 thousand; the LGBF&#x27;s cost is £1,000")
+        self.assertContains(page, "£12")  # the LGBF's figure stays
+        results = self.client.get("/indicators/CHN01/?year=2024-25")
+        self.assertContains(results, "Another source differs", count=1)
+        self.assertNotContains(
+            self.client.get("/councils/Angus/?topic=childrens-services"), "differ from the LGBF"
+        )
+
+    def test_the_overview_leads_to_the_councils_topics(self):
+        self.user.council = "Fife"
+        self.user.save()
+        page = self.client.get("/")
+        self.assertContains(page, 'href="/councils/Fife/?topic=childrens-services"')
+        self.assertContains(page, 'href="/councils/Fife/?topic=spending"')
 
     def test_comparisons_are_remembered_and_added_from_a_list(self):
         self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=cAngus")

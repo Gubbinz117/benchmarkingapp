@@ -154,7 +154,8 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
         allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
         if abs(ours[council, year] - theirs) > allowed:
             differences.append({
-                "indicator": rebuild.indicator, "year": year, "council": council,
+                "indicator": rebuild.indicator, "field": rebuild.field, "year": year,
+                "council": council,
                 "source": round(ours[council, year], 6), "lgbf": theirs,
             })  # fmt: skip
     return dict(compared), differences

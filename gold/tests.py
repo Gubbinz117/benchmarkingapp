@@ -377,6 +377,10 @@ class FlowRunTests(SignedIn, TransactionTestCase):
         Enrichment.objects.all().delete()  # work everything out again
         with patch.object(enrich_module, "logger"):
             enrich_stale()
+        # A calendar year the LGBF labels as a split year
+        IndicatorValue.objects.filter(year="2021-22").update(
+            period="2022", period_kind="calendar", period_basis="proved"
+        )
 
         with patch.object(runner, "NOTEBOOKS_RUN", True):
             cells = starter.cells("Fife")
@@ -390,6 +394,11 @@ class FlowRunTests(SignedIn, TransactionTestCase):
         made = {item.name: list(item.rows()) for item in new.datasets.all()}
         self.assertEqual(made, {item.name: list(item.rows()) for item in old.datasets.all()})
         self.assertEqual(sorted(made), sorted(starter.OUTPUTS))
+        latest = new.datasets.get(name="Latest")
+        row = dict(zip([c["name"] for c in latest.columns], list(latest.rows())[0], strict=True))
+        self.assertEqual(
+            (row["year"], row["lgbf_year"], row["year_note"]), ("2022", "2021-22", "2022")
+        )
 
 
 class EngineTests(TestCase):

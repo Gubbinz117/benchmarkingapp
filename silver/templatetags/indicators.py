@@ -47,3 +47,9 @@ def period_note(row) -> str:
     if not getattr(row, "period_basis", ""):
         return f"LGBF {year}, period not confirmed" if year else ""
     return f"LGBF {year}" if found and found != year else ""
+
+
+@register.filter
+def get(mapping, key):
+    """`mapping|get:key`: a dictionary's entry, or nothing."""
+    return mapping.get(key) if hasattr(mapping, "get") else None

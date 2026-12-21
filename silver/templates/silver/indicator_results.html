@@ -21,11 +21,11 @@
     <tr{% if row.local_authority == user.council %} class="mine"{% endif %}>
       <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}{% if row.rank_amendments %}{% with last=row.rank_amendments|last %}{% if last.changes.scot_rank %}<br><small title="Changed by an amendment on {{ last.found|slice:':10' }}">Was {{ last.changes.scot_rank.from|default:"unranked" }} before an amendment</small>{% endif %}{% endwith %}{% endif %}</td>
       <th scope="row">{{ row.local_authority }}</th>
-      <td data-label="Value">{{ row.value|as_format:indicator.number_format }}</td>
+      <td data-label="Value">{{ row.value|as_format:indicator.number_format }}{% if row.differs %}<details class="differs"><summary>Another source differs</summary>{% for text in row.differs %}<p>{{ text }}</p>{% endfor %}</details>{% endif %}</td>
       <td data-label="Percentile">{{ row.scot_pct|as_format:"0%" }}</td>
       <td data-label="Family group">{{ row.family_group }}{% if row.family_rank %}<br><small>{{ row.family_rank }} of {{ row.family_count }}</small>{% endif %}</td>
-      <td data-label="Since previous">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}{% if row.previous_year %}<br><small>{{ row.previous_year }}</small>{% endif %}</td>
-      <td data-label="Since first">{% change indicator row "first" %} {% include "silver/direction.html" with since="first" %}{% if row.first_year %}<br><small>{{ row.first_year }}</small>{% endif %}</td>
+      <td data-label="Since previous">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}{% if row.previous_year %}<br><small>{% with found=periods|get:row.previous_year %}{% if found %}{{ found|period }}{% else %}{{ row.previous_year }}{% endif %}{% endwith %}</small>{% endif %}</td>
+      <td data-label="Since first">{% change indicator row "first" %} {% include "silver/direction.html" with since="first" %}{% if row.first_year %}<br><small>{% with found=periods|get:row.first_year %}{% if found %}{{ found|period }}{% else %}{{ row.first_year }}{% endif %}{% endwith %}</small>{% endif %}</td>
       <td data-label="Amended">{% if row.amendments %}<details><summary>{{ row.amendments|length }} time{{ row.amendments|length|pluralize }}</summary>
         {% for item in row.amendments %}{% include "silver/changes.html" with note=item.found|slice:":10" %}{% endfor %}</details>{% elif not row.rank_amendments %}No{% endif %}
         {% if row.rank_amendments %}<details><summary>Rank changed {{ row.rank_amendments|length }} time{{ row.rank_amendments|length|pluralize }}</summary>

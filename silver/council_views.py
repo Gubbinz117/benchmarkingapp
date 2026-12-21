@@ -19,7 +19,7 @@ from django.views.decorators.http import require_POST
 from core.linechart import line_chart
 from core.models import CouncilGroup
 
-from . import areas, compare, layer
+from . import areas, compare, layer, mismatches
 from .formats import format_number
 from .models import CouncilSpending, SourceTable, SourceValue
 from .periods import shown
@@ -164,7 +164,7 @@ def latest(keys: list, years: dict) -> list:
 def chips(choice, groups, link) -> list[dict]:
     """The comparisons, each a link that turns it on or off."""
     found = []
-    for token, label in (("scotland", "Scotland"), ("family", "Family group (LGBF)")):
+    for token, label in (("scotland", "Scotland"), ("family", "Family group")):
         on = token in choice.tokens()
         tokens = choice.without(token) if on else choice.tokens() + [token]
         found.append({"label": label, "on": on, "href": link(**{"with": tokens}), "kind": token})
@@ -248,6 +248,8 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
         .values_list("code", "year", "group", "value_median", "councils")
     ):
         medians[code, year, group] = (middle, count)
+    differ = mismatches.every_note()
+    shown_councils = [council, *choice.councils]
     found = []
     for indicator in indicators:
         item = by_code[indicator.code]
@@ -286,6 +288,12 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
                 (indicator.axis_min, indicator.axis_max),
                 code=indicator.code,
                 sort_code=indicator.sort_code,
+                differs=[
+                    (name, label, text)
+                    for name in shown_councils
+                    for key, (label, _) in zip(keys, heads, strict=True)
+                    for text in differ.get(indicator.code, {}).get((name, key), [])
+                ],
                 missing=series[0].values[-1] is None,
             )
         )

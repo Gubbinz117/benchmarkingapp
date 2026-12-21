@@ -8,7 +8,7 @@ from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import layer, prices, spending
+from . import layer, mismatches, prices, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
 from .models import Indicator, IndicatorEdit
@@ -131,6 +131,9 @@ def indicator_results(request, code):
         results.filter(year=year),
         key=lambda row: (row.scot_rank is None, row.scot_rank, row.local_authority),
     )
+    differ = mismatches.notes(code)
+    for row in rows:
+        row.differs = differ.get((row.local_authority, year), [])
     averages = list(layer.averages(request.user).filter(code=code, price_basis=basis, year=year))
     averages.sort(key=lambda row: (row.group != SCOTLAND, row.group))
     return render(
@@ -143,6 +146,7 @@ def indicator_results(request, code):
             "years": [(option, periods.get(option)) for option in years],
             "year": year,
             "period": periods.get(year),
+            "periods": periods,
             "rows": rows,
             "averages": averages,
             **neighbours(request, indicator),

@@ -81,6 +81,10 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     repo): Scotland and family groups from `IndicatorAverage.value_median`; labels say what they're the median of.
   - `core/linechart.py` draws the charts as SVG on the server: colours by kind (`.k-council` and so on in `app.css`),
     never by rank; every line named at its end, a tooltip on each point, and a table beside it.
+  - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF
+    figures, on the council and indicator pages. They never change the figure.
+  - The ready-made report's data step (`reports/starter.DATA`) puts the true period in `year`, and the LGBF's
+    label in `lgbf_year`.
   - `core/diagram.py` draws the data map (`/map/`): each source's tables in a dashed box, joined to the shared councils
     and periods. A new source table appears by itself; its checks show where `Rebuild.table` names it.
 - `gold/`: people's own datasets, made by flows of building blocks from their own silver layer (`docs/TRANSFORMS.md`).

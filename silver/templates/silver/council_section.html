@@ -13,5 +13,8 @@
     <tbody>{% for series, cells in item.rows %}<tr{% if series.kind == "council" %} class="own"{% endif %}><th scope="row"><span class="key k-{{ series.kind }} x{{ series.slot }}" aria-hidden="true"></span>{{ series.label }}</th>{% for cell in cells %}<td class="number">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
   </table>
   </div>
+  {% if item.differs %}<details class="differs"><summary>Other sources differ from the LGBF here ({{ item.differs|length }})</summary>
+    <ul>{% for name, label, text in item.differs %}<li><strong>{{ name }}, {{ label }}:</strong> {{ text }}</li>{% endfor %}</ul>
+    <p><small>The LGBF's figures are shown as published.</small></p></details>{% endif %}
   {% if item.about %}<p><small>{{ item.about }}</small></p>{% endif %}
 </section>
