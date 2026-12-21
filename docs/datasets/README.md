@@ -16,8 +16,8 @@ studied", write its file, update this table, and commit. One source at a time.
 | 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Done** | 4 of 5 match. Shows corrections the LGBF lacks |
 | 5 | [SEPA household waste](05-sepa-waste.md) | ENV06 | **Done** | Matches exactly in most years. Three years lack a file |
 | 6 | [statistics.gov.scot](06-statistics-gov-scot.md) | context | **Done** | Retired. Population from NRS matches exactly |
-| 7 | Nomis | ECON12a/b, ECON07 | Next | |
-| 8 | DESNZ emissions | CLIM01, CLIM02 | To do | |
+| 7 | [Nomis and ASHE](07-nomis.md) | ECON12a/b, ECON07 | **Done** | All three match exactly |
+| 8 | DESNZ emissions | CLIM01, CLIM02 | Next | |
 | 9 | Ofcom Connected Nations | ECON08 | To do | |
 | 10 | DWP Stat-Xplore | CHN24 | To do (needs a key from the user) | |
 | 11 | School statistics family | CHN04-07, 11-14, 19-20 | To do | |

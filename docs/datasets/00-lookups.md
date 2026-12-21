@@ -25,6 +25,9 @@ Added to as each source shows what it needs.
 | PHS delayed discharges | month `202610` | financial year, April to March |
 | LFR | `2024-25` | same |
 | SEPA waste | calendar year `2024` | `2024-25` |
+| Claimants (Nomis) | month `2025-03` | March is the year's end: `2024-25` |
+| ASHE low pay | survey year `2025` (April) | `2024-25` |
+| NRS population | mid-year `2025` | `2025-26`, using the latest revision |
 
 ## Codes that aren't councils
 - `S92000003`: Scotland.
