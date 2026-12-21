@@ -98,16 +98,21 @@ def figures(
     is_line: Callable[[str], bool] = lambda name: False,
     sections: Iterable[str] = (),
     units: bool = False,
+    repeats: bool = False,
 ) -> Iterator[Figure]:
     """Every figure on a sheet, or in its part between two headings that contain these words.
 
     A line with a name but no figures is a section heading, unless `is_line` knows better.
     `sections` are always headings: 2017-18 has a stray 0 beside one. With `units`, a column
-    headed only "£ thousands" is read, for returns with one column of figures.
+    headed only "£ thousands" is read, for returns with one column of figures. With `repeats`,
+    a column whose heading is repeated above a later block keeps the wider headings it had, so
+    "General Fund" under "Funding Basis" stays apart from the one under "Statutory Accounts"; a
+    row that only repeats headings names the block, as a section.
     """
     rows = [list(row) for row in rows]
     label, width = label_column(rows), max(map(len, rows), default=0)
     reading, section, headings, columns, in_headings = not start, "", [], {}, False
+    before: dict[int, tuple[str, ...]] = {}  # the columns above the last block, for `repeats`
     for number, row in enumerate(rows, 1):
         cells = {c: v for c, v in enumerate(row, 1) if v not in (None, "") and clean(v)}
         name = clean(cells.get(label) or cells.get(label - 1) or "")
@@ -120,17 +125,32 @@ def figures(
         if not reading or not cells:
             continue
         if is_heading(cells, label, units) or (in_headings and has_names(cells, label)):
+            names = {
+                c: clean(v)
+                for c, v in cells.items()
+                if c > label and (not MARKS.match(clean(v)) or (units and UNIT.match(clean(v))))
+            }
             if not in_headings:
-                headings, columns, section = [], {}, ""
+                if (
+                    repeats
+                    and columns
+                    and all(plain(columns.get(c, ("",))[-1]) == plain(v) for c, v in names.items())
+                ):
+                    section = name or section  # only the same headings again
+                    continue
+                before = columns if repeats else {}
+                headings, columns = [], {}
+                section = (name or section) if repeats else ""
             in_headings = True
-            headings.append(
-                {
-                    c: clean(v)
-                    for c, v in cells.items()
-                    if c > label and (not MARKS.match(clean(v)) or (units and UNIT.match(clean(v))))
-                }
-            )
+            headings.append(names)
             columns = services(headings, width)
+            for column, heading in before.items():
+                if (
+                    heading
+                    and columns.get(column)
+                    and plain(heading[-1]) == plain(columns[column][-1])
+                ):
+                    columns[column] = heading
             continue
         beyond = {c: v for c, v in cells.items() if c > label and columns.get(c)}
         if not name:
@@ -140,7 +160,7 @@ def figures(
             continue
         shown = {c: v for c, v in beyond.items() if is_number(v) or not MARKS.match(clean(v))}
         if not any(is_number(v) for v in beyond.values()):
-            if not shown:
+            if not shown or (repeats and not is_line(plain(name))):
                 if not is_line(plain(name)):
                     section = name
                 in_headings = False

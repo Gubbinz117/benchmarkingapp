@@ -196,6 +196,56 @@ class EngineFourTests(SimpleTestCase):
         self.assertEqual(reading.amounts["Fife", "hra", "other"].value, 2)
 
 
+class RepeatedHeadingTests(SimpleTestCase):
+    """The statutory accounts repeat their column headings above each block (2017-18, 2018-19)."""
+
+    rows = [
+        [None, None, "Statutory Accounts", None, None, "Funding Basis"],
+        [None, "Income and expenditure", "General Fund", "Total", None, "General Fund", "Total"],
+        [None, "Gross expenditure", 10, 10, None, 8, 8],
+        [None, "Movement in reserves", None, "Analysis"],
+        [None, None, "General Fund", "Total", None, "General Fund", "Total"],
+        [None, "Capital funded from revenue", 1, 1, None, 2, 2],
+        [None, "Capital funded from revenue", 1, 1, None, 2, 9],
+    ]
+
+    def test_a_repeated_heading_keeps_the_wider_one(self):
+        found = {}
+        for f in figures(self.rows, repeats=True):
+            found.setdefault((f.section, f.line, f.service), f.value)
+        self.assertEqual(found["", "Gross expenditure", ("Funding Basis", "General Fund")], 8)
+        key = ("Movement in reserves", "Capital funded from revenue", ("Funding Basis", "Total"))
+        self.assertEqual(found[key], 2)
+        plain_found = {(f.line, f.service) for f in figures(self.rows)}
+        self.assertIn(("Capital funded from revenue", ("General Fund",)), plain_found)
+
+    def test_a_subtotal_of_one_line_is_skipped(self):
+        groups = {"statutory accounts": "accounts", "funding basis": "funding"}
+        services = {
+            f"{short}.{part}": {"title": short, "names": [f"{group} > {part.replace('_', ' ')}"]}
+            for group, short in groups.items()
+            for part in ("general_fund", "total")
+        }
+        spec = {
+            "title": "Accounts", "across": "services", "common": False, "repeats": True,
+            "services": services,
+            "lines": {"gross": {"title": "Gross", "names": ["gross expenditure"]},
+                      "capital": {"title": "Capital",
+                                  "names": ["movement in reserves > capital funded from revenue"]}},
+            "ignore": {"services": [], "lines": []},
+        }  # fmt: skip
+        pack = {"lines": {}, "sections": [], "last_year": [], "adjustments": [],
+                "returns": {"a0": spec}}  # fmt: skip
+        reading = lfr.Reading()
+        lfr.read_sheet(self.rows, "Fife", lfr.Rules(pack, "a0"), "2017-18", reading)
+        self.assertEqual(len(reading.problems), 1)
+        spec["subtotals"] = ["movement in reserves > capital funded from revenue"]
+        reading = lfr.Reading()
+        lfr.read_sheet(self.rows, "Fife", lfr.Rules(pack, "a0"), "2017-18", reading)
+        self.assertEqual(reading.problems, [])
+        self.assertEqual(reading.amounts["Fife", "funding.total", "capital"].value, 2)
+
+
 class ReadTests(SimpleTestCase):
     def test_reads_figures_by_service_and_line(self):
         reading = read(roads())

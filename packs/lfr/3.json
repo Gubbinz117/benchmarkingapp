@@ -3,7 +3,7 @@
  "number": 3,
  "made": "2026-12-21",
  "engine": 4,
- "why": "Adds the returns no LGBF cost uses, so the whole dataset is read: central services, support services, housing outside the housing account and trading services.",
+ "why": "Adds the returns no LGBF cost uses, so the whole dataset is read: central services, support services, housing outside the housing account, trading services, the Council Tax account, memorandum items, reserves, the statutory accounts and COVID-19 grants paid as agent.",
  "councils": {
   "Aberdeen City": [
    "Aberdeen"
@@ -5691,6 +5691,1257 @@
     "lines": [
      "movement in reserves > balances"
     ]
+   }
+  },
+  "a0": {
+   "title": "Statutory accounts and funding",
+   "across": "services",
+   "common": false,
+   "repeats": true,
+   "services": {
+    "accounts.general_fund": {
+     "title": "Statutory accounts: general fund",
+     "names": [
+      "statutory annual accounts > general fund"
+     ]
+    },
+    "accounts.hra": {
+     "title": "Statutory accounts: housing account",
+     "names": [
+      "statutory annual accounts > hra"
+     ]
+    },
+    "accounts.harbour": {
+     "title": "Statutory accounts: harbour",
+     "names": [
+      "statutory annual accounts > harbour"
+     ]
+    },
+    "accounts": {
+     "title": "Statutory accounts: total",
+     "names": [
+      "statutory annual accounts > total"
+     ],
+     "total_of": [
+      "accounts.general_fund",
+      "accounts.hra",
+      "accounts.harbour"
+     ]
+    },
+    "funding.general_fund": {
+     "title": "Funding basis: general fund",
+     "names": [
+      "funding basis > general fund"
+     ]
+    },
+    "funding.hra": {
+     "title": "Funding basis: housing account",
+     "names": [
+      "funding basis > hra"
+     ]
+    },
+    "funding.harbour": {
+     "title": "Funding basis: harbour",
+     "names": [
+      "funding basis > harbour"
+     ]
+    },
+    "funding": {
+     "title": "Funding basis: total",
+     "names": [
+      "funding basis > total"
+     ],
+     "total_of": [
+      "funding.general_fund",
+      "funding.hra",
+      "funding.harbour"
+     ]
+    },
+    "adjustments.general_fund": {
+     "title": "Adjustments: general fund",
+     "names": [
+      "statutory adjustments > general fund",
+      "accounting standards and statutory adjustments > general fund"
+     ]
+    },
+    "adjustments.hra": {
+     "title": "Adjustments: housing account",
+     "names": [
+      "statutory adjustments > hra",
+      "accounting standards and statutory adjustments > hra"
+     ]
+    },
+    "adjustments.harbour": {
+     "title": "Adjustments: harbour",
+     "names": [
+      "statutory adjustments > harbour",
+      "accounting standards and statutory adjustments > harbour"
+     ]
+    },
+    "adjustments": {
+     "title": "Adjustments: total",
+     "names": [
+      "statutory adjustments > total",
+      "accounting standards and statutory adjustments > total",
+      "total"
+     ],
+     "total_of": [
+      "adjustments.general_fund",
+      "adjustments.hra",
+      "adjustments.harbour"
+     ]
+    },
+    "analysis.net_cost_services": {
+     "title": "Statutory adjustments, in net cost of services",
+     "names": [
+      "net cost of services"
+     ]
+    },
+    "analysis.other_income_expenditure": {
+     "title": "Statutory adjustments, in other income and expenditure",
+     "names": [
+      "other income and expenditure"
+     ]
+    },
+    "analysis.other_comp_income_expenditure": {
+     "title": "Statutory adjustments, in other comprehensive income and expenditure",
+     "names": [
+      "other comp income and expenditure"
+     ]
+    },
+    "analysis.gf_net_cost_services": {
+     "title": "Statutory adjustments, general fund, in net cost of services",
+     "names": [
+      "gf net cost of services"
+     ]
+    },
+    "analysis.gf_other_i_e": {
+     "title": "Statutory adjustments, general fund, in other income and expenditure",
+     "names": [
+      "gf other i and e"
+     ]
+    },
+    "analysis.gf_comp_i_e": {
+     "title": "Statutory adjustments, general fund, in comprehensive income and expenditure",
+     "names": [
+      "gf comp i and e"
+     ]
+    },
+    "analysis.hra_net_cost_services": {
+     "title": "Statutory adjustments, housing account, in net cost of services",
+     "names": [
+      "hra net cost of services"
+     ]
+    },
+    "analysis.hra_other_i_e": {
+     "title": "Statutory adjustments, housing account, in other income and expenditure",
+     "names": [
+      "hra other i and e"
+     ]
+    },
+    "analysis.hra_comp_i_e": {
+     "title": "Statutory adjustments, housing account, in comprehensive income and expenditure",
+     "names": [
+      "hra comp i and e"
+     ]
+    },
+    "analysis.harbour_net_cost_services": {
+     "title": "Statutory adjustments, harbour, in net cost of services",
+     "names": [
+      "harbour net cost of services"
+     ]
+    },
+    "analysis.harbour_other_i_e": {
+     "title": "Statutory adjustments, harbour, in other income and expenditure",
+     "names": [
+      "harbour other i and e"
+     ]
+    },
+    "analysis.harbour_comp_i_e": {
+     "title": "Statutory adjustments, harbour, in comprehensive income and expenditure",
+     "names": [
+      "harbour comp i and e"
+     ]
+    }
+   },
+   "lines": {
+    "standards.adjustment_revaluation_element_depreciation": {
+     "title": "Adjustment for the revaluation element of depreciation",
+     "names": [
+      "adjustments to usable reserves permitted by accounting standards > adjustment for the revaluation element of depreciation"
+     ]
+    },
+    "standards.adjustments_usable_reserves_permitted": {
+     "title": "Adjustments to usable reserves permitted by accounting standards",
+     "names": [
+      "adjustments to usable reserves permitted by accounting standards > adjustments to usable reserves permitted by accounting standards"
+     ]
+    },
+    "cies.gross_expenditure": {
+     "title": "Gross expenditure",
+     "names": [
+      "all figures to be entered in thousands > gross expenditure",
+      "comprehensive income and expenditure statement > gross expenditure",
+      "please enter expenditure as a positive number and income as a negative number throughout > gross expenditure"
+     ]
+    },
+    "cies.gross_income": {
+     "title": "Gross income",
+     "names": [
+      "all figures to be entered in thousands > gross income",
+      "comprehensive income and expenditure statement > gross income",
+      "please enter expenditure as a positive number and income as a negative number throughout > gross income"
+     ]
+    },
+    "cies.net_cost_services": {
+     "title": "Net cost of services",
+     "names": [
+      "all figures to be entered in thousands > net cost of services",
+      "comprehensive income and expenditure statement > net cost of services",
+      "please enter expenditure as a positive number and income as a negative number throughout > net cost of services"
+     ]
+    },
+    "financing.capital_expenditure_funded_gf_hra_harbour": {
+     "title": "Capital expenditure funded from GF HRA harbour only",
+     "names": [
+      "financing and investment income and expenditure > capital expenditure funded from gf hra harbour only",
+      "financing and investment income and expenditure > capital expenditure funded from revenue"
+     ]
+    },
+    "financing.expected_return_pension_assets": {
+     "title": "Expected return on pension assets",
+     "names": [
+      "financing and investment income and expenditure > expected return on pension assets"
+     ]
+    },
+    "financing.financing_investment_income_expenditure": {
+     "title": "Financing and investment income and expenditure",
+     "names": [
+      "financing and investment income and expenditure > financing and investment income and expenditure"
+     ]
+    },
+    "financing.gains_losses_arising_derecognition_financial": {
+     "title": "Gains and losses arising from the derecognition of financial assets measured at amortised cost",
+     "names": [
+      "financing and investment income and expenditure > gains and losses arising from the derecognition of financial assets measured at amortised cost"
+     ]
+    },
+    "financing.impairment_recognition_expected_credit": {
+     "title": "Impairment recognition of expected credit losses on a financial asset section 7 2 9 of code",
+     "names": [
+      "financing and investment income and expenditure > impairment recognition of expected credit losses on a financial asset section 7 2 9 of code"
+     ]
+    },
+    "financing.interest_income": {
+     "title": "Interest income",
+     "names": [
+      "financing and investment income and expenditure > interest income",
+      "financing and investment income and expenditure > interest received"
+     ]
+    },
+    "financing.interest_paid_borrowing": {
+     "title": "Interest paid borrowing",
+     "names": [
+      "financing and investment income and expenditure > interest paid borrowing"
+     ]
+    },
+    "financing.interest_paid_finance_leases": {
+     "title": "Interest paid finance leases",
+     "names": [
+      "financing and investment income and expenditure > interest paid finance leases"
+     ]
+    },
+    "financing.interest_paid_premiums_discounts_refinancing": {
+     "title": "Interest paid premiums discounts from the refinancing of debt",
+     "names": [
+      "financing and investment income and expenditure > interest paid premiums discounts from the refinancing of debt"
+     ]
+    },
+    "financing.interest_paid_service_concession_arrangement": {
+     "title": "Interest paid service concession arrangement",
+     "names": [
+      "financing and investment income and expenditure > interest paid ppp pfi",
+      "financing and investment income and expenditure > interest paid service concession arrangement"
+     ]
+    },
+    "financing.interest_payable_similar_charges": {
+     "title": "Interest payable and similar charges",
+     "names": [
+      "financing and investment income and expenditure > interest payable and similar charges"
+     ]
+    },
+    "financing.interest_receivable_similar_income": {
+     "title": "Interest receivable and similar income",
+     "names": [
+      "financing and investment income and expenditure > interest receivable and similar income"
+     ]
+    },
+    "financing.investment_income": {
+     "title": "Investment income",
+     "names": [
+      "financing and investment income and expenditure > investment income"
+     ]
+    },
+    "financing.movement_fair_value_investment_properties": {
+     "title": "Movement in the fair value of investment properties",
+     "names": [
+      "financing and investment income and expenditure > movement in the fair value of investment properties"
+     ]
+    },
+    "financing.net_income_investment_properties": {
+     "title": "Net income for investment properties",
+     "names": [
+      "financing and investment income and expenditure > net income for investment properties"
+     ]
+    },
+    "financing.pension_interest_expected_gains_losses_ias": {
+     "title": "Pension interest and expected gains losses on ias 19",
+     "names": [
+      "financing and investment income and expenditure > pension interest and expected gains losses on ias 19"
+     ]
+    },
+    "financing.pension_interest_cost": {
+     "title": "Pension interest cost",
+     "names": [
+      "financing and investment income and expenditure > pension interest cost"
+     ]
+    },
+    "financing.statutory_adjustment_re_financial": {
+     "title": "Statutory adjustment re financial instruments",
+     "names": [
+      "financing and investment income and expenditure > statutory adjustment re financial instruments"
+     ]
+    },
+    "financing.repayment": {
+     "title": "Statutory repayment of debt",
+     "names": [
+      "financing and investment income and expenditure > statutory repayment of debt"
+     ]
+    },
+    "financing.repayment_credit_arrangements": {
+     "title": "Statutory repayment of debt credit arrangements",
+     "names": [
+      "financing and investment income and expenditure > statutory repayment of debt credit arrangements"
+     ]
+    },
+    "financing.repayment_loans_fund": {
+     "title": "Statutory repayment of debt loans fund",
+     "names": [
+      "financing and investment income and expenditure > statutory repayment of debt loans fund"
+     ]
+    },
+    "financing.repayment_ppp_finance_leases": {
+     "title": "Statutory repayment of debt PPP finance leases",
+     "names": [
+      "financing and investment income and expenditure > statutory repayment of debt ppp finance leases"
+     ]
+    },
+    "financing.surplus_deficit_insurance_account": {
+     "title": "Surplus deficit on insurance account",
+     "names": [
+      "financing and investment income and expenditure > surplus or deficit on insurance account lasaac guidance october 2005"
+     ]
+    },
+    "financing.surplus_deficit_trading_operations_not": {
+     "title": "Surplus or deficit of trading operations not allocated back to services",
+     "names": [
+      "financing and investment income and expenditure > surplus or deficit of trading operations not allocated back to services"
+     ]
+    },
+    "financing.trading_operations_insurance_account_not": {
+     "title": "Trading operations and insurance account not allocated back to services",
+     "names": [
+      "financing and investment income and expenditure > surplus deficit of trading operations not allocated back to services"
+     ]
+    },
+    "financing.treasury_management_costs": {
+     "title": "Treasury management costs",
+     "names": [
+      "financing and investment income and expenditure > treasury management costs"
+     ]
+    },
+    "movement.adjusted_balance_1_april": {
+     "title": "Adjusted balance at 1 april",
+     "names": [
+      "movement in reserves statement > adjusted balance at 1 april"
+     ]
+    },
+    "movement.adjustment_teacher_pay_accrual": {
+     "title": "Adjustment for teacher pay accrual",
+     "names": [
+      "movement in reserves statement > adjustment for teacher pay accrual"
+     ]
+    },
+    "movement.balance_1_april": {
+     "title": "Balance at 1 april",
+     "names": [
+      "movement in reserves statement > balance at 1 april",
+      "movement in reserves statement > balance at 1 april 2017",
+      "movement in reserves statement > balance at 1 april 2018"
+     ]
+    },
+    "movement.surplus_deficit_provision_services": {
+     "title": "Surplus deficit on the provision of services",
+     "names": [
+      "movement in reserves statement > surplus or deficit on the provision of services"
+     ]
+    },
+    "movement.total_comprehensive_income_expenditure": {
+     "title": "Total comprehensive income and expenditure",
+     "names": [
+      "movement in reserves statement > total comprehensive income and expenditure"
+     ]
+    },
+    "oci.impairment_losses_non_current_assets_charged": {
+     "title": "Impairment losses on non current assets charged to the revaluation reserve",
+     "names": [
+      "other comprehensive income and expenditure > impairment losses on non current assets charged to the revaluation reserve"
+     ]
+    },
+    "oci.other_comprehensive_income_expenditure": {
+     "title": "Other comprehensive income and expenditure",
+     "names": [
+      "other comprehensive income and expenditure > other comprehensive income and expenditure"
+     ]
+    },
+    "oci.affecting_avail_sale_reserve": {
+     "title": "Other comprehensive income and expenditure affecting avail for sale reserve",
+     "names": [
+      "other comprehensive income and expenditure > other comprehensive income and expenditure affecting avail for sale reserve"
+     ]
+    },
+    "oci.affecting_financial_instrument_revaluation": {
+     "title": "Other comprehensive income and expenditure affecting financial instrument revaluation reserve",
+     "names": [
+      "other comprehensive income and expenditure > other comprehensive income and expenditure affecting financial instrument revaluation reserve"
+     ]
+    },
+    "oci.affecting_revaluation_reserve": {
+     "title": "Other comprehensive income and expenditure affecting revaluation reserve",
+     "names": [
+      "other comprehensive income and expenditure > other comprehensive income and expenditure affecting revaluation reserve"
+     ]
+    },
+    "oci.remeasurement_net_defined_pension_benefit": {
+     "title": "Remeasurement of the net defined pension benefit liability asset",
+     "names": [
+      "other comprehensive income and expenditure > remeasurement of the net defined pension benefit liability asset"
+     ]
+    },
+    "oci.surplus_deficit_investments_equity": {
+     "title": "Surplus deficit from investments in equity instruments designated at fair value",
+     "names": [
+      "other comprehensive income and expenditure > surplus deficit from investments in equity instruments designated at fair value",
+      "other comprehensive income and expenditure > surplus or deficit from investments in equity instruments designated at fair value"
+     ]
+    },
+    "oci.surplus_deficit_financial_assets_fair_value": {
+     "title": "Surplus deficit on financial assets at fair value",
+     "names": [
+      "other comprehensive income and expenditure > surplus deficit on financial assets at fair value",
+      "other comprehensive income and expenditure > surplus or deficit on financial assets at fair value"
+     ]
+    },
+    "oci.surplus_deficit_revaluation_available_sale": {
+     "title": "Surplus deficit on revaluation of available for sale financial assets",
+     "names": [
+      "other comprehensive income and expenditure > surplus or deficit on revaluation of available for sale financial assets"
+     ]
+    },
+    "oci.surplus_deficit_revaluation_non_current": {
+     "title": "Surplus deficit on revaluation of non current assets",
+     "names": [
+      "other comprehensive income and expenditure > surplus deficit on revaluation of non current assets",
+      "other comprehensive income and expenditure > surplus or deficit on revaluation of non current assets"
+     ]
+    },
+    "oci.total_comprehensive_income_expenditure": {
+     "title": "Total comprehensive income and expenditure",
+     "names": [
+      "other comprehensive income and expenditure > total comprehensive income and expenditure"
+     ]
+    },
+    "operating.assets_held_sale_costs_sell_impairment_loss": {
+     "title": "Assets held for sale costs to sell impairment loss revaluation loss",
+     "names": [
+      "other operating expenditure > assets held for sale costs to sell impairment loss revaluation loss"
+     ]
+    },
+    "operating.gain_loss_derecognition_disposal_assets": {
+     "title": "Gain loss on derecognition or disposal of assets",
+     "names": [
+      "other operating expenditure > gain loss on derecognition or disposal of assets"
+     ]
+    },
+    "operating.other_operating_expenditure": {
+     "title": "Other operating expenditure",
+     "names": [
+      "other operating expenditure > other operating expenditure"
+     ]
+    },
+    "operating.other_operating_expenditure_chargeable": {
+     "title": "Other operating expenditure chargeable to the general fund HRA",
+     "names": [
+      "other operating expenditure > other operating expenditure chargeable to the general fund comment required",
+      "other operating expenditure > other operating expenditure chargeable to the general fund hra please provide an explanation"
+     ]
+    },
+    "operating.requisition_expenditure_vjbs_rtps_councils": {
+     "title": "Requisition expenditure to VJBs RTPs councils only",
+     "names": [
+      "other operating expenditure > requisition expenditure to joint boards councils only",
+      "other operating expenditure > requisition expenditure to vjbs rtps councils only"
+     ]
+    },
+    "statutory.adjustment_interest_loans_third_parties": {
+     "title": "Adjustment for interest on loans to third parties",
+     "names": [
+      "statutory adjustments > adjustment for interest on loans to third parties",
+      "stautory adjustment for financial instruments circular 4 2007 > adjustment for interest on loans to third parties"
+     ]
+    },
+    "statutory.adjustment_interest_stepped_interest_rate": {
+     "title": "Adjustment for interest on stepped interest rate loans",
+     "names": [
+      "statutory adjustments > adjustment for interest on stepped interest rate loans",
+      "stautory adjustment for financial instruments circular 4 2007 > adjustment for interest on stepped interest rate loans"
+     ]
+    },
+    "statutory.adjustments_between_accounting_basis_funding": {
+     "title": "Adjustments between accounting basis and funding basis",
+     "names": [
+      "statutory adjustments > adjustments between accounting basis and funding basis",
+      "stautory adjustment for financial instruments circular 4 2007 > adjustments between accounting basis and funding basis"
+     ]
+    },
+    "statutory.annual_recharge_deferred_premiums_discounts": {
+     "title": "Annual recharge of deferred premiums discounts from refinancing of debt",
+     "names": [
+      "statutory adjustments > annual recharge of deferred premiums discounts from refinancing of debt",
+      "stautory adjustment for financial instruments circular 4 2007 > annual recharge of deferred premiums discounts from refinancing of debt"
+     ]
+    },
+    "statutory.assets_held_sale_costs_sell_impairment_loss": {
+     "title": "Assets held for sale costs to sell impairment loss revaluation loss",
+     "names": [
+      "statutory adjustments > assets held for sale costs to sell impairment loss revaluation loss"
+     ]
+    },
+    "statutory.capital_expenditure_funded_gf_hra_harbour": {
+     "title": "Capital expenditure funded from GF HRA harbour only",
+     "names": [
+      "statutory adjustments > capital expenditure funded from gf hra harbour only",
+      "statutory adjustments > capital expenditure funded from revenue"
+     ]
+    },
+    "statutory.capital_grants_contributions": {
+     "title": "Capital grants and contributions",
+     "names": [
+      "statutory adjustments > capital grants and contributions",
+      "statutory adjustments > capital grants and contributions circular 3 2018"
+     ]
+    },
+    "statutory.capital_grants_third_parties_funded": {
+     "title": "Capital grants to third parties funded from borrowing",
+     "names": [
+      "statutory adjustments > capital grants to third parties funded from borrowing circular 7 2016"
+     ]
+    },
+    "statutory.capital_grants_unapplied_used_fund_capital": {
+     "title": "Capital grants unapplied used to fund capital grants to third parties",
+     "names": [
+      "statutory adjustments > capital grants unapplied used to fund capital grants to third parties",
+      "statutory adjustments > capital grants unapplied used to fund capital grants to third parties circular 3 2018"
+     ]
+    },
+    "statutory.current_past_service_pension_costs_cost": {
+     "title": "Current and past service pension costs in cost of services",
+     "names": [
+      "statutory adjustments > current and past service pension costs in cost of services"
+     ]
+    },
+    "statutory.deferral_premiums_discounts_refinancing_debt": {
+     "title": "Deferral of premiums discounts from refinancing of debt",
+     "names": [
+      "statutory adjustments > deferral of premiums discounts from refinancing of debt",
+      "stautory adjustment for financial instruments circular 4 2007 > deferral of premiums discounts from refinancing of debt"
+     ]
+    },
+    "statutory.employers_contribution_pension_fund_benefits": {
+     "title": "Employers contribution to pension fund benefits payments charged to services",
+     "names": [
+      "statutory adjustments > employers contribution to pension fund benefits payments charged to services"
+     ]
+    },
+    "statutory.expected_return_pension_assets": {
+     "title": "Expected return on pension assets",
+     "names": [
+      "statutory adjustments > expected return on pension assets"
+     ]
+    },
+    "statutory.finance_statutory_flexibility_service": {
+     "title": "Finance statutory flexibility for service concession",
+     "names": [
+      "statutory adjustments > finance circular 10 2022 statutory flexibility for service concession must be negative as income"
+     ]
+    },
+    "statutory.gain_loss_derecognition_disposal_assets": {
+     "title": "Gain loss on derecognition or disposal of assets",
+     "names": [
+      "statutory adjustments > gain loss on derecognition or disposal of assets"
+     ]
+    },
+    "statutory.income_recognised_donated_assets": {
+     "title": "Income recognised from donated assets",
+     "names": [
+      "statutory adjustments > income recognised from donated assets",
+      "statutory adjustments > income recognised from donated assets circular 3 2018"
+     ]
+    },
+    "statutory.movement_fair_value_investment_property": {
+     "title": "Movement in the fair value of investment property",
+     "names": [
+      "statutory adjustments > movement in the fair value of investment property"
+     ]
+    },
+    "statutory.pension_interest_cost": {
+     "title": "Pension interest cost",
+     "names": [
+      "statutory adjustments > pension interest cost"
+     ]
+    },
+    "statutory.amortisation_intangible_fixed_assets": {
+     "title": "Statutory adjustment for amortisation of intangible fixed assets",
+     "names": [
+      "statutory adjustments > statutory adjustment for amortisation of intangible fixed assets"
+     ]
+    },
+    "statutory.depreciation": {
+     "title": "Statutory adjustment for depreciation",
+     "names": [
+      "statutory adjustments > statutory adjustment for depreciation"
+     ]
+    },
+    "statutory.equal_pay_deferred_provision_gf_hra": {
+     "title": "Statutory adjustment for equal pay deferred provision to GF HRA",
+     "names": [
+      "statutory adjustments > statutory adjustment for equal pay deferred provision to gf hra circular 1 2019",
+      "statutory adjustments > statutory adjustment for equal pay deferred provision to gf hra circular 2 2023"
+     ]
+    },
+    "statutory.equal_pay_new_increase_provision": {
+     "title": "Statutory adjustment for equal pay new increase in provision",
+     "names": [
+      "statutory adjustments > statutory adjustment for equal pay new increase in provision circular 1 2019"
+     ]
+    },
+    "statutory.equal_pay_severance_provision": {
+     "title": "Statutory adjustment for equal pay severance provision",
+     "names": [
+      "statutory adjustments > statutory adjustment for equal pay severance provision circular 4 2015"
+     ]
+    },
+    "statutory.loss_impairment_assets": {
+     "title": "Statutory adjustment for loss on impairment of assets",
+     "names": [
+      "statutory adjustments > statutory adjustment for loss on impairment of assets"
+     ]
+    },
+    "statutory.revaluation_losses_charged_services": {
+     "title": "Statutory adjustment for revaluation losses charged to services",
+     "names": [
+      "statutory adjustments > statutory adjustment for revaluation losses charged to services"
+     ]
+    },
+    "statutory.short_term_accumulating_absences": {
+     "title": "Statutory adjustment for short term accumulating absences",
+     "names": [
+      "statutory adjustments > statutory adjustment for short term accumulating absences circular 2 2018",
+      "statutory adjustments > statutory adjustment for short term accumulating absences circular 3 2010"
+     ]
+    },
+    "statutory.repayment_additional_repayment_capital": {
+     "title": "Statutory repayment of debt additional repayment from capital grants",
+     "names": [
+      "statutory adjustments > statutory repayment of debt additional repayment for capital grant",
+      "statutory adjustments > statutory repayment of debt additional repayment from capital grants"
+     ]
+    },
+    "statutory.repayment_finance_leases": {
+     "title": "Statutory repayment of debt finance leases",
+     "names": [
+      "statutory adjustments > statutory repayment of debt finance leases"
+     ]
+    },
+    "statutory.repayment_loans_fund": {
+     "title": "Statutory repayment of debt loans fund",
+     "names": [
+      "statutory adjustments > statutory repayment of debt loans fund",
+      "statutory adjustments > statutory repayment of debt loans fund principal repayments"
+     ]
+    },
+    "statutory.repayment_loans_fund_amount_due_be_repaid": {
+     "title": "Statutory repayment of debt loans fund amount due to be repaid before applying flexibility",
+     "names": [
+      "statutory adjustments > statutory repayment of debt loans fund amount due to be repaid before applying flexibility"
+     ]
+    },
+    "statutory.repayment_loans_fund_reduction_permitted": {
+     "title": "Statutory repayment of debt loans fund reduction permitted by statute",
+     "names": [
+      "statutory adjustments > statutory repayment of debt loans fund reduction permitted by statute"
+     ]
+    },
+    "statutory.repayment_ppp_finance_leases": {
+     "title": "Statutory repayment of debt PPP finance leases",
+     "names": [
+      "statutory adjustments > statutory repayment of debt ppp finance leases",
+      "statutory adjustments > statutory repayment of debt ppp finance leases principal repayments"
+     ]
+    },
+    "statutory.repayment_service_concession_arrangements": {
+     "title": "Statutory repayment of debt service concession arrangements",
+     "names": [
+      "statutory adjustments > statutory repayment of debt service concession arrangements"
+     ]
+    },
+    "statutory.after_standards_adjustments": {
+     "title": "Surplus deficit on provision of services after accounting standards and statutory adjustments",
+     "names": [
+      "statutory adjustments > surplus or deficit on provision of services after accounting standards and statutory adjustments"
+     ]
+    },
+    "statutory.after_adjustments": {
+     "title": "Surplus deficit on provision of services after statutory adjustments",
+     "names": [
+      "statutory adjustments > surplus or deficit on provision of services after statutory adjustments",
+      "stautory adjustment for financial instruments circular 4 2007 > surplus or deficit on provision of services after statutory adjustments"
+     ]
+    },
+    "statutory.total_employee_adjustments": {
+     "title": "Total employee adjustments",
+     "names": [
+      "statutory adjustments > total employee adjustments"
+     ]
+    },
+    "statutory.total_financial_instruments_adjustments": {
+     "title": "Total financial instruments adjustments",
+     "names": [
+      "statutory adjustments > total financial instruments adjustments circular 7 2018"
+     ]
+    },
+    "statutory.total_other_statutory_adjustments": {
+     "title": "Total other statutory adjustments",
+     "names": [
+      "stautory adjustment for financial instruments circular 4 2007 > total other statutory adjustments"
+     ]
+    },
+    "statutory.total_pensions": {
+     "title": "Total statutory adjustment for pensions",
+     "names": [
+      "statutory adjustments > total statutory adjustment for pensions"
+     ]
+    },
+    "statutory.total_statutory_adjustments_capital": {
+     "title": "Total statutory adjustments for capital",
+     "names": [
+      "statutory adjustments > total statutory adjustments for capital"
+     ]
+    },
+    "taxation.accrual_discretionary_housing_payments": {
+     "title": "Accrual for discretionary housing payments",
+     "names": [
+      "taxation and non specific grant income > accrual for discretionary housing payments"
+     ]
+    },
+    "taxation.adjustments_pre_populated_grg_ndri_figures": {
+     "title": "Adjustments to pre populated grg and NDRI figures",
+     "names": [
+      "taxation and non specific grant income > adjustments to pre populated grg and ndri figures please provide an explanation"
+     ]
+    },
+    "taxation.adjustments_pre_populated_grg_figures": {
+     "title": "Adjustments to pre populated grg figures",
+     "names": [
+      "taxation and non specific grant income > adjustments to pre populated grg figures please provide an explanation in the box at row 143",
+      "taxation and non specific grant income > adjustments to pre populated grg figures please provide an explanation in the box at row 149",
+      "taxation and non specific grant income > adjustments to pre populated grg figures please provide an explanation in the box at row 152"
+     ]
+    },
+    "taxation.adjustments_pre_populated_ndri_figure": {
+     "title": "Adjustments to pre populated NDRI figure",
+     "names": [
+      "taxation and non specific grant income > adjustments to pre populated ndri figure please provide an explanation in the box at row 143",
+      "taxation and non specific grant income > adjustments to pre populated ndri figure please provide an explanation in the box at row 149",
+      "taxation and non specific grant income > adjustments to pre populated ndri figure please provide an explanation in the box at row 152"
+     ]
+    },
+    "taxation.capital_grant_excluding_city_deal_be_used": {
+     "title": "Capital grant excluding city deal to be used to fund capital expenditure incurred in a prior financial year",
+     "names": [
+      "taxation and non specific grant income > capital grant excluding city deal to be used to fund capital expenditure incurred in a prior financial year"
+     ]
+    },
+    "taxation.capital_grant_be_used_fund_capital": {
+     "title": "Capital grant to be used to fund capital expenditure incurred in a prior financial year",
+     "names": [
+      "taxation and non specific grant income > capital grant to be used to fund capital expenditure incurred in a prior financial year"
+     ]
+    },
+    "taxation.capital_grants_contributions": {
+     "title": "Capital grants and contributions",
+     "names": [
+      "taxation and non specific grant income > capital grants and contributions"
+     ]
+    },
+    "taxation.capital_grants_contributions_unapplied_used": {
+     "title": "Capital grants and contributions unapplied used to fund capital grants to third parties",
+     "names": [
+      "taxation and non specific grant income > capital grants and contributions unapplied used to fund capital grants to third parties"
+     ]
+    },
+    "taxation.city_deal_grant_be_used_fund_capital": {
+     "title": "City deal grant to be used to fund capital expenditure incurred in a prior financial year",
+     "names": [
+      "taxation and non specific grant income > city deal grant to be used to fund capital expenditure incurred in a prior financial year"
+     ]
+    },
+    "taxation.council_tax_including_any_arrears_local_tax": {
+     "title": "Council tax including any arrears of local tax collection",
+     "names": [
+      "taxation and non specific grant income > council tax including any arrears of local tax collection"
+     ]
+    },
+    "taxation.grg": {
+     "title": "General revenue grant",
+     "names": [
+      "taxation and non specific grant income > general revenue grant",
+      "taxation and non specific grant income > general revenue grant circular 1 2025",
+      "taxation and non specific grant income > general revenue grant circular 2 2019",
+      "taxation and non specific grant income > general revenue grant circular 2 2024",
+      "taxation and non specific grant income > general revenue grant circular 3 2023",
+      "taxation and non specific grant income > general revenue grant circular 4 2020",
+      "taxation and non specific grant income > general revenue grant circular 5 2021"
+     ]
+    },
+    "taxation.grg_add_cost_living_admin_payment": {
+     "title": "General revenue grant add cost of living admin payment",
+     "names": [
+      "taxation and non specific grant income > general revenue grant circular 3 2023 add cost of living admin payment"
+     ]
+    },
+    "taxation.grg_additional_covid_19_funding": {
+     "title": "General revenue grant additional COVID-19 funding",
+     "names": [
+      "taxation and non specific grant income > general revenue grant circular 5 2021 additional covid 19 funding"
+     ]
+    },
+    "taxation.grg_additional_covid_19_funding_excl_agency": {
+     "title": "General revenue grant additional COVID-19 funding excluding agency grant amounts",
+     "names": [
+      "taxation and non specific grant income > general revenue grant circular 5 2021 additional covid 19 funding excluding agency grant amounts"
+     ]
+    },
+    "taxation.grg_adjustment_exclude_agency_grant_amounts": {
+     "title": "General revenue grant adjustment to exclude agency grant amounts",
+     "names": [
+      "taxation and non specific grant income > general revenue grant circular 5 2021 adjustment to exclude agency grant amounts"
+     ]
+    },
+    "taxation.grg_superseded": {
+     "title": "General revenue grant superseded",
+     "names": [
+      "taxation and non specific grant income > general revenue grant circular 1 2025 please ignore",
+      "taxation and non specific grant income > general revenue grant circular 2 2024 please ignore",
+      "taxation and non specific grant income > general revenue grant circular 3 2023 leave blank"
+     ]
+    },
+    "taxation.government_grant_vjbs_rtps_bridge_authority": {
+     "title": "Government grant VJBs RTPs and bridge authority only",
+     "names": [
+      "taxation and non specific grant income > government grant joint boards rtps only",
+      "taxation and non specific grant income > government grant vjbs and rtps only",
+      "taxation and non specific grant income > government grant vjbs rtps and bridge authority only"
+     ]
+    },
+    "taxation.income_recognised_donated_assets": {
+     "title": "Income recognised from donated assets",
+     "names": [
+      "taxation and non specific grant income > income recognised from donated assets"
+     ]
+    },
+    "taxation.ndri_bris": {
+     "title": "NDRI bris",
+     "names": [
+      "taxation and non specific grant income > ndri bris"
+     ]
+    },
+    "taxation.ndri_distributable_amount": {
+     "title": "NDRI distributable amount",
+     "names": [
+      "taxation and non specific grant income > ndri distributable amount",
+      "taxation and non specific grant income > ndri distributable amount circular 2 2019",
+      "taxation and non specific grant income > ndri distributable amount circular 3 2023",
+      "taxation and non specific grant income > ndri distributable amount circular 4 2020",
+      "taxation and non specific grant income > ndri distributable amount circular 5 2021"
+     ]
+    },
+    "taxation.ndri_tif": {
+     "title": "NDRI tif",
+     "names": [
+      "taxation and non specific grant income > ndri tif"
+     ]
+    },
+    "taxation.other_income": {
+     "title": "Other income",
+     "names": [
+      "taxation and non specific grant income > other please provide an explanation in the box at row 143",
+      "taxation and non specific grant income > other please provide an explanation in the box at row 149"
+     ]
+    },
+    "taxation.other_income_expenditure": {
+     "title": "Other income and expenditure",
+     "names": [
+      "taxation and non specific grant income > other income and expenditure"
+     ]
+    },
+    "taxation.requisition_income_vjbs_rtps_only": {
+     "title": "Requisition income VJBs and RTPs only",
+     "names": [
+      "taxation and non specific grant income > requisition income from councils joint boards only",
+      "taxation and non specific grant income > requisition income vjbs and rtps only"
+     ]
+    },
+    "taxation.surplus_deficit_provision_services": {
+     "title": "Surplus deficit on provision of services",
+     "names": [
+      "taxation and non specific grant income > surplus deficit on provision of services"
+     ]
+    },
+    "taxation.total_grg": {
+     "title": "Total general revenue grant",
+     "names": [
+      "taxation and non specific grant income > total general revenue grant"
+     ]
+    },
+    "taxation.total_ndri_distributable_amount": {
+     "title": "Total NDRI distributable amount",
+     "names": [
+      "taxation and non specific grant income > total ndri distributable amount"
+     ]
+    },
+    "taxation.total_taxation_non_specific_grant_income": {
+     "title": "Total taxation and non specific grant income",
+     "names": [
+      "taxation and non specific grant income > total taxation and non specific grant income"
+     ]
+    },
+    "transfers.balance_31_march": {
+     "title": "Balance at 31 march",
+     "names": [
+      "statutory adjustments > balance 31 march 2019",
+      "stautory adjustment for financial instruments circular 4 2007 > balance 31 march 2018",
+      "transfers from other statutory usable reserves > balance at 31 march"
+     ]
+    },
+    "transfers.capital_fund_transfer_fund_repayment_debt": {
+     "title": "Capital fund transfer to fund repayment of debt principal",
+     "names": [
+      "stautory adjustment for financial instruments circular 4 2007 > capital fund transfer to fund repayment of debt principal"
+     ]
+    },
+    "transfers.capital_receipts_transfer_fund_equal_pay": {
+     "title": "Capital receipts transfer to fund equal pay",
+     "names": [
+      "stautory adjustment for financial instruments circular 4 2007 > capital receipts transfer to fund equal pay"
+     ]
+    },
+    "transfers.capital_receipts_transfer_fund_repayment": {
+     "title": "Capital receipts transfer to fund repayment of debt principal",
+     "names": [
+      "stautory adjustment for financial instruments circular 4 2007 > capital receipts transfer to fund repayment of debt principal"
+     ]
+    },
+    "transfers.capital_receipts_used_fund_equal_pay": {
+     "title": "Capital receipts used to fund equal pay",
+     "names": [
+      "transfers from other statutory usable reserves > capital receipts used to fund equal pay glasgow city council only"
+     ]
+    },
+    "transfers.covid_19_use_capital_receipts": {
+     "title": "COVID-19 use of capital receipts",
+     "names": [
+      "transfers from other statutory usable reserves > covid 19 use of capital receipts circular 2 2021"
+     ]
+    },
+    "transfers.equal_pay_use_capital_receipts": {
+     "title": "Equal pay use of capital receipts",
+     "names": [
+      "statutory adjustments > equal pay use of capital receipts circular 1 2019",
+      "transfers from other statutory usable reserves > equal pay use of capital receipts circular 1 2019"
+     ]
+    },
+    "transfers.fi_receipts_deferred_premiums": {
+     "title": "Financial instruments use of capital receipts to fund deferred premiums",
+     "names": [
+      "statutory adjustments > financial instruments use of capital receipts to fund deferred premiums",
+      "stautory adjustment for financial instruments circular 4 2007 > financial instruments use of capital receipts to fund deferred premiums",
+      "transfers from other statutory usable reserves > financial instruments use of capital receipts to fund deferred premiums"
+     ]
+    },
+    "transfers.fi_receipts_premiums_incurred_refinancing": {
+     "title": "Financial instruments use of capital receipts to fund premiums incurred on refinancing",
+     "names": [
+      "statutory adjustments > financial instruments use of capital receipts to fund premiums incurred on refinancing",
+      "stautory adjustment for financial instruments circular 4 2007 > financial instruments use of capital receipts to fund premiums incurred on refinancing",
+      "transfers from other statutory usable reserves > financial instruments use of capital receipts to fund premiums incurred on refinancing"
+     ]
+    },
+    "transfers.increase_decrease_reserves": {
+     "title": "Increase decrease in reserves",
+     "names": [
+      "statutory adjustments > increase or decrease in reserves",
+      "stautory adjustment for financial instruments circular 4 2007 > increase or decrease in reserves",
+      "transfers from other statutory usable reserves > increase decrease in reserves"
+     ]
+    },
+    "transfers.other_transfers_between_usable_reserves": {
+     "title": "Other transfers between usable reserves",
+     "names": [
+      "statutory adjustments > other transfers between usable reserves",
+      "stautory adjustment for financial instruments circular 4 2007 > other transfers between usable reserves",
+      "transfers from other statutory usable reserves > other transfers between usable reserves"
+     ]
+    },
+    "transfers.repayment_use_capital_receipts_1975_act": {
+     "title": "Statutory repayment of debt use of capital receipts 1975 act",
+     "names": [
+      "statutory adjustments > statutory repayment of debt use of capital receipts 1975 act",
+      "transfers from other statutory usable reserves > statutory repayment of debt use of capital receipts 1975 act"
+     ]
+    },
+    "transfers.total_transfer_other_statutory_usable": {
+     "title": "Total transfer to from other statutory usable reserves",
+     "names": [
+      "statutory adjustments > total transfer from other statutory usable reserves",
+      "stautory adjustment for financial instruments circular 4 2007 > total transfer from other statutory usable reserves",
+      "transfers from other statutory usable reserves > total transfer to from other statutory usable reserves"
+     ]
+    },
+    "transfers.transfers_capital_fund": {
+     "title": "Transfers to capital fund",
+     "names": [
+      "statutory adjustments > general fund transfers to capital fund",
+      "stautory adjustment for financial instruments circular 4 2007 > general fund transfers to capital fund",
+      "transfers from other statutory usable reserves > transfers to capital fund"
+     ]
+    },
+    "transfers.transfers_harbour_account": {
+     "title": "Transfers to from harbour account",
+     "names": [
+      "statutory adjustments > transfers to from general fund hra and harbour reserve fund",
+      "stautory adjustment for financial instruments circular 4 2007 > transfers to from general fund hra and harbour reserve fund",
+      "transfers from other statutory usable reserves > transfers to from harbour account"
+     ]
+    },
+    "transfers.transfers_hra": {
+     "title": "Transfers to from HRA",
+     "names": [
+      "statutory adjustments > transfers between general fund and hra",
+      "stautory adjustment for financial instruments circular 4 2007 > transfers between general fund and hra",
+      "transfers from other statutory usable reserves > transfers to from hra"
+     ]
+    },
+    "transfers.transfers_insurance_fund": {
+     "title": "Transfers to from insurance fund",
+     "names": [
+      "statutory adjustments > transfers to from general fund hra and insurance fund",
+      "stautory adjustment for financial instruments circular 4 2007 > transfers to from general fund hra and insurance fund",
+      "transfers from other statutory usable reserves > transfers to from insurance fund"
+     ]
+    },
+    "transfers.transfers_other_statutory_funds": {
+     "title": "Transfers to from other statutory funds",
+     "names": [
+      "statutory adjustments > transfers to from general fund hra and other statutory funds",
+      "stautory adjustment for financial instruments circular 4 2007 > transfers to from general fund hra and other statutory funds",
+      "transfers from other statutory usable reserves > transfers to from other statutory funds"
+     ]
+    },
+    "transfers.transfers_renewal_repairs_fund": {
+     "title": "Transfers to from renewal and repairs fund",
+     "names": [
+      "statutory adjustments > transfers to from general fund hra and repairs and renewal fund",
+      "stautory adjustment for financial instruments circular 4 2007 > transfers to from general fund hra and repairs and renewal fund",
+      "transfers from other statutory usable reserves > transfers to from renewal and repairs fund"
+     ]
+    },
+    "transfers.transformation_projects_use_capital_receipts": {
+     "title": "Transformation projects use of capital receipts",
+     "names": [
+      "statutory adjustments > transformation projects use of capital receipts circular 4 2019",
+      "transfers from other statutory usable reserves > transformation projects use of capital receipts circular 4 2019",
+      "transfers from other statutory usable reserves > transformation projects use of capital receipts circular 8 2022"
+     ]
+    },
+    "transfers.use_capital_resources_fund_revenue_costs": {
+     "title": "Use of capital resources to fund revenue costs as permitted by statute",
+     "names": [
+      "statutory adjustments > use of capital resources to fund revenue costs as permitted by statute",
+      "stautory adjustment for financial instruments circular 4 2007 > use of capital resources to fund revenue costs as permitted by statute",
+      "transfers from other statutory usable reserves > use of capital resources to fund revenue costs as permitted by statute"
+     ]
+    }
+   },
+   "headings": [
+    "other operating expenditure",
+    "other comprehensive income and expenditure",
+    "statutory adjustments",
+    "financing and investment income and expenditure",
+    "taxation and non specific grant income",
+    "adjustments to usable reserves permitted by accounting standards"
+   ],
+   "subtotals": [
+    "financing and investment income and expenditure > capital expenditure funded from revenue"
+   ],
+   "ignore": {
+    "services": [],
+    "lines": []
+   }
+  },
+  "ag": {
+   "title": "COVID-19 grants paid as agent",
+   "across": "services",
+   "common": false,
+   "units": true,
+   "caveat": "Grants the council paid out for the government, as its agent: not the council's own spending.",
+   "services": {
+    "paid": {
+     "title": "Grant paid out",
+     "names": [
+      "thousands > amount of grant paid out by the local authority"
+     ]
+    }
+   },
+   "lines": {
+    "winter_hardship": {
+     "title": "Winter hardship payments",
+     "names": [
+      "winter hardship payments"
+     ]
+    },
+    "spring_hardship": {
+     "title": "£100 hardship payments, spring",
+     "names": [
+      "100 hardship payments spring"
+     ]
+    },
+    "self_isolation": {
+     "title": "Self-isolation grants",
+     "names": [
+      "self isolation grant payments"
+     ]
+    },
+    "business": {
+     "title": "Business grant scheme",
+     "names": [
+      "business grant scheme"
+     ]
+    },
+    "self_employed": {
+     "title": "Grants for the newly self-employed",
+     "names": [
+      "grants for newly self employed"
+     ]
+    },
+    "break_restrictions": {
+     "title": "Break restrictions fund",
+     "names": [
+      "break restrictions fund"
+     ]
+    },
+    "break_contingency": {
+     "title": "Break restrictions fund, contingency",
+     "names": [
+      "break restrictions fund contingency"
+     ]
+    },
+    "furlough": {
+     "title": "Furlough support",
+     "names": [
+      "furlough support"
+     ]
+    },
+    "strategic_framework": {
+     "title": "Strategic framework",
+     "names": [
+      "strategic framework"
+     ]
+    },
+    "retail_hospitality": {
+     "title": "Retail and hospitality top-up",
+     "names": [
+      "retail hospitality top up support"
+     ]
+    },
+    "bingo_casinos": {
+     "title": "Bingo clubs and casinos top-up",
+     "names": [
+      "licenced bingo clubs and casinos top up support"
+     ]
+    },
+    "taxi": {
+     "title": "Taxi and private hire driver support",
+     "names": [
+      "taxi and private hire vehicle driver support fund"
+     ]
+    },
+    "self_catering": {
+     "title": "Self-catering accommodation",
+     "names": [
+      "self catering accommodation"
+     ]
+    },
+    "guesthouses": {
+     "title": "B&B and guesthouse support",
+     "names": [
+      "b and b and guesthouse support"
+     ]
+    },
+    "contingency_plus": {
+     "title": "Contingency fund plus",
+     "names": [
+      "contingency fund plus"
+     ]
+    },
+    "elc_transitional": {
+     "title": "Early learning transitional support fund",
+     "names": [
+      "elc transitional support fund"
+     ]
+    },
+    "childcare_restrictions": {
+     "title": "Temporary restrictions fund for childcare providers",
+     "names": [
+      "temporary restrictions fund for childcare providers"
+     ]
+    },
+    "care_staff": {
+     "title": "£500 payment, health and social care staff",
+     "names": [
+      "coronavirus covid 19 500 payment for health and social care staff"
+     ]
+    },
+    "private_care_staff": {
+     "title": "£500 payment, private care providers' staff",
+     "names": [
+      "coronavirus covid 19 500 payment for private provider care staff"
+     ]
+    }
+   },
+   "ignore": {
+    "services": [],
+    "lines": []
    }
   }
  },

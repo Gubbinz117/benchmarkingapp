@@ -23,6 +23,9 @@ Shape of a pack, besides the parts all packs have:
   columns.
   `returns.<code>.headings`: names that head a section when their row has no figures, though a
   line of the same name (the section's total) has them.
+  `returns.<code>.subtotals`: "section > line" names that come again below as a subtotal of
+  that one line, whose second figure is skipped.
+  `returns.<code>.repeats`: headings repeated above each block keep the wider ones above them.
   `returns.<code>.units`: read a column headed only "£ thousands", whose plain name is "thousands".
 - `sections` are headings even with a figure beside them. `last_year` starts the headings of
   figures that repeat the year before, which are only used as evidence.
@@ -100,7 +103,8 @@ def validate(data: dict) -> None:
     for code, spec in data["returns"].items():
         need(RETURN.match(code), "A return has an unknown code")
         parts = ("title", "across", "start", "stop", "services", "lines", "ignore", "common")
-        parts += ("caveat", "subheadings", "known_differences", "units", "headings")
+        parts += ("caveat", "subheadings", "known_differences", "units", "headings", "repeats")
+        parts += ("subtotals",)
         keys(spec, parts, ("title", "across", "services", "lines", "ignore", "common"), code)
         prose(spec["title"], code)
         prose(spec.get("caveat", "-"), f"{code}.caveat")
@@ -115,6 +119,7 @@ def validate(data: dict) -> None:
                 prose(item, f"{code}.known_differences")
         texts(spec.get("subheadings", []), f"{code}.subheadings", PLAIN)
         texts(spec.get("headings", []), f"{code}.headings", PLAIN)
+        texts(spec.get("subtotals", []), f"{code}.subtotals", PLAIN)
         texts([spec[k] for k in ("start", "stop") if k in spec], code, PLAIN)
         specs(spec["services"], f"{code}.services")
         specs(spec["lines"], f"{code}.lines")
@@ -300,8 +305,9 @@ def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) ->
     values: dict[tuple[str, str], Amount] = {}
     last_year_sections = tuple(rules.pack["last_year"])
     start, stop = rules.spec.get("start", ""), rules.spec.get("stop", "")
-    units = rules.spec.get("units", False)
-    for figure in figures(rows, start, stop, rules.is_line, rules.pack["sections"], units):
+    units, repeats = rules.spec.get("units", False), rules.spec.get("repeats", False)
+    found = figures(rows, start, stop, rules.is_line, rules.pack["sections"], units, repeats)
+    for figure in found:
         past = plain(figure.section).startswith(last_year_sections)
         ids = {
             across: rules.find(across, list(figure.service)),
@@ -333,6 +339,9 @@ def read_sheet(rows, council: str, rules: Rules, year: str, reading: Reading) ->
                 reading.last_year[council, *key] = figure.value
             continue
         if key in values:
+            name = " > ".join(filter(None, map(plain, (figure.section, figure.line))))
+            if name in rules.spec.get("subtotals", ()):
+                continue  # the same name again, for a subtotal of one line
             if abs(values[key].value - figure.value) > ROUNDING:
                 reading.problems.append(f"{council}: two figures for {key[0]}, {key[1]}")
             continue
