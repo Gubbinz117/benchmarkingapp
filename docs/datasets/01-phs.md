@@ -69,6 +69,17 @@ find them by id, never by address.
 - `DelayedDischarge`: council, month, LGBF year, age group, reason, is_total, bed days, census count.
   Join the bed day and census files on council, month, age and reason.
 
+## As built (2026-12-21): `packs/phs/1.json`
+The first source read by the shared table engine (`docs/datasets/README.md`, "How the other sources are read").
+- Six tables: child development (councils, by sex, by deprivation, by age at review) and delayed discharges (bed days,
+  old and new files together, and the census count). About 300,000 values.
+- Every column is read. The 8 developmental areas become a `domain` breakdown, so `no_concern` for speech and for vision
+  is one measure. `z` (not assessed) is kept as a flag with no figure, never 0.
+- Rows with no council (`RA2704`, or blank with flag `:`) and Scotland's are kept, under their own area type.
+- Months keep their own period (`2026-10`); their LGBF year is April to March, which SW08 proves.
+- **Rebuilt:** CHN17 for all 384 council-years, SW08's numerator for 413 of 414 (Eilean Siar 2023-24, as found before,
+  logged in `to-review.md`).
+
 ## What people could make
 - Monthly delayed discharge chart with the latest LGBF year marked.
 - Which developmental area drives a council's CHN17, against its family group.

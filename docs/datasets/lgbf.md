@@ -6,6 +6,23 @@ Reviewed 2026-12-18, after planning the [LFR](02-lfr.md) and [rule packs](rule-p
 repeats or unreadable values. The four indicator files list the same 109 codes, and the council names agree.
 The gaps are about what happens when the files **next** change.
 
+## Year labels that aren't the source's own years
+The user's point (2026-12-21): **the LGBF writes every year as a split year, even where the figures are for a calendar
+year or a single month.** So an LGBF year never says which period a source covers. Found in the studies:
+
+| Indicator | The LGBF's `2024-25` is | Source |
+|---|---|---|
+| ENV06 | calendar year 2024 | SEPA household waste |
+| CLIM01, CLIM02 | calendar year 2024 | DESNZ emissions |
+| ECON12a, ECON12b | March 2025 | Nomis claimants |
+| ECON07 | the April 2025 survey | ASHE low pay |
+| ECON08 | July 2025 data, but the month and rule change between years | Ofcom |
+| C&L05, CHN10, ENV07 | survey years 2022 to 2024 pooled | Scottish Household Survey |
+| SW08 | April 2024 to March 2025 (a real financial year) | PHS delayed discharges, proved 2026-12-21 |
+
+The source tables keep each source's own period, and link it to an LGBF year only by the rule its study proved
+(`tidy.lgbf_year`). **To do with the new layout:** say beside these indicators which period their figures really cover.
+
 ## Gaps, most important first
 1. **Contents aren't checked before they replace the old data.** `build()` checks that the key columns exist, then swaps.
    A file cut short, percentages published as 95 instead of 0.95, or swapped columns would go live.

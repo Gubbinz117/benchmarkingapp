@@ -629,3 +629,69 @@ class RuleDraft(models.Model):
 
     def __str__(self):
         return f"{self.family} no. {self.number}: {self.state}"
+
+
+class SourceTable(models.Model):
+    """One table of a source read whole by its pack (`tidy.py`, `datasets.py`): what it holds.
+
+    The catalogue behind the data map: each table's breakdowns, measures and periods.
+    """
+
+    source = models.CharField(max_length=30)  # such as phs
+    key = models.CharField(max_length=80, unique=True)  # such as phs.child_development
+    title = models.CharField(max_length=200)
+    about = models.TextField(blank=True)
+    dims = models.JSONField(default=dict)  # {id: {title, values, totals}}
+    measures = models.JSONField(default=dict)  # {id: {title, unit}}
+    period_kind = models.CharField(max_length=20, blank=True)  # financial, month, calendar...
+    lgbf_year = models.CharField(max_length=20, blank=True)  # the rule linking it to LGBF years
+    pack_number = models.PositiveIntegerField(default=0)
+    row_count = models.PositiveIntegerField(default=0)
+    built_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["key"]
+
+    def __str__(self):
+        return self.key
+
+
+class SourceValue(models.Model):
+    """One figure, or text, from a source table: an area, a period, a measure and breakdowns.
+
+    `period` is the source's own (2024, 2024-25, 2026-10). `lgbf_year` is the LGBF year it's
+    compared with, by the table's proved rule, or blank: never show it as the source's period.
+    """
+
+    table = models.ForeignKey(SourceTable, on_delete=models.CASCADE, related_name="values")
+    area = models.CharField(max_length=120)  # the LGBF's name for a council
+    area_type = models.CharField(max_length=20)
+    area_code = models.CharField(max_length=12, blank=True)
+    period = models.CharField(max_length=10)
+    lgbf_year = models.CharField(max_length=7, blank=True)
+    measure = models.CharField(max_length=60)
+    dims = models.JSONField(default=dict)
+    value = models.FloatField(null=True)
+    text = models.TextField(blank=True)
+    flag = models.CharField(max_length=10, blank=True)  # a no-figure symbol, such as z or [c]
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["table", "measure", "area"], name="silver_value_measure"),
+            models.Index(fields=["area", "lgbf_year"], name="silver_value_area"),
+        ]
+
+    def __str__(self):
+        return f"{self.table_id} {self.area} {self.period} {self.measure}"
+
+
+class SourceCheck(models.Model):
+    """A source's figures last used to rebuild LGBF indicators, and where they differ."""
+
+    source = models.CharField(max_length=30, unique=True)
+    checked_at = models.DateTimeField()
+    compared = models.JSONField(default=dict)  # {indicator: {year: councils compared}}
+    differences = models.JSONField(default=list)  # [{indicator, year, council, source, lgbf}]
+
+    def __str__(self):
+        return f"{self.source}: {len(self.differences)} differences"

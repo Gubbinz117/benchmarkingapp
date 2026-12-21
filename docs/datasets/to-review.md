@@ -46,3 +46,8 @@ The other returns, read whole (rules no. 3, added 2026-12-21). These are the pub
 ## Datasets not built yet
 Their pages in this folder already note some differences (housing regulator, Ofcom, free personal care, welfare fund, council
 tax and others). Copy each one here when its dataset is built.
+
+## PHS (added 2026-12-21)
+| Indicator | Year | Council | PHS | LGBF | Likely reason (none confirmed) |
+|---|---|---|---|---|---|
+| SW08 (numerator) | 2023-24 | Eilean Siar | 4,871 | 4,760 | PHS revised its figure after the LGBF took it |

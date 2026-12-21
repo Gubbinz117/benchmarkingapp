@@ -1,0 +1,635 @@
+{
+ "about": "Scotland's 32 councils by the LGBF's names, with every official code each has had (four changed in 2018-19 and 2019-20), other spellings, and the health and social care partnership and health board each is in. From Public Health Scotland's geography codes (Council Area 2011-2019), Open Government Licence.",
+ "scotland": {
+  "name": "Scotland",
+  "codes": [
+   "S92000003"
+  ]
+ },
+ "councils": {
+  "Aberdeen City": {
+   "codes": [
+    "S12000033"
+   ],
+   "spellings": [
+    "Aberdeen"
+   ],
+   "hscp": {
+    "name": "Aberdeen City",
+    "codes": [
+     "S37000001"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Grampian",
+    "codes": [
+     "S08000020"
+    ]
+   }
+  },
+  "Aberdeenshire": {
+   "codes": [
+    "S12000034"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Aberdeenshire",
+    "codes": [
+     "S37000002"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Grampian",
+    "codes": [
+     "S08000020"
+    ]
+   }
+  },
+  "Angus": {
+   "codes": [
+    "S12000041"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Angus",
+    "codes": [
+     "S37000003"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Tayside",
+    "codes": [
+     "S08000027",
+     "S08000030"
+    ]
+   }
+  },
+  "Argyll & Bute": {
+   "codes": [
+    "S12000035"
+   ],
+   "spellings": [
+    "Argyll and Bute"
+   ],
+   "hscp": {
+    "name": "Argyll and Bute",
+    "codes": [
+     "S37000004"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Highland",
+    "codes": [
+     "S08000022"
+    ]
+   }
+  },
+  "Clackmannanshire": {
+   "codes": [
+    "S12000005"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Clackmannanshire and Stirling",
+    "codes": [
+     "S37000005"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Forth Valley",
+    "codes": [
+     "S08000019"
+    ]
+   }
+  },
+  "Dumfries & Galloway": {
+   "codes": [
+    "S12000006"
+   ],
+   "spellings": [
+    "Dumfries and Galloway"
+   ],
+   "hscp": {
+    "name": "Dumfries and Galloway",
+    "codes": [
+     "S37000006"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Dumfries and Galloway",
+    "codes": [
+     "S08000017"
+    ]
+   }
+  },
+  "Dundee City": {
+   "codes": [
+    "S12000042"
+   ],
+   "spellings": [
+    "Dundee"
+   ],
+   "hscp": {
+    "name": "Dundee City",
+    "codes": [
+     "S37000007"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Tayside",
+    "codes": [
+     "S08000027",
+     "S08000030"
+    ]
+   }
+  },
+  "East Ayrshire": {
+   "codes": [
+    "S12000008"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "East Ayrshire",
+    "codes": [
+     "S37000008"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Ayrshire and Arran",
+    "codes": [
+     "S08000015"
+    ]
+   }
+  },
+  "East Dunbartonshire": {
+   "codes": [
+    "S12000045"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "East Dunbartonshire",
+    "codes": [
+     "S37000009"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "East Lothian": {
+   "codes": [
+    "S12000010"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "East Lothian",
+    "codes": [
+     "S37000010"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lothian",
+    "codes": [
+     "S08000024"
+    ]
+   }
+  },
+  "East Renfrewshire": {
+   "codes": [
+    "S12000011"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "East Renfrewshire",
+    "codes": [
+     "S37000011"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "Edinburgh City": {
+   "codes": [
+    "S12000036"
+   ],
+   "spellings": [
+    "City of Edinburgh",
+    "Edinburgh",
+    "Edinburgh, City of"
+   ],
+   "hscp": {
+    "name": "Edinburgh",
+    "codes": [
+     "S37000012"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lothian",
+    "codes": [
+     "S08000024"
+    ]
+   }
+  },
+  "Eilean Siar": {
+   "codes": [
+    "S12000013"
+   ],
+   "spellings": [
+    "Comhairle nan Eilean Siar",
+    "Na h-Eileanan Siar",
+    "Na h-Eileanan an Iar",
+    "Western Isles"
+   ],
+   "hscp": {
+    "name": "Western Isles",
+    "codes": [
+     "S37000031"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Western Isles",
+    "codes": [
+     "S08000028"
+    ]
+   }
+  },
+  "Falkirk": {
+   "codes": [
+    "S12000014"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Falkirk",
+    "codes": [
+     "S37000013"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Forth Valley",
+    "codes": [
+     "S08000019"
+    ]
+   }
+  },
+  "Fife": {
+   "codes": [
+    "S12000015",
+    "S12000047"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Fife",
+    "codes": [
+     "S37000014",
+     "S37000032"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Fife",
+    "codes": [
+     "S08000018",
+     "S08000029"
+    ]
+   }
+  },
+  "Glasgow City": {
+   "codes": [
+    "S12000046",
+    "S12000049"
+   ],
+   "spellings": [
+    "Glasgow"
+   ],
+   "hscp": {
+    "name": "Glasgow City",
+    "codes": [
+     "S37000015",
+     "S37000034"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "Highland": {
+   "codes": [
+    "S12000017"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Highland",
+    "codes": [
+     "S37000016"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Highland",
+    "codes": [
+     "S08000022"
+    ]
+   }
+  },
+  "Inverclyde": {
+   "codes": [
+    "S12000018"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Inverclyde",
+    "codes": [
+     "S37000017"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "Midlothian": {
+   "codes": [
+    "S12000019"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Midlothian",
+    "codes": [
+     "S37000018"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lothian",
+    "codes": [
+     "S08000024"
+    ]
+   }
+  },
+  "Moray": {
+   "codes": [
+    "S12000020"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Moray",
+    "codes": [
+     "S37000019"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Grampian",
+    "codes": [
+     "S08000020"
+    ]
+   }
+  },
+  "North Ayrshire": {
+   "codes": [
+    "S12000021"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "North Ayrshire",
+    "codes": [
+     "S37000020"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Ayrshire and Arran",
+    "codes": [
+     "S08000015"
+    ]
+   }
+  },
+  "North Lanarkshire": {
+   "codes": [
+    "S12000044",
+    "S12000050"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "North Lanarkshire",
+    "codes": [
+     "S37000021",
+     "S37000035"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lanarkshire",
+    "codes": [
+     "S08000023",
+     "S08000032"
+    ]
+   }
+  },
+  "Orkney Islands": {
+   "codes": [
+    "S12000023"
+   ],
+   "spellings": [
+    "Orkney"
+   ],
+   "hscp": {
+    "name": "Orkney Islands",
+    "codes": [
+     "S37000022"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Orkney",
+    "codes": [
+     "S08000025"
+    ]
+   }
+  },
+  "Perth & Kinross": {
+   "codes": [
+    "S12000024",
+    "S12000048"
+   ],
+   "spellings": [
+    "Perth and Kinross"
+   ],
+   "hscp": {
+    "name": "Perth and Kinross",
+    "codes": [
+     "S37000023",
+     "S37000033"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Tayside",
+    "codes": [
+     "S08000027",
+     "S08000030"
+    ]
+   }
+  },
+  "Renfrewshire": {
+   "codes": [
+    "S12000038"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Renfrewshire",
+    "codes": [
+     "S37000024"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "Scottish Borders": {
+   "codes": [
+    "S12000026"
+   ],
+   "spellings": [
+    "Borders",
+    "The Scottish Borders"
+   ],
+   "hscp": {
+    "name": "Scottish Borders",
+    "codes": [
+     "S37000025"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Borders",
+    "codes": [
+     "S08000016"
+    ]
+   }
+  },
+  "Shetland Islands": {
+   "codes": [
+    "S12000027"
+   ],
+   "spellings": [
+    "Shetland"
+   ],
+   "hscp": {
+    "name": "Shetland Islands",
+    "codes": [
+     "S37000026"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Shetland",
+    "codes": [
+     "S08000026"
+    ]
+   }
+  },
+  "South Ayrshire": {
+   "codes": [
+    "S12000028"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "South Ayrshire",
+    "codes": [
+     "S37000027"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Ayrshire and Arran",
+    "codes": [
+     "S08000015"
+    ]
+   }
+  },
+  "South Lanarkshire": {
+   "codes": [
+    "S12000029"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "South Lanarkshire",
+    "codes": [
+     "S37000028"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lanarkshire",
+    "codes": [
+     "S08000023",
+     "S08000032"
+    ]
+   }
+  },
+  "Stirling": {
+   "codes": [
+    "S12000030"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "Clackmannanshire and Stirling",
+    "codes": [
+     "S37000005"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Forth Valley",
+    "codes": [
+     "S08000019"
+    ]
+   }
+  },
+  "West Dunbartonshire": {
+   "codes": [
+    "S12000039"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "West Dunbartonshire",
+    "codes": [
+     "S37000029"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Greater Glasgow and Clyde",
+    "codes": [
+     "S08000021",
+     "S08000031"
+    ]
+   }
+  },
+  "West Lothian": {
+   "codes": [
+    "S12000040"
+   ],
+   "spellings": [],
+   "hscp": {
+    "name": "West Lothian",
+    "codes": [
+     "S37000030"
+    ]
+   },
+   "health_board": {
+    "name": "NHS Lothian",
+    "codes": [
+     "S08000024"
+    ]
+   }
+  }
+ }
+}

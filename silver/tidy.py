@@ -1,0 +1,471 @@
+"""Read any source's table into tidy values, by the rules of its pack. No Django here.
+
+Each value is one figure (or text) for one area, one period, one measure and any breakdowns
+(`dims`), such as sex or the SIMD fifth. Wide files become long: many columns can give the
+same measure with different breakdowns, as PHS gives `SpeechNoConcern` and `FineMotorNoConcern`.
+
+**Periods stay as the source gives them** (user's point, 2026-12-21): a calendar year stays
+`2024`, a month `2026-10`. Some LGBF indicators label calendar years as split years, so the
+LGBF year each period belongs to is a separate field, by the table's own rule (`lgbf_year`),
+proved against the LGBF's figures, and only used to line a source up with an indicator.
+
+Names are found by what they say, never where they are: the header line by its column names
+(case, spacing, punctuation and notes don't matter), columns by any of their known names.
+A column the rules don't know is reported, never guessed. No-figure symbols are kept as a
+flag, never read as zero.
+"""
+
+import csv
+import io
+import re
+import zipfile
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+
+from . import areas
+
+SYMBOLS = {"z", ":", "c", "w", "u", "x", "*", "-", "..", "na", "n/a", "#n/a", "low", "[c]", "[w]",
+           "[z]", "[u]", "[x]", "[low]", "~", "!"}  # fmt: skip
+UNITS = {"count", "percent", "rate", "pounds", "thousand", "number", "tonnes", "text", "date"}
+PERIODS = {"financial", "month", "calendar", "academic", "date"}
+YEAR_RULES = {"same", "year_starts", "year_ends", "none"}
+HEADER_ROWS = 50
+SPLIT = re.compile(r"^((?:19|20)\d\d)\s*[-/]\s*((?:19|20)?\d\d)$")
+MONTH = re.compile(r"^((?:19|20)\d\d)\s*[-/]?\s*(0[1-9]|1[0-2])$")
+YEAR = re.compile(r"^((?:19|20)\d\d)(?:\.0)?$")
+
+
+class ReadError(ValueError):
+    """The file can't be read by these rules. Nothing of it is used."""
+
+
+def plain(name) -> str:
+    """For comparing column names: case, spacing, punctuation and notes don't matter."""
+    text = re.sub(r"\[[^\]]*\]|\((?:note|notes|r|p)[^)]*\)", " ", str(name), flags=re.I)
+    return " ".join(re.sub(r"[^a-z0-9%£]+", " ", text.casefold().replace("&", " and ")).split())
+
+
+def cell(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return " ".join(str(value).split())
+
+
+# Files.
+
+
+def sheets(content: bytes, kind: str) -> dict[str, list[list[str]]]:
+    """Every sheet of a file as rows of text cells. A CSV is one sheet called ""."""
+    if kind == "csv":
+        text = content.decode("utf-8-sig", "replace")
+        return {"": [[cell(v) for v in row] for row in csv.reader(io.StringIO(text))]}
+    if kind in ("xlsx", "xlsm", "ods", "xls"):
+        from python_calamine import CalamineWorkbook
+
+        try:
+            book = CalamineWorkbook.from_filelike(io.BytesIO(content))
+        except Exception as error:
+            raise ReadError(f"The workbook can't be opened ({type(error).__name__})") from error
+        found = {}
+        for name in book.sheet_names:
+            try:
+                rows = book.get_sheet_by_name(name).to_python(skip_empty_area=False)
+            except Exception:
+                continue  # a chart or a damaged sheet: other sheets may still be read
+            found[name] = [[cell(v) for v in row] for row in rows]
+        return found
+    if kind == "zip":
+        raise ReadError("A zip file needs a member chosen first (`member`)")
+    raise ReadError(f"Files of type {kind} can't be read as tables")
+
+
+def member(content: bytes, pattern: str) -> tuple[bytes, str]:
+    """The one file in a zip whose name matches the pattern, and its type."""
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        names = [n for n in archive.namelist() if re.search(pattern, n, re.I)]
+        if len(names) != 1:
+            raise ReadError(f"{len(names)} files in the zip match {pattern!r}")
+        name = names[0]
+        return archive.read(name), name.rsplit(".", 1)[-1].lower()
+
+
+# Periods.
+
+
+def period(value: str, kind: str) -> str:
+    """The period as the source means it, written one way: 2024-25, 2024, 2024-10 or a date."""
+    text = cell(value)
+    if kind in ("financial", "academic"):
+        if match := SPLIT.match(text):
+            first, second = match[1], match[2][-2:]
+            if f"{(int(first) + 1) % 100:02d}" != second:
+                raise ValueError(f"{text} isn't a year and the next")
+            return f"{first}-{second}"
+        if (match := re.match(r"^((?:19|20)\d\d)((?:19|20)?\d\d)$", text)) and len(text) in (6, 8):
+            return period(f"{match[1]}-{match[2]}", kind)
+    elif kind == "month":
+        if match := MONTH.match(text):
+            return f"{match[1]}-{match[2]}"
+        if match := re.match(r"^((?:19|20)\d\d)-(\d\d)-\d\d", text):
+            return f"{match[1]}-{match[2]}"
+    elif kind == "calendar":
+        if match := YEAR.match(text):
+            return match[1]
+    elif kind == "date":
+        if match := re.match(r"^((?:19|20)\d\d)-(\d\d)-(\d\d)", text):
+            return match[0]
+    raise ValueError(f"{text!r} isn't a {kind} period")
+
+
+def lgbf_year(found: str, kind: str, rule: str) -> str:
+    """The LGBF year a source's period is compared with, by the table's proved rule, or ""."""
+    if rule == "none":
+        return ""
+    start = int(found[:4])
+    if kind in ("financial", "academic"):
+        return found if rule == "same" else ""
+    if kind in ("month", "date"):
+        month = int(found[5:7])
+        start = start if month >= 4 else start - 1  # April to March
+        return f"{start}-{(start + 1) % 100:02d}"
+    if rule == "year_ends":
+        start -= 1
+    elif rule != "year_starts":
+        return ""
+    return f"{start}-{(start + 1) % 100:02d}"
+
+
+# Values.
+
+
+def number(text: str) -> float | None:
+    clean = text.replace(",", "").replace("£", "").strip()
+    if clean.endswith("%"):
+        clean = clean[:-1]
+    try:
+        return float(clean)
+    except ValueError:
+        return None
+
+
+@dataclass
+class Value:
+    area: str
+    area_type: str
+    area_code: str
+    period: str
+    year: str
+    measure: str
+    dims: dict
+    value: float | None
+    text: str = ""
+    flag: str = ""
+
+    @property
+    def key(self) -> tuple:
+        return (self.area, self.period, self.measure, tuple(sorted(self.dims.items())))
+
+
+@dataclass
+class Reading:
+    values: list[Value] = field(default_factory=list)
+    unknown_columns: list[str] = field(default_factory=list)
+    unknown_values: dict[str, list[str]] = field(default_factory=dict)  # by breakdown
+    problems: list[str] = field(default_factory=list)
+    place: dict = field(default_factory=dict)  # {"sheet", "line"}
+
+
+# Finding the table.
+
+
+def names_of(spec: dict) -> dict[str, str]:
+    """Every column name the rules know, to what it is: area, period, a breakdown or a measure."""
+    found = {}
+    for part in ("area", "period"):
+        if part in spec:
+            for name in spec[part]["names"]:
+                found[plain(name)] = part
+            for name in spec[part].get("flag", []):
+                found[plain(name)] = f"{part}:flag"
+    for key, item in spec.get("dims", {}).items():
+        for name in item["names"]:
+            found[plain(name)] = f"dim:{key}"
+        for name in item.get("flag", []):
+            found[plain(name)] = f"dim:{key}:flag"
+    for key, item in spec["measures"].items():
+        for name in item["names"]:
+            found[plain(name)] = f"measure:{key}"
+        for name in item.get("flag", []):
+            found[plain(name)] = f"measure:{key}:flag"
+    for name in spec.get("ignore", []):
+        found[plain(name)] = "ignore"
+    return found
+
+
+def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]:
+    """The sheet and line of the header: the one with the most known names, which must be clear."""
+    known, wanted = names_of(spec), spec.get("sheet", [])
+    scores = []
+    for name, rows in book.items():
+        if wanted and not any(plain(w) in plain(name) for w in wanted):
+            continue
+        for number_, row in enumerate(rows[:HEADER_ROWS]):
+            score = len({known[plain(v)] for v in row if plain(v) in known})
+            if score:
+                scores.append((score, name, number_))
+    if not scores:
+        raise ReadError("No sheet has the known column names")
+    scores.sort(key=lambda s: -s[0])
+    best = scores[0]
+    needed = {"area", "period"} & set(spec)
+    if needed - {known[plain(v)] for v in book[best[1]][best[2]] if plain(v) in known}:
+        raise ReadError("The header lacks the area or the period column")
+    if len(scores) > 1 and scores[1][0] == best[0] and scores[1][1] != best[1]:
+        raise ReadError(f"Two sheets fit equally: {best[1]!r} and {scores[1][1]!r}")
+    return best[1], best[2]
+
+
+def read(content: bytes, kind: str, spec: dict, spellings: dict | None = None) -> Reading:
+    """Read one file by one table's rules. Raises ReadError if it can't be read at all."""
+    if kind == "zip":
+        content, kind = member(content, spec["member"])
+    book = sheets(content, kind)
+    sheet, line = find_header(book, spec)
+    rows = book[sheet]
+    return read_rows(
+        rows[line], rows[line + 1 :], spec, spellings, {"sheet": sheet, "line": line + 1}
+    )
+
+
+def read_rows(
+    header: list[str], rows: Iterable[list[str]], spec: dict, spellings=None, place=None
+) -> Reading:
+    reading, known = Reading(place=place or {}), names_of(spec)
+    columns: dict[str, int] = {}
+    for position, name in enumerate(header):
+        what = known.get(plain(name))
+        if what is None:
+            if plain(name):
+                reading.unknown_columns.append(name)
+        elif what != "ignore":
+            if what in columns:
+                raise ReadError(f"Two columns are {what}")
+            columns[what] = position
+    for item in spec["measures"]:
+        if f"measure:{item}" not in columns and not spec["measures"][item].get("optional"):
+            reading.problems.append(f"Missing column: {spec['measures'][item]['names'][0]}")
+    if reading.problems and not any(c.startswith("measure:") for c in columns):
+        raise ReadError("None of the measures' columns is there")
+    for values in iterate(rows, columns, spec, spellings, reading):
+        reading.values.extend(values)
+    return reading
+
+
+def iterate(rows, columns, spec, spellings, reading) -> Iterator[list[Value]]:
+    area_spec, period_spec = spec.get("area"), spec.get("period")
+    rule = spec.get("lgbf_year", "same")
+    unknown: dict[str, set[str]] = {}
+    seen: set[tuple] = set()
+    for row in rows:
+
+        def get(what: str, row=row) -> str:
+            return row[columns[what]] if what in columns and columns[what] < len(row) else ""
+
+        if not any(row):
+            continue
+        if area_spec:
+            raw, flag = get("area"), get("area:flag")
+            if not raw and not flag:
+                continue  # notes below the table
+            if raw:
+                area, area_type, code = areas.find(raw, area_spec.get("by", "name"), spellings)
+            else:
+                area, area_type, code = f"Not known ({flag})", areas.OTHER, ""
+        else:
+            area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
+        if period_spec:
+            raw = get("period")
+            try:
+                found = period(raw, period_spec["kind"])
+            except ValueError:
+                if not raw:
+                    continue
+                raise ReadError(f"Can't read the period {raw[:30]!r}") from None
+            year = lgbf_year(found, period_spec["kind"], rule)
+        else:
+            found, year = spec["period_is"], spec.get("year_is", "")
+        dims = {}
+        for key, item in spec.get("dims", {}).items():
+            if not item["names"]:
+                continue  # given by the measures' own `dims`
+            raw = get(f"dim:{key}")
+            value = dim_value(raw, item)
+            if value is None:
+                unknown.setdefault(key, set()).add(raw)
+                value = raw
+            if flag := get(f"dim:{key}:flag"):
+                value = value if value else flag
+            dims[key] = value
+        out = []
+        for key, item in spec["measures"].items():
+            if f"measure:{key}" not in columns:
+                continue
+            raw = get(f"measure:{key}")
+            unit = item.get("unit", "count")
+            flag = get(f"measure:{key}:flag")
+            value, text = (None, raw) if unit in ("text", "date") else (number(raw), "")
+            if value is None and unit not in ("text", "date") and raw:
+                if raw.casefold() in SYMBOLS:
+                    flag = flag or raw
+                else:
+                    text = raw
+            if flag and flag.casefold() in ("z", ":"):
+                value = None  # PHS writes 0 for "not applicable"
+            if value is None and not text and not flag and not raw:
+                continue
+            measure_dims = {**dims, **item.get("dims", {})}
+            item_ = Value(area, area_type, code, found, year, item.get("measure", key),
+                          measure_dims, value, text, flag)  # fmt: skip
+            if item_.key in seen:
+                raise ReadError(f"Two figures for {area}, {found}, {item_.measure}")
+            seen.add(item_.key)
+            out.append(item_)
+        yield out
+    reading.unknown_values = {k: sorted(v)[:20] for k, v in unknown.items() if v}
+
+
+# The pack's shape. Packs are data only: nothing here is ever run as code.
+
+ID = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$")
+KEY = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
+NAME = re.compile(r"^[^\x00-\x1f<>]{1,200}$")
+TEXT = re.compile(r"^[^\x00-\x08\x0b-\x1f<>]{0,2000}$")
+
+
+class ShapeError(ValueError):
+    pass
+
+
+def validate(tables) -> None:
+    """Raise ShapeError unless a pack's `tables` have exactly the allowed shape."""
+
+    def need(ok, message):
+        if not ok:
+            raise ShapeError(message)
+
+    def obj(value, where, allowed, required=()):
+        need(isinstance(value, dict), f"{where} must be an object")
+        need(
+            set(value) <= set(allowed),
+            f"{where} has unknown parts: {sorted(set(value) - set(allowed))}",
+        )
+        need(set(required) <= set(value), f"{where} lacks {sorted(set(required) - set(value))}")
+        return value
+
+    def names(value, where, limit=50, pattern=NAME):
+        need(isinstance(value, list) and len(value) <= limit, f"{where} must be a short list")
+        for item in value:
+            need(
+                isinstance(item, str) and pattern.match(item),
+                f"{where}: {str(item)[:40]!r} isn't allowed",
+            )
+
+    def text(value, where, pattern=TEXT):
+        need(isinstance(value, str) and pattern.match(value), f"{where} isn't allowed text")
+
+    need(isinstance(tables, dict) and 0 < len(tables) <= 200, "tables must list 1 to 200 tables")
+    for key, spec in tables.items():
+        here = f"tables.{key}"
+        need(isinstance(key, str) and ID.match(key), f"{here}: bad id")
+        parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
+                 "year_is", "lgbf_year", "dims", "measures", "measure_titles",
+                 "ignore"}  # fmt: skip
+        obj(spec, here, parts, {"title", "about", "files", "measures"})
+        text(spec["title"], f"{here}.title", NAME)
+        text(spec["about"], f"{here}.about")
+        names(spec["files"], f"{here}.files", 20, KEY)
+        need(spec["files"], f"{here}.files is empty")
+        names(spec.get("sheet", []), f"{here}.sheet")
+        names(spec.get("ignore", []), f"{here}.ignore", 500)
+        if "member" in spec:
+            text(spec["member"], f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
+        if "area" in spec:
+            obj(spec["area"], f"{here}.area", {"names", "by", "flag"}, {"names"})
+            names(spec["area"]["names"], f"{here}.area.names")
+            names(spec["area"].get("flag", []), f"{here}.area.flag")
+            need(
+                spec["area"].get("by", "name") in ("name", "code"),
+                f"{here}.area.by must be name or code",
+            )
+        if "period" in spec:
+            obj(spec["period"], f"{here}.period", {"names", "kind"}, {"names", "kind"})
+            names(spec["period"]["names"], f"{here}.period.names")
+            need(spec["period"]["kind"] in PERIODS, f"{here}.period.kind is unknown")
+        else:
+            text(spec.get("period_is", ""), f"{here}.period_is", re.compile(r"^[\d-]{4,10}$"))
+        need(spec.get("lgbf_year", "same") in YEAR_RULES, f"{here}.lgbf_year is unknown")
+        dims = obj(spec.get("dims", {}), f"{here}.dims", set(spec.get("dims", {})))
+        for dim, item in dims.items():
+            where = f"{here}.dims.{dim}"
+            need(KEY.match(dim), f"{where}: bad id")
+            obj(item, where, {"title", "names", "flag", "values", "totals"}, {"title", "names"})
+            text(item["title"], f"{where}.title", NAME)
+            names(item["names"], f"{where}.names")
+            names(item.get("flag", []), f"{where}.flag")
+            values = obj(item.get("values", {}), f"{where}.values", set(item.get("values", {})))
+            need(len(values) <= 1000, f"{where}.values: too many")
+            for value, spellings in values.items():
+                text(value, f"{where}.values", NAME)
+                names(spellings, f"{where}.values.{value}")
+            names(item.get("totals", []), f"{where}.totals")
+            need(
+                not values or set(item.get("totals", [])) <= set(values),
+                f"{where}.totals must be values",
+            )
+        measures = spec["measures"]
+        need(
+            isinstance(measures, dict) and 0 < len(measures) <= 1000, f"{here}.measures: 1 to 1,000"
+        )
+        for column, item in measures.items():
+            where = f"{here}.measures.{column}"
+            need(isinstance(column, str) and ID.match(column), f"{where}: bad id")
+            obj(
+                item,
+                where,
+                {"title", "names", "flag", "unit", "measure", "dims", "optional"},
+                {"title", "names"},
+            )
+            text(item["title"], f"{where}.title", NAME)
+            names(item["names"], f"{where}.names")
+            need(item["names"], f"{where}.names is empty")
+            names(item.get("flag", []), f"{where}.flag")
+            need(item.get("unit", "count") in UNITS, f"{where}.unit is unknown")
+            need(ID.match(str(item.get("measure", column))), f"{where}.measure: bad id")
+            for dim, value in obj(item.get("dims", {}), f"{where}.dims", set(dims)).items():
+                values = dims[dim].get("values")
+                need(not values or value in values, f"{where}.dims.{dim}: unknown value")
+            need(
+                item.get("optional", False) in (True, False),
+                f"{where}.optional must be true or false",
+            )
+        titles = obj(
+            spec.get("measure_titles", {}),
+            f"{here}.measure_titles",
+            set(spec.get("measure_titles", {})),
+        )
+        for value in titles.values():
+            text(value, f"{here}.measure_titles", NAME)
+
+
+def dim_value(raw: str, item: dict) -> str | None:
+    """A breakdown's own id for what the file says, or None if the rules list values and lack it."""
+    values = item.get("values")
+    if not values:
+        return raw
+    text = plain(raw)
+    for key, spellings in values.items():
+        if text in {plain(s) for s in spellings} or text == plain(key):
+            return key
+    return None

@@ -148,6 +148,34 @@ def council_map(request):
     return HttpResponse(svg, content_type="image/svg+xml")
 
 
+def other_sources() -> list[dict]:
+    """The other public sources, read whole: their files, tables and checks, for the Data page."""
+    from bronze import public
+    from silver.models import SourceCheck, SourceTable
+
+    found = []
+    for source, title in public.SOURCES.items():
+        files = [
+            {"title": item.title, "versions": list(Snapshot.objects.filter(source=item.key)[:3])}
+            for item in public.files_of(source)
+        ]
+        tables = list(SourceTable.objects.filter(source=source))
+        builds = {}
+        for build in Build.objects.filter(source__startswith=f"{source}."):  # newest first
+            builds.setdefault(build.source, build)
+        names = {f"{source}.{t.key.partition('.')[2]}" for t in tables} | set(builds)
+        check = SourceCheck.objects.filter(source=source).first()
+        found.append({
+            "source": source, "title": title, "files": files,
+            "check": Check.objects.filter(source=source).first(),
+            "tables": [{"name": name, "table": next((t for t in tables if t.key == name), None),
+                        "build": builds.get(name)} for name in sorted(names)],
+            "rebuilt": check,
+            "compared": sum(sum(v.values()) for v in check.compared.values()) if check else 0,
+        })  # fmt: skip
+    return found
+
+
 @never_cache
 def data(request):
     from silver import packs
@@ -175,6 +203,7 @@ def data(request):
         year["rows"] = sum(item.row_count for item in loaded if item.ok)
         year["to_check"] = sum(not item.ok or item.to_review for item in loaded)
     context = {
+        "sources": other_sources(),
         "files": data_files(),
         "rules": rules,
         "lfr_check": Check.objects.filter(source=lfr.SOURCE).first(),

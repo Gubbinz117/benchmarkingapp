@@ -28,6 +28,8 @@ class CheckNowTests(SignedIn, TestCase):
             patch.object(run_scheduler, "ingest", **ingest) as files,
             patch.object(run_scheduler.lfr, "ingest") as spending,
             patch.object(run_scheduler.lfr, "due", return_value=False),
+            patch.object(run_scheduler.public, "ingest") as public,
+            patch.object(run_scheduler.public, "due", return_value=[]),
             patch.object(run_scheduler, "due_sources", return_value=[]),
             patch.object(run_scheduler.upkeep, "look_after"),
             patch.object(run_scheduler.packs, "update_all") as rules,
@@ -36,6 +38,7 @@ class CheckNowTests(SignedIn, TestCase):
             self.assertRaises(KeyboardInterrupt),
         ):
             run_scheduler.Command().handle()
+        self.public = public
         return files, spending, rules
 
     def test_an_administrator_asks_and_the_scheduler_checks_everything(self):
@@ -50,6 +53,7 @@ class CheckNowTests(SignedIn, TestCase):
         files, spending, rules = self.schedule()
         files.assert_called_once_with(run_scheduler.SOURCES)
         spending.assert_called_once_with()
+        self.public.assert_called_once_with("phs")  # every other source too, when asked
         rules.assert_called_once_with(fetch=True)
         self.assertFalse(self.client.get("/data/check/status").json()["active"])
         self.assertContains(self.client.get("/data/"), "by boss. Nothing new.")

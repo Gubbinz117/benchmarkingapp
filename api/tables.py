@@ -18,7 +18,7 @@ from django.db import DatabaseError, connection, models
 from gold.models import Dataset
 from gold.runner import table_columns
 from silver import layer
-from silver.models import CouncilSpending, Expenditure
+from silver.models import CouncilSpending, Expenditure, SourceTable, SourceValue
 
 TYPES = {
     models.BooleanField: "Edm.Boolean",
@@ -89,6 +89,22 @@ def silver_table(name: str, title: str, rows, key: list[str]) -> Table:
     return Table(name, title, key, columns, rows)
 
 
+SOURCE_COLUMNS = ("area", "area_type", "area_code", "period", "lgbf_year", "measure", "dims",
+                  "value", "text", "flag")  # fmt: skip
+
+
+def source_table(table: SourceTable, taken: set[str]) -> Table:
+    """One table of a source read whole. Only its own columns: never the link to its table."""
+    model = SourceValue._meta
+    columns = [
+        Column(name, name, edm_type(model.get_field(name)), name == "dims")
+        for name in SOURCE_COLUMNS
+    ]
+    rows = SourceValue.objects.filter(table=table)
+    name = identifier(table.key.replace(".", "_"), taken, "Source")
+    return Table(name, table.title, ["area", "period", "measure", "dims"], columns, rows)
+
+
 def dataset_table(dataset: Dataset, taken: set[str]) -> Table:
     title = f"{dataset.notebook.name} / {dataset.name}"
     names = set()
@@ -136,6 +152,8 @@ def tables(user) -> dict[str, Table]:
         ),
     ]
     taken = {table.name for table in found}
+    for table in SourceTable.objects.order_by("key"):
+        found.append(source_table(table, taken))
     datasets = Dataset.objects.filter(notebook__owner=user).select_related("notebook")
     for dataset in datasets.defer("content", "notebook__cells").order_by("pk"):
         found.append(dataset_table(dataset, taken))

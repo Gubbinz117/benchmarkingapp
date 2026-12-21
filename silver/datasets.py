@@ -1,0 +1,231 @@
+"""Build each source table from its saved files, by its source's rule pack (`tidy.py`).
+
+A table is rebuilt when one of its files has a new version or its rules change. It's read
+outside the transaction and replaced whole, or not at all: a file that can't be read, or that
+fails the checks (lost councils, periods or measures, missing columns, unknown breakdowns,
+a much smaller table), is held back with the last good figures kept until an administrator
+accepts it. One table never stops another, or the app.
+"""
+
+import gzip
+import hashlib
+import json
+import logging
+
+from django.db import transaction
+from django.utils import timezone
+
+from bronze.models import Snapshot
+
+from . import packs, tidy
+from .models import Acceptance, Build, SourceTable, SourceValue
+
+logger = logging.getLogger(__name__)
+
+SHOWN = 8
+SHRINK = 0.8  # a version with fewer values than this share of the last is held back
+
+
+def rules_hash(pack: dict, key: str) -> str:
+    """What a table's build depends on: its own rules, the spellings and the engine."""
+    parts = {"table": pack["tables"][key], "councils": pack["councils"], "engine": packs.ENGINE}
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+def newest(spec: dict) -> list[Snapshot] | None:
+    """The newest saved version of each of a table's files, or None if one isn't saved yet."""
+    found = [Snapshot.objects.filter(source=key).first() for key in spec["files"]]
+    return None if any(item is None for item in found) else found
+
+
+def read(spec: dict, snapshots: list[Snapshot], councils: dict) -> tidy.Reading:
+    """Every file of a table read and put together. Two figures for the same thing is an error."""
+    whole, seen = tidy.Reading(), set()
+    for snapshot in snapshots:
+        content = gzip.decompress(snapshot.original.content)
+        part = tidy.read(content, snapshot.encoding, spec, councils)
+        for value in part.values:
+            if value.key in seen:
+                raise tidy.ReadError(
+                    f"Two files give {value.area}, {value.period}, {value.measure}"
+                )
+            seen.add(value.key)
+        whole.values += part.values
+        whole.unknown_columns += [c for c in part.unknown_columns if c not in whole.unknown_columns]
+        for dim, values in part.unknown_values.items():
+            whole.unknown_values[dim] = sorted(set(whole.unknown_values.get(dim, [])) | set(values))
+        whole.problems += part.problems
+    return whole
+
+
+def some(items) -> list[str]:
+    items = list(items)
+    return items[:SHOWN] + ([f"and {len(items) - SHOWN} more"] if len(items) > SHOWN else [])
+
+
+def lost(table: SourceTable | None, values: list[tidy.Value]) -> list[str]:
+    """Councils, periods and measures with figures now that this version would remove."""
+    if table is None:
+        return []
+    held = SourceValue.objects.filter(table=table)
+    found = []
+    for name, label, kinds in (("area", "council", ("council",)), ("period", "period", None),
+                               ("measure", "measure", None)):  # fmt: skip
+        rows = held.filter(area_type__in=kinds) if kinds else held
+        before = set(rows.values_list(name, flat=True).distinct())
+        after = {getattr(v, name) for v in values if not kinds or v.area_type in kinds}
+        found += [f"No longer there: {label} {item}" for item in sorted(before - after)]
+    if table.row_count and len(values) < SHRINK * table.row_count:
+        found.append(f"Only {len(values):,} figures, where there were {table.row_count:,}")
+    return found
+
+
+def catalogue(source: str, key: str, spec: dict, number: int) -> dict:
+    """What the table holds, for the data map and the API."""
+    titles = spec.get("measure_titles", {})
+    measures = {}
+    for column, item in spec["measures"].items():
+        measure = item.get("measure", column)
+        measures.setdefault(
+            measure,
+            {"title": titles.get(measure, item["title"]), "unit": item.get("unit", "count")},
+        )
+    dims = {
+        dim: {"title": item["title"], "values": list(item.get("values", {})),
+              "totals": item.get("totals", [])}
+        for dim, item in spec.get("dims", {}).items()
+    }  # fmt: skip
+    return {
+        "source": source,
+        "title": spec["title"],
+        "about": spec["about"],
+        "dims": dims,
+        "measures": measures,
+        "period_kind": spec.get("period", {}).get("kind", ""),
+        "lgbf_year": spec.get("lgbf_year", "same"),
+        "pack_number": number,
+    }
+
+
+def build_table(
+    source: str, key: str, pack: dict, number: int, force: bool = False
+) -> Build | None:
+    spec, name = pack["tables"][key], f"{source}.{key}"
+    snapshots = newest(spec)
+    if snapshots is None:
+        return None
+    rules, last = rules_hash(pack, key), Build.objects.filter(source=name).first()
+    newest_id = max(s.pk for s in snapshots)
+    if not force and last and last.mapping_hash == rules and last.saved_up_to == newest_id:
+        return None
+    record = Build(
+        source=name, snapshot=max(snapshots, key=lambda s: s.pk), mapping_hash=rules,
+        built_at=timezone.now(), ok=True, saved_up_to=newest_id,
+    )  # fmt: skip
+    table = SourceTable.objects.filter(key=name).first()
+    reading = None
+    try:
+        reading = read(spec, snapshots, pack["councils"])
+        record.new_columns = reading.unknown_columns[:50]
+        unknown = [f"Unknown {dim}: {', '.join(v[:40] for v in values[:5])}"
+                   for dim, values in reading.unknown_values.items()]  # fmt: skip
+        problems = some(reading.problems) + some(unknown) + some(lost(table, reading.values))
+        if not reading.values:
+            problems.append("No figures found")
+        if problems:
+            accepted = Acceptance.objects.filter(
+                source=name, snapshot=record.snapshot, mapping_hash=rules
+            ).first()
+            if accepted is None:
+                record.ok, record.problems = False, problems
+                record.error = "Held back by the checks. Any figures already loaded stay."
+            else:
+                record.accepted_by, record.warnings = accepted.accepted_by, problems
+        if record.new_columns:
+            record.warnings = record.warnings + [
+                f"Columns the rules don't know, left out: {', '.join(record.new_columns[:10])}"
+            ]
+    except Exception as error:
+        logger.exception("Source table %s: couldn't read it", name)
+        record.ok = False
+        detail = str(error)[:300] if isinstance(error, tidy.ReadError) else type(error).__name__
+        record.error = f"It couldn't be read ({detail}). Any figures already loaded stay."
+    with transaction.atomic():
+        if record.ok:
+            fields = catalogue(source, key, spec, number)
+            table, _ = SourceTable.objects.update_or_create(key=name, defaults=fields)
+            SourceValue.objects.filter(table=table).delete()
+            SourceValue.objects.bulk_create(
+                (SourceValue(table=table, area=v.area, area_type=v.area_type,
+                             area_code=v.area_code, period=v.period, lgbf_year=v.year,
+                             measure=v.measure, dims=v.dims, value=v.value, text=v.text,
+                             flag=v.flag) for v in reading.values),
+                batch_size=5000,
+            )  # fmt: skip
+            table.row_count, table.built_at = len(reading.values), record.built_at
+            table.save(update_fields=["row_count", "built_at"])
+            record.row_count = len(reading.values)
+        record.save()
+    if not record.ok:
+        from .build import tell_admins
+
+        tell_admins(record, f"{source.upper()}: a file needs a look", "Loaded figures stay.")
+    logger.log(
+        logging.INFO if record.ok else logging.ERROR,
+        "Source table %s: %s values %s %s",
+        name, record.row_count, record.error, record.problems,
+    )  # fmt: skip
+    return record
+
+
+def build_all(only: str = "") -> list[Build]:
+    """Build every table whose files or rules changed. `only` (source.table) builds one anyway."""
+    done = []
+    for source in packs.TABLES:
+        try:
+            active = packs.active_pack(source)
+        except Exception:
+            logger.exception("%s: couldn't get its rule pack", source)
+            continue
+        if active is None:
+            continue
+        for key in active.content["tables"]:
+            name = f"{source}.{key}"
+            if only and name != only:
+                continue
+            try:
+                if record := build_table(source, key, active.content, active.number, bool(only)):
+                    done.append(record)
+            except Exception:
+                logger.exception("Source table %s: build failed", name)
+        if done:
+            from . import rebuilds
+
+            rebuilds.run(source)
+    return done
+
+
+def changes(pack: dict) -> tuple[str, list[str]]:
+    """What a new pack would do: (why it can't be used, what it changes to loaded figures)."""
+    moved = gone = 0
+    for key, spec in pack["tables"].items():
+        snapshots = newest(spec)
+        if snapshots is None:
+            continue
+        try:
+            reading = read(spec, snapshots, pack["councils"])
+        except tidy.ReadError as error:
+            return f"It can't read {spec['title']}: {error}", []
+        table = SourceTable.objects.filter(key=f"{pack['source']}.{key}").first()
+        if table is None:
+            continue
+        now = {v.key: (v.value, v.text) for v in reading.values}
+        for row in SourceValue.objects.filter(table=table).iterator(chunk_size=5000):
+            found = now.get((row.area, row.period, row.measure, tuple(sorted(row.dims.items()))))
+            if found is None:
+                gone += 1
+            elif found != (row.value, row.text):
+                moved += 1
+    if moved or gone:
+        return "", [f"{moved:,} figures would change and {gone:,} would go."]
+    return "", []

@@ -104,7 +104,7 @@ urlpatterns = [
     path("raw/<int:pk>/file", original, name="original"),
     path("raw/<int:pk>/document", document, name="document"),
     path("mapping/<slug:source>/", mapping_page, name="mapping"),
-    path("data/<slug:source>/accept", accept, name="accept"),
+    path("data/<str:source>/accept", accept, name="accept"),
     path("data/rules/<int:pk>", choose_pack, name="choose-pack"),
     path("healthz", views.healthz, name="healthz"),
 ]

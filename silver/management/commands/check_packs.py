@@ -8,7 +8,7 @@ import json
 
 from django.core.management.base import BaseCommand, CommandError
 
-from silver import lfr, packs
+from silver import datasets, lfr, packs
 
 
 class Command(BaseCommand):
@@ -35,6 +35,8 @@ class Command(BaseCommand):
                     self.stdout.write(f"{source} no. {number}: fine ({detail})")
                 if source == "lfr" and not problem and number == max(numbers):
                     failed |= self.check_lfr(data)
+                if source in packs.TABLES and not problem and number == max(numbers):
+                    failed |= self.check_tables(data)
         if failed:
             raise CommandError("Some packs can't be used")
 
@@ -49,4 +51,26 @@ class Command(BaseCommand):
                 self.stderr.write(f"{key}: {fault}")
             failed |= bool(faults)
             self.stdout.write(f"{key}: {len(reading.amounts):,} figures, {len(faults)} faults")
+        return failed
+
+    def check_tables(self, data) -> bool:
+        """Whether the newest pack of a source read by tables misses a column or a value."""
+        failed = False
+        for key, spec in data["tables"].items():
+            snapshots = datasets.newest(spec)
+            if snapshots is None:
+                self.stdout.write(f"{data['source']}.{key}: no saved files here")
+                continue
+            reading = datasets.read(spec, snapshots, data["councils"])
+            faults = [f"unknown column: {name}" for name in reading.unknown_columns]
+            faults += [
+                f"unknown {dim}: {', '.join(v)}" for dim, v in reading.unknown_values.items()
+            ]
+            faults += reading.problems
+            for fault in faults[:10]:
+                self.stderr.write(f"{data['source']}.{key}: {fault}")
+            failed |= bool(faults)
+            self.stdout.write(
+                f"{data['source']}.{key}: {len(reading.values):,} values, {len(faults)} faults"
+            )
         return failed

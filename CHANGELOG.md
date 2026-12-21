@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- **New: other sources, read whole.** Public Health Scotland's child development reviews (by council, sex, deprivation and
+  age at review) and delayed discharges (bed days and census counts, every month since 2012) are fetched daily and listed on
+  the Data page under Other sources, with how well they rebuild the LGBF's CHN17 and SW08. They're in the API too.
+  Each source keeps its own periods: a month stays a month, a calendar year stays a calendar year.
 - **New: every council spending return is read.** Central and support services, housing outside the housing account, trading
   services, the Council Tax account, memorandum items, reserves, the statutory accounts, COVID-19 grants paid as agent and pension
   funds now load as figures too, for every year since 2017-18 (LFR rules no. 3). None of them shows "Not loaded" any more. Pension

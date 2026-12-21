@@ -9,7 +9,7 @@ from them. If they match, we know exactly which rows and which rule the LGBF use
 | # | Source | Indicators | Status | Result |
 |---|---|---|---|---|
 | 0 | [Shared lookups](00-lookups.md) | all | Growing as sources are studied | |
-| 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Done** | Matches the LGBF. Small and easy |
+| 1 | [PHS open data](01-phs.md) | CHN17, SW08 | **Read whole** (2026-12-21) | Matches the LGBF. Six tables in the app |
 | 2 | [LFR spending returns](02-lfr.md) | 21 cost indicators | **Done** | 19 of 21 rebuilt. **Build first of these.** Official rules found; plan for yearly changes |
 | 3 | [Care Inspectorate](03-care-inspectorate.md) | CHN18, SW07 | **Done** | Doesn't rebuild either, but lists every service. Holds personal details |
 | 4 | [Scottish Housing Regulator](04-housing-regulator.md) | HSN01b-05a | **Done** | 4 of 5 match. Shows corrections the LGBF lacks |
@@ -83,6 +83,27 @@ behind the LGBF's costs.
 published. Source data is kept as the detail **behind** the indicators: breakdowns, wards, counts, context. Figures
 rebuilt from sources are only checks: where one differs from the LGBF's, the app records a **mismatch note** (indicator,
 council, year, both values, the likely reason) and shows it beside the LGBF figure. It never swaps the values.
+
+## How the other sources are read (built 2026-12-21)
+One engine for every source but the LGBF and the LFR, so each new source is a rule pack, not new code:
+- **Bronze:** `bronze/public.py` saves each file whole, as published, when it changes. Each file has a lasting key and a
+  way to find it (by CKAN resource id, so far), and downloads go only to its source's own host. One check a day per source.
+- **Rules:** `packs/<source>/<number>.json`, data only, checked by `tidy.validate`. Each table names its files, how to
+  find the header (by its column names), the area and period columns, its breakdowns (`dims`, with every value they may
+  take and which are totals) and its measures. Many columns can give one measure with different breakdowns, so wide
+  files become long.
+- **Silver:** one generic table, `SourceValue`: area (the LGBF's name for a council), area type, official code, the
+  source's own period, its LGBF year, measure, breakdowns, value, text and a no-figure flag. `SourceTable` is the
+  catalogue of each table's breakdowns and measures, for the data map and the API (`api/tables.py`, one entity set each).
+- **Periods are the source's own** (user's point, 2026-12-21: some LGBF years label calendar years as split years). The
+  LGBF year is a separate field, from the rule the study proved (`same`, `year_starts`, `year_ends` or `none`), and is
+  only used to line a source up with an indicator. See `lgbf.md`, "Year labels".
+- **Areas:** `silver/areas.json` has all 36 council codes, spellings, partnerships and health boards (from PHS's
+  geography codes). Areas that aren't councils (health boards, landlords, "no council") are kept with their type.
+- **Builds:** `silver/datasets.py` rebuilds a table when a file or its rules change, whole or not at all, and holds back a
+  version that loses councils, periods or measures, misses a column, has unknown breakdown values or shrinks by a fifth.
+- **Checks:** `silver/rebuilds.py` rebuilds the LGBF indicators each source is behind and records differences in
+  `SourceCheck`, shown on the Data page. Never used in place of the LGBF's figures.
 
 Proposed, not yet agreed with the user:
 - **Bronze** keeps every original, gzipped, and parsed rows only for the latest version (see the

@@ -7,13 +7,13 @@ from django.utils import timezone
 
 from accounts.outbox import notify
 from accounts.views import clean_up_requests
-from bronze import history, lfr
+from bronze import history, lfr, public
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
 from bronze.sources import SOURCES
 from bronze.storage import compact
 from core import updates, upkeep
-from silver import packs
+from silver import datasets, packs
 from silver.build import build_stale
 from silver.spending import build_spending
 
@@ -52,6 +52,11 @@ class Command(BaseCommand):
                     history.start("lfr")
                     lfr.ingest()
                 build_spending()
+                now = timezone.now()
+                again = asked and not history_only
+                for source in public.SOURCES if again else public.due(now, settings.INGEST_TIME):
+                    public.ingest(source)
+                datasets.build_all()
                 if due or tidy:
                     compact()
                     tidy = False

@@ -12,6 +12,10 @@
   **The LFR is done (2026-12-21, not released):** `packs/lfr/3.json` (engine 4) reads all ten remaining returns, 128 workbooks
   with no unknown names or faults (`docs/datasets/02-lfr.md`, "The third rule pack"). Pushing `main` publishes it as `pack-lfr-3`,
   but only apps with engine 4 can use it: release the app with it. Next: the other 18 sources, each read whole.
+  **The shared engine for them is built (2026-12-21, not released)**, with PHS as the first (`docs/datasets/README.md`,
+  "How the other sources are read"). Each next source needs its files in `bronze/public.py`, a pack in `packs/<source>/`,
+  its family in `packs.TABLES`, and its rebuilds in `silver/rebuilds.py`. The user's point: keep each source's own
+  periods; the LGBF labels calendar years as split years (`docs/datasets/lgbf.md`).
   The app's layout will then change to the user's chosen "council first" design (`docs/datasets/README.md`).
 - `SHARE_HISTORY=lgbf,lfr` is set in the collector (2026-12-21). Its first upload comes with the next morning run: check that the
   `history-lgbf` and `history-lfr` releases appear on GitHub.

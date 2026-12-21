@@ -21,10 +21,11 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 4  # raise when the app learns something new that packs may use
+ENGINE = 5  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
-           "lfr": ()}  # fmt: skip
+           "lfr": (), "phs": ()}  # fmt: skip
+TABLES = ("phs",)  # sources read by tidy.py: tables of any shape, by their packs' rules
 WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024
@@ -65,6 +66,8 @@ def validate(data) -> dict:
     top = {"source", "number", "made", "engine", "why", "councils"}
     if data["source"] == "lfr":
         top |= {"sections", "last_year", "lines", "returns", "adjustments", "breaks", "costs"}
+    elif data["source"] in TABLES:
+        top |= {"tables"}
     else:
         top |= {"files", "expected"}
     exact_keys(data, top, top, "The pack")
@@ -87,6 +90,13 @@ def validate(data) -> dict:
         try:
             lfr.validate(data)
         except (lfr.PackShapeError, TypeError) as error:
+            raise PackError(str(error)) from error
+    elif data["source"] in TABLES:
+        from . import tidy
+
+        try:
+            tidy.validate(data["tables"])
+        except (tidy.ShapeError, TypeError, AttributeError) as error:
             raise PackError(str(error)) from error
     else:
         validate_files(data)
@@ -361,6 +371,10 @@ def try_pack(data: dict) -> tuple[str, list[str]]:
         from . import spending
 
         return spending.changes(data)
+    if data["source"] in TABLES:
+        from . import datasets
+
+        return datasets.changes(data)
 
     from bronze.models import Snapshot
 

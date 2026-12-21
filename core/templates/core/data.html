@@ -57,8 +57,8 @@
 </table>
 </div>
 <h2 id="lfr">Council spending returns (LFR)</h2>
-<p>The Scottish Government's workbooks of what each council spends, by service. Education, culture,
-  social work, roads, environment, planning, capital and a summary of all services are loaded, and show behind the cost indicators on their Spending tab.
+<p>The Scottish Government's workbooks of what each council spends, by service. Every return is loaded, from central services to reserves and pension funds,
+  and those behind the LGBF's costs show on the cost indicators' Spending tab.
   {% if price_base %}Real terms are in {{ price_base }} prices, with the LGBF's own inflation adjustment.{% endif %}{% if unpriced %} None yet for {{ unpriced|join:", " }}, as the LGBF has no adjustment for {{ unpriced|pluralize:"it,them" }}.{% endif %}
   Notes and guidance are saved too, as the government replaces some of them each year.</p>
 {% if lfr_check %}<p>Last checked {{ lfr_check.checked_at|date:"j M Y, H:i" }}
@@ -105,6 +105,36 @@
     </tbody></table></div>
 </details>{% endif %}
 {% endif %}
+<h2 id="sources">Other sources</h2>
+<p>Public data behind the indicators, each source read whole. Periods are kept as each source gives them: a calendar year stays a calendar year, even where the LGBF labels it as a split year.</p>
+{% for item in sources %}
+<details class="card">
+  <summary><strong>{{ item.title }}</strong>
+    {% if item.check %}<small>checked {{ item.check.checked_at|date:"j M Y, H:i" }}</small>
+      {% if item.check.outcome == 'failed' %}<span class="badge danger">Problems found</span>{% endif %}{% else %}<small>Waiting for the first download</small>{% endif %}
+    {% if item.rebuilt and item.rebuilt.differences %}<span class="badge warning">{{ item.rebuilt.differences|length }} differ from the LGBF</span>{% endif %}</summary>
+  {% if item.check.detail %}<p><small>{{ item.check.detail }}</small></p>{% endif %}
+  <div class="table"><table class="stack">
+    <thead><tr><th>Table</th><th>Clean data</th></tr></thead>
+    <tbody>{% for row in item.tables %}{% with table=row.table last=row.build %}
+      <tr><th scope="row">{% if table %}{{ table.title }}{% else %}{{ row.name }}{% endif %}</th>
+        <td data-label="Clean data">{% if table %}{{ table.row_count|intcomma }} figures{% if table.built_at %}, {{ table.built_at|date:"j M Y" }}{% endif %}{% endif %}
+          {% if last and not last.ok %}<span class="badge danger">{% if last.held %}Held back{% else %}Couldn't be read{% endif %}</span> {{ last.error }}
+            {% if last.problems %}<ul class="problems">{% for problem in last.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+            {% if user.is_staff %}<form method="post" action="{% url 'accept' last.source %}">{% csrf_token %}<input type="hidden" name="build" value="{{ last.pk }}">
+              <button type="submit">Accept and load it<span class="hidden"> ({{ row.name }})</span></button></form>{% endif %}{% endif %}{% endif %}
+          {% if last.accepted_by %}<div>Loaded despite the checks, accepted by {{ last.accepted_by }}.</div>{% endif %}
+          {% for warning in last.warnings %}<div>{{ warning }}</div>{% endfor %}</td></tr>{% endwith %}{% empty %}
+      <tr><td colspan="2">Nothing loaded yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  <p>Saved files: {% for file in item.files %}{{ file.title }}{% for version in file.versions|slice:":1" %} (<a href="{% url 'original' version.pk %}">{{ version.ingested_at|date:"j M Y" }}<span class="hidden">, {{ file.title }}</span></a>){% empty %} (not yet){% endfor %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+  {% if item.rebuilt %}<p>The LGBF figures rebuilt from it on {{ item.rebuilt.checked_at|date:"j M Y" }}: {{ item.compared|intcomma }} compared, {% if item.rebuilt.differences %}{{ item.rebuilt.differences|length }} differ.{% else %}all match.{% endif %} The LGBF's own figures are never changed.</p>
+  {% if item.rebuilt.differences %}<div class="table"><table class="stack">
+    <thead><tr><th>Indicator</th><th>Year</th><th>Council</th><th>From the source</th><th>LGBF</th></tr></thead>
+    <tbody>{% for d in item.rebuilt.differences|slice:":50" %}<tr><th scope="row">{{ d.indicator }}</th><td data-label="Year">{{ d.year }}</td><td data-label="Council">{{ d.council }}</td>
+      <td data-label="From the source">{{ d.source|floatformat:"-4"|intcomma }}</td><td data-label="LGBF">{{ d.lgbf|floatformat:"-4"|intcomma }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
+</details>
+{% endfor %}
 <h2>Rules for reading the files</h2>
 <p>Rules say where each file is and what its columns and councils are called. New rules are released apart from
   the app, checked against every saved version, and used by themselves unless they'd change figures you already have.</p>
