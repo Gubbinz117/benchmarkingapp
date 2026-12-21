@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.9.3 (2026-12-21)
 
 - **Housing: every landlord's homes, and why figures differ.** The Housing Regulator's stock data is now read: every council's
   and housing association's homes in each council area since 2019-20, by type, size, age and rent. On the Councils page,
@@ -16,6 +16,9 @@
 - The LGBF's recycling rate (ENV06) is checked against SEPA: 442 of 448 council-years match exactly. Four more are SEPA
   revising its 2020 rate after the LGBF took it, and the note says so.
 - Try: Councils → Other sources → "Household waste by council" or "Household waste by material and route".
+- The new files are fetched at the next morning's check, or straight away with Sources and data → "Check for new files now".
+
+Nothing to change in Portainer. Redeploy the collector stack too: it names the same version.
 
 ## 0.9.2 (2026-12-21)
 

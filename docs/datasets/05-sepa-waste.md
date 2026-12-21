@@ -56,7 +56,7 @@ Under 2 MB for all years. Effort: small, but each year's tables need a rule pack
 ## Open questions
 - Should the missing years come from the charts' embedded figures, or from SEPA on request?
 
-## As built (2026-12-21, pack 1, engine 8, not released)
+## As built (2026-12-21, pack 1, engine 8, in 0.9.3)
 - **Files.** `bronze/public.py`'s `Yearly` finds each "Household Waste data tables <year>" link on SEPA's page and saves
   each year as its own file, `sepa_waste_<year>`: a new year is saved as soon as it appears, and read once a new pack
   lists it (its columns change name every year: "2025 Recycled (%)"). Twelve years: 2011 to 2019, 2021, 2022, 2025.
