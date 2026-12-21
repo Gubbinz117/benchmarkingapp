@@ -28,7 +28,7 @@ studied", write its file, update this table, and commit. One source at a time.
 | 16 | [Welfare Fund and DHP](16-welfare-fund-dhp.md) | CORP09-12 | **Done** | Spending exact; processing times close |
 | 17 | [Planning and Council Tax](17-planning-council-tax.md) | ECON03, CORP07 | **Done** | Planning exact; collection close (revised since) |
 | 18 | [Household survey](18-household-survey.md) | C&L05, CHN10, ENV07 | **Done** | 4 of 7 match; refuse, cleaning and parks aren't published |
-| 19 | Councils' climate reports | CLIM03-05 | Next | |
+| 19 | [Councils' climate reports](19-climate-reports.md) | CLIM03-05 | **Done** | Exact for 6 sampled councils; 32 files a year |
 
 **Order (user's decisions, latest 2026-12-21):** finish every strategy, then [building blocks](../TRANSFORMS.md), then the
 [LGBF checks and rule pack](lgbf.md), then the LFR, then the other sources, then the demo.
