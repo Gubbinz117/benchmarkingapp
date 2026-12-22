@@ -1,0 +1,381 @@
+{
+ "source": "ccr",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Councils' own emissions from their climate change duties reports, every year since 2014-15.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "footprint": {
+   "title": "Councils' own emissions, by scope",
+   "about": "Each council's own (corporate) carbon footprint, every year from the baseline it chose, from section 3a of its newest climate change duties report: tonnes of CO2 equivalent by scope. Scope 1 is what the council burns itself (gas, fuel), scope 2 the electricity it buys, scope 3 the rest it counts (such as waste, water, travel and electricity lost in the grid). Councils choose what to count, so footprints are compared with care. Later reports may restate earlier years; the newest report's figures are shown.",
+   "files": [
+    "ccr_aberdeen_city",
+    "ccr_aberdeenshire",
+    "ccr_angus",
+    "ccr_argyll_and_bute",
+    "ccr_clackmannanshire",
+    "ccr_comhairle_nan_eilean_siar",
+    "ccr_dumfries_and_galloway",
+    "ccr_dundee_city",
+    "ccr_east_ayrshire",
+    "ccr_east_dunbartonshire",
+    "ccr_east_lothian",
+    "ccr_east_renfrewshire",
+    "ccr_edinburgh",
+    "ccr_falkirk",
+    "ccr_fife",
+    "ccr_glasgow_city",
+    "ccr_highland",
+    "ccr_inverclyde",
+    "ccr_midlothian",
+    "ccr_moray",
+    "ccr_north_ayrshire",
+    "ccr_north_lanarkshire",
+    "ccr_orkney_islands",
+    "ccr_perth_and_kinross",
+    "ccr_renfrewshire",
+    "ccr_scottish_borders",
+    "ccr_shetland_islands",
+    "ccr_south_ayrshire",
+    "ccr_south_lanarkshire",
+    "ccr_stirling",
+    "ccr_west_dunbartonshire",
+    "ccr_west_lothian"
+   ],
+   "sheet": [
+    "Emissions and Projects",
+    "Required section",
+    "Sheet4",
+    "3. Emissions"
+   ],
+   "section": {
+    "from": "3a",
+    "to": "3b Breakdown"
+   },
+   "area": {
+    "names": [],
+    "files": {
+     "ccr_aberdeen_city": "Aberdeen City",
+     "ccr_aberdeenshire": "Aberdeenshire",
+     "ccr_angus": "Angus",
+     "ccr_argyll_and_bute": "Argyll & Bute",
+     "ccr_clackmannanshire": "Clackmannanshire",
+     "ccr_edinburgh": "Edinburgh City",
+     "ccr_comhairle_nan_eilean_siar": "Eilean Siar",
+     "ccr_dumfries_and_galloway": "Dumfries & Galloway",
+     "ccr_dundee_city": "Dundee City",
+     "ccr_east_ayrshire": "East Ayrshire",
+     "ccr_east_dunbartonshire": "East Dunbartonshire",
+     "ccr_east_lothian": "East Lothian",
+     "ccr_east_renfrewshire": "East Renfrewshire",
+     "ccr_falkirk": "Falkirk",
+     "ccr_fife": "Fife",
+     "ccr_glasgow_city": "Glasgow City",
+     "ccr_highland": "Highland",
+     "ccr_inverclyde": "Inverclyde",
+     "ccr_midlothian": "Midlothian",
+     "ccr_moray": "Moray",
+     "ccr_north_ayrshire": "North Ayrshire",
+     "ccr_north_lanarkshire": "North Lanarkshire",
+     "ccr_orkney_islands": "Orkney Islands",
+     "ccr_perth_and_kinross": "Perth & Kinross",
+     "ccr_renfrewshire": "Renfrewshire",
+     "ccr_scottish_borders": "Scottish Borders",
+     "ccr_shetland_islands": "Shetland Islands",
+     "ccr_south_ayrshire": "South Ayrshire",
+     "ccr_south_lanarkshire": "South Lanarkshire",
+     "ccr_stirling": "Stirling",
+     "ccr_west_dunbartonshire": "West Dunbartonshire",
+     "ccr_west_lothian": "West Lothian"
+    }
+   },
+   "family": {
+    "read": "newest"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "financial",
+    "blank": [
+     "0"
+    ]
+   },
+   "lgbf_year": "same",
+   "ignore": [
+    "Reference year",
+    "Year type",
+    "Units",
+    "Comments"
+   ],
+   "measures": {
+    "total": {
+     "title": "Emissions, tonnes CO2e",
+     "names": [
+      "Total"
+     ],
+     "unit": "tonnes"
+    },
+    "scope_1": {
+     "title": "Scope 1, tonnes CO2e",
+     "names": [
+      "Scope 1",
+      "Scope1"
+     ],
+     "unit": "tonnes"
+    },
+    "scope_2": {
+     "title": "Scope 2, tonnes CO2e",
+     "names": [
+      "Scope 2",
+      "Scope2"
+     ],
+     "unit": "tonnes"
+    },
+    "scope_3": {
+     "title": "Scope 3, tonnes CO2e",
+     "names": [
+      "Scope 3",
+      "Scope3"
+     ],
+     "unit": "tonnes"
+    }
+   }
+  },
+  "emissions": {
+   "title": "Councils' own emissions, by source",
+   "about": "Each council's climate change duties report to the Scottish Government (published by the Sustainable Scotland Network), section 3b: the council's own (corporate) emissions for the year, by source and scope, as the council filled the form in: what it used (with its unit), the emission factor, and tonnes of CO2 equivalent. Councils name sources in their own words, and the form changed in 2018-19 and 2020-21. The form's total lines are left out. The LGBF's CLIM03 to CLIM05 are parts of this, per 1,000 people.",
+   "files": [
+    "ccr_aberdeen_city",
+    "ccr_aberdeenshire",
+    "ccr_angus",
+    "ccr_argyll_and_bute",
+    "ccr_clackmannanshire",
+    "ccr_comhairle_nan_eilean_siar",
+    "ccr_dumfries_and_galloway",
+    "ccr_dundee_city",
+    "ccr_east_ayrshire",
+    "ccr_east_dunbartonshire",
+    "ccr_east_lothian",
+    "ccr_east_renfrewshire",
+    "ccr_edinburgh",
+    "ccr_falkirk",
+    "ccr_fife",
+    "ccr_glasgow_city",
+    "ccr_highland",
+    "ccr_inverclyde",
+    "ccr_midlothian",
+    "ccr_moray",
+    "ccr_north_ayrshire",
+    "ccr_north_lanarkshire",
+    "ccr_orkney_islands",
+    "ccr_perth_and_kinross",
+    "ccr_renfrewshire",
+    "ccr_scottish_borders",
+    "ccr_shetland_islands",
+    "ccr_south_ayrshire",
+    "ccr_south_lanarkshire",
+    "ccr_stirling",
+    "ccr_west_dunbartonshire",
+    "ccr_west_lothian"
+   ],
+   "sheet": [
+    "Emissions and Projects",
+    "Required section",
+    "Sheet4",
+    "3. Emissions"
+   ],
+   "section": {
+    "from": "3b Breakdown",
+    "to": "3c"
+   },
+   "area": {
+    "names": [],
+    "files": {
+     "ccr_aberdeen_city": "Aberdeen City",
+     "ccr_aberdeenshire": "Aberdeenshire",
+     "ccr_angus": "Angus",
+     "ccr_argyll_and_bute": "Argyll & Bute",
+     "ccr_clackmannanshire": "Clackmannanshire",
+     "ccr_edinburgh": "Edinburgh City",
+     "ccr_comhairle_nan_eilean_siar": "Eilean Siar",
+     "ccr_dumfries_and_galloway": "Dumfries & Galloway",
+     "ccr_dundee_city": "Dundee City",
+     "ccr_east_ayrshire": "East Ayrshire",
+     "ccr_east_dunbartonshire": "East Dunbartonshire",
+     "ccr_east_lothian": "East Lothian",
+     "ccr_east_renfrewshire": "East Renfrewshire",
+     "ccr_falkirk": "Falkirk",
+     "ccr_fife": "Fife",
+     "ccr_glasgow_city": "Glasgow City",
+     "ccr_highland": "Highland",
+     "ccr_inverclyde": "Inverclyde",
+     "ccr_midlothian": "Midlothian",
+     "ccr_moray": "Moray",
+     "ccr_north_ayrshire": "North Ayrshire",
+     "ccr_north_lanarkshire": "North Lanarkshire",
+     "ccr_orkney_islands": "Orkney Islands",
+     "ccr_perth_and_kinross": "Perth & Kinross",
+     "ccr_renfrewshire": "Renfrewshire",
+     "ccr_scottish_borders": "Scottish Borders",
+     "ccr_shetland_islands": "Shetland Islands",
+     "ccr_south_ayrshire": "South Ayrshire",
+     "ccr_south_lanarkshire": "South Lanarkshire",
+     "ccr_stirling": "Stirling",
+     "ccr_west_dunbartonshire": "West Dunbartonshire",
+     "ccr_west_lothian": "West Lothian"
+    }
+   },
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "each_row": true,
+   "dims": {
+    "type": {
+     "title": "Kind of source",
+     "names": [
+      "Emission Type",
+      "Emission"
+     ],
+     "skip": [
+      "Please select from drop down",
+      "Please select from drop down box"
+     ],
+     "needed": true
+    },
+    "source": {
+     "title": "Source",
+     "names": [
+      "Emission source"
+     ],
+     "skip": [
+      "Please select from drop down",
+      "Please select from drop down box"
+     ],
+     "needed": true
+    },
+    "scope": {
+     "title": "Scope",
+     "names": [
+      "Scope"
+     ],
+     "needed": true
+    },
+    "unit": {
+     "title": "Unit used",
+     "names": [
+      "Units"
+     ],
+     "needed": true
+    }
+   },
+   "measures": {
+    "tonnes": {
+     "title": "Emissions, tonnes CO2e",
+     "names": [
+      "Emissions (tCO2e)"
+     ],
+     "unit": "tonnes"
+    },
+    "used": {
+     "title": "Amount used",
+     "names": [
+      "Consumption data"
+     ],
+     "unit": "number"
+    },
+    "factor": {
+     "title": "Emission factor, kg CO2e per unit",
+     "names": [
+      "Emission factor"
+     ],
+     "unit": "number"
+    },
+    "factor_unit": {
+     "title": "Emission factor's unit",
+     "names": [
+      "Units"
+     ],
+     "occurrence": 2,
+     "unit": "text"
+    }
+   },
+   "ends_at_column": [
+    "Comments"
+   ],
+   "ignore": [
+    "Comments",
+    "Total",
+    "Comments – reason for difference between Q3a & 3b."
+   ]
+  }
+ }
+}

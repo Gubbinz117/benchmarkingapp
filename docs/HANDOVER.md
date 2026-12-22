@@ -31,7 +31,12 @@
   and two answers written twice), and the "Base" column of the tables with answers across. Checks C&L05a/c/d and
   CHN10 (`rebuilds.survey_average`); differences in `to-review.md`. Parks, refuse and street cleaning aren't
   published. The pack was written by a one-off script (not kept): a new number starts from this pack.
-  Next: m17, councils' climate reports (dataset 19).
+- **Climate reports built** (2026-12-22, not released): 32 `ccr_<council>` families found by `public.Downloads`
+  (343 workbooks kept whole, about 1 GB, the user's choice), pack `ccr` 1: `footprint` (section 3a of the newest
+  report, on the council page) and `emissions` (section 3b of every report, a line each). Engine 11: `area.files`
+  (the council from the file), a breakdown's `skip` and `needed`, `ends_at_column`, `period.blank`, and `section`
+  headings across cells. CLIM03 to CLIM05 checked (docs/datasets/19 "As built"; differences in `to-review.md`).
+  m17 is done; the remaining sources' work is next: the review of small differences with the user, then the demo link.
 - **PHS integration indicators built** (2026-12-22, not released): pack `phs` 2 (pack 1 plus NI1 to NI20);
   SW06 192 of 192. docs/datasets/15 "As built".
 - **School statistics built** (2026-12-22, not released): pack `sch` 1, 60 council tables from five publications;

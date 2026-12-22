@@ -424,6 +424,43 @@ class EachYear:
         return found
 
 
+@dataclass(frozen=True)
+class Downloads:
+    """Every year's file on one page of download items, each labelled with its year ("Stirling
+    Council Climate Change Report 2024-25"), saved as `<key>_<year>` by the year it starts.
+    Spreadsheets only; a year labelled twice, and nothing is fetched."""
+
+    host: str
+    page: str
+
+    def addresses(self) -> dict[str, str]:
+        page = f"https://{self.host}{self.page}"
+        content, _ = download(page, self.host)
+        text = content.decode("utf-8", "replace")
+        found: dict[str, set] = {}
+        items = re.findall(
+            r'download__item-details-label">(.*?)</div>.*?<a href=[\'"]([^\'"]+)[\'"]', text, re.S
+        )
+        for label, href in items:
+            label = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", label)).split())
+            match = re.search(r"((?:19|20)\d\d)\s*[-/]\s*(\d\d)$", label)
+            url = urljoin(page, html.unescape(href))
+            if not match or not SPREADSHEET.search(urlsplit(url).path):
+                continue
+            if f"{(int(match[1]) + 1) % 100:02d}" != match[2]:
+                raise ValueError(f"{label[-40:]!r} isn't a year and the next")
+            found.setdefault(match[1], set()).add(url)
+        if not found:
+            raise ValueError(f"No year's file is on {self.page}")
+        twice = [year for year, urls in found.items() if len(urls) > 1]
+        if twice:
+            raise ValueError(f"Two files are labelled {twice[0]}")
+        for urls in found.values():
+            if urlsplit(next(iter(urls))).hostname != self.host:
+                raise ValueError("A file is on another site")
+        return {year: urls.pop() for year, urls in found.items()}
+
+
 MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
                "september", "october", "november", "december")  # fmt: skip
 
@@ -571,6 +608,48 @@ COUNCIL_DATA = "local and unitary authority data ZIP"
 SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
 SCHOOLS = "/collections/school-education-statistics/"
 SHS = "/publications/{part}/documents/"
+SSN = "sustainablescotlandnetwork.org"
+# Each council's page of climate change duties reports: (page, council).
+CLIMATE_REPORTS = {
+    slug.removeprefix("the-").removeprefix("city-of-").removesuffix("-council").replace("-", "_"): (
+        slug,
+        name,
+    )
+    for slug, name in (
+        ("aberdeen-city-council", "Aberdeen City"),
+        ("aberdeenshire-council", "Aberdeenshire"),
+        ("angus-council", "Angus"),
+        ("argyll-and-bute-council", "Argyll & Bute"),
+        ("clackmannanshire-council", "Clackmannanshire"),
+        ("city-of-edinburgh-council", "Edinburgh City"),
+        ("comhairle-nan-eilean-siar", "Eilean Siar"),
+        ("dumfries-and-galloway-council", "Dumfries & Galloway"),
+        ("dundee-city-council", "Dundee City"),
+        ("east-ayrshire-council", "East Ayrshire"),
+        ("east-dunbartonshire-council", "East Dunbartonshire"),
+        ("east-lothian-council", "East Lothian"),
+        ("east-renfrewshire-council", "East Renfrewshire"),
+        ("falkirk-council", "Falkirk"),
+        ("fife-council", "Fife"),
+        ("glasgow-city-council", "Glasgow City"),
+        ("the-highland-council", "Highland"),
+        ("inverclyde-council", "Inverclyde"),
+        ("midlothian-council", "Midlothian"),
+        ("moray-council", "Moray"),
+        ("north-ayrshire-council", "North Ayrshire"),
+        ("north-lanarkshire-council", "North Lanarkshire"),
+        ("orkney-islands-council", "Orkney Islands"),
+        ("perth-and-kinross-council", "Perth & Kinross"),
+        ("renfrewshire-council", "Renfrewshire"),
+        ("scottish-borders-council", "Scottish Borders"),
+        ("shetland-islands-council", "Shetland Islands"),
+        ("south-ayrshire-council", "South Ayrshire"),
+        ("south-lanarkshire-council", "South Lanarkshire"),
+        ("stirling-council", "Stirling"),
+        ("west-dunbartonshire-council", "West Dunbartonshire"),
+        ("west-lothian-council", "West Lothian"),
+    )
+}
 SOCIAL_SECURITY = "/collections/sg-social-security-scotland-stats-publications/"
 SCHOOL_PAGE = "/publications/school-{part}-statistics/documents/"
 SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
@@ -752,6 +831,9 @@ FILES = (
                                                   "schools-{year}"),
                         "Scottish Household Survey Satisfaction with Schools {year} Tables",
                         2023)),
+    *(PublicFile(f"ccr_{key}", "ccr", f"Climate change duties report: {name}",
+                 Downloads(SSN, f"/organisation-report/{slug}/"))
+      for key, (slug, name) in CLIMATE_REPORTS.items()),
     PublicFile("swf", "swf", "Scottish Welfare Fund statistics",
                Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Scottish Welfare Fund statistics", "tables",
                          since="201803")),
@@ -773,6 +855,7 @@ SOURCES = {
     "pas": "Planning Application Statistics (Scottish Government)",
     "ctx": "Council Tax Collection Statistics (Scottish Government)",
     "shs": "Scottish Household Survey (Scottish Government)",
+    "ccr": "Councils' climate change duties reports (Sustainable Scotland Network)",
 }  # fmt: skip
 
 
@@ -782,7 +865,7 @@ def files_of(source: str) -> list[PublicFile]:
 
 def years_of(item: PublicFile) -> list[PublicFile]:
     """A `Yearly` file as one file a year, as its page links them now. Others as they are."""
-    if not isinstance(item.find, Yearly | EachYear | Quarterly):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads):
         return [item]
     if isinstance(item.find, Quarterly):
         saved = frozenset(key[len(item.key) + 1 :] for key in saved_keys(item))
@@ -798,7 +881,7 @@ def years_of(item: PublicFile) -> list[PublicFile]:
 
 def saved_keys(item: PublicFile) -> list[str]:
     """The keys a file is saved under: a `Yearly` file's years, newest first."""
-    if not isinstance(item.find, Yearly | EachYear | Quarterly):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads):
         return [item.key]
     keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}(\d\d)?$").values_list(
         "source", flat=True

@@ -19,6 +19,7 @@ RULES = (
     ("nomis.", "Economic Development"),
     ("ashe.", "Economic Development"),
     ("desnz.", "Tackling Climate Change"),
+    ("ccr.", "Tackling Climate Change"),
     ("ofcom.", "Economic Development"),
     ("dwp.", "Children's Services"),
     ("sds.", "Children's Services"),
@@ -55,6 +56,7 @@ SHORT = {
     "pas": "Planning statistics",
     "ctx": "Council Tax collection",
     "shs": "Household survey",
+    "ccr": "Climate reports",
 }
 
 

@@ -574,6 +574,44 @@ class ScotlandOnlyTests(SimpleTestCase):
                  for v in tidy.read(text, "csv", groups, COUNCILS, "test_file").values}  # fmt: skip
         self.assertEqual((found["Female", "2024"], found["All", "2024"]), (0.6, 0.5))
 
+    def test_a_councils_own_form_gives_its_council_and_drops_unfilled_lines(self):
+        spec = {
+            "title": "Emissions", "about": "Test.", "files": ["ccr_fife"],
+            "area": {"names": [], "files": {"ccr_fife": "Fife"}},
+            "period_is": "2024-25", "lgbf_year": "same", "each_row": True,
+            "section": {"from": "3b Breakdown", "to": "3c"}, "ends_at_column": ["Comments"],
+            "ignore": ["Comments"],
+            "dims": {"source": {"title": "Source", "names": ["Emission source"], "needed": True,
+                                "skip": ["Please select from drop down"]}},
+            "measures": {"tonnes": {"title": "Tonnes", "names": ["Emissions (tCO2e)"],
+                                    "unit": "tonnes"},
+                         "unit": {"title": "Unit", "names": ["Units"], "occurrence": 2,
+                                  "unit": "text"}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            b"3B a note,,,,\n3b,Breakdown of emission sources,,,\n"
+            b"Emission source,Units,Units,Emissions (tCO2e),Comments,A note beside it\n"
+            b"Natural gas,kWh,kg/kWh,100,,\nPlease select from drop down,,,0,,\n"
+            b",,,100,,\n3c Generation,,,,\nNot this,,,5,,\n"
+        )  # fmt: skip
+        read = tidy.read(text, "csv", spec, COUNCILS, "ccr_fife_2024")
+        found = [(v.area, v.dims["source"], v.measure, v.value or v.text) for v in read.values]
+        self.assertEqual(found, [("Fife", "Natural gas", "tonnes", 100),
+                                 ("Fife", "Natural gas", "unit", "kg/kWh")])  # fmt: skip
+        with self.assertRaisesRegex(tidy.ReadError, "no council"):
+            tidy.read(text, "csv", spec, COUNCILS, "ccr_angus_2024")
+        footprint = {
+            "title": "Footprint", "about": "Test.", "files": ["ccr_fife"],
+            "area": {"names": [], "files": {"ccr_fife": "Fife"}}, "lgbf_year": "same",
+            "period": {"names": ["Year"], "kind": "financial", "blank": ["0"]},
+            "measures": {"total": {"title": "Total", "names": ["Total"], "unit": "tonnes"}},
+        }  # fmt: skip
+        tidy.validate({"t": footprint})
+        text = b"Year,Total\n2023/24,52197\n0,49001\n0,0\n"  # a year left unfilled: never guessed
+        read = tidy.read(text, "csv", footprint, COUNCILS, "ccr_fife_2024")
+        self.assertEqual([(v.period, v.value) for v in read.values], [("2023-24", 52197)])
+
     def test_a_councils_notes_in_brackets_are_left_out_of_its_name(self):
         spec = {
             "title": "Collected", "about": "Test.", "files": ["test_file"],
@@ -1406,6 +1444,30 @@ class FetchTests(TestCase):
         with patch.object(public, "download", side_effect=missing):
             with self.assertRaisesRegex(ValueError, "No page of the last"):
                 item.find.address()
+
+    def test_each_years_download_by_its_label(self):
+        item = (
+            '<div class="download__item"><div class="download__item-details-label">Fife Council '
+            "Climate Change Report {label}</div><span>(XLSX, 6 MB)</span>"
+            "<a href='https://{host}/wp-content/uploads/{name}'>Download</a></div>"
+        )
+        page = "".join(
+            item.format(label=label, name=name, host=public.SSN)
+            for label, name in (("2024-25", "PBCCD-2025.xlsx"), ("pilot year 2014-15", "a.xlsx"),
+                                ("2015-16", "b.pdf"))
+        ).encode()  # fmt: skip
+        find = public.Downloads(public.SSN, "/organisation-report/fife-council/")
+        with patch.object(public, "download", return_value=(page, "")):
+            found = find.addresses()
+        self.assertEqual(sorted(found), ["2014", "2024"])  # by the label, never the file's name
+        self.assertTrue(found["2024"].endswith("PBCCD-2025.xlsx"))
+        twice = page + item.format(label="2024-25", name="c.xlsx", host=public.SSN).encode()
+        elsewhere = item.format(label="2024-25", name="c.xlsx", host="elsewhere.example").encode()
+        for wrong in (twice, elsewhere):
+            with patch.object(public, "download", return_value=(wrong, "")):
+                with self.assertRaises(ValueError):
+                    find.addresses()
+        self.assertEqual(len(public.files_of("ccr")), 32)
 
     def test_a_fixed_address_can_name_its_file(self):
         item = next(f for f in public.files_of("sepa") if f.key == "sepa_materials")

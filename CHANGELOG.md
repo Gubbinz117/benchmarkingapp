@@ -2,6 +2,13 @@
 
 ## Not released yet
 
+- **Councils' climate change reports (Sustainable Scotland Network).** Every council's yearly climate change duties
+  report since the 2014-15 pilot, kept whole: each council's own carbon footprint by scope for every year since its
+  baseline (from 2005-06 for some), and its emissions line by line as the council wrote them, with the kind of source,
+  scope, amount used and its unit, the emission factor and tonnes of CO2 equivalent. Councils → Tackling Climate
+  Change shows the footprint beside Scotland's median.
+- Checked against the LGBF: CLIM05 (natural gas) matches 217 of 224 council-years, CLIM04 (electricity) 217 of 248
+  and CLIM03 (road transport) 180 of 247. The differences are noted for review; the LGBF's figures stay.
 - **Scottish Household Survey (Scottish Government).** Every council-level table of its topic releases since 2023:
   satisfaction with schools, local health services, sport and leisure, and libraries, museums and theatres; being treated
   with dignity by health services; views of the council (high-quality services, listening, influence); and the

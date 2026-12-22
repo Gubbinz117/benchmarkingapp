@@ -103,6 +103,16 @@ all 32 by under 0.2 points: the LGBF's funding isn't a whole number of pounds (S
 release's 907,003). Likely reason: the LGBF took 2021-22's funding from another source or worked it out; not
 confirmed. CORP11's 33 differences are all explained by the release the LGBF used (March 2026, revised in June).
 
+## Climate reports, CLIM03 to CLIM05 (added 2026-12-22)
+Each council's report, section 3b, lines added up by what they are. CLIM05 (natural gas) 217 of 224 match; CLIM04
+(every electricity line) 217 of 248; CLIM03 (petrol, diesel, cars, vans and lorries, and local buses from 2023-24)
+180 of 247. Biggest: Shetland and Orkney 2024-25 CLIM03 (the LGBF about 13,000 and 10,800 tonnes higher: likely ferry
+fuel, "Marine gas oil", but neither all nor none of it gives the LGBF's figure), North Lanarkshire 2019-20 CLIM05 (ours
+18,600 higher), West Lothian 2020-21 CLIM05 (the LGBF 11,600 higher), East Lothian 2023-24 CLIM04 (the LGBF 3,500
+higher). Likely reasons: reports amended after the LGBF took them, or lines the LGBF placed by hand; not confirmed.
+Fife's 2024-25 report fills in the 2024-25 footprint (49,001 tonnes) but leaves its year as 0, so the footprint table
+has no 2024-25 for Fife.
+
 ## Household survey, C&L05a/c/d and CHN10 (added 2026-12-22)
 Each survey year's share satisfied, of those with an opinion, as a whole percent, averaged over the three latest
 surveys (2024-25: 2022, 2023, 2024). Libraries, museums and sport match all or nearly all councils for 2014-15 to

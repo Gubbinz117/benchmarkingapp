@@ -187,6 +187,12 @@ pack or touches `release`.
   measure and refusing a label it doesn't know unless `skip` names it, with the years (`across: "period"`, `kind`)
   or a breakdown's groups (`across: "<breakdown>"`, which has no names) as the other columns; calendar periods may
   be two years pooled ("2007/2008"). Household survey pack 1 needs them.
+  And: `area.files` names the council of a file that is one council's own (by the file's key or its family's,
+  `ccr_stirling` for `ccr_stirling_2024`), with no area column; a breakdown's `skip` passes over a form's unfilled
+  lines ("Please select from drop down") and `needed` passes over a line naming none of the needed breakdowns (a
+  total); `ends_at_column` ends the table at a column (notes typed beside it are not columns); `section` headings may
+  run on into the next cells ("3b" | "Breakdown of ..."); `period.blank` names a form's unfilled year ("0"), whose line
+  is left out. Climate reports pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

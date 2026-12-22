@@ -46,5 +46,22 @@ Each council's own footprint by scope and source, targets, projects with savings
 ## Size and effort
 190 MB a year whole, under 1 MB as rows. Effort: medium: 32 files, each filled in by hand.
 
+## As built (2026-12-22)
+- Bronze keeps every workbook whole (user's choice): 343 workbooks, 32 councils, 2014-15 to 2024-25, about 1 GB.
+  `public.Downloads` reads each council's page and takes each download's year from its label ("... Climate Change
+  Report 2024-25", "pilot year 2014-15"), never the file's name; two files for one year stop the check.
+- Pack `ccr` 1, one table `emissions`: section 3b of the form, wherever it is (sheet `Emissions and Projects` from
+  2020-21, `Required section` 2018-19 and 2019-20 or 2014-15, `Sheet4` 2015-16 to 2017-18, one `3. Emissions`).
+  A line each as written (`each_row`), with its kind of source (2020-21 on), source, scope and unit; tonnes, amount
+  used, emission factor and the factor's unit. Unfilled template lines and the form's total lines are left out.
+  The council comes from the file (engine 11 `area.files`). 34,834 values. It's kept for detail and the checks; the
+  council page leaves line-by-line tables out.
+- Table `footprint`: section 3a of each council's newest report, the total and scopes 1 to 3 for every year from the
+  council's baseline (2005-06 at the earliest). This is the one on the council page (Tackling Climate Change).
+  1,731 values. A year the council left unfilled ("0", Fife's 2024-25) is left out, never guessed.
+- Checks (`rebuilds.report_tonnes`, numerators): CLIM05 217 of 224 match, CLIM04 217 of 248, CLIM03 180 of 247.
+  CLIM03 counts local buses from 2023-24 only: that fits the LGBF (before, 22 to 24 councils a year match without
+  buses and 13 to 18 with them; since, 25 and 29 with them). Differences in `to-review.md`.
+
 ## Open questions
-- For the user: may bronze keep only the needed sheet of these workbooks? (Same question as old versions.)
+- None for the user. Targets, projects, adaptation and procurement answers aren't read yet (free text, mostly).

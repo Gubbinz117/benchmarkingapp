@@ -298,6 +298,8 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
     header = header_of(book[best[1]], best[2], spec)
     if spec.get("area", {}).get("unnamed") and any(not plain(v) for v in header):
         needed.discard("area")  # engine 11: found by its names in `read_rows`
+    if "files" in spec.get("area", {}):
+        needed.discard("area")  # engine 11: given by the file
     if needed - {known[plain(v)] for v in header if plain(v) in known}:
         raise ReadError("The header lacks the area or the period column")
     tied = {name for score, name, _ in scores if score == best[0]}
@@ -390,6 +392,8 @@ def read_part(
         sheet, line = find_header(book, spec)
     rows, lines = book[sheet], spec.get("header_lines", 1)
     header, rows = header_of(rows, line, spec), rows[line + lines :]
+    if "files" in spec.get("area", {}):
+        header, rows, spec = area_of_file(header, rows, spec, file)
     if "areas_across" in spec:
         header, rows, spec = melt(header, rows, spec)
     return read_rows(
@@ -554,6 +558,22 @@ def unanswer(rows: list[list[str]], spec: dict) -> tuple[list, list, dict, int]:
     return header, out, spec, line
 
 
+FILE_AREA = "\x00file area"
+
+
+def area_of_file(header: list, rows: list, spec: dict, file: str) -> tuple[list, list, dict]:
+    """Engine 11: a file that is one council's own (its climate report), the council named by
+    the rules for the file, or for its family (`ccr_stirling` for `ccr_stirling_2024`)."""
+    given = spec["area"]["files"]
+    family = re.sub(r"_(19|20)\d\d(\d\d)?$", "", file)
+    area = given.get(file) or given.get(family)
+    if not area:
+        raise ReadError(f"The rules name no council for {file or 'this file'}")
+    rows = [[area if any(row) else "", *row] for row in rows]
+    spec = {**spec, "area": {**spec["area"], "names": [FILE_AREA], "by": "name"}}
+    return [FILE_AREA, *header], rows, spec
+
+
 def in_range(stamp: str, family: dict) -> bool:
     """A saved file's period (`202603`) within a family's `from` and `to`, both kept."""
     return family.get("from", "") <= stamp and (not family.get("to") or stamp <= family["to"])
@@ -657,7 +677,8 @@ def melt(header: list[str], rows: list[list[str]], spec: dict) -> tuple[list, li
 
 def starts(row: list[str], words: str) -> bool:
     """The line's first words are these: "Proportion [%] of employees ..." for "Proportion"."""
-    first = next((value for value in row if str(value).strip()), "")
+    # Engine 11: the words may run on into the next cells ("3b" | "Breakdown of ...").
+    first = " ".join(str(value) for value in row if str(value).strip())
     return f"{plain(first)} ".startswith(f"{plain(words)} ")
 
 
@@ -756,7 +777,12 @@ def read_rows(
     across = spec.get("periods_across", {}).get("kind")
     times: dict[str, int] = {}
     notes: dict[str, str] = {}  # engine 10: "2025 [p]" is 2025, provisional
+    # Engine 11: nothing right of this column is the table's (notes typed beside a form).
+    stops = {plain(n) for n in spec.get("ends_at_column", [])}
+    last = next((n for n, name in enumerate(header) if plain(name) in stops), None)
     for position, name in enumerate(header):
+        if last is not None and position > last:
+            break
         times[plain(name)] = times.get(plain(name), 0) + 1
         if times[plain(name)] > 1 and f"{plain(name)}#{times[plain(name)]}" in known:
             what = known[f"{plain(name)}#{times[plain(name)]}"]
@@ -842,6 +868,8 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
         if period_spec:
             raw = get("period")
+            if raw.strip() in period_spec.get("blank", []):
+                continue  # engine 11: a form's unfilled year ("0")
             kind, year_rule = period_spec["kind"], rule
             try:
                 found = period(raw, kind)
@@ -863,8 +891,14 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             found = year = ""  # each column's own, below
         else:
             found, year = spec["period_is"], spec.get("year_is", "")
-        dims = {}
+        dims, skipped = {}, False
+        # Engine 11: a line naming none of the `needed` breakdowns is a form's total line.
+        needed = [key for key, item in spec.get("dims", {}).items() if item.get("needed")]
+        if needed and not any(plain(get(f"dim:{key}")) for key in needed):
+            continue
         for key, item in spec.get("dims", {}).items():
+            if plain(get(f"dim:{key}")) in {plain(w) for w in item.get("skip", [])}:
+                skipped = True  # engine 11: a template's unfilled line ("Please select ...")
             if "is" in item:
                 dims[key] = item["is"]  # the file's own
                 continue
@@ -878,6 +912,8 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             if flag := get(f"dim:{key}:flag"):
                 value = value if value else flag
             dims[key] = value
+        if skipped:
+            continue
         out = []
         reads = [(k, item, f"measure:{k}", found, year) for k, item in spec["measures"].items()]
         if across:
@@ -991,7 +1027,7 @@ def validate(tables) -> None:
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
                  "ignore", "each_row", "period_of_file", "periods_across",
                  "header_lines", "section", "areas_across", "family", "earlier",
-                 "blocks", "answers"}  # fmt: skip
+                 "blocks", "answers", "ends_at_column"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -1000,7 +1036,7 @@ def validate(tables) -> None:
         )
         text(spec["title"], f"{here}.title", NAME)
         text(spec["about"], f"{here}.about")
-        names(spec["files"], f"{here}.files", 20, KEY)
+        names(spec["files"], f"{here}.files", 40, KEY)  # 32 councils
         need(spec["files"], f"{here}.files is empty")
         names(spec.get("sheet", []), f"{here}.sheet")
         names(spec.get("ignore", []), f"{here}.ignore", 500)
@@ -1012,8 +1048,16 @@ def validate(tables) -> None:
                 text(item, f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
             obj(spec["area"], f"{here}.area",
-                {"names", "by", "flag", "scotland", "only", "unnamed", "drop_notes"},
+                {"names", "by", "flag", "scotland", "only", "unnamed", "drop_notes", "files"},
                 {"names"})  # fmt: skip
+            if "files" in spec["area"]:
+                given = obj(spec["area"]["files"], f"{here}.area.files",
+                            set(spec["area"]["files"]))  # fmt: skip
+                need(0 < len(given) <= 100 and not spec["area"]["names"],
+                     f"{here}.area.files: 1 to 100 files, and no names")  # fmt: skip
+                for key, area in given.items():
+                    text(key, f"{here}.area.files", NAME)
+                    text(area, f"{here}.area.files.{key}", NAME)
             need(spec["area"].get("drop_notes", False) in (True, False),
                  f"{here}.area.drop_notes")  # fmt: skip
             need(spec["area"].get("unnamed", False) in (True, False),
@@ -1040,6 +1084,7 @@ def validate(tables) -> None:
             need("area" in spec and spec["area"]["names"], f"{here}.blocks: the area column's name")
             need(not {"period", "periods_across", "areas_across", "period_of_file"} & set(spec),
                  f"{here}.blocks: the years come from the blocks")  # fmt: skip
+        names(spec.get("ends_at_column", []), f"{here}.ends_at_column")
         if "answers" in spec:
             item = obj(spec["answers"], f"{here}.answers", {"label", "across", "kind", "skip"},
                        {"label", "across"})  # fmt: skip
@@ -1095,8 +1140,10 @@ def validate(tables) -> None:
         ways = [w for w in ("period", "period_is", "period_of_file", "periods_across") if w in spec]
         need(len(ways) <= 1, f"{here}: give the period one way, not {ways}")
         if "period" in spec:
-            obj(spec["period"], f"{here}.period", {"names", "kind", "also"}, {"names", "kind"})
+            obj(spec["period"], f"{here}.period", {"names", "kind", "also", "blank"},
+                {"names", "kind"})  # fmt: skip
             names(spec["period"]["names"], f"{here}.period.names")
+            names(spec["period"].get("blank", []), f"{here}.period.blank", 5)
             need(spec["period"]["kind"] in PERIODS, f"{here}.period.kind is unknown")
             if "also" in spec["period"]:
                 also = obj(spec["period"]["also"], f"{here}.period.also", {"kind", "lgbf_year"},
@@ -1147,7 +1194,8 @@ def validate(tables) -> None:
             need(KEY.match(dim), f"{where}: bad id")
             # Engine 11: `first`, the value shown first where there's no total (4G, not 2G).
             obj(item, where,
-                {"title", "names", "flag", "values", "totals", "first", "files", "parts"},
+                {"title", "names", "flag", "values", "totals", "first", "files", "parts", "skip",
+                 "needed"},
                 {"title", "names"})  # fmt: skip
             if "parts" in item:
                 given = obj(item["parts"], f"{where}.parts", set(item.get("values", {})))
@@ -1177,6 +1225,10 @@ def validate(tables) -> None:
                 text(value, f"{where}.values", NAME)
                 names(spellings, f"{where}.values.{value}")
             names(item.get("totals", []), f"{where}.totals")
+            names(item.get("skip", []), f"{where}.skip")
+            needed = item.get("needed", False)
+            need(needed in (True, False) and not (needed and not item["names"]),
+                 f"{where}.needed: true or false, for a breakdown read from a column")  # fmt: skip
             need(
                 not values or set(item.get("totals", [])) <= set(values),
                 f"{where}.totals must be values",

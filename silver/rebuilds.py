@@ -228,6 +228,49 @@ def survey_average(table: str, satisfied: str, no_opinion: str = "") -> Callable
     return make
 
 
+def emission_kind(kind: str, source: str) -> str:
+    """What a line of a council's climate report is, for CLIM03 to CLIM05, by its words (councils
+    name lines themselves): "gas", "electricity", "road" (petrol, diesel, cars, vans and lorries),
+    "bus" (local buses) or ""."""
+    kind, source = kind.lower(), source.lower()
+    if "natural gas" in source:
+        return "gas"
+    if kind.startswith("electricity") or "electricity" in source:
+        return "electricity"
+    if re.search(r"rail|taxi|flight|ferry|air\b|tram|underground|coach", source):
+        return ""
+    if kind.startswith(
+        ("transport - car", "transport - van", "transport - hgv", "transport - motorbike")
+    ):
+        return "road"
+    if re.search(r"\b(petrol|diesel)\b", source) and "gas oil" not in source:
+        return "road"
+    if re.search(r"local bus|bus \(local", source):
+        return "bus"
+    if re.search(r"\bcar\b|\bvan\b|hgv", source):
+        return "road"
+    return ""
+
+
+def report_tonnes(kind: str) -> Callable[[], dict]:
+    """A kind of line's tonnes of CO2e added up, each council's report, by LGBF year. Road
+    transport counts local buses from 2023-24: the LGBF's figures fit that, and not before
+    (22 to 24 councils a year to 2022-23 without them, 25 and 29 since with them)."""
+
+    def make() -> dict:
+        found: dict[tuple[str, str], float] = defaultdict(float)
+        rows = SourceValue.objects.filter(
+            table__key="ccr.emissions", measure="tonnes", area_type="council", value__isnull=False
+        ).exclude(lgbf_year="")
+        for area, year, value, dims in rows.values_list("area", "lgbf_year", "value", "dims"):
+            what = emission_kind(dims.get("type", ""), dims.get("source", ""))
+            if what == kind or kind == "road" and what == "bus" and year >= "2023-24":
+                found[area, year] += value
+        return dict(found)
+
+    return make
+
+
 def year_ratio(table: str, numerator: str, denominator: str) -> dict:
     top, bottom = by_year(table, numerator), by_year(table, denominator)
     return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
@@ -702,6 +745,11 @@ CHECKS = {
             "working_days_to_complete_non_emergency_repairs",
             "non_emergency_repairs_completed",
         ),
+    ),
+    "ccr": (
+        Rebuild("CLIM03", "numerator", None, report_tonnes("road"), "ccr.emissions"),
+        Rebuild("CLIM04", "numerator", None, report_tonnes("electricity"), "ccr.emissions"),
+        Rebuild("CLIM05", "numerator", None, report_tonnes("gas"), "ccr.emissions"),
     ),
     "shs": (
         Rebuild(
