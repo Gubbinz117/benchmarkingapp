@@ -350,7 +350,8 @@ class PageTests(SignedIn, TestCase):
     def test_counts_added_up_with_a_part_suppressed_give_no_figure(self):
         table = SourceTable.objects.create(
             source="sch", key="sch.exclusions_by_english_cases", title="Cases by English",
-            about="x", period_kind="academic", measures={"value": {"title": "Cases", "unit": "count"}},
+            about="x", period_kind="academic",
+            measures={"value": {"title": "Cases", "unit": "count"}},
             dims={"english": {"title": "Level of English", "values": ["Fluent", "Competent"],
                               "totals": []}},
         )  # fmt: skip
@@ -364,7 +365,7 @@ class PageTests(SignedIn, TestCase):
         page = page.replace(" ", "")
         self.assertIn("added up", page.replace("added", "added "))
         self.assertIn(">41<", page)
-        self.assertIn("--cols:1\"", page)  # 2022-23 left out: Fluent hidden, so no total
+        self.assertIn('--cols:1"', page)  # 2022-23 left out: Fluent hidden, so no total
 
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
