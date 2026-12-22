@@ -62,7 +62,7 @@ It uses `PACKS_REPO`, `NTFY_URL`, `NTFY_TOKEN` and `TZ` as above, and:
 | Variable | Default | What it does |
 |---|---|---|
 | `GH_TOKEN` | required | A GitHub token for this repo only, to open pull requests and add to the shared history. The app never needs one |
-| `SHARE_HISTORY` | empty | Collector only. Sources whose every saved version is made public in the repo's releases, comma separated: `lgbf`, `lfr` (council spending) or any other source's short name (`phs`, `ccr`, ... as in `bronze/public.py`). It can't be recalled |
+| `SHARE_HISTORY` | `all` | Collector only. Sources whose every saved version is made public in the repo's releases: `all` (every source under the Open Government Licence), `none`, or names, comma separated: `lgbf`, `lfr` (council spending) or any other source's short name (`phs`, `ccr`, ... as in `bronze/public.py`). Sources with other terms (the climate reports, `ccr`) are shared only when named. It can't be recalled |
 | `NEW_KEY` | | Collector only: any new word makes it a new key for the app, which must then be copied from its log again |
 | `COLLECTOR_PORT` | `8889` | Collector only: the port on the server that the app reaches it on |
 | `COLLECT_SOURCES` | `all` | Collector only. Which other sources it saves and watches for layout changes: `all`, `none`, or names such as `phs,ccr`. About 1.4 GB for all at the first check |

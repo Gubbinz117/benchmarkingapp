@@ -289,6 +289,7 @@ class CommandTests(TestCase):
 
     def setUp(self):
         only_the_first_lgbf_pack(self)
+        self.enterContext(override_settings(SHARE_HISTORY=["none"]))  # "all" is the default
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder, self.github = Path(folder.name), FakeGitHub()

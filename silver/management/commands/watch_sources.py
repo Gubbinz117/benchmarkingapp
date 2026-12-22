@@ -62,6 +62,15 @@ class Memory(dict):
         os.replace(part, self.path)
 
 
+def shared() -> list[str]:
+    """The families SHARE_HISTORY names. "all" leaves out sources whose terms are unclear
+    (`share.OWN_TERMS`): those are shared only when named."""
+    chosen = set(settings.SHARE_HISTORY)
+    every = [name for name in FAMILIES if name not in share.OWN_TERMS]
+    return [name for name in FAMILIES
+            if name in chosen or ("all" in chosen and name in every)]  # fmt: skip
+
+
 def watched() -> list[str]:
     """The LGBF, and the other sources COLLECT_SOURCES names."""
     chosen = set(settings.COLLECT_SOURCES)
@@ -87,7 +96,7 @@ class Command(BaseCommand):
         )
         if propose and not (self.github and settings.GH_TOKEN):
             raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
-        if unknown := set(settings.SHARE_HISTORY) - set(FAMILIES):
+        if unknown := set(settings.SHARE_HISTORY) - {"all", "none", *FAMILIES}:
             raise CommandError(f"SHARE_HISTORY names no source called {', '.join(sorted(unknown))}")
         if unknown := set(settings.COLLECT_SOURCES) - {"all", "none", *packs.TABLES}:
             raise CommandError(
@@ -106,7 +115,7 @@ class Command(BaseCommand):
             if settings.COLLECT_SPENDING:
                 self.names(propose)
             if propose:
-                failed += [name for name in settings.SHARE_HISTORY if not self.share(name)]
+                failed += [name for name in shared() if not self.share(name)]
             self.still_watching()
         finally:
             self.memory.save()

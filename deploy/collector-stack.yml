@@ -6,7 +6,7 @@
 
 services:
   collector:
-    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.6
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.7
     command: ["/app/deploy/collector.sh"]
     restart: unless-stopped
     environment:
@@ -16,7 +16,7 @@ services:
       NEW_KEY: ${NEW_KEY:-}
       COLLECT_SPENDING: ${COLLECT_SPENDING:-true}
       COLLECT_SOURCES: ${COLLECT_SOURCES:-all}
-      SHARE_HISTORY: ${SHARE_HISTORY:-}
+      SHARE_HISTORY: ${SHARE_HISTORY:-all}
       NTFY_URL: ${NTFY_URL:-}
       NTFY_TOKEN: ${NTFY_TOKEN:-}
       INGEST_TIME: "${COLLECT_TIME:-05:00}"

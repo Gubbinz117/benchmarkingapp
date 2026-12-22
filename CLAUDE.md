@@ -56,7 +56,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     (`docs/COLLECTOR.md`), and draft a new pack as a pull request from a `pack/...` branch when a file's layout changes.
     **Every source follows the same steps** (user's rule): `watch_tables.py` watches the other sources' tables as `watch.py` does the
     LGBF's files, and drafts the next pack only on proof. A new source needs nothing more there; check `watch_sources` covers it.
-    `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them, any source (public: ask the user first for each source).
+    `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them; `all` (the default, user's choice) is every source under the OGL. A source with unclear terms goes in `share.OWN_TERMS`, so it's shared only when named.
     They must never write elsewhere, force, merge or publish anything else. Never run `watch_sources` on the app's own database.
     Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
   - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE, DESNZ, Ofcom, DWP, SDS, children's social work, free personal care, school statistics, the Welfare Fund, planning, Council Tax, the household survey and councils' climate reports so far): `bronze/public.py` saves their files (`Linked` finds a file on a

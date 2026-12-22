@@ -51,6 +51,9 @@
   See docs/datasets/09 "As built".
 - **DESNZ emissions built** (2026-12-22, not released): pack 1, engine 11, `public.GovUk`; CLIM01 and CLIM02
   match 960 of 960. See docs/datasets/08 "As built".
+- **0.9.7 prepared** (2026-12-22): `SHARE_HISTORY` takes `all` (the default; every OGL source). The user wants every
+  source shared, the climate reports too: they're asked to set `all,ccr`. `share.OWN_TERMS` sources are left out of `all`
+  on purpose, so a future one (the Care Inspectorate) is never shared without being named.
 - **0.9.6 prepared** (2026-12-22): every source through the collector (user's rule: all datasets follow the same steps).
   `silver/watch_tables.py` watches the other sources' tables and drafts packs on proof; `history.public_family` makes
   each source shareable (`SHARE_HISTORY` any source; ask the user before each first upload; `share.OWN_TERMS` for

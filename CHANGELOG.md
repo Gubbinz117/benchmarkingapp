@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.7 (2026-12-22)
+
+- **Sharing history is on for every source by default.** The collector's `SHARE_HISTORY` now takes `all`, which is
+  also its default: every source under the Open Government Licence. Sources with other or unclear terms (so far the
+  climate reports, `ccr`) are shared only when named, so `all,ccr` shares everything. `none` turns sharing off.
+- In the collector's stack, set `SHARE_HISTORY` to `all,ccr` (it's `lgbf,lfr` now). Its first run then uploads every
+  saved file to the repo's releases (about 1.5 GB, a file a second). What's shared can't be recalled.
+- Includes everything in 0.9.6 and 0.9.5.
+
 ## 0.9.6 (2026-12-22)
 
 - **Every source follows the same steps in the collector.** Until now the collector watched only the LGBF's files for

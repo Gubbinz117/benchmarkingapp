@@ -106,3 +106,20 @@ class WatchTablesTests(TestCase):
             self.assertEqual(watched(), ["lgbf", "ashe", "ccr"])
         with override_settings(COLLECT_SOURCES=["none"]):
             self.assertEqual(watched(), ["lgbf"])
+
+    def test_all_shares_every_source_but_those_with_unclear_terms(self):
+        from django.conf import settings
+        from django.test import override_settings
+
+        from bronze.history import FAMILIES
+
+        from .management.commands.watch_sources import shared
+
+        self.assertEqual(settings.SHARE_HISTORY, ["all"])  # the default
+        self.assertEqual(set(shared()), set(FAMILIES) - {"ccr"})
+        with override_settings(SHARE_HISTORY=["all", "ccr"]):
+            self.assertEqual(set(shared()), set(FAMILIES))
+        with override_settings(SHARE_HISTORY=["none"]):
+            self.assertEqual(shared(), [])
+        with override_settings(SHARE_HISTORY=["lfr"]):
+            self.assertEqual(shared(), ["lfr"])

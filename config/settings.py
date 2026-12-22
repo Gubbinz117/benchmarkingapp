@@ -202,9 +202,10 @@ COLLECT_SOURCES = [
 ]
 if odd := [name for name in COLLECT_SOURCES if not re.fullmatch(r"[a-z]{2,10}", name)]:
     raise ImproperlyConfigured(f"COLLECT_SOURCES can't name {', '.join(sorted(odd))}")
-# Only for the collector: which files' versions it makes public there, such as "lgbf,lfr,ccr":
-# any source's name. `watch_sources` refuses a name it doesn't know (bronze/history.FAMILIES).
-SHARE_HISTORY = [name for name in os.environ.get("SHARE_HISTORY", "").split(",") if name.strip()]
+# Only for the collector: which files' versions it makes public there. "all" (the default): every
+# source under the Open Government Licence; "none"; or names such as "lgbf,lfr,ccr", any source's.
+# `watch_sources` refuses a name it doesn't know (bronze/history.FAMILIES).
+SHARE_HISTORY = [n for n in os.environ.get("SHARE_HISTORY", "all").split(",") if n.strip()]
 SHARE_HISTORY = [name.strip() for name in SHARE_HISTORY]
 if odd := [name for name in SHARE_HISTORY if not re.fullmatch(r"[a-z]{2,10}", name)]:
     raise ImproperlyConfigured(f"SHARE_HISTORY can't share {', '.join(sorted(odd))}")
