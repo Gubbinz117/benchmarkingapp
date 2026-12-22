@@ -33,3 +33,15 @@ can be rebuilt.
 
 ## Size and effort
 2 MB a year. Effort: small.
+
+## As built (2026-12-22, SDS pack 1, engine 11, not released)
+- `sds_participation`: `Linked(..., years=2)` finds "Annual Participation Measure {year} (Supplementary Tables)" for
+  this year or the two before, on SDS's page. Each release is kept as a new version (revisions).
+- Eight tables, 32 councils, 2016 to 2026 (the source's own year; LGBF year = the year it ends): `age` and `age_counts`
+  (Tables 1.7a and 1.7), `sex` and `sex_counts` (1.8a, 1.8), `ethnicity` (1.9), `disability` (1.10), `deprivation` and
+  `deprivation_counts` (1.11a, 1.11). Breakdowns: the group (age, sex...) and the status. About 70,600 figures.
+  The groups come from the line above the header, so the pack names each column by its name and repeat (`occurrence`).
+- **CHN21** = `age`, 16 to 19, Participating, ÷ 100: 352 of 352, every year 2015-16 to 2025-26.
+- Not read yet: the Scotland-wide tables (1.1 to 1.6, 1.12) and wards, intermediate zones, constituencies and health
+  boards (1.13 to 1.16).
+

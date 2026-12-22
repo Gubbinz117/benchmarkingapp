@@ -20,6 +20,7 @@ RULES = (
     ("desnz.", "Tackling Climate Change"),
     ("ofcom.", "Economic Development"),
     ("dwp.", "Children's Services"),
+    ("sds.", "Children's Services"),
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -33,6 +34,7 @@ SHORT = {
     "desnz": "DESNZ",
     "ofcom": "Ofcom",
     "dwp": "DWP",
+    "sds": "SDS",
 }
 
 

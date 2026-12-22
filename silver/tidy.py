@@ -223,7 +223,11 @@ def names_of(spec: dict) -> dict[str, str]:
         for name in item.get("flag", []):
             found[plain(name)] = f"measure:{key}:flag"
     for name in spec.get("ignore", []):
-        found[plain(name)] = "ignore"
+        # Engine 11: "name#2" ignores only the second column of that name (a repeated total).
+        if match := re.match(r"^(.*)#(\d)$", name):
+            found[f"{plain(match[1])}#{match[2]}"] = "ignore"
+        else:
+            found[plain(name)] = "ignore"
     return found
 
 

@@ -57,8 +57,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them (public: ask the user first for each source).
     They must never write elsewhere, force, merge or publish anything else. Never run `watch_sources` on the app's own database.
     Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
-  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE, DESNZ, Ofcom and DWP so far): `bronze/public.py` saves their files (`Linked` finds a file on a
-    page by its link's title, never a guess; `Yearly` saves a file a year as `<key>_<year>`; `Nomis` joins an API's pages, only when the
+  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE, DESNZ, Ofcom, DWP and SDS so far): `bronze/public.py` saves their files (`Linked` finds a file on a
+    page by its link's title, never a guess, with `years` for a title holding its year; `Yearly` saves a file a year as `<key>_<year>`; `Nomis` joins an API's pages, only when the
     dataset's date changes; `Newest` takes the newest year's page that links the file; `GovUk` finds a GOV.UK page's file by title through its content API; `EachYear` saves `<key>_<year>` from each year's own page, with `earlier` years elsewhere; `GovUkLatest` follows a GOV.UK collection's latest release), `tidy.py` reads any table by `packs/<source>/` (no
     Django), `areas.py` names councils by any code or spelling, `datasets.py` builds `SourceValue`, one generic table (a pack's `each_row` keeps a list, such as a log,
     line by line; `period_of_file` gives each file's period from its title, `header_lines: 2` joins a two-line header,

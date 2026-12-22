@@ -330,6 +330,23 @@ class PageTests(SignedIn, TestCase):
         self.assertContains(page, "1.6")  # 4G first, not 2G's 51.6
         self.assertNotContains(page, "51.6")
 
+    def test_counts_with_a_first_value_are_never_added_up_and_keep_the_rules_order(self):
+        table = SourceTable.objects.create(
+            source="sds", key="sds.age_counts", title="Participation by age", about="x",
+            period_kind="calendar", measures={"people": {"title": "People", "unit": "count"}},
+            dims={"group": {"title": "Age", "values": ["16 to 19", "16", "17"], "totals": [],
+                            "first": "16 to 19"}},
+        )  # fmt: skip
+        for group, value in (("16 to 19", 300), ("16", 110), ("17", 190)):
+            SourceValue.objects.create(table=table, area="Fife", area_type="council",
+                                       period="2026", measure="people", value=value,
+                                       dims={"group": group})  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=childrens-services").content.decode()
+        self.assertNotIn("added up", page)
+        self.assertNotIn("600", page)
+        self.assertIn(">300<", page.replace(" ", ""))
+        self.assertLess(page.index(">16 to 19<"), page.index(">16<"))
+
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
         self.user.save()

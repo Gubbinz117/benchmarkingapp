@@ -11,6 +11,11 @@
   and mobile coverage by service, place and number of networks (2023's 5G too). Councils → Economic Development.
 - Checked against the LGBF: ECON08 matches every council from 2021-22 to 2025-26 (160 of 160), with the release and
   premises type the LGBF used each year. Earlier years' releases aren't on Ofcom's site.
+- **Participation of 16 to 19 year olds (Skills Development Scotland).** Every council's share in education,
+  employment or training, by age, sex, ethnicity, disability and deprivation, with counts, every year since 2016.
+  Councils → Children's Services. CHN21 matches every council in every year (352 of 352).
+- Breakdowns whose parts overlap (such as ages beside their total) are no longer offered "All, added up", and choices
+  keep the publisher's order.
 - **Children in low income families (DWP).** Every council's children in relative low income after housing costs, and
   relative and absolute before housing costs, as counts and shares, from the newest release (2021-22 on) and the
   2015 to 2024 release (2014-15 on). Councils → Children's Services.

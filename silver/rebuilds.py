@@ -367,6 +367,20 @@ CHECKS = {
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
+    "sds": (
+        Rebuild(
+            "CHN21",
+            "value",
+            None,
+            lambda: {
+                key: value / 100  # a percentage; the LGBF's is a fraction
+                for key, value in by_year(
+                    "sds.age", "share", group="16 to 19", status="Participating"
+                ).items()
+            },
+            "sds.age",
+        ),
+    ),
     # From 2023-24 only: the LGBF used End Child Poverty's estimates before (docs/datasets/10).
     "dwp": (
         Rebuild(

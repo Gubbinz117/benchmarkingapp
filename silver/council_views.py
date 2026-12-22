@@ -496,14 +496,18 @@ def table_section(request, table, council, choice, years) -> dict | None:
     )
     dims, chosen = [], {}
     for dim, about in table.dims.items():
-        values = sorted({c[dim] for c in combos if dim in c})
+        found = {c[dim] for c in combos if dim in c}
+        # In the rules' order where they list the values (16 to 19, then 16, 17...).
+        order = {v: i for i, v in enumerate(about.get("values", []))}
+        values = sorted(found, key=lambda v: (order.get(v, len(order)), v))
         if not values:
             continue
         totals = [v for v in about.get("totals", []) if v in values]
         options = [(v, v) for v in values]
         # With no total, counts can be added up, such as every landlord's homes in a council
-        # area. Averages and rates can't, so they show one value at a time.
-        if not totals and unit == "count" and len(values) > 1:
+        # area. Averages and rates can't, so they show one value at a time; nor can values
+        # that overlap or hold a total, which the rules mark by naming the `first` to show.
+        if not totals and not about.get("first") and unit == "count" and len(values) > 1:
             options.insert(0, (ALL, f"All, added up ({len(values)})"))
             totals = [ALL]
         pick = request.GET.get(prefix + dim)

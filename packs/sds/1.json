@@ -1,0 +1,3155 @@
+{
+ "source": "sds",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "SDS's Annual Participation Measure by council: by age, sex, ethnicity, disability and deprivation, as shares and counts. Scotland-wide tables and wards, intermediate zones, constituencies and health boards aren't read yet.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "age": {
+   "title": "Participation of 16 to 19 year olds by age",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.7a"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "16 to 19": [
+       "16 to 19"
+      ],
+      "16": [
+       "16"
+      ],
+      "17": [
+       "17"
+      ],
+      "18": [
+       "18"
+      ],
+      "19": [
+       "19"
+      ]
+     },
+     "first": "16 to 19"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "In education": [
+       "In education"
+      ],
+      "In employment": [
+       "In employment"
+      ],
+      "In other training or development": [
+       "In other training or development"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Unemployed, seeking work": [
+       "Unemployed, seeking work"
+      ],
+      "Unemployed, not seeking work": [
+       "Unemployed, not seeking work"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "share_g1_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Participating"
+     }
+    },
+    "share_g1_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In education"
+     }
+    },
+    "share_g1_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In employment"
+     }
+    },
+    "share_g1_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In other training or development"
+     }
+    },
+    "share_g1_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Not participating"
+     }
+    },
+    "share_g1_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g1_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g1_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g2_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "Participating"
+     }
+    },
+    "share_g2_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "In education"
+     }
+    },
+    "share_g2_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "In employment"
+     }
+    },
+    "share_g2_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "In other training or development"
+     }
+    },
+    "share_g2_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "Not participating"
+     }
+    },
+    "share_g2_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g2_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g2_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "16",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g3_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "Participating"
+     }
+    },
+    "share_g3_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "In education"
+     }
+    },
+    "share_g3_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "In employment"
+     }
+    },
+    "share_g3_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "In other training or development"
+     }
+    },
+    "share_g3_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "Not participating"
+     }
+    },
+    "share_g3_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g3_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g3_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (17)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "17",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g4_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "Participating"
+     }
+    },
+    "share_g4_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "In education"
+     }
+    },
+    "share_g4_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "In employment"
+     }
+    },
+    "share_g4_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "In other training or development"
+     }
+    },
+    "share_g4_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "Not participating"
+     }
+    },
+    "share_g4_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g4_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g4_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (18)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "18",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g5_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "Participating"
+     }
+    },
+    "share_g5_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "In education"
+     }
+    },
+    "share_g5_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "In employment"
+     }
+    },
+    "share_g5_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "In other training or development"
+     }
+    },
+    "share_g5_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "Not participating"
+     }
+    },
+    "share_g5_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g5_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g5_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "19",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Cohort"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Cohort"
+     }
+    },
+    "people_g3_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Cohort"
+     }
+    },
+    "people_g4_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Cohort"
+     }
+    },
+    "people_g5_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Cohort"
+     }
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "age_counts": {
+   "title": "Participation of 16 to 19 year olds by age, counts",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.7"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "16 to 19": [
+       "16 to 19"
+      ],
+      "16": [
+       "16"
+      ],
+      "17": [
+       "17"
+      ],
+      "18": [
+       "18"
+      ],
+      "19": [
+       "19"
+      ]
+     },
+     "first": "16 to 19"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "In education": [
+       "In education"
+      ],
+      "In employment": [
+       "In employment"
+      ],
+      "In other training or development": [
+       "In other training or development"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Unemployed, seeking work": [
+       "Unemployed, seeking work"
+      ],
+      "Unemployed, not seeking work": [
+       "Unemployed, not seeking work"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Cohort"
+     }
+    },
+    "people_g1_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Participating"
+     }
+    },
+    "people_g1_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In education"
+     }
+    },
+    "people_g1_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In employment"
+     }
+    },
+    "people_g1_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "In other training or development"
+     }
+    },
+    "people_g1_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Not participating"
+     }
+    },
+    "people_g1_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g1_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g1_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16 to 19",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Cohort"
+     }
+    },
+    "people_g2_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Participating"
+     }
+    },
+    "people_g2_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "In education"
+     }
+    },
+    "people_g2_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "In employment"
+     }
+    },
+    "people_g2_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "In other training or development"
+     }
+    },
+    "people_g2_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Not participating"
+     }
+    },
+    "people_g2_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g2_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g2_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "16",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g3_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Cohort"
+     }
+    },
+    "people_g3_participating": {
+     "title": "People",
+     "names": [
+      "Participating (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Participating"
+     }
+    },
+    "people_g3_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "In education"
+     }
+    },
+    "people_g3_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "In employment"
+     }
+    },
+    "people_g3_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "In other training or development"
+     }
+    },
+    "people_g3_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Not participating"
+     }
+    },
+    "people_g3_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g3_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g3_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (17)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "17",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g4_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Cohort"
+     }
+    },
+    "people_g4_participating": {
+     "title": "People",
+     "names": [
+      "Participating (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Participating"
+     }
+    },
+    "people_g4_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "In education"
+     }
+    },
+    "people_g4_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "In employment"
+     }
+    },
+    "people_g4_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "In other training or development"
+     }
+    },
+    "people_g4_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Not participating"
+     }
+    },
+    "people_g4_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g4_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g4_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (18)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "18",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g5_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Cohort"
+     }
+    },
+    "people_g5_participating": {
+     "title": "People",
+     "names": [
+      "Participating (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Participating"
+     }
+    },
+    "people_g5_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "In education"
+     }
+    },
+    "people_g5_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "In employment"
+     }
+    },
+    "people_g5_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "In other training or development"
+     }
+    },
+    "people_g5_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Not participating"
+     }
+    },
+    "people_g5_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g5_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g5_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "19",
+      "status": "Status unconfirmed"
+     }
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "sex": {
+   "title": "Participation of 16 to 19 year olds by sex",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.8a"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Female": [
+       "Female"
+      ],
+      "Male": [
+       "Male"
+      ]
+     },
+     "first": "Female"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "In education": [
+       "In education"
+      ],
+      "In employment": [
+       "In employment"
+      ],
+      "In other training or development": [
+       "In other training or development"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Unemployed, seeking work": [
+       "Unemployed, seeking work"
+      ],
+      "Unemployed, not seeking work": [
+       "Unemployed, not seeking work"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "share_g1_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "Participating"
+     }
+    },
+    "share_g1_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "In education"
+     }
+    },
+    "share_g1_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "In employment"
+     }
+    },
+    "share_g1_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "In other training or development"
+     }
+    },
+    "share_g1_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "Not participating"
+     }
+    },
+    "share_g1_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "share_g1_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "share_g1_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Female",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g2_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_in_education": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "In education"
+     },
+     "occurrence": 2
+    },
+    "share_g2_in_employment": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "In employment"
+     },
+     "occurrence": 2
+    },
+    "share_g2_in_other_training_or_development": {
+     "title": "Share, %",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "In other training or development"
+     },
+     "occurrence": 2
+    },
+    "share_g2_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_unemployed_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "Unemployed, seeking work"
+     },
+     "occurrence": 2
+    },
+    "share_g2_unemployed_not_seeking_work": {
+     "title": "Share, %",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "Unemployed, not seeking work"
+     },
+     "occurrence": 2
+    },
+    "share_g2_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Male",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Cohort"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "sex_counts": {
+   "title": "Participation of 16 to 19 year olds by sex, counts",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.8"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Female": [
+       "Female"
+      ],
+      "Male": [
+       "Male"
+      ]
+     },
+     "first": "Female"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "In education": [
+       "In education"
+      ],
+      "In employment": [
+       "In employment"
+      ],
+      "In other training or development": [
+       "In other training or development"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Unemployed, seeking work": [
+       "Unemployed, seeking work"
+      ],
+      "Unemployed, not seeking work": [
+       "Unemployed, not seeking work"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Cohort"
+     }
+    },
+    "people_g1_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Participating"
+     }
+    },
+    "people_g1_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "In education"
+     }
+    },
+    "people_g1_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "In employment"
+     }
+    },
+    "people_g1_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "In other training or development"
+     }
+    },
+    "people_g1_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Not participating"
+     }
+    },
+    "people_g1_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Unemployed, seeking work"
+     }
+    },
+    "people_g1_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Unemployed, not seeking work"
+     }
+    },
+    "people_g1_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Female",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    },
+    "people_g2_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_in_education": {
+     "title": "People",
+     "names": [
+      "Participating in Education (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "In education"
+     },
+     "occurrence": 2
+    },
+    "people_g2_in_employment": {
+     "title": "People",
+     "names": [
+      "Participating in Employment (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "In employment"
+     },
+     "occurrence": 2
+    },
+    "people_g2_in_other_training_or_development": {
+     "title": "People",
+     "names": [
+      "Participating in Other Training & Development (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "In other training or development"
+     },
+     "occurrence": 2
+    },
+    "people_g2_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_unemployed_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Unemployed, seeking work"
+     },
+     "occurrence": 2
+    },
+    "people_g2_unemployed_not_seeking_work": {
+     "title": "People",
+     "names": [
+      "Not participating Unemployed not Seeking (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Unemployed, not seeking work"
+     },
+     "occurrence": 2
+    },
+    "people_g2_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Male",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "ethnicity": {
+   "title": "Participation of 16 to 19 year olds by ethnicity",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.9"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups": [
+       "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups"
+      ],
+      "White": [
+       "White"
+      ],
+      "Not known or not disclosed": [
+       "Not known or not disclosed"
+      ]
+     },
+     "first": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "share_g1_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Participating"
+     }
+    },
+    "share_g1_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Not participating"
+     }
+    },
+    "share_g1_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "% Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g2_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "White",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "White",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "% Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "White",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "share_g3_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Participating"
+     },
+     "occurrence": 3
+    },
+    "share_g3_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Not participating"
+     },
+     "occurrence": 3
+    },
+    "share_g3_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "% Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 3
+    },
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Cohort"
+     }
+    },
+    "people_g1_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Participating"
+     }
+    },
+    "people_g1_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Not participating"
+     }
+    },
+    "people_g1_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Mixed or multiple, Asian, African, Caribbean or black, and other ethnic groups",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "White",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    },
+    "people_g2_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "White",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "White",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "White",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "people_g3_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Cohort"
+     },
+     "occurrence": 3
+    },
+    "people_g3_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Participating"
+     },
+     "occurrence": 3
+    },
+    "people_g3_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Not participating"
+     },
+     "occurrence": 3
+    },
+    "people_g3_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not known or not disclosed",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 3
+    }
+   },
+   "ignore": [
+    "Local Authority",
+    "Total Cohort (16-19)#4",
+    "Total Cohort (16-19)#5",
+    "Total Cohort (16-19)#6"
+   ]
+  },
+  "disability": {
+   "title": "Participation of 16 to 19 year olds by disability",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.10"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Disability",
+     "names": [],
+     "values": {
+      "Identified as disabled": [
+       "Identified as disabled"
+      ],
+      "Not identified as disabled": [
+       "Not identified as disabled"
+      ]
+     },
+     "first": "Identified as disabled"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "share_g1_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Participating"
+     }
+    },
+    "share_g1_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Not participating"
+     }
+    },
+    "share_g1_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "% Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g2_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "% Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "% Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Cohort"
+     }
+    },
+    "people_g1_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Participating"
+     }
+    },
+    "people_g1_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Not participating"
+     }
+    },
+    "people_g1_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Identified as disabled",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    },
+    "people_g2_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Not identified as disabled",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    }
+   },
+   "ignore": [
+    "Local Authority",
+    "Total Cohort (16-19)#3",
+    "Total Cohort (16-19)#4"
+   ]
+  },
+  "deprivation": {
+   "title": "Participation of 16 to 19 year olds by deprivation",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.11a"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "Quintile 1, most deprived": [
+       "Quintile 1, most deprived"
+      ],
+      "Quintile 2": [
+       "Quintile 2"
+      ],
+      "Quintile 3": [
+       "Quintile 3"
+      ],
+      "Quintile 4": [
+       "Quintile 4"
+      ],
+      "Quintile 5, least deprived": [
+       "Quintile 5, least deprived"
+      ]
+     },
+     "first": "Quintile 1, most deprived"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "share_g1_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Participating"
+     }
+    },
+    "share_g1_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Not participating"
+     }
+    },
+    "share_g1_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Status unconfirmed"
+     }
+    },
+    "share_g2_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "share_g2_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "share_g3_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Participating"
+     },
+     "occurrence": 3
+    },
+    "share_g3_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Not participating"
+     },
+     "occurrence": 3
+    },
+    "share_g3_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 3
+    },
+    "share_g4_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Participating"
+     },
+     "occurrence": 4
+    },
+    "share_g4_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Not participating"
+     },
+     "occurrence": 4
+    },
+    "share_g4_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 4
+    },
+    "share_g5_participating": {
+     "title": "Share, %",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Participating"
+     },
+     "occurrence": 5
+    },
+    "share_g5_not_participating": {
+     "title": "Share, %",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Not participating"
+     },
+     "occurrence": 5
+    },
+    "share_g5_status_unconfirmed": {
+     "title": "Share, %",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 5
+    },
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Cohort"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    },
+    "people_g3_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Cohort"
+     },
+     "occurrence": 3
+    },
+    "people_g4_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Cohort"
+     },
+     "occurrence": 4
+    },
+    "people_g5_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Cohort"
+     },
+     "occurrence": 5
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "deprivation_counts": {
+   "title": "Participation of 16 to 19 year olds by deprivation, counts",
+   "about": "Skills Development Scotland's Annual Participation Measure: 16 to 19 year olds in education, employment or training, by council. Each year's measure covers 1 April to 31 March and is named by the year it ends (the 2026 measure is 2025-26). Each release repeats every year since 2016, revised. * marks fewer than 5. ",
+   "files": [
+    "sds_participation"
+   ],
+   "sheet": [
+    "Table 1.11"
+   ],
+   "area": {
+    "names": [
+     "Council Area 2019 Code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "dims": {
+    "group": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "Quintile 1, most deprived": [
+       "Quintile 1, most deprived"
+      ],
+      "Quintile 2": [
+       "Quintile 2"
+      ],
+      "Quintile 3": [
+       "Quintile 3"
+      ],
+      "Quintile 4": [
+       "Quintile 4"
+      ],
+      "Quintile 5, least deprived": [
+       "Quintile 5, least deprived"
+      ]
+     },
+     "first": "Quintile 1, most deprived"
+    },
+    "status": {
+     "title": "Status",
+     "names": [],
+     "values": {
+      "Cohort": [
+       "Cohort"
+      ],
+      "Participating": [
+       "Participating"
+      ],
+      "Not participating": [
+       "Not participating"
+      ],
+      "Status unconfirmed": [
+       "Status unconfirmed"
+      ]
+     },
+     "first": "Participating"
+    }
+   },
+   "measures": {
+    "people_g1_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Cohort"
+     }
+    },
+    "people_g1_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Participating"
+     }
+    },
+    "people_g1_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Not participating"
+     }
+    },
+    "people_g1_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 1, most deprived",
+      "status": "Status unconfirmed"
+     }
+    },
+    "people_g2_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Cohort"
+     },
+     "occurrence": 2
+    },
+    "people_g2_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Not participating"
+     },
+     "occurrence": 2
+    },
+    "people_g2_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 2",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 2
+    },
+    "people_g3_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Cohort"
+     },
+     "occurrence": 3
+    },
+    "people_g3_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Participating"
+     },
+     "occurrence": 3
+    },
+    "people_g3_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Not participating"
+     },
+     "occurrence": 3
+    },
+    "people_g3_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 3",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 3
+    },
+    "people_g4_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Cohort"
+     },
+     "occurrence": 4
+    },
+    "people_g4_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Participating"
+     },
+     "occurrence": 4
+    },
+    "people_g4_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Not participating"
+     },
+     "occurrence": 4
+    },
+    "people_g4_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 4",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 4
+    },
+    "people_g5_cohort": {
+     "title": "People",
+     "names": [
+      "Total Cohort (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Cohort"
+     },
+     "occurrence": 5
+    },
+    "people_g5_participating": {
+     "title": "People",
+     "names": [
+      "Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Participating"
+     },
+     "occurrence": 5
+    },
+    "people_g5_not_participating": {
+     "title": "People",
+     "names": [
+      "Not Participating (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Not participating"
+     },
+     "occurrence": 5
+    },
+    "people_g5_status_unconfirmed": {
+     "title": "People",
+     "names": [
+      "Unconfirmed Status (16-19)"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "group": "Quintile 5, least deprived",
+      "status": "Status unconfirmed"
+     },
+     "occurrence": 5
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  }
+ }
+}

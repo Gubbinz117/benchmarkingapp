@@ -82,20 +82,27 @@ class Linked:
     page: str
     title: str
     starts: bool = False
+    # With "{year}" in the title: the newest of this year and the `years` before it that's linked.
+    years: int = 0
 
     def address(self) -> tuple[str, str]:
         page = f"https://{self.host}{self.page}"
         content, _ = download(page, self.host)
-        found = set()
-        for href, text in links(content.decode("utf-8", "replace")):
-            name = link_title(text)
-            wanted = plain_words(self.title)
-            if plain_words(name) == wanted or (
-                self.starts and plain_words(name).startswith(wanted)
-            ):
-                found.add(urljoin(page, href))
+        now = timezone.localdate().year
+        titles = [self.title.format(year=y) for y in range(now, now - self.years - 1, -1)]
+        for title in titles:
+            found = set()
+            wanted = plain_words(title)
+            for href, text in links(content.decode("utf-8", "replace")):
+                name = link_title(text)
+                if plain_words(name) == wanted or (
+                    self.starts and plain_words(name).startswith(wanted)
+                ):
+                    found.add(urljoin(page, href))
+            if found or not self.years:
+                break
         if len(found) != 1:
-            raise ValueError(f"{len(found)} links on the page are titled {self.title!r}")
+            raise ValueError(f"{len(found)} links on the page are titled {title!r}")
         url = found.pop()
         if urlsplit(url).hostname != self.host:
             raise ValueError(f"The link leads to another site: {url[:80]}")
@@ -393,6 +400,8 @@ OLD_DATA = SPEEDS + "/data"
 DATA_2023 = SPEEDS + "/connected-nations-2023/data-downloads"
 DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
+SDS = "www.skillsdevelopmentscotland.co.uk"
+PARTICIPATION = "/publications-statistics/statistics/annual-participation-measure"
 LOW_INCOME = "/government/{kind}/children-in-low-income-families-local-area-statistics"
 LOW_INCOME_TITLE = (
     "Children in Low Income Families: local area statistics, United Kingdom, financial years ending"
@@ -455,6 +464,10 @@ FILES = (
                GovUkLatest(LOW_INCOME.format(kind="collections"), LOW_INCOME_TITLE)),
     PublicFile("dwp_children_2015_2024", "dwp", "Children in low income families, 2015 to 2024",
                GovUkFile(LOW_INCOME.format(kind="statistics") + "-2014-to-2024", LOW_INCOME_TITLE)),
+    PublicFile("sds_participation", "sds", "Annual Participation Measure, supplementary tables",
+               Linked(SDS, PARTICIPATION,
+                      "Annual Participation Measure {year} Supplementary Tables",
+                      starts=True, years=2)),
     PublicFile("ofcom_coverage", "ofcom", "Broadband coverage by council",
                EachYear(OFCOM, CONNECTED, "Fixed broadband coverage and full fibre take-up", 2025,
                         ((2022, OLD_DATA, f"Fixed coverage {COUNCIL_DATA}"),
@@ -480,6 +493,7 @@ SOURCES = {
     "nomis": "Nomis (ONS claimant count)", "ashe": "Annual Survey of Hours and Earnings",
     "desnz": "Department for Energy Security and Net Zero", "ofcom": "Ofcom Connected Nations",
     "dwp": "Department for Work and Pensions",
+    "sds": "Skills Development Scotland",
 }  # fmt: skip
 
 

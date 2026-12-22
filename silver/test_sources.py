@@ -388,6 +388,24 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": {**spec, "periods_across": {"kind": "financial"}}})
 
+    def test_a_repeat_of_a_column_may_be_ignored_by_its_number(self):
+        spec = {
+            "title": "Participation", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Code"], "by": "code"},
+            "period": {"names": ["Year"], "kind": "calendar"}, "lgbf_year": "year_ends",
+            "measures": {"cohort": {"title": "People", "names": ["Total Cohort"]},
+                         "share": {"title": "%", "names": ["% Participating"], "unit": "percent"}},
+            "ignore": ["Name", "Total Cohort#2"],
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        header = ["Year", "Name", "Code", "Total Cohort", "Total Cohort", "% Participating"]
+        values = tidy.read_rows(header, [["2026", "Fife", "S12000047", "10", "10", "90"]], spec,
+                                COUNCILS).values  # fmt: skip
+        self.assertEqual({(v.measure, v.year, v.value) for v in values},
+                         {("cohort", "2025-26", 10), ("share", "2025-26", 90)})  # fmt: skip
+        with self.assertRaisesRegex(tidy.ReadError, "Two columns"):
+            tidy.read_rows(header, [], {**spec, "ignore": ["Name"]}, COUNCILS)
+
     def test_desnz_figures_are_rounded_to_fit(self):
         from .council_views import decimals
 
@@ -811,6 +829,29 @@ class FetchTests(TestCase):
         collection["details"]["collection_groups"][0]["documents"].append("old")
         with patch.object(public, "download", side_effect=download):
             with self.assertRaisesRegex(ValueError, "one latest release"):
+                item.find.address()
+
+    def test_a_link_titled_with_its_year_is_the_newest_linked(self):
+        item = next(f for f in public.files_of("sds") if f.key == "sds_participation")
+        year = timezone.localdate().year
+        page = (
+            f'<a href="/media/a/{year - 1}.pdf">Annual Participation Measure {year - 1} (Report) '
+            "The 12th annual statistical publication</a>"
+            f'<a href="/media/b/{year - 1}.xlsx">Annual Participation Measure {year - 1} '
+            "(Supplementary Tables) The data contained in this spreadsheet</a>"
+            f'<a href="/media/c/{year - 2}.pdf">Annual Participation Measure {year - 2}</a>'
+        )
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.SDS)
+            return page.encode(), ""
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(item.find.address()[0],
+                             f"https://{public.SDS}/media/b/{year - 1}.xlsx")  # fmt: skip
+        page = page.replace("Supplementary", "Other")
+        with patch.object(public, "download", side_effect=download):
+            with self.assertRaisesRegex(ValueError, "0 links"):
                 item.find.address()
 
     def test_each_year_on_its_own_page_and_earlier_ones_elsewhere(self):
