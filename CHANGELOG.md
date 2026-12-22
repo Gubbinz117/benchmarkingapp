@@ -1,5 +1,14 @@
 # Changelog
 
+## Not released yet
+
+- **Greenhouse gas emissions (DESNZ).** Every council's emissions each year since 2005, by sector (industry, homes,
+  transport, land use, farming, waste and their parts): all greenhouse gases, carbon dioxide, methane, nitrous oxide,
+  and carbon dioxide within councils' influence, with per person and per km². Councils → Tackling Climate Change.
+- Checked against the LGBF: CLIM01 and CLIM02 match every council in every year from 2010-11 to 2024-25 (960 of 960).
+- Long time series fit wide screens better: figures are rounded to suit their size, and the LGBF's year labels under
+  each column no longer run into each other.
+
 ## 0.9.4 (2026-12-22)
 
 - **Every source in its topic.** The council page has no "Other sources" tab any more: each topic (the service areas,

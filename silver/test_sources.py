@@ -277,6 +277,53 @@ class ReadTests(SimpleTestCase):
             self.read(CSV.replace("2014/15", "next year", 1))
 
 
+class ScotlandOnlyTests(SimpleTestCase):
+    """Engine 11: a UK-wide table read for Scotland only, Scotland's line having no code."""
+
+    SPEC = {
+        "title": "Emissions", "about": "Test.", "files": ["test_file"], "sheet": ["1_1"],
+        "area": {"names": ["Code"], "by": "code", "flag": ["Name"],
+                 "scotland": ["Scotland Total"], "only": "scotland"},
+        "period": {"names": ["Year"], "kind": "calendar"}, "lgbf_year": "year_starts",
+        "measures": {"total": {"title": "Total", "names": ["Total"], "unit": "number"}},
+    }  # fmt: skip
+
+    def test_other_countries_are_left_out_and_scotland_is_found_by_name(self):
+        text = (
+            "Name,Code,Year,Total\n"
+            "Darlington,E06000005,2024,10\n"
+            "Fife,S12000047,2024,20\n"
+            "Unallocated,,2024,30\n"
+            "Scotland Total,,2024,40\n"
+        )
+        values = tidy.read_rows(
+            *self.rows(text), self.SPEC, COUNCILS, {"sheet": "", "line": 1}
+        ).values
+        self.assertEqual({(v.area, v.year, v.value) for v in values},
+                         {("Fife", "2024-25", 20), ("Scotland", "2024-25", 40)})  # fmt: skip
+        tidy.validate({"t": self.SPEC})
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": {**self.SPEC, "area": {**self.SPEC["area"], "only": "uk"}}})
+
+    def rows(self, text):
+        rows = [line.split(",") for line in text.strip().split("\n")]
+        return rows[0], rows[1:]
+
+    def test_only_the_named_sheets_are_read(self):
+        with patch("python_calamine.CalamineWorkbook.from_filelike") as opened:
+            opened.return_value.sheet_names = ["Cover", "1_1", "1_2", "5_1"]
+            opened.return_value.get_sheet_by_name.return_value.to_python.return_value = [["x"]]
+            self.assertEqual(list(tidy.sheets(b"", "xlsx", ["1_1"])), ["1_1"])
+            self.assertEqual(len(tidy.sheets(b"", "xlsx")), 4)
+
+    def test_desnz_figures_are_rounded_to_fit(self):
+        from .council_views import decimals
+
+        self.assertEqual(decimals([1060.96, 3]), "#,##0")
+        self.assertEqual(decimals([12.5]), "#,##0.0")
+        self.assertEqual(decimals([6.59, -2]), "#,##0.##")
+
+
 class PackTests(SimpleTestCase):
     def test_the_shipped_packs_are_valid(self):
         for source in packs.TABLES:
@@ -662,6 +709,41 @@ class FetchTests(TestCase):
                 patch.object(public.Nomis, "updated", return_value="x"):  # fmt: skip
             with self.assertRaisesRegex(ValueError, "didn't answer with a table"):
                 item.find.fetch("")
+
+    def test_govuk_finds_the_newest_page_and_its_file_by_title(self):
+        item = next(f for f in public.files_of("desnz") if f.key == "desnz_emissions")
+        year = timezone.now().year
+        excel = f"https://{public.GOV_UK_FILES}/media/a1/tables.xlsx"
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.GOV_UK)
+            self.assertIn("/api/content/government/statistics/", url)
+            if url.endswith(f"2005-to-{year - 1}"):
+                files = [
+                    {"title": f"2005 to {year - 1} UK local and regional greenhouse gas "
+                              "emissions – data tables (Excel)", "url": excel},
+                    {"title": f"2005 to {year - 1} UK local and regional greenhouse gas "
+                              "emissions: statistical release (PDF)", "url": excel + ".pdf"},
+                ]  # fmt: skip
+                return json.dumps({"details": {"attachments": files}}).encode(), ""
+            raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(item.find.address()[0], excel)
+
+        def elsewhere(url, host, since=""):
+            files = [
+                {
+                    "title": f"2005 to {year} UK local and regional greenhouse gas emissions "
+                    "data tables (Excel)",
+                    "url": "https://example.org/t.xlsx",
+                }
+            ]
+            return json.dumps({"details": {"attachments": files}}).encode(), ""
+
+        with patch.object(public, "download", side_effect=elsewhere):
+            with self.assertRaisesRegex(ValueError, "another site"):
+                item.find.address()
 
     def test_the_newest_years_tables_passing_over_a_report_only_year(self):
         item = next(f for f in public.files_of("ashe") if f.key == "ashe_tables")

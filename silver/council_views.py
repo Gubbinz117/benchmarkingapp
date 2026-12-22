@@ -39,7 +39,7 @@ UNITS = {
     "percent": "%",
     "rate": "rate",
     "count": "count",
-    "number": "number",
+    "number": "",  # the measure's title says what it counts
     "tonnes": "tonnes",
 }
 PER = {"total": "Total", "head": "Per person"}
@@ -448,6 +448,12 @@ def topic_tables(topic: str) -> list:
     return found
 
 
+def decimals(values) -> str:
+    """Enough decimals for the figures' size: 1,061 but 6.59, so twenty years fit a page."""
+    top = max((abs(v) for v in values), default=0)
+    return "#,##0" if top >= 100 else "#,##0.0" if top >= 10 else "#,##0.##"
+
+
 def table_section(request, table, council, choice, years) -> dict | None:
     """One measure of one source table, its breakdowns chosen on its own card. Its choices are
     named `<table>.measure` and `<table>.<breakdown>`, so each card keeps its own."""
@@ -528,7 +534,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
         keys = latest(periods, years)
     if not keys:
         return None
-    pattern = FORMATS.get(unit, "#,##0.##")
+    pattern = FORMATS.get(unit) or decimals(figures.values())
 
     def show(value):
         return format_number(value, pattern)

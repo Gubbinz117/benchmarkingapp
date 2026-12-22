@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **DESNZ emissions built** (2026-12-22, not released): pack 1, engine 11, `public.GovUk`; CLIM01 and CLIM02
+  match 960 of 960. See docs/datasets/08 "As built".
 - **0.9.4 is live** (2026-12-22, confirmed by its health page): spending per person, NRS population, Nomis claimants, ASHE low pay,
   every source in its topic and charts on the table's columns. Items below marked "not released" are in it.
 - **0.9.3 is live** (2026-12-22, confirmed by its health page): the Housing Regulator's correction logs and stock data, and SEPA

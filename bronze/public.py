@@ -33,6 +33,8 @@ SEPA = "www.sepa.org.uk"
 NRS = "www.nrscotland.gov.uk"
 NOMIS = "www.nomisweb.co.uk"
 GOV_SCOT = "www.gov.scot"
+GOV_UK = "www.gov.uk"
+GOV_UK_FILES = "assets.publishing.service.gov.uk"
 WASTE_DATA = (
     "/dataset/generation_and_management_of_household_waste/resource/"
     "0cf5395e-4ccf-48ab-9d4c-c8a8162ef021/download"
@@ -214,6 +216,42 @@ class Newest:
 
 
 @dataclass(frozen=True)
+class GovUk:
+    """The newest year's file on a GOV.UK statistics page, which is a new page each year with
+    the year in its address. GOV.UK's content API lists the page's files by title; `page` and
+    `title` hold {year}. Years are tried from this one back. One file of that title, on GOV.UK's
+    own file host, or nothing is fetched."""
+
+    page: str
+    title: str
+    host: str = GOV_UK_FILES
+    YEARS = 4
+
+    def address(self) -> tuple[str, str]:
+        for year in range(timezone.now().year, timezone.now().year - self.YEARS, -1):
+            api = f"https://{GOV_UK}/api/content{self.page.format(year=year)}"
+            try:
+                content, _ = download(api, GOV_UK)
+            except OSError as error:
+                if getattr(error, "code", 0) != 404:
+                    raise
+                continue
+            wanted = plain_words(self.title.format(year=year))
+            files = json.loads(content).get("details", {}).get("attachments", [])
+            found = {
+                item.get("url", "") for item in files
+                if plain_words(str(item.get("title", ""))) == wanted
+            }  # fmt: skip
+            if len(found) != 1:
+                raise ValueError(f"{len(found)} files on the {year} page are titled {wanted!r}")
+            url = found.pop()
+            if urlsplit(url).hostname != self.host:
+                raise ValueError(f"The file is on another site: {url[:80]}")
+            return url, ""
+        raise ValueError(f"No page of the last {self.YEARS} years: {self.page}")
+
+
+@dataclass(frozen=True)
 class Found:
     """One year of a `Yearly` file, at the address its page gave just now."""
 
@@ -248,12 +286,17 @@ class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed | Linked | Yearly | Found | Nomis | Newest
+    find: Ckan | Fixed | Linked | Yearly | Found | Nomis | Newest | GovUk
 
 
 STATISTICS = "/landlord-performance/statistical-information/"
 ASHE = "/publications/annual-survey-of-hours-and-earnings-{year}/documents/"
 ASHE_TITLE = "Annual Survey of Hours and Earnings {year} Supporting Tables"
+EMISSIONS = (
+    "/government/statistics/uk-local-authority-and-regional-greenhouse-gas-emissions-statistics-"
+    "2005-to-{year}"
+)
+EMISSIONS_TITLE = "2005 to {year} UK local and regional greenhouse gas emissions data tables Excel"
 # Scotland's 32 councils (S12 codes), every sex, the counts as people.
 CLAIMANTS = (
     "geography=2092957701TYPE432&gender=0,1,2&measures=20100&select=date,date_name,"
@@ -305,11 +348,14 @@ FILES = (
                Nomis("NM_162_1", CLAIMANTS + "&measure=2,3&age=0", "claimant-rates.csv")),
     PublicFile("ashe_tables", "ashe", "Earnings survey's Scottish tables, newest year",
                Newest(GOV_SCOT, ASHE, ASHE_TITLE)),
+    PublicFile("desnz_emissions", "desnz", "Local greenhouse gas emissions, newest release",
+               GovUk(EMISSIONS, EMISSIONS_TITLE)),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
     "sepa": "Scottish Environment Protection Agency", "nrs": "National Records of Scotland",
     "nomis": "Nomis (ONS claimant count)", "ashe": "Annual Survey of Hours and Earnings",
+    "desnz": "Department for Energy Security and Net Zero",
 }  # fmt: skip
 
 

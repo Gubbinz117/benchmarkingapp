@@ -1,0 +1,3150 @@
+{
+ "source": "desnz",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "DESNZ's local greenhouse gas emissions for Scotland's councils and Scotland: every sector, each gas, and within councils' influence, since 2005. The workbook is kept whole; its other countries' councils and the pollution inventory (table 5.1, which names operators) aren't read.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "greenhouse_gases": {
+   "title": "Greenhouse gas emissions, by sector",
+   "about": "DESNZ's UK local authority and regional greenhouse gas emissions, each calendar year since 2005, by where the emissions occur (territorial), with energy use counted where it's used. In kt (thousand tonnes) of CO2 equivalent. Each June's release revises every year back to 2005. Land use and forestry can be negative: land taking up more than it gives off. Per person uses DESNZ's own population. The LGBF takes calendar 2024 as 2024-25. Carbon dioxide, methane and nitrous oxide together (not F gases).",
+   "files": [
+    "desnz_emissions"
+   ],
+   "sheet": [
+    "1_1"
+   ],
+   "area": {
+    "names": [
+     "Local Authority Code"
+    ],
+    "by": "code",
+    "flag": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "Scotland Total"
+    ],
+    "only": "scotland"
+   },
+   "period": {
+    "names": [
+     "Calendar Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sector": {
+     "title": "Sector",
+     "names": [],
+     "values": {
+      "Industry: electricity": [
+       "Industry: electricity"
+      ],
+      "Industry: gas": [
+       "Industry: gas"
+      ],
+      "Industry: large installations": [
+       "Industry: large installations"
+      ],
+      "Industry: other": [
+       "Industry: other"
+      ],
+      "Industry: all": [
+       "Industry: all"
+      ],
+      "Commercial: electricity": [
+       "Commercial: electricity"
+      ],
+      "Commercial: gas": [
+       "Commercial: gas"
+      ],
+      "Commercial: other": [
+       "Commercial: other"
+      ],
+      "Commercial: all": [
+       "Commercial: all"
+      ],
+      "Public sector: electricity": [
+       "Public sector: electricity"
+      ],
+      "Public sector: gas": [
+       "Public sector: gas"
+      ],
+      "Public sector: other": [
+       "Public sector: other"
+      ],
+      "Public sector: all": [
+       "Public sector: all"
+      ],
+      "Domestic: electricity": [
+       "Domestic: electricity"
+      ],
+      "Domestic: gas": [
+       "Domestic: gas"
+      ],
+      "Domestic: other": [
+       "Domestic: other"
+      ],
+      "Domestic: all": [
+       "Domestic: all"
+      ],
+      "Transport: A roads": [
+       "Transport: A roads"
+      ],
+      "Transport: motorways": [
+       "Transport: motorways"
+      ],
+      "Transport: minor roads": [
+       "Transport: minor roads"
+      ],
+      "Transport: diesel railways": [
+       "Transport: diesel railways"
+      ],
+      "Transport: other": [
+       "Transport: other"
+      ],
+      "Transport: all": [
+       "Transport: all"
+      ],
+      "Land use: forestry": [
+       "Land use: forestry"
+      ],
+      "Land use: cropland soils": [
+       "Land use: cropland soils"
+      ],
+      "Land use: grassland soils": [
+       "Land use: grassland soils"
+      ],
+      "Land use: settlements": [
+       "Land use: settlements"
+      ],
+      "Land use: peatland": [
+       "Land use: peatland"
+      ],
+      "Land use: bioenergy crops": [
+       "Land use: bioenergy crops"
+      ],
+      "Land use: other": [
+       "Land use: other"
+      ],
+      "Land use: all": [
+       "Land use: all"
+      ],
+      "Agriculture: electricity": [
+       "Agriculture: electricity"
+      ],
+      "Agriculture: gas": [
+       "Agriculture: gas"
+      ],
+      "Agriculture: other": [
+       "Agriculture: other"
+      ],
+      "Agriculture: livestock": [
+       "Agriculture: livestock"
+      ],
+      "Agriculture: soils": [
+       "Agriculture: soils"
+      ],
+      "Agriculture: all": [
+       "Agriculture: all"
+      ],
+      "Waste: landfill": [
+       "Waste: landfill"
+      ],
+      "Waste: other": [
+       "Waste: other"
+      ],
+      "Waste: all": [
+       "Waste: all"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "industry_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: electricity"
+     }
+    },
+    "industry_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: gas"
+     }
+    },
+    "industry_large_installations": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Large Industrial Installations"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: large installations"
+     }
+    },
+    "industry_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: other"
+     }
+    },
+    "industry_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: all"
+     }
+    },
+    "commercial_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: electricity"
+     }
+    },
+    "commercial_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: gas"
+     }
+    },
+    "commercial_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: other"
+     }
+    },
+    "commercial_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: all"
+     }
+    },
+    "public_sector_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: electricity"
+     }
+    },
+    "public_sector_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: gas"
+     }
+    },
+    "public_sector_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: other"
+     }
+    },
+    "public_sector_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: all"
+     }
+    },
+    "domestic_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: electricity"
+     }
+    },
+    "domestic_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: gas"
+     }
+    },
+    "domestic_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: other"
+     }
+    },
+    "domestic_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: all"
+     }
+    },
+    "transport_a_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (A roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: A roads"
+     }
+    },
+    "transport_motorways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Motorways)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: motorways"
+     }
+    },
+    "transport_minor_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Minor roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: minor roads"
+     }
+    },
+    "transport_diesel_railways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Diesel Railways"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: diesel railways"
+     }
+    },
+    "transport_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: other"
+     }
+    },
+    "transport_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: all"
+     }
+    },
+    "land_use_forestry": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Forestry"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: forestry"
+     }
+    },
+    "land_use_cropland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Cropland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: cropland soils"
+     }
+    },
+    "land_use_grassland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Grassland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: grassland soils"
+     }
+    },
+    "land_use_settlements": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Settlements"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: settlements"
+     }
+    },
+    "land_use_peatland": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Peatland"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: peatland"
+     }
+    },
+    "land_use_bioenergy_crops": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Bioenergy crops"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: bioenergy crops"
+     }
+    },
+    "land_use_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Other LULUCF"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: other"
+     }
+    },
+    "land_use_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "LULUCF Net Emissions"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: all"
+     }
+    },
+    "agriculture_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: electricity"
+     }
+    },
+    "agriculture_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: gas"
+     }
+    },
+    "agriculture_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: other"
+     }
+    },
+    "agriculture_livestock": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Livestock"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: livestock"
+     }
+    },
+    "agriculture_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Soils"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: soils"
+     }
+    },
+    "agriculture_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: all"
+     }
+    },
+    "waste_landfill": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Landfill"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: landfill"
+     }
+    },
+    "waste_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: other"
+     }
+    },
+    "waste_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: all"
+     }
+    },
+    "all_sectors": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Grand Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "All sectors"
+     }
+    },
+    "population": {
+     "title": "Population, thousands (as DESNZ used)",
+     "names": [
+      "Population ('000s, mid-year estimate)"
+     ],
+     "unit": "number"
+    },
+    "per_person": {
+     "title": "Emissions per person, t CO2e",
+     "names": [
+      "Per Capita Emissions (t CO2e)"
+     ],
+     "unit": "number"
+    },
+    "area": {
+     "title": "Area, km²",
+     "names": [
+      "Area (km2)"
+     ],
+     "unit": "number"
+    },
+    "per_km2": {
+     "title": "Emissions per km², kt CO2e",
+     "names": [
+      "Emissions per km2 (kt CO2e)"
+     ],
+     "unit": "number"
+    }
+   },
+   "measure_titles": {
+    "emissions": "Emissions, kt CO2e"
+   },
+   "ignore": [
+    "Region/Country",
+    "Second Tier Authority"
+   ]
+  },
+  "carbon_dioxide": {
+   "title": "Carbon dioxide emissions, by sector",
+   "about": "DESNZ's UK local authority and regional greenhouse gas emissions, each calendar year since 2005, by where the emissions occur (territorial), with energy use counted where it's used. In kt (thousand tonnes) of CO2 equivalent. Each June's release revises every year back to 2005. Land use and forestry can be negative: land taking up more than it gives off. Per person uses DESNZ's own population. The LGBF takes calendar 2024 as 2024-25. Carbon dioxide only: the LGBF's CLIM01 is its per person figure.",
+   "files": [
+    "desnz_emissions"
+   ],
+   "sheet": [
+    "1_2"
+   ],
+   "area": {
+    "names": [
+     "Local Authority Code"
+    ],
+    "by": "code",
+    "flag": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "Scotland Total"
+    ],
+    "only": "scotland"
+   },
+   "period": {
+    "names": [
+     "Calendar Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sector": {
+     "title": "Sector",
+     "names": [],
+     "values": {
+      "Industry: electricity": [
+       "Industry: electricity"
+      ],
+      "Industry: gas": [
+       "Industry: gas"
+      ],
+      "Industry: large installations": [
+       "Industry: large installations"
+      ],
+      "Industry: other": [
+       "Industry: other"
+      ],
+      "Industry: all": [
+       "Industry: all"
+      ],
+      "Commercial: electricity": [
+       "Commercial: electricity"
+      ],
+      "Commercial: gas": [
+       "Commercial: gas"
+      ],
+      "Commercial: other": [
+       "Commercial: other"
+      ],
+      "Commercial: all": [
+       "Commercial: all"
+      ],
+      "Public sector: electricity": [
+       "Public sector: electricity"
+      ],
+      "Public sector: gas": [
+       "Public sector: gas"
+      ],
+      "Public sector: other": [
+       "Public sector: other"
+      ],
+      "Public sector: all": [
+       "Public sector: all"
+      ],
+      "Domestic: electricity": [
+       "Domestic: electricity"
+      ],
+      "Domestic: gas": [
+       "Domestic: gas"
+      ],
+      "Domestic: other": [
+       "Domestic: other"
+      ],
+      "Domestic: all": [
+       "Domestic: all"
+      ],
+      "Transport: A roads": [
+       "Transport: A roads"
+      ],
+      "Transport: motorways": [
+       "Transport: motorways"
+      ],
+      "Transport: minor roads": [
+       "Transport: minor roads"
+      ],
+      "Transport: diesel railways": [
+       "Transport: diesel railways"
+      ],
+      "Transport: other": [
+       "Transport: other"
+      ],
+      "Transport: all": [
+       "Transport: all"
+      ],
+      "Land use: forestry": [
+       "Land use: forestry"
+      ],
+      "Land use: cropland soils": [
+       "Land use: cropland soils"
+      ],
+      "Land use: grassland soils": [
+       "Land use: grassland soils"
+      ],
+      "Land use: settlements": [
+       "Land use: settlements"
+      ],
+      "Land use: peatland": [
+       "Land use: peatland"
+      ],
+      "Land use: bioenergy crops": [
+       "Land use: bioenergy crops"
+      ],
+      "Land use: other": [
+       "Land use: other"
+      ],
+      "Land use: all": [
+       "Land use: all"
+      ],
+      "Agriculture: electricity": [
+       "Agriculture: electricity"
+      ],
+      "Agriculture: gas": [
+       "Agriculture: gas"
+      ],
+      "Agriculture: other": [
+       "Agriculture: other"
+      ],
+      "Agriculture: livestock": [
+       "Agriculture: livestock"
+      ],
+      "Agriculture: soils": [
+       "Agriculture: soils"
+      ],
+      "Agriculture: all": [
+       "Agriculture: all"
+      ],
+      "Waste: landfill": [
+       "Waste: landfill"
+      ],
+      "Waste: other": [
+       "Waste: other"
+      ],
+      "Waste: all": [
+       "Waste: all"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "industry_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: electricity"
+     }
+    },
+    "industry_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: gas"
+     }
+    },
+    "industry_large_installations": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Large Industrial Installations"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: large installations"
+     }
+    },
+    "industry_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: other"
+     }
+    },
+    "industry_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: all"
+     }
+    },
+    "commercial_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: electricity"
+     }
+    },
+    "commercial_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: gas"
+     }
+    },
+    "commercial_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: other"
+     }
+    },
+    "commercial_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: all"
+     }
+    },
+    "public_sector_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: electricity"
+     }
+    },
+    "public_sector_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: gas"
+     }
+    },
+    "public_sector_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: other"
+     }
+    },
+    "public_sector_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: all"
+     }
+    },
+    "domestic_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: electricity"
+     }
+    },
+    "domestic_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: gas"
+     }
+    },
+    "domestic_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: other"
+     }
+    },
+    "domestic_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: all"
+     }
+    },
+    "transport_a_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (A roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: A roads"
+     }
+    },
+    "transport_motorways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Motorways)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: motorways"
+     }
+    },
+    "transport_minor_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Minor roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: minor roads"
+     }
+    },
+    "transport_diesel_railways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Diesel Railways"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: diesel railways"
+     }
+    },
+    "transport_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: other"
+     }
+    },
+    "transport_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: all"
+     }
+    },
+    "land_use_forestry": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Forestry"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: forestry"
+     }
+    },
+    "land_use_cropland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Cropland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: cropland soils"
+     }
+    },
+    "land_use_grassland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Grassland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: grassland soils"
+     }
+    },
+    "land_use_settlements": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Settlements"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: settlements"
+     }
+    },
+    "land_use_peatland": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Peatland"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: peatland"
+     }
+    },
+    "land_use_bioenergy_crops": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Bioenergy crops"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: bioenergy crops"
+     }
+    },
+    "land_use_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Other LULUCF"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: other"
+     }
+    },
+    "land_use_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "LULUCF Net Emissions"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: all"
+     }
+    },
+    "agriculture_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: electricity"
+     }
+    },
+    "agriculture_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: gas"
+     }
+    },
+    "agriculture_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: other"
+     }
+    },
+    "agriculture_livestock": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Livestock"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: livestock"
+     }
+    },
+    "agriculture_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Soils"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: soils"
+     }
+    },
+    "agriculture_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: all"
+     }
+    },
+    "waste_landfill": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Landfill"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: landfill"
+     }
+    },
+    "waste_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: other"
+     }
+    },
+    "waste_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: all"
+     }
+    },
+    "all_sectors": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Grand Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "All sectors"
+     }
+    },
+    "population": {
+     "title": "Population, thousands (as DESNZ used)",
+     "names": [
+      "Population ('000s, mid-year estimate)"
+     ],
+     "unit": "number"
+    },
+    "per_person": {
+     "title": "Emissions per person, t CO2e",
+     "names": [
+      "Per Capita Emissions (t CO2e)"
+     ],
+     "unit": "number"
+    },
+    "area": {
+     "title": "Area, km²",
+     "names": [
+      "Area (km2)"
+     ],
+     "unit": "number"
+    },
+    "per_km2": {
+     "title": "Emissions per km², kt CO2e",
+     "names": [
+      "Emissions per km2 (kt CO2e)"
+     ],
+     "unit": "number"
+    }
+   },
+   "measure_titles": {
+    "emissions": "Emissions, kt CO2e"
+   },
+   "ignore": [
+    "Region/Country",
+    "Second Tier Authority"
+   ]
+  },
+  "methane": {
+   "title": "Methane emissions, by sector",
+   "about": "DESNZ's UK local authority and regional greenhouse gas emissions, each calendar year since 2005, by where the emissions occur (territorial), with energy use counted where it's used. In kt (thousand tonnes) of CO2 equivalent. Each June's release revises every year back to 2005. Land use and forestry can be negative: land taking up more than it gives off. Per person uses DESNZ's own population. The LGBF takes calendar 2024 as 2024-25. Methane only, as CO2 equivalent.",
+   "files": [
+    "desnz_emissions"
+   ],
+   "sheet": [
+    "1_3"
+   ],
+   "area": {
+    "names": [
+     "Local Authority Code"
+    ],
+    "by": "code",
+    "flag": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "Scotland Total"
+    ],
+    "only": "scotland"
+   },
+   "period": {
+    "names": [
+     "Calendar Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sector": {
+     "title": "Sector",
+     "names": [],
+     "values": {
+      "Industry: electricity": [
+       "Industry: electricity"
+      ],
+      "Industry: gas": [
+       "Industry: gas"
+      ],
+      "Industry: large installations": [
+       "Industry: large installations"
+      ],
+      "Industry: other": [
+       "Industry: other"
+      ],
+      "Industry: all": [
+       "Industry: all"
+      ],
+      "Commercial: electricity": [
+       "Commercial: electricity"
+      ],
+      "Commercial: gas": [
+       "Commercial: gas"
+      ],
+      "Commercial: other": [
+       "Commercial: other"
+      ],
+      "Commercial: all": [
+       "Commercial: all"
+      ],
+      "Public sector: electricity": [
+       "Public sector: electricity"
+      ],
+      "Public sector: gas": [
+       "Public sector: gas"
+      ],
+      "Public sector: other": [
+       "Public sector: other"
+      ],
+      "Public sector: all": [
+       "Public sector: all"
+      ],
+      "Domestic: electricity": [
+       "Domestic: electricity"
+      ],
+      "Domestic: gas": [
+       "Domestic: gas"
+      ],
+      "Domestic: other": [
+       "Domestic: other"
+      ],
+      "Domestic: all": [
+       "Domestic: all"
+      ],
+      "Transport: A roads": [
+       "Transport: A roads"
+      ],
+      "Transport: motorways": [
+       "Transport: motorways"
+      ],
+      "Transport: minor roads": [
+       "Transport: minor roads"
+      ],
+      "Transport: diesel railways": [
+       "Transport: diesel railways"
+      ],
+      "Transport: other": [
+       "Transport: other"
+      ],
+      "Transport: all": [
+       "Transport: all"
+      ],
+      "Land use: forestry": [
+       "Land use: forestry"
+      ],
+      "Land use: cropland soils": [
+       "Land use: cropland soils"
+      ],
+      "Land use: grassland soils": [
+       "Land use: grassland soils"
+      ],
+      "Land use: settlements": [
+       "Land use: settlements"
+      ],
+      "Land use: peatland": [
+       "Land use: peatland"
+      ],
+      "Land use: bioenergy crops": [
+       "Land use: bioenergy crops"
+      ],
+      "Land use: other": [
+       "Land use: other"
+      ],
+      "Land use: all": [
+       "Land use: all"
+      ],
+      "Agriculture: electricity": [
+       "Agriculture: electricity"
+      ],
+      "Agriculture: gas": [
+       "Agriculture: gas"
+      ],
+      "Agriculture: other": [
+       "Agriculture: other"
+      ],
+      "Agriculture: livestock": [
+       "Agriculture: livestock"
+      ],
+      "Agriculture: soils": [
+       "Agriculture: soils"
+      ],
+      "Agriculture: all": [
+       "Agriculture: all"
+      ],
+      "Waste: landfill": [
+       "Waste: landfill"
+      ],
+      "Waste: other": [
+       "Waste: other"
+      ],
+      "Waste: all": [
+       "Waste: all"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "industry_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: electricity"
+     }
+    },
+    "industry_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: gas"
+     }
+    },
+    "industry_large_installations": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Large Industrial Installations"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: large installations"
+     }
+    },
+    "industry_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: other"
+     }
+    },
+    "industry_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: all"
+     }
+    },
+    "commercial_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: electricity"
+     }
+    },
+    "commercial_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: gas"
+     }
+    },
+    "commercial_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: other"
+     }
+    },
+    "commercial_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: all"
+     }
+    },
+    "public_sector_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: electricity"
+     }
+    },
+    "public_sector_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: gas"
+     }
+    },
+    "public_sector_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: other"
+     }
+    },
+    "public_sector_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: all"
+     }
+    },
+    "domestic_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: electricity"
+     }
+    },
+    "domestic_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: gas"
+     }
+    },
+    "domestic_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: other"
+     }
+    },
+    "domestic_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: all"
+     }
+    },
+    "transport_a_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (A roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: A roads"
+     }
+    },
+    "transport_motorways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Motorways)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: motorways"
+     }
+    },
+    "transport_minor_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Minor roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: minor roads"
+     }
+    },
+    "transport_diesel_railways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Diesel Railways"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: diesel railways"
+     }
+    },
+    "transport_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: other"
+     }
+    },
+    "transport_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: all"
+     }
+    },
+    "land_use_forestry": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Forestry"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: forestry"
+     }
+    },
+    "land_use_cropland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Cropland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: cropland soils"
+     }
+    },
+    "land_use_grassland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Grassland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: grassland soils"
+     }
+    },
+    "land_use_settlements": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Settlements"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: settlements"
+     }
+    },
+    "land_use_peatland": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Peatland"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: peatland"
+     }
+    },
+    "land_use_bioenergy_crops": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Bioenergy crops"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: bioenergy crops"
+     }
+    },
+    "land_use_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Other LULUCF"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: other"
+     }
+    },
+    "land_use_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "LULUCF Net Emissions"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: all"
+     }
+    },
+    "agriculture_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: electricity"
+     }
+    },
+    "agriculture_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: gas"
+     }
+    },
+    "agriculture_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: other"
+     }
+    },
+    "agriculture_livestock": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Livestock"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: livestock"
+     }
+    },
+    "agriculture_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Soils"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: soils"
+     }
+    },
+    "agriculture_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: all"
+     }
+    },
+    "waste_landfill": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Landfill"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: landfill"
+     }
+    },
+    "waste_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: other"
+     }
+    },
+    "waste_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: all"
+     }
+    },
+    "all_sectors": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Grand Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "All sectors"
+     }
+    },
+    "population": {
+     "title": "Population, thousands (as DESNZ used)",
+     "names": [
+      "Population ('000s, mid-year estimate)"
+     ],
+     "unit": "number"
+    },
+    "per_person": {
+     "title": "Emissions per person, t CO2e",
+     "names": [
+      "Per Capita Emissions (t CO2e)"
+     ],
+     "unit": "number"
+    },
+    "area": {
+     "title": "Area, km²",
+     "names": [
+      "Area (km2)"
+     ],
+     "unit": "number"
+    },
+    "per_km2": {
+     "title": "Emissions per km², kt CO2e",
+     "names": [
+      "Emissions per km2 (kt CO2e)"
+     ],
+     "unit": "number"
+    }
+   },
+   "measure_titles": {
+    "emissions": "Emissions, kt CO2e"
+   },
+   "ignore": [
+    "Region/Country",
+    "Second Tier Authority"
+   ]
+  },
+  "nitrous_oxide": {
+   "title": "Nitrous oxide emissions, by sector",
+   "about": "DESNZ's UK local authority and regional greenhouse gas emissions, each calendar year since 2005, by where the emissions occur (territorial), with energy use counted where it's used. In kt (thousand tonnes) of CO2 equivalent. Each June's release revises every year back to 2005. Land use and forestry can be negative: land taking up more than it gives off. Per person uses DESNZ's own population. The LGBF takes calendar 2024 as 2024-25. Nitrous oxide only, as CO2 equivalent.",
+   "files": [
+    "desnz_emissions"
+   ],
+   "sheet": [
+    "1_4"
+   ],
+   "area": {
+    "names": [
+     "Local Authority Code"
+    ],
+    "by": "code",
+    "flag": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "Scotland Total"
+    ],
+    "only": "scotland"
+   },
+   "period": {
+    "names": [
+     "Calendar Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sector": {
+     "title": "Sector",
+     "names": [],
+     "values": {
+      "Industry: electricity": [
+       "Industry: electricity"
+      ],
+      "Industry: gas": [
+       "Industry: gas"
+      ],
+      "Industry: large installations": [
+       "Industry: large installations"
+      ],
+      "Industry: other": [
+       "Industry: other"
+      ],
+      "Industry: all": [
+       "Industry: all"
+      ],
+      "Commercial: electricity": [
+       "Commercial: electricity"
+      ],
+      "Commercial: gas": [
+       "Commercial: gas"
+      ],
+      "Commercial: other": [
+       "Commercial: other"
+      ],
+      "Commercial: all": [
+       "Commercial: all"
+      ],
+      "Public sector: electricity": [
+       "Public sector: electricity"
+      ],
+      "Public sector: gas": [
+       "Public sector: gas"
+      ],
+      "Public sector: other": [
+       "Public sector: other"
+      ],
+      "Public sector: all": [
+       "Public sector: all"
+      ],
+      "Domestic: electricity": [
+       "Domestic: electricity"
+      ],
+      "Domestic: gas": [
+       "Domestic: gas"
+      ],
+      "Domestic: other": [
+       "Domestic: other"
+      ],
+      "Domestic: all": [
+       "Domestic: all"
+      ],
+      "Transport: A roads": [
+       "Transport: A roads"
+      ],
+      "Transport: motorways": [
+       "Transport: motorways"
+      ],
+      "Transport: minor roads": [
+       "Transport: minor roads"
+      ],
+      "Transport: diesel railways": [
+       "Transport: diesel railways"
+      ],
+      "Transport: other": [
+       "Transport: other"
+      ],
+      "Transport: all": [
+       "Transport: all"
+      ],
+      "Land use: forestry": [
+       "Land use: forestry"
+      ],
+      "Land use: cropland soils": [
+       "Land use: cropland soils"
+      ],
+      "Land use: grassland soils": [
+       "Land use: grassland soils"
+      ],
+      "Land use: settlements": [
+       "Land use: settlements"
+      ],
+      "Land use: peatland": [
+       "Land use: peatland"
+      ],
+      "Land use: bioenergy crops": [
+       "Land use: bioenergy crops"
+      ],
+      "Land use: other": [
+       "Land use: other"
+      ],
+      "Land use: all": [
+       "Land use: all"
+      ],
+      "Agriculture: electricity": [
+       "Agriculture: electricity"
+      ],
+      "Agriculture: gas": [
+       "Agriculture: gas"
+      ],
+      "Agriculture: other": [
+       "Agriculture: other"
+      ],
+      "Agriculture: livestock": [
+       "Agriculture: livestock"
+      ],
+      "Agriculture: soils": [
+       "Agriculture: soils"
+      ],
+      "Agriculture: all": [
+       "Agriculture: all"
+      ],
+      "Waste: landfill": [
+       "Waste: landfill"
+      ],
+      "Waste: other": [
+       "Waste: other"
+      ],
+      "Waste: all": [
+       "Waste: all"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "industry_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: electricity"
+     }
+    },
+    "industry_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: gas"
+     }
+    },
+    "industry_large_installations": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Large Industrial Installations"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: large installations"
+     }
+    },
+    "industry_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: other"
+     }
+    },
+    "industry_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: all"
+     }
+    },
+    "commercial_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: electricity"
+     }
+    },
+    "commercial_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: gas"
+     }
+    },
+    "commercial_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: other"
+     }
+    },
+    "commercial_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: all"
+     }
+    },
+    "public_sector_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: electricity"
+     }
+    },
+    "public_sector_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: gas"
+     }
+    },
+    "public_sector_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: other"
+     }
+    },
+    "public_sector_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: all"
+     }
+    },
+    "domestic_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: electricity"
+     }
+    },
+    "domestic_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: gas"
+     }
+    },
+    "domestic_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: other"
+     }
+    },
+    "domestic_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: all"
+     }
+    },
+    "transport_a_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (A roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: A roads"
+     }
+    },
+    "transport_motorways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Motorways)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: motorways"
+     }
+    },
+    "transport_minor_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Minor roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: minor roads"
+     }
+    },
+    "transport_diesel_railways": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Diesel Railways"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: diesel railways"
+     }
+    },
+    "transport_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: other"
+     }
+    },
+    "transport_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: all"
+     }
+    },
+    "land_use_forestry": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Forestry"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: forestry"
+     }
+    },
+    "land_use_cropland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Cropland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: cropland soils"
+     }
+    },
+    "land_use_grassland_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Grassland mineral soils change"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: grassland soils"
+     }
+    },
+    "land_use_settlements": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Settlements"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: settlements"
+     }
+    },
+    "land_use_peatland": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Peatland"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: peatland"
+     }
+    },
+    "land_use_bioenergy_crops": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Bioenergy crops"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: bioenergy crops"
+     }
+    },
+    "land_use_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Net Emissions: Other LULUCF"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: other"
+     }
+    },
+    "land_use_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "LULUCF Net Emissions"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Land use: all"
+     }
+    },
+    "agriculture_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: electricity"
+     }
+    },
+    "agriculture_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: gas"
+     }
+    },
+    "agriculture_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: other"
+     }
+    },
+    "agriculture_livestock": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Livestock"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: livestock"
+     }
+    },
+    "agriculture_soils": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Soils"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: soils"
+     }
+    },
+    "agriculture_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: all"
+     }
+    },
+    "waste_landfill": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Landfill"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: landfill"
+     }
+    },
+    "waste_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: other"
+     }
+    },
+    "waste_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: all"
+     }
+    },
+    "all_sectors": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Grand Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "All sectors"
+     }
+    },
+    "population": {
+     "title": "Population, thousands (as DESNZ used)",
+     "names": [
+      "Population ('000s, mid-year estimate)"
+     ],
+     "unit": "number"
+    },
+    "per_person": {
+     "title": "Emissions per person, t CO2e",
+     "names": [
+      "Per Capita Emissions (t CO2e)"
+     ],
+     "unit": "number"
+    },
+    "area": {
+     "title": "Area, km²",
+     "names": [
+      "Area (km2)"
+     ],
+     "unit": "number"
+    },
+    "per_km2": {
+     "title": "Emissions per km², kt CO2e",
+     "names": [
+      "Emissions per km2 (kt CO2e)"
+     ],
+     "unit": "number"
+    }
+   },
+   "measure_titles": {
+    "emissions": "Emissions, kt CO2e"
+   },
+   "ignore": [
+    "Region/Country",
+    "Second Tier Authority"
+   ]
+  },
+  "within_influence": {
+   "title": "Carbon dioxide within councils' influence, by sector",
+   "about": "DESNZ's UK local authority and regional greenhouse gas emissions, each calendar year since 2005, by where the emissions occur (territorial), with energy use counted where it's used. In kt (thousand tonnes) of CO2 equivalent. Each June's release revises every year back to 2005. Land use and forestry can be negative: land taking up more than it gives off. Per person uses DESNZ's own population. The LGBF takes calendar 2024 as 2024-25. Carbon dioxide without what councils can't influence: large industrial sites, motorways, railways, land use, livestock, soils and landfill. The LGBF's CLIM02 is its per person figure.",
+   "files": [
+    "desnz_emissions"
+   ],
+   "sheet": [
+    "2_1"
+   ],
+   "area": {
+    "names": [
+     "Local Authority Code"
+    ],
+    "by": "code",
+    "flag": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "Scotland Total"
+    ],
+    "only": "scotland"
+   },
+   "period": {
+    "names": [
+     "Calendar Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sector": {
+     "title": "Sector",
+     "names": [],
+     "values": {
+      "Industry: electricity": [
+       "Industry: electricity"
+      ],
+      "Industry: gas": [
+       "Industry: gas"
+      ],
+      "Industry: large installations": [
+       "Industry: large installations"
+      ],
+      "Industry: other": [
+       "Industry: other"
+      ],
+      "Industry: all": [
+       "Industry: all"
+      ],
+      "Commercial: electricity": [
+       "Commercial: electricity"
+      ],
+      "Commercial: gas": [
+       "Commercial: gas"
+      ],
+      "Commercial: other": [
+       "Commercial: other"
+      ],
+      "Commercial: all": [
+       "Commercial: all"
+      ],
+      "Public sector: electricity": [
+       "Public sector: electricity"
+      ],
+      "Public sector: gas": [
+       "Public sector: gas"
+      ],
+      "Public sector: other": [
+       "Public sector: other"
+      ],
+      "Public sector: all": [
+       "Public sector: all"
+      ],
+      "Domestic: electricity": [
+       "Domestic: electricity"
+      ],
+      "Domestic: gas": [
+       "Domestic: gas"
+      ],
+      "Domestic: other": [
+       "Domestic: other"
+      ],
+      "Domestic: all": [
+       "Domestic: all"
+      ],
+      "Transport: A roads": [
+       "Transport: A roads"
+      ],
+      "Transport: minor roads": [
+       "Transport: minor roads"
+      ],
+      "Transport: other": [
+       "Transport: other"
+      ],
+      "Transport: all": [
+       "Transport: all"
+      ],
+      "Agriculture: electricity": [
+       "Agriculture: electricity"
+      ],
+      "Agriculture: gas": [
+       "Agriculture: gas"
+      ],
+      "Agriculture: other": [
+       "Agriculture: other"
+      ],
+      "Agriculture: all": [
+       "Agriculture: all"
+      ],
+      "Waste: other": [
+       "Waste: other"
+      ],
+      "Waste: all": [
+       "Waste: all"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "industry_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: electricity"
+     }
+    },
+    "industry_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: gas"
+     }
+    },
+    "industry_large_installations": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Large Industrial Installations"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: large installations"
+     }
+    },
+    "industry_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: other"
+     }
+    },
+    "industry_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Industry Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Industry: all"
+     }
+    },
+    "commercial_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: electricity"
+     }
+    },
+    "commercial_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: gas"
+     }
+    },
+    "commercial_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: other"
+     }
+    },
+    "commercial_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Commercial Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Commercial: all"
+     }
+    },
+    "public_sector_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: electricity"
+     }
+    },
+    "public_sector_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: gas"
+     }
+    },
+    "public_sector_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: other"
+     }
+    },
+    "public_sector_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Public Sector Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Public sector: all"
+     }
+    },
+    "domestic_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: electricity"
+     }
+    },
+    "domestic_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: gas"
+     }
+    },
+    "domestic_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: other"
+     }
+    },
+    "domestic_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Domestic Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Domestic: all"
+     }
+    },
+    "transport_a_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (A roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: A roads"
+     }
+    },
+    "transport_minor_roads": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Road Transport (Minor roads)"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: minor roads"
+     }
+    },
+    "transport_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: other"
+     }
+    },
+    "transport_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Transport Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Transport: all"
+     }
+    },
+    "agriculture_electricity": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Electricity"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: electricity"
+     }
+    },
+    "agriculture_gas": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Gas"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: gas"
+     }
+    },
+    "agriculture_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: other"
+     }
+    },
+    "agriculture_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Agriculture Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Agriculture: all"
+     }
+    },
+    "waste_other": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste 'Other'"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: other"
+     }
+    },
+    "waste_all": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Waste Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "Waste: all"
+     }
+    },
+    "all_sectors": {
+     "title": "Emissions, kt CO2e",
+     "names": [
+      "Grand Total"
+     ],
+     "unit": "number",
+     "measure": "emissions",
+     "dims": {
+      "sector": "All sectors"
+     }
+    },
+    "population": {
+     "title": "Population, thousands (as DESNZ used)",
+     "names": [
+      "Population ('000s, mid-year estimate)"
+     ],
+     "unit": "number"
+    },
+    "per_person": {
+     "title": "Emissions per person, t CO2e",
+     "names": [
+      "Per Capita Emissions (t CO2e)"
+     ],
+     "unit": "number"
+    },
+    "area": {
+     "title": "Area, km²",
+     "names": [
+      "Area (km2)"
+     ],
+     "unit": "number"
+    },
+    "per_km2": {
+     "title": "Emissions per km², kt CO2e",
+     "names": [
+      "Emissions per km2 (kt CO2e)"
+     ],
+     "unit": "number"
+    }
+   },
+   "measure_titles": {
+    "emissions": "Emissions, kt CO2e"
+   },
+   "ignore": [
+    "Region/Country",
+    "Second Tier Authority"
+   ]
+  }
+ }
+}

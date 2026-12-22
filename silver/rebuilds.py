@@ -143,6 +143,10 @@ def low_pay() -> dict:
     return {k: v / 100 for k, v in by_year("ashe.below_living_wage_percent", "percent").items()}
 
 
+def per_person(table: str) -> Callable[[], dict]:
+    return lambda: by_year(table, "per_person")
+
+
 def recycling(table: str, **dims) -> dict:
     top, bottom = by_year(table, "recycled", **dims), by_year(table, "generated", **dims)
     return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
@@ -332,6 +336,15 @@ CHECKS = {
         ),
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
+    # DESNZ's per person figures, by its own population (docs/datasets/08).
+    "desnz": (
+        Rebuild(
+            "CLIM01", "value", None, per_person("desnz.carbon_dioxide"), "desnz.carbon_dioxide"
+        ),
+        Rebuild(
+            "CLIM02", "value", None, per_person("desnz.within_influence"), "desnz.within_influence"
+        ),
+    ),
     "shr": (
         charter_check("HSN01b", "gross_rent_arrears_year_end", "rent_due_in_year"),
         charter_check("HSN02", "rent_lost_through_empty_properties", "rent_due_in_year"),

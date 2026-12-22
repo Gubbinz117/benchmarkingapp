@@ -45,3 +45,18 @@ About 26 MB a year, replaced each year, so only the latest needs its rows. Effor
 
 ## Open questions
 - None for the user.
+
+## As built (2026-12-22, DESNZ pack 1, engine 11, not released)
+- `public.GovUk` finds the newest year's page (`...-2005-to-<year>`) through GOV.UK's content API and its Excel file by
+  title, on GOV.UK's file host only. The single key `desnz_emissions` gets each June's workbook as a new version, so
+  earlier releases are kept. GOV.UK answers "not modified", so the daily check costs three small requests.
+- Five tables from sheets 1_1 to 1_4 and 2_1, Scotland's 32 councils and Scotland ("Scotland Total", which has no code)
+  only, every year since 2005: 140,000 figures, 13 s and 353 MB to build. Each column is a `sector` value ("Industry:
+  gas", "All sectors" the total); population, per person, area and per km² are measures of their own.
+- Other countries' councils and table 5.1 (operators) stay in the saved workbook, unread. Reading every UK council would
+  be 1.5 million figures: a table per country would be needed (memory).
+- Checks: CLIM01 (carbon dioxide per person) and CLIM02 (within influence per person) match 32 of 32 in every year from
+  2010-11 to 2024-25.
+- DESNZ tables have no family groups (those are the LGBF's, per indicator), so their cards compare with Scotland's median
+  and chosen councils and groups.
+

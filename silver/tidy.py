@@ -61,8 +61,15 @@ def cell(value) -> str:
 # Files.
 
 
-def sheets(content: bytes, kind: str) -> dict[str, list[list[str]]]:
-    """Every sheet of a file as rows of text cells. A CSV is one sheet called ""."""
+def named(sheet: str, wanted) -> bool:
+    """Whether a sheet is one the rules name, by whole words: "Table 1" is not "Table 15"."""
+    return not wanted or any(re.search(rf"\b{re.escape(plain(w))}\b", plain(sheet)) for w in wanted)
+
+
+def sheets(content: bytes, kind: str, wanted=()) -> dict[str, list[list[str]]]:
+    """The sheets of a file the rules name (every sheet if they name none) as rows of text
+    cells. Others aren't read: a big workbook's every sheet would fill the memory. A CSV is one
+    sheet called ""."""
     if kind == "csv":
         text = content.decode("utf-8-sig", "replace")
         return {"": [[cell(v) for v in row] for row in csv.reader(io.StringIO(text, newline=""))]}
@@ -75,6 +82,8 @@ def sheets(content: bytes, kind: str) -> dict[str, list[list[str]]]:
             raise ReadError(f"The workbook can't be opened ({type(error).__name__})") from error
         found = {}
         for name in book.sheet_names:
+            if not named(name, wanted):
+                continue
             try:
                 rows = book.get_sheet_by_name(name).to_python(skip_empty_area=False)
             except Exception:
@@ -231,10 +240,7 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
     known, wanted = names_of(spec), spec.get("sheet", [])
     scores = []
     for name, rows in book.items():
-        # Whole words: "Table 1" is not "Table 15".
-        if wanted and not any(
-            re.search(rf"\b{re.escape(plain(w))}\b", plain(name)) for w in wanted
-        ):
+        if not named(name, wanted):
             continue
         for number_, row in enumerate(rows[:HEADER_ROWS]):
             row = header_of(rows, number_, spec)
@@ -269,7 +275,7 @@ def read(
         found = period(item["files"][file], item["kind"])
         year = lgbf_year(found, item["kind"], spec.get("lgbf_year", "same"))
         spec = {**spec, "period_is": found, "year_is": year}
-    book, skipped = section(sheets(content, kind), spec)
+    book, skipped = section(sheets(content, kind, spec.get("sheet", [])), spec)
     sheet, line = find_header(book, spec)
     rows, lines = book[sheet], spec.get("header_lines", 1)
     return read_rows(
@@ -375,12 +381,16 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             raw, flag = get("area"), get("area:flag")
             if not raw and not flag:
                 continue  # notes below the table
-            if raw and plain(raw) in {plain(w) for w in area_spec.get("scotland", [])}:
+            scotland = {plain(w) for w in area_spec.get("scotland", [])}
+            # Engine 11: Scotland's line may have no code, only its name in the flag's column.
+            if plain(raw or flag) in scotland:
                 area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
             elif raw:
                 area, area_type, code = areas.find(raw, area_spec.get("by", "name"), spellings)
             else:
                 area, area_type, code = f"Not known ({flag})", areas.OTHER, ""
+            if area_spec.get("only") == "scotland" and not code.startswith("S"):
+                continue  # engine 11: a UK-wide table's other countries
         else:
             area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
         if period_spec:
@@ -512,7 +522,9 @@ def validate(tables) -> None:
         if "member" in spec:
             text(spec["member"], f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
-            obj(spec["area"], f"{here}.area", {"names", "by", "flag", "scotland"}, {"names"})
+            obj(spec["area"], f"{here}.area", {"names", "by", "flag", "scotland", "only"},
+                {"names"})  # fmt: skip
+            need(spec["area"].get("only", "scotland") == "scotland", f"{here}.area.only: scotland")
             names(spec["area"]["names"], f"{here}.area.names")
             names(spec["area"].get("scotland", []), f"{here}.area.scotland", 5)
             names(spec["area"].get("flag", []), f"{here}.area.flag")

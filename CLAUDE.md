@@ -57,12 +57,13 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them (public: ask the user first for each source).
     They must never write elsewhere, force, merge or publish anything else. Never run `watch_sources` on the app's own database.
     Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
-  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis and ASHE so far): `bronze/public.py` saves their files (`Linked` finds a file on a
+  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE and DESNZ so far): `bronze/public.py` saves their files (`Linked` finds a file on a
     page by its link's title, never a guess; `Yearly` saves a file a year as `<key>_<year>`; `Nomis` joins an API's pages, only when the
-    dataset's date changes; `Newest` takes the newest year's page that links the file), `tidy.py` reads any table by `packs/<source>/` (no
+    dataset's date changes; `Newest` takes the newest year's page that links the file; `GovUk` finds a GOV.UK page's file by title through its content API), `tidy.py` reads any table by `packs/<source>/` (no
     Django), `areas.py` names councils by any code or spelling, `datasets.py` builds `SourceValue`, one generic table (a pack's `each_row` keeps a list, such as a log,
     line by line; `period_of_file` gives each file's period from its title, `header_lines: 2` joins a two-line header,
     `periods_across` reads years as columns, `occurrence` picks a repeated column name). Sheets are named by whole words; years from 1800 (engine 9).
+    Engine 11: `area.only: "scotland"` keeps a UK-wide table's Scottish rows; only the sheets a table names are read.
     Engine 10: `section` reads lines between two headings (two tables on a sheet), `area.scotland` names Scotland's line, and
     "2025 [p]" year columns keep p or r as the flag. Keep a table under ~300,000 rows (memory): split by breakdown if bigger.
     Downloads send `ingest.AGENT`, a plain User-Agent of our own (NRS refuses Python's): never a browser's. And

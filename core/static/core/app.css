@@ -259,6 +259,7 @@ h3 { margin: 1.25rem 0 .25rem; font-size: 1rem; line-height: 1.375rem; font-weig
 .sheet tbody th { min-width: 15rem; max-width: 20rem; }
 .sheet .roomy { min-width: 18rem; }
 th small { white-space: nowrap; }
+.aligned th small { white-space: normal; }
 #sheet td { position: relative; min-width: 6.25rem; cursor: text; }
 #sheet td:hover { background: var(--brand-bg); box-shadow: inset 0 0 0 1px var(--brand-line); }
 #sheet td:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 0; }
@@ -345,7 +346,7 @@ table.numbers tr.own > * { font-weight: 700; }
 /* A chart on its table's columns (PC first, user's request): a label column that also holds the
    axis, a column per period with its point at the centre, and a column for the lines' names. */
 .aligned { --label: 13rem; --gutter: 15rem; overflow-x: auto; }
-.aligned-inner { min-width: calc(var(--label) + var(--gutter) + var(--cols) * 4rem); }
+.aligned-inner { min-width: calc(var(--label) + var(--gutter) + var(--cols) * 3.25rem); }
 .plot { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--gutter); margin: 0 0 .25rem; }
 .plot .axis, .plot .ends { position: relative; }
 .plot .axis > span { position: absolute; right: .5rem; transform: translateY(-50%); font-size: .75rem; color: var(--fg-3); }
