@@ -1,0 +1,1091 @@
+{
+ "source": "csw",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Children's social work statistics by council, 2022-23 to 2024-25: looked after children by placement, group and destination, continuing care, and the child protection register. Earlier years, child protection's other council tables and tables whose column names carry their dates aren't read yet.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "placements": {
+   "title": "Looked after children by placement",
+   "files": [
+    "csw_looked_after_2022",
+    "csw_looked_after_2023",
+    "csw_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 24",
+    "Table 3.3"
+   ],
+   "section": {
+    "to": "Note number"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "csw_looked_after_2022": "2022-23",
+     "csw_looked_after_2023": "2023-24",
+     "csw_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "placement": {
+     "title": "Placement",
+     "names": [],
+     "values": {
+      "At home with parents": [
+       "At home with parents"
+      ],
+      "With friends or relatives": [
+       "With friends or relatives"
+      ],
+      "With foster carers provided by the council": [
+       "With foster carers provided by the council"
+      ],
+      "With foster carers bought by the council": [
+       "With foster carers bought by the council"
+      ],
+      "In other community settings": [
+       "In other community settings"
+      ],
+      "In council or voluntary homes": [
+       "In council or voluntary homes"
+      ],
+      "In other residential care": [
+       "In other residential care"
+      ],
+      "All placements": [
+       "All placements"
+      ]
+     },
+     "totals": [
+      "All placements"
+     ]
+    }
+   },
+   "measures": {
+    "children_1": {
+     "title": "Children",
+     "names": [
+      "At home with parents"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "At home with parents"
+     }
+    },
+    "children_2": {
+     "title": "Children",
+     "names": [
+      "With friends / relatives"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "With friends or relatives"
+     }
+    },
+    "children_3": {
+     "title": "Children",
+     "names": [
+      "With foster carers provided by LA"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "With foster carers provided by the council"
+     }
+    },
+    "children_4": {
+     "title": "Children",
+     "names": [
+      "With foster carers purchased by LA"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "With foster carers bought by the council"
+     }
+    },
+    "children_5": {
+     "title": "Children",
+     "names": [
+      "In other community"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "In other community settings"
+     }
+    },
+    "children_6": {
+     "title": "Children",
+     "names": [
+      "In local authority home/ Voluntary Home"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "In council or voluntary homes"
+     }
+    },
+    "children_7": {
+     "title": "Children",
+     "names": [
+      "In other residential care"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "In other residential care"
+     }
+    },
+    "children_8": {
+     "title": "Children",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "placement": "All placements"
+     }
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Children looked after on 31 July by where they live. The LGBF's CHN09 is the share looked after in the community: at home, with friends or relatives, with foster carers, or in other community settings."
+  },
+  "characteristics": {
+   "title": "Looked after children by sex, age, ethnicity and disability",
+   "files": [
+    "csw_looked_after_2022",
+    "csw_looked_after_2023",
+    "csw_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 23",
+    "Table 3.2"
+   ],
+   "section": {
+    "to": "Note number"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "csw_looked_after_2022": "2022-23",
+     "csw_looked_after_2023": "2023-24",
+     "csw_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "group": {
+     "title": "Group",
+     "names": [],
+     "values": {
+      "Male": [
+       "Male"
+      ],
+      "Female": [
+       "Female"
+      ],
+      "Aged under 5": [
+       "Aged under 5"
+      ],
+      "Aged over 16": [
+       "Aged over 16"
+      ],
+      "Minority ethnic group": [
+       "Minority ethnic group"
+      ],
+      "Known disability": [
+       "Known disability"
+      ],
+      "All looked after children": [
+       "All looked after children"
+      ]
+     },
+     "first": "Male"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Share",
+     "names": [
+      "Male Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Male"
+     }
+    },
+    "share_2": {
+     "title": "Share",
+     "names": [
+      "Female Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Female"
+     }
+    },
+    "share_3": {
+     "title": "Share",
+     "names": [
+      "Aged under 5 Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Aged under 5"
+     }
+    },
+    "share_4": {
+     "title": "Share",
+     "names": [
+      "Aged over 16 Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Aged over 16"
+     }
+    },
+    "share_5": {
+     "title": "Share",
+     "names": [
+      "Minority Ethnic group Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Minority ethnic group"
+     }
+    },
+    "share_6": {
+     "title": "Share",
+     "names": [
+      "Known disability Percentage"
+     ],
+     "unit": "fraction",
+     "measure": "share",
+     "dims": {
+      "group": "Known disability"
+     }
+    },
+    "children_1": {
+     "title": "Children",
+     "names": [
+      "Male Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Male"
+     }
+    },
+    "children_2": {
+     "title": "Children",
+     "names": [
+      "Female Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Female"
+     }
+    },
+    "children_3": {
+     "title": "Children",
+     "names": [
+      "Aged under 5 Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Aged under 5"
+     }
+    },
+    "children_4": {
+     "title": "Children",
+     "names": [
+      "Aged over 16 Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Aged over 16"
+     }
+    },
+    "children_5": {
+     "title": "Children",
+     "names": [
+      "Minority Ethnic group Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Minority ethnic group"
+     }
+    },
+    "children_6": {
+     "title": "Children",
+     "names": [
+      "Known disability Number"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "Known disability"
+     }
+    },
+    "children_all": {
+     "title": "Children",
+     "names": [
+      "Total number of children looked after"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "group": "All looked after children"
+     }
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Children looked after on 31 July: each group's number and share of all looked after children. The groups overlap."
+  },
+  "destinations": {
+   "title": "Children ceasing to be looked after by destination",
+   "files": [
+    "csw_looked_after_2022",
+    "csw_looked_after_2023",
+    "csw_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 26",
+    "Table 3.5"
+   ],
+   "section": {
+    "to": "Note number"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "csw_looked_after_2022": "2022-23",
+     "csw_looked_after_2023": "2023-24",
+     "csw_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "destination": {
+     "title": "Destination",
+     "names": [],
+     "values": {
+      "At home with biological parents": [
+       "At home with biological parents"
+      ],
+      "With friends or relatives": [
+       "With friends or relatives"
+      ],
+      "Kinship care order": [
+       "Kinship care order"
+      ],
+      "Former foster carers": [
+       "Former foster carers"
+      ],
+      "Continuing care": [
+       "Continuing care"
+      ],
+      "With newly adopted parents": [
+       "With newly adopted parents"
+      ],
+      "Supported accommodation or semi-independent living": [
+       "Supported accommodation or semi-independent living"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "All destinations": [
+       "All destinations"
+      ]
+     },
+     "totals": [
+      "All destinations"
+     ]
+    }
+   },
+   "measures": {
+    "children_1": {
+     "title": "Children",
+     "names": [
+      "At home with biological parents"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "At home with biological parents"
+     }
+    },
+    "children_2": {
+     "title": "Children",
+     "names": [
+      "Friends / relatives"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "With friends or relatives"
+     }
+    },
+    "children_3": {
+     "title": "Children",
+     "names": [
+      "Kinship Care Order"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Kinship care order"
+     }
+    },
+    "children_4": {
+     "title": "Children",
+     "names": [
+      "Former foster carers"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Former foster carers"
+     }
+    },
+    "children_5": {
+     "title": "Children",
+     "names": [
+      "Continuing care"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Continuing care"
+     }
+    },
+    "children_6": {
+     "title": "Children",
+     "names": [
+      "Home with newly adopted parents"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "With newly adopted parents"
+     }
+    },
+    "children_7": {
+     "title": "Children",
+     "names": [
+      "Supported accommodation / semi-independent living"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Supported accommodation or semi-independent living"
+     }
+    },
+    "children_8": {
+     "title": "Children",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Other"
+     }
+    },
+    "children_9": {
+     "title": "Children",
+     "names": [
+      "Not known"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "Not known"
+     }
+    },
+    "children_10": {
+     "title": "Children",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "destination": "All destinations"
+     }
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Children who ceased to be looked after during the year, by where they went."
+  },
+  "continuing_care": {
+   "title": "Young people receiving continuing care",
+   "files": [
+    "csw_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 14"
+   ],
+   "section": {
+    "to": "Note number"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar",
+    "measures": {
+     "rate": [
+      "Rate per 1,000"
+     ],
+     "young_people": [
+      "Number"
+     ]
+    }
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "rate": {
+     "title": "Rate per 1,000",
+     "names": [],
+     "unit": "rate"
+    },
+    "young_people": {
+     "title": "Young people",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Young people receiving continuing care on 31 July, and the rate per 1,000 of their age. From the newest release, which repeats the years since 2021."
+  },
+  "continuing_care_leavers": {
+   "title": "Young people leaving care into continuing care",
+   "files": [
+    "csw_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 13"
+   ],
+   "section": {
+    "to": "Note number"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar",
+    "measures": {
+     "rate": [
+      "Rate per 1,000"
+     ],
+     "young_people": [
+      "Number"
+     ]
+    }
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "rate": {
+     "title": "Rate per 1,000",
+     "names": [],
+     "unit": "rate"
+    },
+    "young_people": {
+     "title": "Young people",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Young people ceasing to be looked after during the year to the year's 31 July with a destination of continuing care, and the rate per 1,000. From the newest release, which repeats the years since 2021."
+  },
+  "register": {
+   "title": "Children on the child protection register",
+   "files": [
+    "csw_protection_main_2024"
+   ],
+   "sheet": [
+    "Table 1.2"
+   ],
+   "section": {
+    "from": "Table 1.2a",
+    "to": "Table 1.2b"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "ignore": [
+    "Change in rate since 2015"
+   ],
+   "periods_across": {
+    "kind": "calendar",
+    "measures": {
+     "rate": [
+      "Rate"
+     ],
+     "children": [
+      "Number"
+     ]
+    }
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "rate": {
+     "title": "Rate per 1,000 children",
+     "names": [],
+     "unit": "rate"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Children on the child protection register on 31 July, and the rate per 1,000 children aged 0 to 15. From the newest release, which repeats every year since 2014. * marks small numbers."
+  },
+  "register_ages": {
+   "title": "Children on the child protection register by age",
+   "files": [
+    "csw_protection_main_2024"
+   ],
+   "sheet": [
+    "Table 1.2"
+   ],
+   "section": {
+    "from": "Table 1.2b",
+    "to": "Table 1.2c"
+   },
+   "area": {
+    "names": [
+     "Local authority",
+     "Local authority area"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_is": "2025",
+   "year_is": "2024-25",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "Unborn": [
+       "Unborn"
+      ],
+      "0": [
+       "0"
+      ],
+      "1": [
+       "1"
+      ],
+      "2": [
+       "2"
+      ],
+      "3": [
+       "3"
+      ],
+      "4": [
+       "4"
+      ],
+      "5": [
+       "5"
+      ],
+      "6": [
+       "6"
+      ],
+      "7": [
+       "7"
+      ],
+      "8": [
+       "8"
+      ],
+      "9": [
+       "9"
+      ],
+      "10": [
+       "10"
+      ],
+      "11": [
+       "11"
+      ],
+      "12": [
+       "12"
+      ],
+      "13": [
+       "13"
+      ],
+      "14": [
+       "14"
+      ],
+      "15": [
+       "15"
+      ],
+      "16": [
+       "16"
+      ],
+      "17": [
+       "17"
+      ],
+      "18": [
+       "18"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "children_1": {
+     "title": "Children",
+     "names": [
+      "Unborn"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "Unborn"
+     }
+    },
+    "children_2": {
+     "title": "Children",
+     "names": [
+      "0"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "0"
+     }
+    },
+    "children_3": {
+     "title": "Children",
+     "names": [
+      "1"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "1"
+     }
+    },
+    "children_4": {
+     "title": "Children",
+     "names": [
+      "2"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "2"
+     }
+    },
+    "children_5": {
+     "title": "Children",
+     "names": [
+      "3"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "3"
+     }
+    },
+    "children_6": {
+     "title": "Children",
+     "names": [
+      "4"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "4"
+     }
+    },
+    "children_7": {
+     "title": "Children",
+     "names": [
+      "5"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "5"
+     }
+    },
+    "children_8": {
+     "title": "Children",
+     "names": [
+      "6"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "6"
+     }
+    },
+    "children_9": {
+     "title": "Children",
+     "names": [
+      "7"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "7"
+     }
+    },
+    "children_10": {
+     "title": "Children",
+     "names": [
+      "8"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "8"
+     }
+    },
+    "children_11": {
+     "title": "Children",
+     "names": [
+      "9"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "9"
+     }
+    },
+    "children_12": {
+     "title": "Children",
+     "names": [
+      "10"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "10"
+     }
+    },
+    "children_13": {
+     "title": "Children",
+     "names": [
+      "11"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "11"
+     }
+    },
+    "children_14": {
+     "title": "Children",
+     "names": [
+      "12"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "12"
+     }
+    },
+    "children_15": {
+     "title": "Children",
+     "names": [
+      "13"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "13"
+     }
+    },
+    "children_16": {
+     "title": "Children",
+     "names": [
+      "14"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "14"
+     }
+    },
+    "children_17": {
+     "title": "Children",
+     "names": [
+      "15"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "15"
+     }
+    },
+    "children_18": {
+     "title": "Children",
+     "names": [
+      "16"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "16"
+     }
+    },
+    "children_19": {
+     "title": "Children",
+     "names": [
+      "17"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "17"
+     }
+    },
+    "children_20": {
+     "title": "Children",
+     "names": [
+      "18"
+     ],
+     "unit": "count",
+     "measure": "children",
+     "dims": {
+      "age": "18"
+     }
+    }
+   },
+   "about": "The Scottish Government's Children's Social Work Statistics, by council. The year runs 1 August to 31 July: 2024-25 counts children on 31 July 2025. Children on the register on 31 July 2025, by age (the newest release only)."
+  }
+ }
+}

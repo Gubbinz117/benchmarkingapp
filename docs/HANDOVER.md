@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **Children's social work built** (2026-12-22, not released): pack `csw` 1; CHN09 checked, 2023-24 differs (to-review).
+  Older years and dated-column tables not read yet: docs/datasets/13 "As built".
 - **SDS participation built** (2026-12-22, not released): pack 1; CHN21 352 of 352. docs/datasets/12 "As built".
 - **DWP child poverty built** (2026-12-22, not released): pack 1, `public.GovUkLatest`; CHN24 64 of 64.
   See docs/datasets/10 "As built".

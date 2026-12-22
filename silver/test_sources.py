@@ -244,7 +244,7 @@ class ReadTests(SimpleTestCase):
         with self.assertRaisesRegex(tidy.ReadError, "Two lines"):
             tidy.read(text.encode(), "csv", spec("Local Authority"), COUNCILS)
         with self.assertRaises(tidy.ShapeError):
-            tidy.validate({"t": spec("x") | {"section": {"to": "y"}}})
+            tidy.validate({"t": spec("x") | {"section": {}}})  # engine 11 allows `to` alone
 
     def test_a_sheet_is_named_by_whole_words(self):
         spec = {"title": "t", "about": "a", "files": ["f_x"], "sheet": ["Table 1"],
@@ -405,6 +405,29 @@ class ScotlandOnlyTests(SimpleTestCase):
                          {("cohort", "2025-26", 10), ("share", "2025-26", 90)})  # fmt: skip
         with self.assertRaisesRegex(tidy.ReadError, "Two columns"):
             tidy.read_rows(header, [], {**spec, "ignore": ["Name"]}, COUNCILS)
+
+    def test_measure_words_after_the_year_and_a_table_above_its_notes(self):
+        spec = {
+            "title": "Care", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Local authority"], "by": "name"}, "section": {"to": "Note number"},
+            "periods_across": {"kind": "calendar", "measures": {
+                "rate": ["Rate per 1,000", "Rate"], "people": "Number"}},
+            "lgbf_year": "year_ends",
+            "measures": {"rate": {"title": "Rate", "names": [], "unit": "rate"},
+                         "people": {"title": "People", "names": [], "unit": "count"}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        rows = [["Local authority", "2021   Number", "2021 Rate per 1,000", "2025 Rate [Note 1]"],
+                ["Fife", "31", "1.7", "2.4"], ["Note number", "Note detail", "", ""],
+                ["[Note 1]", "9", "9", "9"]]  # fmt: skip
+        book, skipped = tidy.section({"Table 14": rows}, spec)
+        self.assertEqual(skipped, {"Table 14": 0})
+        found = tidy.read_rows(book["Table 14"][0], book["Table 14"][1:], spec, COUNCILS).values
+        self.assertEqual({(v.measure, v.period, v.year, v.value) for v in found}, {
+            ("people", "2021", "2020-21", 31), ("rate", "2021", "2020-21", 1.7),
+            ("rate", "2025", "2024-25", 2.4)})  # fmt: skip
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": {**spec, "section": {}}})
 
     def test_desnz_figures_are_rounded_to_fit(self):
         from .council_views import decimals
@@ -853,6 +876,30 @@ class FetchTests(TestCase):
         with patch.object(public, "download", side_effect=download):
             with self.assertRaisesRegex(ValueError, "0 links"):
                 item.find.address()
+
+    def test_split_years_each_on_their_own_page(self):
+        item = next(f for f in public.files_of("csw") if f.key == "csw_protection")
+        title = "Children's Social Work Statistics 2024-25 - Child Protection - Additional Tables"
+        pages = {
+            public.SOCIAL_WORK.format(part="child-protection-2024-25"):
+                f'<a href="/binaries/a.xlsx">{title} (XLSX, 1 MB)</a>',
+            public.SOCIAL_WORK.format(part="child-protection-2023-24"):
+                '<a href="/binaries/b.xlsx">Child Protection Statistics 2023-24 - Additional '
+                "Tables</a>",
+        }  # fmt: skip
+
+        def download(url, host, since=""):
+            path = url.removeprefix(f"https://{public.GOV_SCOT}")
+            if path in pages:
+                return pages[path].encode(), ""
+            raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+
+        with patch.object(public, "download", side_effect=download):
+            found = {i.key: i.find.address()[0] for i in public.years_of(item)}
+        self.assertEqual(found, {
+            "csw_protection_2023": f"https://{public.GOV_SCOT}/binaries/b.xlsx",
+            "csw_protection_2024": f"https://{public.GOV_SCOT}/binaries/a.xlsx",
+        })  # fmt: skip
 
     def test_each_year_on_its_own_page_and_earlier_ones_elsewhere(self):
         item = next(f for f in public.files_of("ofcom") if f.key == "ofcom_mobile")

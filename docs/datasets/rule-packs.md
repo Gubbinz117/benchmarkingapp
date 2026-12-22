@@ -161,6 +161,8 @@ pack or touches `release`.
   `fraction` is a share written 0 to 1, kept as published and shown as a percentage. DWP pack 1 needs them.
   And: an `ignore` name ending `#2` ignores only that repeat of a column (SDS's cohort, again beside the shares).
   A breakdown with a `first` is never added up on the council page: its values overlap or hold a total.
+  And: `periods_across.measures` words may follow the period ("2025 Rate per 1,000") and may be a list of spellings;
+  a `section` may have only `to` (a table above its notes). Children's social work pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

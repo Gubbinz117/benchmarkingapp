@@ -21,6 +21,7 @@ RULES = (
     ("ofcom.", "Economic Development"),
     ("dwp.", "Children's Services"),
     ("sds.", "Children's Services"),
+    ("csw.", "Children's Services"),
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -35,6 +36,7 @@ SHORT = {
     "ofcom": "Ofcom",
     "dwp": "DWP",
     "sds": "SDS",
+    "csw": "Children's social work",
 }
 
 

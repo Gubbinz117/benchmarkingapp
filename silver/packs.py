@@ -25,10 +25,10 @@ ENGINE = 11  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
            "lfr": (), "phs": (), "shr": (), "sepa": (), "nrs": (), "nomis": (), "ashe": (),
-           "desnz": (), "ofcom": (), "dwp": (), "sds": (),
+           "desnz": (), "ofcom": (), "dwp": (), "sds": (), "csw": (),
            }  # fmt: skip
 # Read by tidy.py: tables of any shape, by their packs.
-TABLES = ("phs", "shr", "sepa", "nrs", "nomis", "ashe", "desnz", "ofcom", "dwp", "sds")
+TABLES = ("phs", "shr", "sepa", "nrs", "nomis", "ashe", "desnz", "ofcom", "dwp", "sds", "csw")
 WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024

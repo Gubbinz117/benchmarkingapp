@@ -111,6 +111,24 @@ def charter_check(indicator: str, numerator: str, denominator: str) -> Rebuild:
 # the next year's tables give it (2024, whose own tables weren't published).
 
 
+COMMUNITY = (
+    "At home with parents", "With friends or relatives",
+    "With foster carers provided by the council", "With foster carers bought by the council",
+    "In other community settings",
+)  # fmt: skip
+
+
+def in_the_community() -> dict[tuple[str, str], float]:
+    """CHN09: the share of looked after children placed in the community, of all placements."""
+    every = by_year("csw.placements", "children", placement="All placements")
+    parts = [by_year("csw.placements", "children", placement=p) for p in COMMUNITY]
+    return {
+        key: sum(part[key] for part in parts) / total
+        for key, total in every.items()
+        if total and all(key in part for part in parts)
+    }
+
+
 def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
     """A table's councils' figures for one measure and breakdown, by (council, LGBF year)."""
     rows = SourceValue.objects.filter(
@@ -367,6 +385,7 @@ CHECKS = {
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
+    "csw": (Rebuild("CHN09", "value", None, in_the_community, "csw.placements"),),
     "sds": (
         Rebuild(
             "CHN21",

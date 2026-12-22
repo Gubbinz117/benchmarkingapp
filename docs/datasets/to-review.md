@@ -89,6 +89,14 @@ by about 1%: Stirling 1,440 in the LGBF, 1,435 now; Glasgow 22,155 and 21,870. N
 2026 matches 1 and 9 councils, so Nomis has revised March 2026 since the LGBF took it. Explainable only once an older
 version is saved: from now on each fetch is kept, so the next revision will show.
 
+## Children's social work, CHN09 (added 2026-12-22)
+Looked after children in the community ÷ all, from each year's `Table 24` (`Table 3.3` before 2024-25). 2022-23 matches
+all 32 councils, 2024-25 31 of 32. 2023-24 differs for 20 of the 27 that can be rebuilt, mostly by under one percentage
+point (Argyll and Bute 77.6% against the LGBF's 81.5%). Likely reason: the LGBF took 2023-24 from figures revised or
+provisional at another time; not confirmed. East Lothian 2024-25: 82.7% against 82.3%, as in the study.
+- 2023-24 can't be rebuilt for 5 councils (Eilean Siar, Fife, Orkney, Shetland and Stirling: at
+  least one placement cell is suppressed).
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

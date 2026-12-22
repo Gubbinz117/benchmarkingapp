@@ -307,10 +307,11 @@ def section(book: dict, spec: dict) -> tuple[dict, dict[str, int]]:
     sheets and how many lines each lost above, so places still count from the sheet's top."""
     if "section" not in spec:
         return book, {}
-    first, last = spec["section"]["from"], spec["section"].get("to", "")
+    first, last = spec["section"].get("from", ""), spec["section"].get("to", "")
     cut, skipped = {}, {}
     for name, rows in book.items():
-        found = [n for n, row in enumerate(rows) if starts(row, first)]
+        # Engine 11: with only `to`, from the sheet's top (a table above its notes).
+        found = [n for n, row in enumerate(rows) if starts(row, first)] if first else [-1]
         if not found:
             continue
         if len(found) > 1:
@@ -327,6 +328,19 @@ def across_name(name: str) -> tuple[str, str]:
     found = re.findall(r"\[([^\]]*)\]", name)
     note = next((n.strip().lower() for n in found if n.strip().lower() in ("p", "r")), "")
     return " ".join(re.sub(r"\[[^\]]*\]", " ", name).split()), note
+
+
+def measure_words(name: str, words) -> str:
+    """The rest of a period column's name once a measure's words are taken from its start or
+    end, without anything in brackets ("(%)"), or "" if they aren't there."""
+    raw = " ".join(re.sub(r"\([^)]*\)", " ", name).split()).split()
+    for spelling in [words] if isinstance(words, str) else words:
+        for size in range(1, len(raw)):
+            if plain(" ".join(raw[:size])) == plain(spelling):
+                return " ".join(raw[size:])
+            if plain(" ".join(raw[-size:])) == plain(spelling):
+                return " ".join(raw[:-size])
+    return ""
 
 
 def read_rows(
@@ -346,12 +360,12 @@ def read_rows(
         if what is None and across and name.strip():
             bare, note = across_name(name)
             measure = ""
-            # Engine 11: "Number of children FYE 2024": a measure's words, then the period.
+            # Engine 11: "Number of children FYE 2024" or "2024 Rate per 1,000": a measure's
+            # words (or one of its spellings) before or after the period.
             for key, words in spec["periods_across"].get("measures", {}).items():
-                if plain(bare).startswith(f"{plain(words)} "):
-                    measure = f"{key}:"
-                    bare = " ".join(bare.split()[len(words.split()) :])
-                    bare = " ".join(re.sub(r"\([^)]*\)", " ", bare).split())  # "(%)"
+                if found := measure_words(bare, words):
+                    measure, bare = f"{key}:", found
+                    break
             try:
                 what = f"across:{measure}{period(bare, across)}"
                 notes[what] = note
@@ -561,7 +575,8 @@ def validate(tables) -> None:
                 f"{here}.area.by must be name or code",
             )
         if "section" in spec:
-            item = obj(spec["section"], f"{here}.section", {"from", "to"}, {"from"})
+            item = obj(spec["section"], f"{here}.section", {"from", "to"}, set())
+            need(item.get("from") or item.get("to"), f"{here}.section: from or to")
             for part in ("from", "to"):
                 if part in item:
                     text(item[part], f"{here}.section.{part}", NAME)
@@ -590,8 +605,11 @@ def validate(tables) -> None:
             words = obj(item.get("measures", {}), f"{here}.periods_across.measures",
                         set(spec["measures"]))  # fmt: skip
             for value in words.values():
-                text(value, f"{here}.periods_across.measures", NAME)
-                need(plain(value), f"{here}.periods_across.measures has no words")
+                for spelling in [value] if isinstance(value, str) else value:
+                    text(spelling, f"{here}.periods_across.measures", NAME)
+                    need(plain(spelling), f"{here}.periods_across.measures has no words")
+                need(isinstance(value, str) or 0 < len(value) <= 5,
+                     f"{here}.periods_across.measures: a name or up to 5")  # fmt: skip
             need(
                 len(spec["measures"]) == 1 or set(words) == set(spec["measures"]),
                 f"{here}.periods_across: one measure, or the words of each",

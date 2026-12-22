@@ -315,10 +315,15 @@ class EachYear:
     title: str
     first: int
     earlier: tuple = ()
+    # Split years: {year} in the page and title is "2024-25", saved as <key>_2024.
+    split: bool = False
 
     def addresses(self) -> dict[str, str]:
+        def label(year: int) -> str:
+            return f"{year}-{(year + 1) % 100:02d}" if self.split else str(year)
+
         years = list(self.earlier) + [
-            (year, self.page.format(year=year), self.title)
+            (year, self.page.format(year=label(year)), self.title.format(year=label(year)))
             for year in range(self.first, timezone.now().year + 1)
         ]
         found = {}
@@ -400,6 +405,9 @@ OLD_DATA = SPEEDS + "/data"
 DATA_2023 = SPEEDS + "/connected-nations-2023/data-downloads"
 DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
+GOV_SCOT = "www.gov.scot"
+SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
+SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
 SDS = "www.skillsdevelopmentscotland.co.uk"
 PARTICIPATION = "/publications-statistics/statistics/annual-participation-measure"
 LOW_INCOME = "/government/{kind}/children-in-low-income-families-local-area-statistics"
@@ -464,6 +472,34 @@ FILES = (
                GovUkLatest(LOW_INCOME.format(kind="collections"), LOW_INCOME_TITLE)),
     PublicFile("dwp_children_2015_2024", "dwp", "Children in low income families, 2015 to 2024",
                GovUkFile(LOW_INCOME.format(kind="statistics") + "-2014-to-2024", LOW_INCOME_TITLE)),
+    PublicFile("csw_looked_after", "csw", "Looked after children, additional tables",
+               EachYear(GOV_SCOT, SOCIAL_WORK.format(part="looked-after-children-{year}"),
+                        SOCIAL_WORK_TITLE.format(year="{year}", part="Looked After Children",
+                                                 tables="Additional"),
+                        2023, split=True, earlier=(
+                   (2022, SOCIAL_WORK.format(part="2022-23-looked-after-children"),
+                    "Children's Social Work Statistics - Looked After Children 2022-23 - "
+                    "Additional Tables"),))),
+    PublicFile("csw_protection", "csw", "Child protection, additional tables",
+               EachYear(GOV_SCOT, SOCIAL_WORK.format(part="child-protection-{year}"),
+                        SOCIAL_WORK_TITLE.format(year="{year}", part="Child Protection",
+                                                 tables="Additional"),
+                        2024, split=True, earlier=(
+                   (2022, SOCIAL_WORK.format(part="2022-23-child-protection"),
+                    "Children's Social Work Statistics - Child Protection 2022-23 - "
+                    "Additional Tables"),
+                   (2023, SOCIAL_WORK.format(part="child-protection-2023-24"),
+                    "Child Protection Statistics 2023-24 - Additional Tables")))),
+    PublicFile("csw_protection_main", "csw", "Child protection, publication tables",
+               EachYear(GOV_SCOT, SOCIAL_WORK.format(part="child-protection-{year}"),
+                        SOCIAL_WORK_TITLE.format(year="{year}", part="Child Protection",
+                                                 tables="Publication"),
+                        2024, split=True, earlier=(
+                   (2022, SOCIAL_WORK.format(part="2022-23-child-protection"),
+                    "Children's Social Work Statistics - Child Protection 2022-23 - "
+                    "Publication Tables"),
+                   (2023, SOCIAL_WORK.format(part="child-protection-2023-24"),
+                    "Child Protection Statistics 2023-24 - Publication Tables")))),
     PublicFile("sds_participation", "sds", "Annual Participation Measure, supplementary tables",
                Linked(SDS, PARTICIPATION,
                       "Annual Participation Measure {year} Supplementary Tables",
@@ -494,6 +530,7 @@ SOURCES = {
     "desnz": "Department for Energy Security and Net Zero", "ofcom": "Ofcom Connected Nations",
     "dwp": "Department for Work and Pensions",
     "sds": "Skills Development Scotland",
+    "csw": "Children's social work statistics (Scottish Government)",
 }  # fmt: skip
 
 

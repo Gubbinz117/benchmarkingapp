@@ -11,6 +11,11 @@
   and mobile coverage by service, place and number of networks (2023's 5G too). Councils → Economic Development.
 - Checked against the LGBF: ECON08 matches every council from 2021-22 to 2025-26 (160 of 160), with the release and
   premises type the LGBF used each year. Earlier years' releases aren't on Ofcom's site.
+- **Children's social work (Scottish Government).** Looked after children by placement, by sex, age, ethnicity and
+  disability, and by destination on leaving care (2022-23 to 2024-25); continuing care (since 2020-21); and children on
+  the child protection register, number and rate, since 2014, and by age. Councils → Children's Services.
+- Checked against the LGBF: CHN09 matches every council in 2022-23 and 31 of 32 in 2024-25. 2023-24 differs slightly
+  for most councils; it's noted for review.
 - **Participation of 16 to 19 year olds (Skills Development Scotland).** Every council's share in education,
   employment or training, by age, sex, ethnicity, disability and deprivation, with counts, every year since 2016.
   Councils → Children's Services. CHN21 matches every council in every year (352 of 352).
