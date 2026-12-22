@@ -3,7 +3,7 @@
  "number": 1,
  "made": "2026-12-22",
  "engine": 11,
- "why": "School statistics by council: leavers' attainment and destinations so far.",
+ "why": "School statistics by council: leavers' attainment and destinations, curriculum levels, attendance, exclusions and looked after children's education.",
  "councils": {
   "Aberdeen City": [
    "Aberdeen"
@@ -1593,6 +1593,353 @@
     "LA code#2",
     "Local Authority#2",
     "Number of leavers#2"
+   ]
+  },
+  "curriculum_levels": {
+   "title": "Pupils achieving the expected curriculum level",
+   "about": "The Scottish Government's Achievement of Curriculum for Excellence Levels: the percentage of P1, P4, P7 and S3 pupils achieving the level expected for their stage, by council, as their teachers judge it. Each release repeats every year since 2016-17. Not collected in 2019-20 (COVID). By stage and organiser (reading, writing, listening and talking, literacy, numeracy). The LGBF's CHN13a and CHN13b are P1, P4 and P7 combined, literacy and numeracy.",
+   "files": [
+    "sch_curriculum"
+   ],
+   "sheet": [
+    "Table 10"
+   ],
+   "area": {
+    "names": [
+     "Local Authority [note 8]"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "stage": {
+     "title": "Stage",
+     "names": [
+      "Stage"
+     ],
+     "values": {
+      "P1 - Early level": [
+       "P1 - Early level"
+      ],
+      "P4 - First level": [
+       "P4 - First level"
+      ],
+      "P7 - Second level": [
+       "P7 - Second level"
+      ],
+      "P1, P4 and P7 combined": [
+       "P1, P4 and P7 combined"
+      ],
+      "S3 - Third level or better": [
+       "S3 - Third level or better"
+      ],
+      "S3 - Fourth level": [
+       "S3 - Fourth level"
+      ]
+     },
+     "first": "P1, P4 and P7 combined"
+    },
+    "organiser": {
+     "title": "Organiser",
+     "names": [
+      "Organiser"
+     ],
+     "values": {
+      "Reading": [
+       "Reading"
+      ],
+      "Writing": [
+       "Writing"
+      ],
+      "Listening & Talking": [
+       "Listening & Talking"
+      ],
+      "Literacy": [
+       "Literacy"
+      ],
+      "Numeracy": [
+       "Numeracy"
+      ]
+     },
+     "first": "Literacy"
+    }
+   },
+   "measures": {
+    "share": {
+     "title": "Pupils, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "curriculum_levels_deprivation": {
+   "title": "Pupils achieving the expected curriculum level, by deprivation",
+   "about": "The Scottish Government's Achievement of Curriculum for Excellence Levels: the percentage of P1, P4, P7 and S3 pupils achieving the level expected for their stage, by council, as their teachers judge it. Each release repeats every year since 2016-17. Not collected in 2019-20 (COVID). By stage, organiser and the deprivation (SIMD quintile) of the pupil's home. The LGBF's CHN14a and CHN14b are the gap between the least and most deprived fifths, P1, P4 and P7 combined.",
+   "files": [
+    "sch_curriculum"
+   ],
+   "sheet": [
+    "Table 11"
+   ],
+   "area": {
+    "names": [
+     "Local Authority [note 7]"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year [note 9]"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "stage": {
+     "title": "Stage",
+     "names": [
+      "Stage"
+     ],
+     "values": {
+      "P1 (Early level)": [
+       "P1 (Early level)",
+       "P1 (Early Level)"
+      ],
+      "P4 (First level)": [
+       "P4 (First level)",
+       "P4 (First Level)"
+      ],
+      "P7 (Second level)": [
+       "P7 (Second level)",
+       "P7 (Second Level)"
+      ],
+      "P1, P4 and P7 combined": [
+       "P1, P4 and P7 combined"
+      ],
+      "S3 (Level 3 or better)": [
+       "S3 (Level 3 or better)"
+      ],
+      "S3 (Level 4)": [
+       "S3 (Level 4)"
+      ]
+     },
+     "first": "P1, P4 and P7 combined"
+    },
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [
+      "SIMD [note 3]"
+     ],
+     "values": {
+      "SIMD Quintile 1 - most deprived": [
+       "SIMD Quintile 1 - most deprived"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5 - least deprived": [
+       "SIMD Quintile 5 - least deprived"
+      ],
+      "SIMD Unknown": [
+       "SIMD Unknown"
+      ],
+      "Local Authority Total": [
+       "Local Authority Total"
+      ]
+     },
+     "totals": [
+      "Local Authority Total"
+     ]
+    },
+    "organiser": {
+     "title": "Organiser",
+     "names": [],
+     "values": {
+      "Reading": [
+       "Reading"
+      ],
+      "Writing": [
+       "Writing"
+      ],
+      "Listening and Talking": [
+       "Listening and Talking"
+      ],
+      "Literacy": [
+       "Literacy"
+      ],
+      "Numeracy": [
+       "Numeracy"
+      ]
+     },
+     "first": "Literacy"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Pupils, %",
+     "names": [
+      "English Reading [note 1] [note 2] [note 8]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "organiser": "Reading"
+     }
+    },
+    "share_2": {
+     "title": "Pupils, %",
+     "names": [
+      "English Writing [note 1] [note 2] [note 8]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "organiser": "Writing"
+     }
+    },
+    "share_3": {
+     "title": "Pupils, %",
+     "names": [
+      "English Listening & Talking [note 1] [note 2] [note 8]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "organiser": "Listening and Talking"
+     }
+    },
+    "share_4": {
+     "title": "Pupils, %",
+     "names": [
+      "English Literacy [note 1] [note 2] [note 8]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "organiser": "Literacy"
+     }
+    },
+    "share_5": {
+     "title": "Pupils, %",
+     "names": [
+      "Numeracy [note 1] [note 2] [note 8]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "organiser": "Numeracy"
+     }
+    }
+   }
+  },
+  "curriculum_cohorts": {
+   "title": "Pupils assessed for curriculum levels",
+   "about": "The Scottish Government's Achievement of Curriculum for Excellence Levels: the percentage of P1, P4, P7 and S3 pupils achieving the level expected for their stage, by council, as their teachers judge it. Each release repeats every year since 2016-17. Not collected in 2019-20 (COVID). The number of pupils at each stage whose level was judged (the cohort), by organiser.",
+   "files": [
+    "sch_curriculum"
+   ],
+   "sheet": [
+    "pivotchart 10 data"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "stage": {
+     "title": "Stage",
+     "names": [
+      "stage"
+     ],
+     "values": {
+      "P1 - Early level": [
+       "P1 - Early level"
+      ],
+      "P4 - First level": [
+       "P4 - First level"
+      ],
+      "P7 - Second level": [
+       "P7 - Second level"
+      ],
+      "P1, P4 and P7 combined": [
+       "P1, P4 and P7 combined"
+      ],
+      "S3 - Third level or better": [
+       "S3 - Third level or better"
+      ],
+      "S3 - Fourth level": [
+       "S3 - Fourth level"
+      ]
+     },
+     "first": "P1, P4 and P7 combined"
+    },
+    "organiser": {
+     "title": "Organiser",
+     "names": [
+      "organiser"
+     ],
+     "values": {
+      "Reading": [
+       "Reading"
+      ],
+      "Writing": [
+       "Writing"
+      ],
+      "Listening & Talking": [
+       "Listening & Talking"
+      ],
+      "Literacy": [
+       "Literacy"
+      ],
+      "Numeracy": [
+       "Numeracy"
+      ]
+     },
+     "first": "Literacy"
+    }
+   },
+   "measures": {
+    "pupils": {
+     "title": "Pupils",
+     "names": [
+      "cohort"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "lacode",
+    "org_order",
+    "stage_order",
+    "percent",
+    "la_order"
    ]
   }
  }

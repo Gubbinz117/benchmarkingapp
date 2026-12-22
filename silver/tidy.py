@@ -412,7 +412,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
     each_row = spec.get("each_row", False)
     across = spec.get("periods_across", {}).get("kind")
     unknown: dict[str, set[str]] = {}
-    seen: set[tuple] = set()
+    seen: dict[tuple, tuple] = {}
     for line, row in enumerate(rows, header_line + 1):
 
         def get(what: str, row=row) -> str:
@@ -502,8 +502,12 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             item_ = Value(area, area_type, code, found, year, item.get("measure", key),
                           measure_dims, value, text, flag)  # fmt: skip
             if item_.key in seen:
-                raise ReadError(f"Two figures for {area}, {found}, {item_.measure}")
-            seen.add(item_.key)
+                # Engine 11: a line the publisher repeated word for word is one line. Two that
+                # differ can't both be right, so the file is refused.
+                if seen[item_.key] != (value, text, flag):
+                    raise ReadError(f"Two figures for {area}, {found}, {item_.measure}")
+                continue
+            seen[item_.key] = (value, text, flag)
             out.append(item_)
         yield out
     reading.unknown_values = {k: sorted(v)[:20] for k, v in unknown.items() if v}

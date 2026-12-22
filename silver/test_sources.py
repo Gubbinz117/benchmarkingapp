@@ -388,6 +388,20 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": {**spec, "periods_across": {"kind": "financial"}}})
 
+    def test_a_line_repeated_word_for_word_is_one_but_two_that_differ_are_refused(self):
+        spec = {
+            "title": "Levels", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Local Authority"], "by": "name"},
+            "period": {"names": ["Year"], "kind": "academic"},
+            "dims": {"simd": {"title": "SIMD", "names": ["SIMD"]}},
+            "measures": {"share": {"title": "%", "names": ["Numeracy"], "unit": "percent"}},
+        }  # fmt: skip
+        header = ["Year", "Local Authority", "SIMD", "Numeracy"]
+        same = [["2019-20", "Fife", "Q2", "[w]"], ["2019-20", "Fife", "Q2", "[w]"]]
+        self.assertEqual(len(tidy.read_rows(header, same, spec, COUNCILS).values), 1)
+        with self.assertRaisesRegex(tidy.ReadError, "Two figures"):
+            tidy.read_rows(header, [same[0], ["2019-20", "Fife", "Q2", "50"]], spec, COUNCILS)
+
     def test_a_repeat_of_a_column_may_be_ignored_by_its_number(self):
         spec = {
             "title": "Participation", "about": "Test.", "files": ["test_file"],

@@ -152,6 +152,22 @@ def as_fraction(table: str, measure: str, **dims) -> Callable[[], dict]:
     return lambda: {key: value / 100 for key, value in by_year(table, measure, **dims).items()}
 
 
+def curriculum_gap(organiser: str) -> Callable[[], dict]:
+    """CHN14: the least deprived fifth's percentage achieving the expected level, less the most
+    deprived fifth's, in percentage points, P1, P4 and P7 combined."""
+
+    def fifth(quintile: str) -> dict:
+        return by_year("sch.curriculum_levels_deprivation", "share", organiser=organiser,
+                       stage="P1, P4 and P7 combined", deprivation=quintile)  # fmt: skip
+
+    def make() -> dict:
+        least = fifth("SIMD Quintile 5 - least deprived")
+        most = fifth("SIMD Quintile 1 - most deprived")
+        return {key: value - most[key] for key, value in least.items() if key in most}
+
+    return make
+
+
 def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
     """A table's councils' figures for one measure and breakdown, by (council, LGBF year)."""
     rows = SourceValue.objects.filter(
@@ -453,6 +469,36 @@ CHECKS = {
             None,
             as_fraction("sch.destinations", "share", level="Positive Destination"),
             "sch.destinations",
+        ),
+        Rebuild(
+            "CHN13a",
+            "value",
+            None,
+            as_fraction(
+                "sch.curriculum_levels",
+                "share",
+                stage="P1, P4 and P7 combined",
+                organiser="Literacy",
+            ),
+            "sch.curriculum_levels",
+        ),
+        Rebuild(
+            "CHN13b",
+            "value",
+            None,
+            as_fraction(
+                "sch.curriculum_levels",
+                "share",
+                stage="P1, P4 and P7 combined",
+                organiser="Numeracy",
+            ),
+            "sch.curriculum_levels",
+        ),
+        Rebuild(
+            "CHN14a", "value", None, curriculum_gap("Literacy"), "sch.curriculum_levels_deprivation"
+        ),
+        Rebuild(
+            "CHN14b", "value", None, curriculum_gap("Numeracy"), "sch.curriculum_levels_deprivation"
         ),
     ),  # fmt: skip
     "fpnc": (
