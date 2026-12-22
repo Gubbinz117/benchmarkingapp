@@ -153,7 +153,9 @@ pack or touches `release`.
   2025, flagged p). Nomis pack 1 and ASHE pack 1 need it. `check_packs --source <name>` checks one source.
   Engine 11 (2026-12-22) adds `area.only: "scotland"` (a UK-wide table's rows without a Scottish code are left out) and
   finds `area.scotland`'s words in the `flag` column where the area is blank (DESNZ's "Scotland Total" has no code).
-  Workbooks are read only for the sheets a table names. DESNZ pack 1 needs it.
+  Workbooks are read only for the sheets a table names. DESNZ pack 1 needs it. Also in engine 11: `member` may be a
+  list of up to five plain names (a file renamed between years; still exactly one file must match), and a breakdown's
+  `first` is the value a council card shows first where there's no total (Ofcom's 4G). Ofcom pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

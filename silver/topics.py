@@ -18,6 +18,7 @@ RULES = (
     ("nomis.", "Economic Development"),
     ("ashe.", "Economic Development"),
     ("desnz.", "Tackling Climate Change"),
+    ("ofcom.", "Economic Development"),
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -29,6 +30,7 @@ SHORT = {
     "nomis": "Nomis",
     "ashe": "Earnings survey",
     "desnz": "DESNZ",
+    "ofcom": "Ofcom",
 }
 
 

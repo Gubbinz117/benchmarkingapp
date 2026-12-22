@@ -96,7 +96,7 @@ def catalogue(source: str, key: str, spec: dict, number: int) -> dict:
         )
     dims = {
         dim: {"title": item["title"], "values": list(item.get("values", {})),
-              "totals": item.get("totals", [])}
+              "totals": item.get("totals", []), "first": item.get("first", "")}
         for dim, item in spec.get("dims", {}).items()
     }  # fmt: skip
     if spec.get("each_row"):

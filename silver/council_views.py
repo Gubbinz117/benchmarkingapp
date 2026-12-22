@@ -478,6 +478,15 @@ def table_section(request, table, council, choice, years) -> dict | None:
         lambda: list(rows.filter(area_type="council").values_list("dims", flat=True).distinct()),
         60 * 60 * 24 * 7,
     )
+    # Monthly, such as claimants, or a yearly release dated by its month, such as Ofcom's.
+    monthly = table.period_kind == "month" and cache.get_or_set(
+        f"monthly:{table.pk}:{built}",
+        lambda: (
+            len(periods_of := set(rows.values_list("period", flat=True).distinct()))
+            > len({p[:4] for p in periods_of})
+        ),
+        60 * 60 * 24 * 7,
+    )
     dims, chosen = [], {}
     for dim, about in table.dims.items():
         values = sorted({c[dim] for c in combos if dim in c})
@@ -491,7 +500,8 @@ def table_section(request, table, council, choice, years) -> dict | None:
             options.insert(0, (ALL, f"All, added up ({len(values)})"))
             totals = [ALL]
         pick = request.GET.get(prefix + dim)
-        pick = pick if pick in {k for k, _ in options} else (totals[0] if totals else values[0])
+        first = about.get("first") if about.get("first") in values else values[0]
+        pick = pick if pick in {k for k, _ in options} else (totals[0] if totals else first)
         chosen[dim] = pick
         dims.append({"name": prefix + dim, "title": about["title"], "options": options,
                      "value": pick})  # fmt: skip
@@ -500,7 +510,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
     figures = {}
     picked = rows.filter(area_type="council", **{f"dims__{k}": v for k, v in wanted.items()})
     months = ""
-    if table.period_kind == "month":
+    if monthly:
         # Narrowed in the database: every month since 1986 is 15,000 rows for ten points.
         months = request.GET.get(prefix + "months")
         months = months if months in ("march", "all") else "march"
@@ -520,7 +530,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
         else:
             figures[area, period] = value
     periods, keys = {period for _, period in figures}, None
-    if table.period_kind == "month":
+    if monthly:
         # March each year, the month the LGBF takes, or every month: the latest two years
         # unless a start is chosen.
         dims.append({"name": prefix + "months", "title": "Months", "value": months,

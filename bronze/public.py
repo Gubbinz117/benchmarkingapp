@@ -34,6 +34,7 @@ NRS = "www.nrscotland.gov.uk"
 NOMIS = "www.nomisweb.co.uk"
 GOV_SCOT = "www.gov.scot"
 GOV_UK = "www.gov.uk"
+OFCOM = "www.ofcom.org.uk"
 GOV_UK_FILES = "assets.publishing.service.gov.uk"
 WASTE_DATA = (
     "/dataset/generation_and_management_of_household_waste/resource/"
@@ -252,6 +253,39 @@ class GovUk:
 
 
 @dataclass(frozen=True)
+class EachYear:
+    """A file a year, each on its own year's page (`page` with {year}, from `first`), linked under
+    a title that begins `title`. Each year is saved as its own file, `<key>_<year>`. `earlier`
+    gives (year, page, title) for years published elsewhere or under other titles. A year with
+    no page or no link yet is passed over; a title linked twice, and nothing is fetched."""
+
+    host: str
+    page: str
+    title: str
+    first: int
+    earlier: tuple = ()
+
+    def addresses(self) -> dict[str, str]:
+        years = list(self.earlier) + [
+            (year, self.page.format(year=year), self.title)
+            for year in range(self.first, timezone.now().year + 1)
+        ]
+        found = {}
+        for year, page, title in years:
+            try:
+                found[str(year)], _ = Linked(self.host, page, title, starts=True).address()
+            except ValueError as error:
+                if not str(error).startswith("0 links"):
+                    raise
+            except OSError as error:
+                if getattr(error, "code", 0) != 404:
+                    raise
+        if not found:
+            raise ValueError(f"No year's page links {self.title!r}")
+        return found
+
+
+@dataclass(frozen=True)
 class Found:
     """One year of a `Yearly` file, at the address its page gave just now."""
 
@@ -286,7 +320,7 @@ class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed | Linked | Yearly | Found | Nomis | Newest | GovUk
+    find: Ckan | Fixed | Linked | Yearly | EachYear | Found | Nomis | Newest | GovUk
 
 
 STATISTICS = "/landlord-performance/statistical-information/"
@@ -296,6 +330,13 @@ EMISSIONS = (
     "/government/statistics/uk-local-authority-and-regional-greenhouse-gas-emissions-statistics-"
     "2005-to-{year}"
 )
+# Ofcom's Connected Nations: each year's data on its own page; 2022 to 2024 on older pages.
+SPEEDS = "/phones-and-broadband/coverage-and-speeds"
+CONNECTED = SPEEDS + "/connected-nations-{year}/data-downloads-{year}"
+OLD_DATA = SPEEDS + "/data"
+DATA_2023 = SPEEDS + "/connected-nations-2023/data-downloads"
+DATA_2024 = CONNECTED.format(year=2024)
+COUNCIL_DATA = "local and unitary authority data ZIP"
 EMISSIONS_TITLE = "2005 to {year} UK local and regional greenhouse gas emissions data tables Excel"
 # Scotland's 32 councils (S12 codes), every sex, the counts as people.
 CLAIMANTS = (
@@ -350,12 +391,30 @@ FILES = (
                Newest(GOV_SCOT, ASHE, ASHE_TITLE)),
     PublicFile("desnz_emissions", "desnz", "Local greenhouse gas emissions, newest release",
                GovUk(EMISSIONS, EMISSIONS_TITLE)),
+    PublicFile("ofcom_coverage", "ofcom", "Broadband coverage by council",
+               EachYear(OFCOM, CONNECTED, "Fixed broadband coverage and full fibre take-up", 2025,
+                        ((2022, OLD_DATA, f"Fixed coverage {COUNCIL_DATA}"),
+                         (2023, DATA_2023, f"Fixed coverage {COUNCIL_DATA}"),
+                         (2024, DATA_2024, "Fixed coverage: UK nations")))),
+    PublicFile("ofcom_performance", "ofcom", "Broadband performance by council",
+               EachYear(OFCOM, CONNECTED, "Fixed broadband performance", 2025,
+                        ((2022, OLD_DATA, f"Fixed performance {COUNCIL_DATA}"),
+                         (2023, DATA_2023, f"Fixed performance {COUNCIL_DATA}"),
+                         (2024, DATA_2024, "Fixed performance ZIP")))),
+    PublicFile("ofcom_mobile", "ofcom", "Mobile coverage by council",
+               EachYear(OFCOM, CONNECTED, "Mobile coverage", 2025,
+                        ((2022, OLD_DATA, f"Mobile coverage {COUNCIL_DATA}"),
+                         (2023, DATA_2023, f"Mobile coverage {COUNCIL_DATA}"),
+                         (2024, DATA_2024, "Mobile coverage UK nations")))),
+    PublicFile("ofcom_mobile_5g_2023", "ofcom", "Mobile coverage by council with 5G, 2023",
+               Linked(OFCOM, DATA_2023,
+                      "Mobile coverage local and unitary authority data with 5g", starts=True)),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
     "sepa": "Scottish Environment Protection Agency", "nrs": "National Records of Scotland",
     "nomis": "Nomis (ONS claimant count)", "ashe": "Annual Survey of Hours and Earnings",
-    "desnz": "Department for Energy Security and Net Zero",
+    "desnz": "Department for Energy Security and Net Zero", "ofcom": "Ofcom Connected Nations",
 }  # fmt: skip
 
 
@@ -365,7 +424,7 @@ def files_of(source: str) -> list[PublicFile]:
 
 def years_of(item: PublicFile) -> list[PublicFile]:
     """A `Yearly` file as one file a year, as its page links them now. Others as they are."""
-    if not isinstance(item.find, Yearly):
+    if not isinstance(item.find, Yearly | EachYear):
         return [item]
     return [
         PublicFile(f"{item.key}_{year}", item.source, f"{item.title}, {year}",
@@ -376,7 +435,7 @@ def years_of(item: PublicFile) -> list[PublicFile]:
 
 def saved_keys(item: PublicFile) -> list[str]:
     """The keys a file is saved under: a `Yearly` file's years, newest first."""
-    if not isinstance(item.find, Yearly):
+    if not isinstance(item.find, Yearly | EachYear):
         return [item.key]
     keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}$").values_list(
         "source", flat=True

@@ -316,6 +316,47 @@ class ScotlandOnlyTests(SimpleTestCase):
             self.assertEqual(list(tidy.sheets(b"", "xlsx", ["1_1"])), ["1_1"])
             self.assertEqual(len(tidy.sheets(b"", "xlsx")), 4)
 
+    def test_a_member_may_be_any_of_a_few_names_but_only_one_file(self):
+        import io
+        import zipfile
+
+        def archive(*names):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as found:
+                for name in names:
+                    found.writestr(name, "laua\n")
+            return out.getvalue()
+
+        homes = ["laua_coverage_res", "laua_res_coverage"]
+        self.assertEqual(
+            tidy.member(archive("x_laua_coverage_r02.csv", "x_laua_coverage_res_r02.csv"), homes)[
+                1
+            ],
+            "csv",
+        )
+        with self.assertRaises(tidy.ReadError):
+            tidy.member(archive("a_laua_res_coverage.csv", "b_laua_coverage_res.csv"), homes)
+        spec = {**self.SPEC, "member": homes}
+        tidy.validate({"t": spec})
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": {**spec, "member": ["laua(res|x)"]}})
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate(
+                {
+                    "t": {
+                        **spec,
+                        "dims": {
+                            "service": {
+                                "title": "S",
+                                "names": [],
+                                "values": {"4G": ["4G"]},
+                                "first": "5G",
+                            }
+                        },
+                    }
+                }
+            )
+
     def test_desnz_figures_are_rounded_to_fit(self):
         from .council_views import decimals
 
@@ -709,6 +750,40 @@ class FetchTests(TestCase):
                 patch.object(public.Nomis, "updated", return_value="x"):  # fmt: skip
             with self.assertRaisesRegex(ValueError, "didn't answer with a table"):
                 item.find.fetch("")
+
+    def test_each_year_on_its_own_page_and_earlier_ones_elsewhere(self):
+        item = next(f for f in public.files_of("ofcom") if f.key == "ofcom_mobile")
+        year = timezone.now().year
+        pages = {
+            public.OLD_DATA: '<a href="/a/m22.zip?v=1">Mobile coverage local and unitary '
+                             "authority data (ZIP, 78.3 KB)</a>",
+            public.DATA_2023: '<a href="/a/m23.zip?v=2">Mobile coverage local and unitary '
+                              'authority data (ZIP, 85 KB)</a><a href="/a/m23g.zip">Mobile '
+                              "coverage local and unitary authority data with 5g (ZIP)</a>",
+            public.CONNECTED.format(year=2025): '<a href="/a/m25.zip">Mobile coverage</a>'
+                                                '<a href="/a/about.pdf">About this data: Mobile'
+                                                " coverage</a>",
+        }  # fmt: skip
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.OFCOM)
+            path = url.removeprefix(f"https://{public.OFCOM}")
+            if path in pages:
+                return pages[path].encode(), ""
+            raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+
+        with patch.object(public, "download", side_effect=download):
+            found = {i.key: i.find.address()[0] for i in public.years_of(item)}
+        self.assertEqual(found, {
+            "ofcom_mobile_2022": f"https://{public.OFCOM}/a/m22.zip?v=1",
+            "ofcom_mobile_2023": f"https://{public.OFCOM}/a/m23.zip?v=2",
+            "ofcom_mobile_2025": f"https://{public.OFCOM}/a/m25.zip",
+        })  # fmt: skip
+        self.assertGreaterEqual(year, 2025)
+        pages[public.CONNECTED.format(year=2025)] += '<a href="/a/x.zip">Mobile coverage map</a>'
+        with patch.object(public, "download", side_effect=download):
+            with self.assertRaisesRegex(ValueError, "2 links"):
+                item.find.addresses()
 
     def test_govuk_finds_the_newest_page_and_its_file_by_title(self):
         item = next(f for f in public.files_of("desnz") if f.key == "desnz_emissions")

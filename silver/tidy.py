@@ -95,10 +95,12 @@ def sheets(content: bytes, kind: str, wanted=()) -> dict[str, list[list[str]]]:
     raise ReadError(f"Files of type {kind} can't be read as tables")
 
 
-def member(content: bytes, pattern: str) -> tuple[bytes, str]:
-    """The one file in a zip whose name matches the pattern, and its type."""
+def member(content: bytes, pattern: str | list[str]) -> tuple[bytes, str]:
+    """The one file in a zip whose name matches the pattern, and its type. Engine 11: a list
+    of patterns, any of which may match (a file renamed between years), still only one file."""
+    patterns = [pattern] if isinstance(pattern, str) else pattern
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
-        names = [n for n in archive.namelist() if re.search(pattern, n, re.I)]
+        names = [n for n in archive.namelist() if any(re.search(p, n, re.I) for p in patterns)]
         if len(names) != 1:
             raise ReadError(f"{len(names)} files in the zip match {pattern!r}")
         name = names[0]
@@ -520,7 +522,11 @@ def validate(tables) -> None:
         names(spec.get("sheet", []), f"{here}.sheet")
         names(spec.get("ignore", []), f"{here}.ignore", 500)
         if "member" in spec:
-            text(spec["member"], f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
+            found = spec["member"]
+            found = [found] if isinstance(found, str) else found
+            need(isinstance(found, list) and 0 < len(found) <= 5, f"{here}.member: 1 to 5 names")
+            for item in found:
+                text(item, f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
             obj(spec["area"], f"{here}.area", {"names", "by", "flag", "scotland", "only"},
                 {"names"})  # fmt: skip
@@ -566,7 +572,9 @@ def validate(tables) -> None:
         for dim, item in dims.items():
             where = f"{here}.dims.{dim}"
             need(KEY.match(dim), f"{where}: bad id")
-            obj(item, where, {"title", "names", "flag", "values", "totals"}, {"title", "names"})
+            # Engine 11: `first`, the value shown first where there's no total (4G, not 2G).
+            obj(item, where, {"title", "names", "flag", "values", "totals", "first"},
+                {"title", "names"})  # fmt: skip
             text(item["title"], f"{where}.title", NAME)
             names(item["names"], f"{where}.names")
             names(item.get("flag", []), f"{where}.flag")
@@ -579,6 +587,10 @@ def validate(tables) -> None:
             need(
                 not values or set(item.get("totals", [])) <= set(values),
                 f"{where}.totals must be values",
+            )
+            need(
+                not item.get("first") or not values or item["first"] in values,
+                f"{where}.first must be a value",
             )
         measures = spec["measures"]
         need(

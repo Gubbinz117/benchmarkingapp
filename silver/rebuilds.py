@@ -147,6 +147,36 @@ def per_person(table: str) -> Callable[[], dict]:
     return lambda: by_year(table, "per_person")
 
 
+# ECON08's release and premises for each LGBF year, each proved on all 32 councils
+# (docs/datasets/09). Later years: July of the year the financial year ends, all premises.
+BROADBAND = {
+    "2021-22": ("ofcom.coverage", "2022-09"),
+    "2022-23": ("ofcom.coverage", "2023-09"),
+    "2023-24": ("ofcom.coverage", "2025-07"),
+    "2024-25": ("ofcom.coverage_homes", "2025-07"),
+    "2025-26": ("ofcom.coverage", "2026-07"),
+}
+
+
+def broadband() -> dict:
+    """ECON08: 1 minus the premises that can't get 30 Mbit/s over all premises, by counts."""
+    found, tables = {}, {}
+    for table in ("ofcom.coverage", "ofcom.coverage_homes"):
+        unable = figures(table, "premises", service="Can't get 30 Mbit/s")
+        every = figures(table, "all_premises")
+        tables[table] = {k: 1 - v / every[k] for k, v in unable.items() if every.get(k)}
+    periods = {period for _, period in tables["ofcom.coverage"]}
+    rules = dict(BROADBAND)
+    for period in periods:
+        start = int(period[:4]) - 1
+        rules.setdefault(f"{start}-{(start + 1) % 100:02d}", ("ofcom.coverage", period))
+    for year, (table, period) in rules.items():
+        for (council, found_in), value in tables[table].items():
+            if found_in == period:
+                found[council, year] = value
+    return found
+
+
 def recycling(table: str, **dims) -> dict:
     top, bottom = by_year(table, "recycled", **dims), by_year(table, "generated", **dims)
     return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
@@ -336,6 +366,7 @@ CHECKS = {
         ),
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
+    "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
     # DESNZ's per person figures, by its own population (docs/datasets/08).
     "desnz": (
         Rebuild(

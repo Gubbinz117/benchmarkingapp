@@ -1,0 +1,5669 @@
+{
+ "source": "ofcom",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Ofcom's Connected Nations by council: broadband coverage (all premises and homes), full fibre take-up, broadband speeds and mobile coverage, every release on Ofcom's site (September 2022 to July 2026). Each release is its own file.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "coverage": {
+   "title": "Broadband coverage, all premises",
+   "about": "Ofcom's Connected Nations: the premises that can get each broadband service, by council, as a count and a percentage (rounded to 0.1), each release since September 2022 (earlier releases aren't on Ofcom's site). Each release is a snapshot, never revised. 'Below the USO' was renamed in 2026 'unable to receive decent broadband from fixed or FWA', Ofcom's definition of the universal service obligation. The LGBF's ECON08 is 1 minus premises unable to get 30 Mbit/s over all premises, from a different release or premises type in different years.",
+   "files": [
+    "ofcom_coverage_2022",
+    "ofcom_coverage_2023",
+    "ofcom_coverage_2024",
+    "ofcom_coverage_2025",
+    "ofcom_coverage_2026"
+   ],
+   "member": [
+    "laua_coverage_r0",
+    "laua_coverage_r1."
+   ],
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_coverage_2022": "2022-09",
+     "ofcom_coverage_2023": "2023-09",
+     "ofcom_coverage_2024": "2024-07",
+     "ofcom_coverage_2025": "2025-07",
+     "ofcom_coverage_2026": "2026-07"
+    }
+   },
+   "lgbf_year": "none",
+   "dims": {
+    "service": {
+     "title": "Service",
+     "names": [],
+     "values": {
+      "Superfast (30 Mbit/s) available": [
+       "Superfast (30 Mbit/s) available"
+      ],
+      "100 Mbit/s available": [
+       "100 Mbit/s available"
+      ],
+      "Ultrafast (300 Mbit/s) available": [
+       "Ultrafast (300 Mbit/s) available"
+      ],
+      "Full fibre available": [
+       "Full fibre available"
+      ],
+      "Gigabit available": [
+       "Gigabit available"
+      ],
+      "Can't get 2 Mbit/s": [
+       "Can't get 2 Mbit/s"
+      ],
+      "Can't get 5 Mbit/s": [
+       "Can't get 5 Mbit/s"
+      ],
+      "Can't get 10 Mbit/s": [
+       "Can't get 10 Mbit/s"
+      ],
+      "Can't get 30 Mbit/s": [
+       "Can't get 30 Mbit/s"
+      ],
+      "Can't get decent broadband (below the USO)": [
+       "Can't get decent broadband (below the USO)"
+      ],
+      "Next generation access": [
+       "Next generation access"
+      ],
+      "Decent broadband by fixed wireless": [
+       "Decent broadband by fixed wireless"
+      ],
+      "Best speed under 2 Mbit/s": [
+       "Best speed under 2 Mbit/s"
+      ],
+      "Best speed 2 to 5 Mbit/s": [
+       "Best speed 2 to 5 Mbit/s"
+      ],
+      "Best speed 5 to 10 Mbit/s": [
+       "Best speed 5 to 10 Mbit/s"
+      ],
+      "Best speed 10 to 30 Mbit/s": [
+       "Best speed 10 to 30 Mbit/s"
+      ],
+      "Best speed 30 to 300 Mbit/s": [
+       "Best speed 30 to 300 Mbit/s"
+      ],
+      "Best speed 300 Mbit/s or more": [
+       "Best speed 300 Mbit/s or more"
+      ]
+     },
+     "first": "Superfast (30 Mbit/s) available"
+    }
+   },
+   "measures": {
+    "percent.superfast_30_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "SFBB availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Superfast (30 Mbit/s) available"
+     }
+    },
+    "premises.superfast_30_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with SFBB availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Superfast (30 Mbit/s) available"
+     }
+    },
+    "percent.n100_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "UFBB (100Mbit/s) availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "100 Mbit/s available"
+     }
+    },
+    "premises.n100_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with UFBB (100Mbit/s) availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "100 Mbit/s available"
+     }
+    },
+    "percent.ultrafast_300_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "UFBB availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Ultrafast (300 Mbit/s) available"
+     }
+    },
+    "premises.ultrafast_300_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with UFBB availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Ultrafast (300 Mbit/s) available"
+     }
+    },
+    "percent.full_fibre_available": {
+     "title": "Premises, %",
+     "names": [
+      "Full Fibre availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Full fibre available"
+     }
+    },
+    "premises.full_fibre_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with Full Fibre availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Full fibre available"
+     }
+    },
+    "percent.gigabit_available": {
+     "title": "Premises, %",
+     "names": [
+      "Gigabit availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Gigabit available"
+     }
+    },
+    "premises.gigabit_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with Gigabit availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Gigabit available"
+     }
+    },
+    "percent.can_t_get_2_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 2Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 2 Mbit/s"
+     }
+    },
+    "premises.can_t_get_2_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 2Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 2 Mbit/s"
+     }
+    },
+    "percent.can_t_get_5_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 5Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 5 Mbit/s"
+     }
+    },
+    "premises.can_t_get_5_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 5Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 5 Mbit/s"
+     }
+    },
+    "percent.can_t_get_10_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 10Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 10 Mbit/s"
+     }
+    },
+    "premises.can_t_get_10_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 10Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 10 Mbit/s"
+     }
+    },
+    "percent.can_t_get_30_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 30Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 30 Mbit/s"
+     }
+    },
+    "premises.can_t_get_30_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 30Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 30 Mbit/s"
+     }
+    },
+    "percent.can_t_get_decent_broadband_below_the_uso": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises below the USO",
+      "% of premises unable to receive decent broadband from fixed or FWA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get decent broadband (below the USO)"
+     }
+    },
+    "premises.can_t_get_decent_broadband_below_the_uso": {
+     "title": "Premises",
+     "names": [
+      "Number of premises below the USO",
+      "Number of premises unable to receive decent broadband from fixed or FWA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get decent broadband (below the USO)"
+     }
+    },
+    "percent.next_generation_access": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with NGA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Next generation access"
+     }
+    },
+    "premises.next_generation_access": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with NGA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Next generation access"
+     }
+    },
+    "percent.decent_broadband_by_fixed_wireless": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises able to receive decent broadband from FWA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Decent broadband by fixed wireless"
+     }
+    },
+    "premises.decent_broadband_by_fixed_wireless": {
+     "title": "Premises",
+     "names": [
+      "Number of premises able to receive decent broadband from FWA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Decent broadband by fixed wireless"
+     }
+    },
+    "percent.best_speed_under_2_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 0 2Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed under 2 Mbit/s"
+     }
+    },
+    "premises.best_speed_under_2_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 0 2Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed under 2 Mbit/s"
+     }
+    },
+    "percent.best_speed_2_to_5_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 2 5Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 2 to 5 Mbit/s"
+     }
+    },
+    "premises.best_speed_2_to_5_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 2 5Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 2 to 5 Mbit/s"
+     }
+    },
+    "percent.best_speed_5_to_10_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 5 10Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 5 to 10 Mbit/s"
+     }
+    },
+    "premises.best_speed_5_to_10_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 5 10Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 5 to 10 Mbit/s"
+     }
+    },
+    "percent.best_speed_10_to_30_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 10 30Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 10 to 30 Mbit/s"
+     }
+    },
+    "premises.best_speed_10_to_30_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 10 30Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 10 to 30 Mbit/s"
+     }
+    },
+    "percent.best_speed_30_to_300_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 30 300Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 30 to 300 Mbit/s"
+     }
+    },
+    "premises.best_speed_30_to_300_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 30 300Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 30 to 300 Mbit/s"
+     }
+    },
+    "percent.best_speed_300_mbit_s_or_more": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with   300Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 300 Mbit/s or more"
+     }
+    },
+    "premises.best_speed_300_mbit_s_or_more": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with   300Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 300 Mbit/s or more"
+     }
+    },
+    "all_premises": {
+     "title": "All premises",
+     "names": [
+      "All Premises"
+     ],
+     "unit": "number"
+    },
+    "matched_premises": {
+     "title": "Premises matched to a network",
+     "names": [
+      "All Matched Premises"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name"
+   ]
+  },
+  "coverage_homes": {
+   "title": "Broadband coverage, homes",
+   "about": "Ofcom's Connected Nations: the premises that can get each broadband service, by council, as a count and a percentage (rounded to 0.1), each release since September 2022 (earlier releases aren't on Ofcom's site). Each release is a snapshot, never revised. 'Below the USO' was renamed in 2026 'unable to receive decent broadband from fixed or FWA', Ofcom's definition of the universal service obligation. The LGBF's ECON08 is 1 minus premises unable to get 30 Mbit/s over all premises, from a different release or premises type in different years. Homes only (residential premises).",
+   "files": [
+    "ofcom_coverage_2022",
+    "ofcom_coverage_2023",
+    "ofcom_coverage_2024",
+    "ofcom_coverage_2025",
+    "ofcom_coverage_2026"
+   ],
+   "member": [
+    "laua_coverage_res",
+    "laua_res_coverage"
+   ],
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_coverage_2022": "2022-09",
+     "ofcom_coverage_2023": "2023-09",
+     "ofcom_coverage_2024": "2024-07",
+     "ofcom_coverage_2025": "2025-07",
+     "ofcom_coverage_2026": "2026-07"
+    }
+   },
+   "lgbf_year": "none",
+   "dims": {
+    "service": {
+     "title": "Service",
+     "names": [],
+     "values": {
+      "Superfast (30 Mbit/s) available": [
+       "Superfast (30 Mbit/s) available"
+      ],
+      "100 Mbit/s available": [
+       "100 Mbit/s available"
+      ],
+      "Ultrafast (300 Mbit/s) available": [
+       "Ultrafast (300 Mbit/s) available"
+      ],
+      "Full fibre available": [
+       "Full fibre available"
+      ],
+      "Gigabit available": [
+       "Gigabit available"
+      ],
+      "Can't get 2 Mbit/s": [
+       "Can't get 2 Mbit/s"
+      ],
+      "Can't get 5 Mbit/s": [
+       "Can't get 5 Mbit/s"
+      ],
+      "Can't get 10 Mbit/s": [
+       "Can't get 10 Mbit/s"
+      ],
+      "Can't get 30 Mbit/s": [
+       "Can't get 30 Mbit/s"
+      ],
+      "Can't get decent broadband (below the USO)": [
+       "Can't get decent broadband (below the USO)"
+      ],
+      "Next generation access": [
+       "Next generation access"
+      ],
+      "Decent broadband by fixed wireless": [
+       "Decent broadband by fixed wireless"
+      ],
+      "Best speed under 2 Mbit/s": [
+       "Best speed under 2 Mbit/s"
+      ],
+      "Best speed 2 to 5 Mbit/s": [
+       "Best speed 2 to 5 Mbit/s"
+      ],
+      "Best speed 5 to 10 Mbit/s": [
+       "Best speed 5 to 10 Mbit/s"
+      ],
+      "Best speed 10 to 30 Mbit/s": [
+       "Best speed 10 to 30 Mbit/s"
+      ],
+      "Best speed 30 to 300 Mbit/s": [
+       "Best speed 30 to 300 Mbit/s"
+      ],
+      "Best speed 300 Mbit/s or more": [
+       "Best speed 300 Mbit/s or more"
+      ]
+     },
+     "first": "Superfast (30 Mbit/s) available"
+    }
+   },
+   "measures": {
+    "percent.superfast_30_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "SFBB availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Superfast (30 Mbit/s) available"
+     }
+    },
+    "premises.superfast_30_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with SFBB availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Superfast (30 Mbit/s) available"
+     }
+    },
+    "percent.n100_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "UFBB (100Mbit/s) availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "100 Mbit/s available"
+     }
+    },
+    "premises.n100_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with UFBB (100Mbit/s) availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "100 Mbit/s available"
+     }
+    },
+    "percent.ultrafast_300_mbit_s_available": {
+     "title": "Premises, %",
+     "names": [
+      "UFBB availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Ultrafast (300 Mbit/s) available"
+     }
+    },
+    "premises.ultrafast_300_mbit_s_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with UFBB availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Ultrafast (300 Mbit/s) available"
+     }
+    },
+    "percent.full_fibre_available": {
+     "title": "Premises, %",
+     "names": [
+      "Full Fibre availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Full fibre available"
+     }
+    },
+    "premises.full_fibre_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with Full Fibre availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Full fibre available"
+     }
+    },
+    "percent.gigabit_available": {
+     "title": "Premises, %",
+     "names": [
+      "Gigabit availability (% premises)"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Gigabit available"
+     }
+    },
+    "premises.gigabit_available": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with Gigabit availability"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Gigabit available"
+     }
+    },
+    "percent.can_t_get_2_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 2Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 2 Mbit/s"
+     }
+    },
+    "premises.can_t_get_2_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 2Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 2 Mbit/s"
+     }
+    },
+    "percent.can_t_get_5_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 5Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 5 Mbit/s"
+     }
+    },
+    "premises.can_t_get_5_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 5Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 5 Mbit/s"
+     }
+    },
+    "percent.can_t_get_10_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 10Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 10 Mbit/s"
+     }
+    },
+    "premises.can_t_get_10_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 10Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 10 Mbit/s"
+     }
+    },
+    "percent.can_t_get_30_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises unable to receive 30Mbit/s"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get 30 Mbit/s"
+     }
+    },
+    "premises.can_t_get_30_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises unable to receive 30Mbit/s"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get 30 Mbit/s"
+     }
+    },
+    "percent.can_t_get_decent_broadband_below_the_uso": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises below the USO",
+      "% of premises unable to receive decent broadband from fixed or FWA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Can't get decent broadband (below the USO)"
+     }
+    },
+    "premises.can_t_get_decent_broadband_below_the_uso": {
+     "title": "Premises",
+     "names": [
+      "Number of premises below the USO",
+      "Number of premises unable to receive decent broadband from fixed or FWA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Can't get decent broadband (below the USO)"
+     }
+    },
+    "percent.next_generation_access": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with NGA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Next generation access"
+     }
+    },
+    "premises.next_generation_access": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with NGA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Next generation access"
+     }
+    },
+    "percent.decent_broadband_by_fixed_wireless": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises able to receive decent broadband from FWA"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Decent broadband by fixed wireless"
+     }
+    },
+    "premises.decent_broadband_by_fixed_wireless": {
+     "title": "Premises",
+     "names": [
+      "Number of premises able to receive decent broadband from FWA"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Decent broadband by fixed wireless"
+     }
+    },
+    "percent.best_speed_under_2_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 0 2Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed under 2 Mbit/s"
+     }
+    },
+    "premises.best_speed_under_2_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 0 2Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed under 2 Mbit/s"
+     }
+    },
+    "percent.best_speed_2_to_5_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 2 5Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 2 to 5 Mbit/s"
+     }
+    },
+    "premises.best_speed_2_to_5_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 2 5Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 2 to 5 Mbit/s"
+     }
+    },
+    "percent.best_speed_5_to_10_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 5 10Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 5 to 10 Mbit/s"
+     }
+    },
+    "premises.best_speed_5_to_10_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 5 10Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 5 to 10 Mbit/s"
+     }
+    },
+    "percent.best_speed_10_to_30_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 10 30Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 10 to 30 Mbit/s"
+     }
+    },
+    "premises.best_speed_10_to_30_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 10 30Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 10 to 30 Mbit/s"
+     }
+    },
+    "percent.best_speed_30_to_300_mbit_s": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with 30 300Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 30 to 300 Mbit/s"
+     }
+    },
+    "premises.best_speed_30_to_300_mbit_s": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with 30 300Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 30 to 300 Mbit/s"
+     }
+    },
+    "percent.best_speed_300_mbit_s_or_more": {
+     "title": "Premises, %",
+     "names": [
+      "% of premises with   300Mbit/s download speed"
+     ],
+     "unit": "percent",
+     "measure": "percent",
+     "dims": {
+      "service": "Best speed 300 Mbit/s or more"
+     }
+    },
+    "premises.best_speed_300_mbit_s_or_more": {
+     "title": "Premises",
+     "names": [
+      "Number of premises with   300Mbit/s download speed"
+     ],
+     "unit": "number",
+     "measure": "premises",
+     "dims": {
+      "service": "Best speed 300 Mbit/s or more"
+     }
+    },
+    "all_premises": {
+     "title": "All premises",
+     "names": [
+      "All Premises"
+     ],
+     "unit": "number"
+    },
+    "matched_premises": {
+     "title": "Premises matched to a network",
+     "names": [
+      "All Matched Premises"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name"
+   ]
+  },
+  "full_fibre_takeup": {
+   "title": "Full fibre take-up",
+   "about": "Ofcom's Connected Nations: the share of premises that can get full fibre and take it, and of all premises, rounded to whole percentages. In the performance data in 2023 and 2024, its own file since 2025.",
+   "files": [
+    "ofcom_performance_2023",
+    "ofcom_performance_2024",
+    "ofcom_coverage_2025",
+    "ofcom_coverage_2026"
+   ],
+   "member": [
+    "take-up_laua",
+    "laua_performance",
+    "performance_laua"
+   ],
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_performance_2023": "2023-05",
+     "ofcom_performance_2024": "2024-07",
+     "ofcom_coverage_2025": "2025-07",
+     "ofcom_coverage_2026": "2026-07"
+    }
+   },
+   "lgbf_year": "none",
+   "measures": {
+    "of_coverage": {
+     "title": "Take-up, % of premises with full fibre",
+     "names": [
+      "Full-fibre take-up (% of full-fibre coverage)"
+     ],
+     "unit": "percent"
+    },
+    "of_premises": {
+     "title": "Take-up, % of all premises",
+     "names": [
+      "Full-fibre take-up (% of all premises)"
+     ],
+     "unit": "percent"
+    }
+   },
+   "ignore": [
+    "laua_name",
+    "Average data usage (GB)",
+    "Average data usage (GB) for SFBB lines",
+    "Average data usage (GB) for UFBB lines",
+    "Average data usage (GB) for lines 10 30Mbit/s",
+    "Average data usage (GB) for lines 30 300Mbit/s",
+    "Average data usage (GB) for lines  10Mbits",
+    "Average download speed (Mbit/s)",
+    "Average download speed (Mbit/s) for SFBB lines",
+    "Average download speed (Mbit/s) for UFBB lines",
+    "Average download speed (Mbit/s) for lines 10 30Mbit/s",
+    "Average download speed (Mbit/s) for lines 30 300Mbit/s",
+    "Average download speed (Mbit/s) for lines   10Mbit/s",
+    "Average max download speed (Mbit/s) for lines 100 300Mbit/s",
+    "Average max download speed (Mbit/s) for lines 10 30Mbit/s",
+    "Average max download speed (Mbit/s) for lines 300 900Mbit/s",
+    "Average max download speed (Mbit/s) for lines 30 100Mbit/s",
+    "Average max download speed (Mbit/s) for lines  10Mbit/s",
+    "Average max download speed (Mbit/s) for lines   900Mbit/s",
+    "Average max upload speed (Mbit/s) for lines 100 300Mbit/s",
+    "Average max upload speed (Mbit/s) for lines 10 30Mbit/s",
+    "Average max upload speed (Mbit/s) for lines 300 900Mbit/s",
+    "Average max upload speed (Mbit/s) for lines 30 100Mbit/s",
+    "Average max upload speed (Mbit/s) for lines  10Mbit/s",
+    "Average max upload speed (Mbit/s) for lines   900Mbit/s",
+    "Average monthly data usage (GB) per connection (all technologies)",
+    "Average monthly data usage (GB) per full-fibre connection",
+    "Average upload speed (Mbit/s)",
+    "Average upload speed (Mbit/s) for SFBB lines",
+    "Average upload speed (Mbit/s) for UFBB lines",
+    "Average upload speed (Mbit/s) for lines 10 30Mbit/s",
+    "Average upload speed (Mbit/s) for lines 30 300Mbit/s",
+    "Average upload speed (Mbit/s) for lines   10Mbit/s",
+    "Maximum download speed (Mbit/s)",
+    "Maximum upload speed (Mbit/s)",
+    "Median data usage (GB)",
+    "Median download speed (Mbit/s)",
+    "Median upload speed (Mbit/s)",
+    "Number of connections 10 30 Mbit/s (number of lines)",
+    "Number of connections 2 5 Mbit/s (number of lines)",
+    "Number of connections 30 300 Mbit/s (number of lines)",
+    "Number of connections 5 10 Mbit/s (number of lines)",
+    "Number of connections   2Mbit/s (number of lines)",
+    "Number of connections   30 Mbit/s (number of lines)",
+    "Number of connections   300 Mbit/s (number of lines)"
+   ]
+  },
+  "performance_until_2023": {
+   "title": "Broadband speeds and use, 2022 and 2023",
+   "about": "Ofcom's Connected Nations: measured broadband speeds and data use by council, May 2022 and May 2023. Ofcom measured differently from 2024, so these can't be compared with later years.",
+   "files": [
+    "ofcom_performance_2022",
+    "ofcom_performance_2023"
+   ],
+   "member": "laua_performance",
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_performance_2022": "2022-05",
+     "ofcom_performance_2023": "2023-05"
+    }
+   },
+   "lgbf_year": "none",
+   "measures": {
+    "median_download_speed_mbit_s": {
+     "title": "Median download speed (Mbit/s)",
+     "names": [
+      "Median download speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s": {
+     "title": "Average download speed (Mbit/s)",
+     "names": [
+      "Average download speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "maximum_download_speed_mbit_s": {
+     "title": "Maximum download speed (Mbit/s)",
+     "names": [
+      "Maximum download speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s_for_lines_under_10mbit_s": {
+     "title": "Average download speed (Mbit/s) for lines under 10Mbit/s",
+     "names": [
+      "Average download speed (Mbit/s) for lines   10Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s_for_lines_10_under_30mbit_s": {
+     "title": "Average download speed (Mbit/s) for lines 10 to 30Mbit/s",
+     "names": [
+      "Average download speed (Mbit/s) for lines 10 30Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s_for_lines_30_under_300mbit_s": {
+     "title": "Average download speed (Mbit/s) for lines 30 to 300Mbit/s",
+     "names": [
+      "Average download speed (Mbit/s) for lines 30 300Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s_for_sfbb_lines": {
+     "title": "Average download speed (Mbit/s) for SFBB lines",
+     "names": [
+      "Average download speed (Mbit/s) for SFBB lines"
+     ],
+     "unit": "number"
+    },
+    "average_download_speed_mbit_s_for_ufbb_lines": {
+     "title": "Average download speed (Mbit/s) for UFBB lines",
+     "names": [
+      "Average download speed (Mbit/s) for UFBB lines"
+     ],
+     "unit": "number"
+    },
+    "median_upload_speed_mbit_s": {
+     "title": "Median upload speed (Mbit/s)",
+     "names": [
+      "Median upload speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s": {
+     "title": "Average upload speed (Mbit/s)",
+     "names": [
+      "Average upload speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "maximum_upload_speed_mbit_s": {
+     "title": "Maximum upload speed (Mbit/s)",
+     "names": [
+      "Maximum upload speed (Mbit/s)"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s_for_lines_under_10mbit_s": {
+     "title": "Average upload speed (Mbit/s) for lines under 10Mbit/s",
+     "names": [
+      "Average upload speed (Mbit/s) for lines   10Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s_for_lines_10_under_30mbit_s": {
+     "title": "Average upload speed (Mbit/s) for lines 10 to 30Mbit/s",
+     "names": [
+      "Average upload speed (Mbit/s) for lines 10 30Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s_for_lines_30_under_300mbit_s": {
+     "title": "Average upload speed (Mbit/s) for lines 30 to 300Mbit/s",
+     "names": [
+      "Average upload speed (Mbit/s) for lines 30 300Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s_for_sfbb_lines": {
+     "title": "Average upload speed (Mbit/s) for SFBB lines",
+     "names": [
+      "Average upload speed (Mbit/s) for SFBB lines"
+     ],
+     "unit": "number"
+    },
+    "average_upload_speed_mbit_s_for_ufbb_lines": {
+     "title": "Average upload speed (Mbit/s) for UFBB lines",
+     "names": [
+      "Average upload speed (Mbit/s) for UFBB lines"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_under_2mbit_s_number_of_lines": {
+     "title": "Number of connections under 2Mbit/s (number of lines)",
+     "names": [
+      "Number of connections   2Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_2_under_5_mbit_s_number_of_lines": {
+     "title": "Number of connections 2 to 5 Mbit/s (number of lines)",
+     "names": [
+      "Number of connections 2 5 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_5_under_10_mbit_s_number_of_lines": {
+     "title": "Number of connections 5 to 10 Mbit/s (number of lines)",
+     "names": [
+      "Number of connections 5 10 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_10_under_30_mbit_s_number_of_lines": {
+     "title": "Number of connections 10 to 30 Mbit/s (number of lines)",
+     "names": [
+      "Number of connections 10 30 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_30_under_300_mbit_s_number_of_lines": {
+     "title": "Number of connections 30 to 300 Mbit/s (number of lines)",
+     "names": [
+      "Number of connections 30 300 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_from_300_mbit_s_number_of_lines": {
+     "title": "Number of connections 300 or more, Mbit/s (number of lines)",
+     "names": [
+      "Number of connections   300 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "number_of_connections_from_30_mbit_s_number_of_lines": {
+     "title": "Number of connections 30 or more, Mbit/s (number of lines)",
+     "names": [
+      "Number of connections   30 Mbit/s (number of lines)"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb": {
+     "title": "Average data usage (GB)",
+     "names": [
+      "Average data usage (GB)"
+     ],
+     "unit": "number"
+    },
+    "median_data_usage_gb": {
+     "title": "Median data usage (GB)",
+     "names": [
+      "Median data usage (GB)"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb_for_lines_under_10mbits": {
+     "title": "Average data usage (GB) for lines under 10Mbits",
+     "names": [
+      "Average data usage (GB) for lines  10Mbits"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb_for_lines_10_under_30mbit_s": {
+     "title": "Average data usage (GB) for lines 10 to 30Mbit/s",
+     "names": [
+      "Average data usage (GB) for lines 10 30Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb_for_lines_30_under_300mbit_s": {
+     "title": "Average data usage (GB) for lines 30 to 300Mbit/s",
+     "names": [
+      "Average data usage (GB) for lines 30 300Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb_for_sfbb_lines": {
+     "title": "Average data usage (GB) for SFBB lines",
+     "names": [
+      "Average data usage (GB) for SFBB lines"
+     ],
+     "unit": "number"
+    },
+    "average_data_usage_gb_for_ufbb_lines": {
+     "title": "Average data usage (GB) for UFBB lines",
+     "names": [
+      "Average data usage (GB) for UFBB lines"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name",
+    "Full-fibre take-up (% of full-fibre coverage)",
+    "Full-fibre take-up (% of all premises)"
+   ]
+  },
+  "performance": {
+   "title": "Broadband speeds and use",
+   "about": "Ofcom's Connected Nations: the average maximum speeds of lines in each speed band, and monthly data use, by council, each release since July 2024.",
+   "files": [
+    "ofcom_performance_2024",
+    "ofcom_performance_2025",
+    "ofcom_performance_2026"
+   ],
+   "member": "performance_laua",
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_performance_2024": "2024-07",
+     "ofcom_performance_2025": "2025-07",
+     "ofcom_performance_2026": "2026-07"
+    }
+   },
+   "lgbf_year": "none",
+   "measures": {
+    "average_max_download_speed_mbit_s_for_lines_under_10mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines under 10Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines  10Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_download_speed_mbit_s_for_lines_10_under_30mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines 10 to 30Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines 10 30Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_download_speed_mbit_s_for_lines_30_under_100mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines 30 to 100Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines 30 100Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_download_speed_mbit_s_for_lines_100_under_300mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines 100 to 300Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines 100 300Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_download_speed_mbit_s_for_lines_300_under_900mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines 300 to 900Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines 300 900Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_download_speed_mbit_s_for_lines_from_900mbit_s": {
+     "title": "Average max download speed (Mbit/s) for lines 900 or more,Mbit/s",
+     "names": [
+      "Average max download speed (Mbit/s) for lines   900Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_under_10mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines under 10Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines  10Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_10_under_30mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines 10 to 30Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines 10 30Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_30_under_100mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines 30 to 100Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines 30 100Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_100_under_300mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines 100 to 300Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines 100 300Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_300_under_900mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines 300 to 900Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines 300 900Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_max_upload_speed_mbit_s_for_lines_from_900mbit_s": {
+     "title": "Average max upload speed (Mbit/s) for lines 900 or more,Mbit/s",
+     "names": [
+      "Average max upload speed (Mbit/s) for lines   900Mbit/s"
+     ],
+     "unit": "number"
+    },
+    "average_monthly_data_usage_gb_per_connection_all_technologies": {
+     "title": "Average monthly data usage (GB) per connection (all technologies)",
+     "names": [
+      "Average monthly data usage (GB) per connection (all technologies)"
+     ],
+     "unit": "number"
+    },
+    "average_monthly_data_usage_gb_per_full_fibre_connection": {
+     "title": "Average monthly data usage (GB) per full-fibre connection",
+     "names": [
+      "Average monthly data usage (GB) per full-fibre connection"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name",
+    "Full-fibre take-up (% of full-fibre coverage)",
+    "Full-fibre take-up (% of all premises)"
+   ]
+  },
+  "mobile": {
+   "title": "Mobile coverage",
+   "about": "Ofcom's Connected Nations: the percentage of premises, land or roads with mobile coverage from each number of networks, by service, by council. Indoor and in-car coverage need a stronger signal. At least one network is 100% minus no network. 3G ended in 2024; 5G is outdoors only. Each release is a snapshot, never revised.",
+   "files": [
+    "ofcom_mobile_2022",
+    "ofcom_mobile_2023",
+    "ofcom_mobile_2024",
+    "ofcom_mobile_2025",
+    "ofcom_mobile_2026"
+   ],
+   "member": "laua",
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_mobile_2022": "2022-09",
+     "ofcom_mobile_2023": "2023-09",
+     "ofcom_mobile_2024": "2024-09",
+     "ofcom_mobile_2025": "2025-07",
+     "ofcom_mobile_2026": "2026-07"
+    }
+   },
+   "lgbf_year": "none",
+   "dims": {
+    "service": {
+     "title": "Service",
+     "names": [],
+     "values": {
+      "2G": [
+       "2G"
+      ],
+      "3G": [
+       "3G"
+      ],
+      "4G": [
+       "4G"
+      ],
+      "Voice calls": [
+       "Voice calls"
+      ],
+      "Data": [
+       "Data"
+      ],
+      "5G (high confidence)": [
+       "5G (high confidence)"
+      ],
+      "5G (very high confidence)": [
+       "5G (very high confidence)"
+      ],
+      "5G standalone (high confidence)": [
+       "5G standalone (high confidence)"
+      ],
+      "5G standalone (very high confidence)": [
+       "5G standalone (very high confidence)"
+      ]
+     },
+     "first": "4G"
+    },
+    "place": {
+     "title": "Where",
+     "names": [],
+     "values": {
+      "Premises, outdoors": [
+       "Premises, outdoors"
+      ],
+      "Premises, indoors": [
+       "Premises, indoors"
+      ],
+      "Land area, outdoors": [
+       "Land area, outdoors"
+      ],
+      "A and B roads, in a car": [
+       "A and B roads, in a car"
+      ],
+      "Motorways, in a car": [
+       "Motorways, in a car"
+      ],
+      "Motorways and A roads, in a car": [
+       "Motorways and A roads, in a car"
+      ]
+     },
+     "first": "Premises, indoors"
+    },
+    "networks": {
+     "title": "From",
+     "names": [],
+     "values": {
+      "No network": [
+       "No network"
+      ],
+      "1 network": [
+       "1 network"
+      ],
+      "2 networks": [
+       "2 networks"
+      ],
+      "3 networks": [
+       "3 networks"
+      ],
+      "4 networks": [
+       "4 networks"
+      ]
+     },
+     "first": "No network"
+    }
+   },
+   "measures": {
+    "n2g_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "n2g_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "n2g_prem_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_prem_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "1 network"
+     }
+    },
+    "n2g_prem_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_prem_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "3 networks"
+     }
+    },
+    "n2g_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "n2g_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "n2g_abrd_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_abrd_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n2g_abrd_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_abrd_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n2g_mway_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_mway_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n2g_mway_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_mway_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n2g_mway_ard_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_mway_ard_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n2g_mway_ard_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n2g_mway_ard_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n3g_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n3g_prem_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_prem_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_prem_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_prem_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_prem_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n3g_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n3g_abrd_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_abrd_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_abrd_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_abrd_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_abrd_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_mway_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_mway_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_ard_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n3g_mway_ard_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n3g_mway_ard_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_ard_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n3g_mway_ard_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n4g_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "n4g_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     }
+    },
+    "n4g_prem_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_prem_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "1 network"
+     }
+    },
+    "n4g_prem_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_prem_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_prem_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "4 networks"
+     }
+    },
+    "n4g_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "n4g_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     }
+    },
+    "n4g_abrd_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_abrd_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n4g_abrd_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_abrd_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_abrd_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "n4g_mway_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_mway_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n4g_mway_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_mway_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_mway_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "n4g_mway_ard_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_mway_ard_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "n4g_mway_ard_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "n4g_mway_ard_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "n4g_mway_ard_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "voice_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "voice_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "voice_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "voice_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "voice_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     }
+    },
+    "voice_prem_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "voice_prem_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "1 network"
+     }
+    },
+    "voice_prem_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "2 networks"
+     }
+    },
+    "voice_prem_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "3 networks"
+     }
+    },
+    "voice_prem_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "4 networks"
+     }
+    },
+    "voice_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "voice_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     }
+    },
+    "voice_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     }
+    },
+    "voice_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     }
+    },
+    "voice_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     }
+    },
+    "voice_abrd_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_abrd_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "voice_abrd_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "voice_abrd_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "voice_abrd_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "voice_mway_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_mway_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "1 network"
+     }
+    },
+    "voice_mway_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "voice_mway_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "voice_mway_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "voice_mway_ard_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_mway_ard_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "1 network"
+     }
+    },
+    "voice_mway_ard_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "2 networks"
+     }
+    },
+    "voice_mway_ard_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "3 networks"
+     }
+    },
+    "voice_mway_ard_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "4 networks"
+     }
+    },
+    "data_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "data_prem_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_prem_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_prem_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_prem_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_prem_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "data_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "data_abrd_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_abrd_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_abrd_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_abrd_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_abrd_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "data_mway_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_mway_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_mway_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_mway_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_mway_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "data_mway_ard_in_0": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "data_mway_ard_in_1": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "data_mway_ard_in_2": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "data_mway_ard_in_3": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "data_mway_ard_in_4": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_high_confidence_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_very_high_confidence_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_high_confidence_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_high_confidence_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_prem_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_prem_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_prem_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_prem_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_prem_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_prem_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_prem_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_prem_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_prem_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_prem_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_geo_out_0": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_geo_out_0"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_geo_out_1": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_geo_out_1"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "1 network"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_geo_out_2": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_geo_out_2"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "2 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_geo_out_3": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_geo_out_3"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "3 networks"
+     },
+     "optional": true
+    },
+    "n5g_sa_very_high_confidence_geo_out_4": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_SA_very_high_confidence_geo_out_4"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G standalone (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "4 networks"
+     },
+     "optional": true
+    },
+    "pixel_count": {
+     "title": "100 m squares of land",
+     "names": [
+      "pixel_count"
+     ],
+     "unit": "number"
+    },
+    "prem_count": {
+     "title": "Premises",
+     "names": [
+      "prem_count"
+     ],
+     "unit": "number"
+    },
+    "ab_rd_count": {
+     "title": "100 m squares with A or B roads",
+     "names": [
+      "ab_rd_count"
+     ],
+     "unit": "number"
+    },
+    "mway_count": {
+     "title": "100 m squares with motorways",
+     "names": [
+      "mway_count"
+     ],
+     "unit": "number"
+    },
+    "mway_ard_count": {
+     "title": "100 m squares with motorways or A roads",
+     "names": [
+      "mway_ard_count"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name"
+   ]
+  },
+  "mobile_5g_2023": {
+   "title": "Mobile coverage with 5G, 2023",
+   "about": "Ofcom's Connected Nations: the percentage of premises, land or roads with mobile coverage from each number of networks, by service, by council. Indoor and in-car coverage need a stronger signal. At least one network is 100% minus no network. 3G ended in 2024; 5G is outdoors only. Each release is a snapshot, never revised. September 2023's second file, with 5G, by none, at least one or every network.",
+   "files": [
+    "ofcom_mobile_5g_2023"
+   ],
+   "member": "laua",
+   "area": {
+    "names": [
+     "laua"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "period_of_file": {
+    "kind": "month",
+    "files": {
+     "ofcom_mobile_5g_2023": "2023-09"
+    }
+   },
+   "lgbf_year": "none",
+   "dims": {
+    "service": {
+     "title": "Service",
+     "names": [],
+     "values": {
+      "2G": [
+       "2G"
+      ],
+      "3G": [
+       "3G"
+      ],
+      "4G": [
+       "4G"
+      ],
+      "Voice calls": [
+       "Voice calls"
+      ],
+      "Data": [
+       "Data"
+      ],
+      "5G (high confidence)": [
+       "5G (high confidence)"
+      ],
+      "5G (very high confidence)": [
+       "5G (very high confidence)"
+      ]
+     },
+     "first": "4G"
+    },
+    "place": {
+     "title": "Where",
+     "names": [],
+     "values": {
+      "Premises, outdoors": [
+       "Premises, outdoors"
+      ],
+      "Premises, indoors": [
+       "Premises, indoors"
+      ],
+      "Land area, outdoors": [
+       "Land area, outdoors"
+      ],
+      "A and B roads, in a car": [
+       "A and B roads, in a car"
+      ],
+      "Motorways, in a car": [
+       "Motorways, in a car"
+      ],
+      "Motorways and A roads, in a car": [
+       "Motorways and A roads, in a car"
+      ]
+     },
+     "first": "Premises, indoors"
+    },
+    "networks": {
+     "title": "From",
+     "names": [],
+     "values": {
+      "No network": [
+       "No network"
+      ],
+      "At least one network": [
+       "At least one network"
+      ],
+      "Every network": [
+       "Every network"
+      ]
+     },
+     "first": "No network"
+    }
+   },
+   "measures": {
+    "n2g_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n2g_prem_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_prem_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_prem_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_prem_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Premises, indoors",
+      "networks": "Every network"
+     }
+    },
+    "n2g_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n2g_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n2g_abrd_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_abrd_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_abrd_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_abrd_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "A and B roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n2g_mway_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_mway_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_mway_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n2g_mway_ard_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n2g_mway_ard_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n2g_mway_ard_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "2G_mway_ard_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "2G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n3g_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n3g_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n3g_prem_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "n3g_prem_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_prem_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_prem_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Premises, indoors",
+      "networks": "Every network"
+     }
+    },
+    "n3g_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n3g_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n3g_abrd_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n3g_abrd_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_abrd_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_abrd_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "A and B roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n3g_mway_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "n3g_mway_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_mway_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n3g_mway_ard_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n3g_mway_ard_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n3g_mway_ard_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "3G_mway_ard_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "3G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n4g_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n4g_prem_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_prem_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_prem_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_prem_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Premises, indoors",
+      "networks": "Every network"
+     }
+    },
+    "n4g_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n4g_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n4g_abrd_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_abrd_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_abrd_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_abrd_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "A and B roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n4g_mway_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_mway_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_mway_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n4g_mway_ard_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "n4g_mway_ard_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "n4g_mway_ard_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "4G_mway_ard_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "4G",
+      "place": "Motorways and A roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "voice_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "voice_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "voice_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "voice_prem_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "voice_prem_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "At least one network"
+     }
+    },
+    "voice_prem_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_prem_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Premises, indoors",
+      "networks": "Every network"
+     }
+    },
+    "voice_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "voice_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "voice_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "voice_abrd_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_abrd_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "voice_abrd_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_abrd_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "A and B roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "voice_mway_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_mway_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "voice_mway_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways, in a car",
+      "networks": "Every network"
+     }
+    },
+    "voice_mway_ard_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "voice_mway_ard_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "voice_mway_ard_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Voice_mway_ard_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Voice calls",
+      "place": "Motorways and A roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "data_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "data_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "data_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "data_prem_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "No network"
+     }
+    },
+    "data_prem_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "At least one network"
+     }
+    },
+    "data_prem_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_prem_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Premises, indoors",
+      "networks": "Every network"
+     }
+    },
+    "data_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "data_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "data_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "data_abrd_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "data_abrd_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "data_abrd_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_abrd_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "A and B roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "data_mway_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "No network"
+     }
+    },
+    "data_mway_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "data_mway_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways, in a car",
+      "networks": "Every network"
+     }
+    },
+    "data_mway_ard_in_none": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "No network"
+     }
+    },
+    "data_mway_ard_in_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "At least one network"
+     }
+    },
+    "data_mway_ard_in_all": {
+     "title": "Coverage, %",
+     "names": [
+      "Data_mway_ard_in_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "Data",
+      "place": "Motorways and A roads, in a car",
+      "networks": "Every network"
+     }
+    },
+    "n5g_high_confidence_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n5g_high_confidence_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n5g_high_confidence_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n5g_high_confidence_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n5g_high_confidence_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n5g_high_confidence_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_high_confidence_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n5g_very_high_confidence_prem_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n5g_very_high_confidence_prem_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n5g_very_high_confidence_prem_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_prem_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Premises, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "n5g_very_high_confidence_geo_out_none": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_None"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "No network"
+     }
+    },
+    "n5g_very_high_confidence_geo_out_at_least_one": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_At_least_one"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "At least one network"
+     }
+    },
+    "n5g_very_high_confidence_geo_out_all": {
+     "title": "Coverage, %",
+     "names": [
+      "5G_very_high_confidence_geo_out_All"
+     ],
+     "unit": "percent",
+     "measure": "coverage",
+     "dims": {
+      "service": "5G (very high confidence)",
+      "place": "Land area, outdoors",
+      "networks": "Every network"
+     }
+    },
+    "prem_count": {
+     "title": "Premises",
+     "names": [
+      "prem_count"
+     ],
+     "unit": "number"
+    },
+    "pixel_count": {
+     "title": "100 m squares of land",
+     "names": [
+      "pixel_count"
+     ],
+     "unit": "number"
+    },
+    "ab_rd_count": {
+     "title": "100 m squares with A or B roads",
+     "names": [
+      "ab_rd_count"
+     ],
+     "unit": "number"
+    },
+    "mway_count": {
+     "title": "100 m squares with motorways",
+     "names": [
+      "mway_count"
+     ],
+     "unit": "number"
+    },
+    "mway_ard_count": {
+     "title": "100 m squares with motorways or A roads",
+     "names": [
+      "mway_ard_count"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "laua_name"
+   ]
+  }
+ }
+}

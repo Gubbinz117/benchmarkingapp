@@ -311,6 +311,25 @@ class PageTests(SignedIn, TestCase):
         since = self.client.get(url + "&nomis.claimants.months=all&from=2023")
         self.assertContains(since, "Jan 2023")
 
+    def test_a_yearly_release_dated_by_month_shows_each_release_and_its_first_value(self):
+        table = SourceTable.objects.create(
+            source="ofcom", key="ofcom.mobile", title="Mobile coverage", about="x",
+            period_kind="month", measures={"coverage": {"title": "Coverage, %", "unit": "percent"}},
+            dims={"service": {"title": "Service", "values": ["2G", "4G"], "totals": [],
+                              "first": "4G"}},
+        )  # fmt: skip
+        for period, value in (("2022-09", 3.0), ("2025-07", 1.6)):
+            for service, more in (("2G", 50), ("4G", 0)):
+                SourceValue.objects.create(table=table, area="Fife", area_type="council",
+                                           period=period, measure="coverage", value=value + more,
+                                           dims={"service": service})  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=economic-development")
+        self.assertContains(page, "September 2022")
+        self.assertContains(page, "July 2025")
+        self.assertNotContains(page, "March each year")
+        self.assertContains(page, "1.6")  # 4G first, not 2G's 51.6
+        self.assertNotContains(page, "51.6")
+
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
         self.user.save()

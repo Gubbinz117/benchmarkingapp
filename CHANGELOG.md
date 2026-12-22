@@ -6,6 +6,11 @@
   transport, land use, farming, waste and their parts): all greenhouse gases, carbon dioxide, methane, nitrous oxide,
   and carbon dioxide within councils' influence, with per person and per km². Councils → Tackling Climate Change.
 - Checked against the LGBF: CLIM01 and CLIM02 match every council in every year from 2010-11 to 2024-25 (960 of 960).
+- **Broadband and mobile coverage (Ofcom).** Every release on Ofcom's site, September 2022 to July 2026, by council:
+  the premises (all, and homes) that can get each broadband service, full fibre take-up, broadband speeds and data use,
+  and mobile coverage by service, place and number of networks (2023's 5G too). Councils → Economic Development.
+- Checked against the LGBF: ECON08 matches every council from 2021-22 to 2025-26 (160 of 160), with the release and
+  premises type the LGBF used each year. Earlier years' releases aren't on Ofcom's site.
 - Long time series fit wide screens better: figures are rounded to suit their size, and the LGBF's year labels under
   each column no longer run into each other.
 
