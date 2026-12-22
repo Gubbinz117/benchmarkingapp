@@ -389,7 +389,18 @@ CHECKS = {
     "phs": (
         Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
         Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
-    ),
+        Rebuild(
+            "SW06",
+            "value",
+            None,
+            lambda: by_year(
+                "phs.integration_indicators",
+                "rate",
+                indicator="NI14 Readmissions within 28 days (per 1,000 discharges)",
+            ),
+            "phs.integration_indicators",
+        ),
+    ),  # fmt: skip
     "nrs": tuple(
         population_check(code)
         for code in (

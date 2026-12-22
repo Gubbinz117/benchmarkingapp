@@ -169,6 +169,9 @@ pack or touches `release`.
   table per school sector, on its own sheet or stacked); `area.unnamed` finds a council column with no heading by its
   councils' names, never its position; a line repeated word for word counts once (two that differ are still refused).
   School statistics pack 1 needs them.
+  And: `period.also` gives a second kind of period read from the same column, with its own `lgbf_year` rule (PHS's
+  latest calendar year among financial years); of sheets that fit equally, the one whose whole name the rules give is
+  read. PHS pack 2 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

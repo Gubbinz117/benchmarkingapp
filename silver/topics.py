@@ -10,6 +10,7 @@ POPULATION = "Population"
 RULES = (
     ("phs.child_development", "Children's Services"),
     ("phs.delayed_discharge", "Adult Social Care Services"),
+    ("phs.integration", "Adult Social Care Services"),
     ("shr.", "Housing Services"),
     ("sepa.carbon", "Tackling Climate Change"),
     ("sepa.scotland_carbon", "Tackling Climate Change"),

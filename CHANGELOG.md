@@ -2,6 +2,11 @@
 
 ## Not released yet
 
+- **Health and social care integration indicators (Public Health Scotland).** All the national integration
+  indicators by partnership: survey results on care and support, premature deaths, emergency admissions, bed days and
+  readmissions, the last six months of life at home, falls, care service grades, care at home, delays leaving hospital
+  and spending on emergency stays. Councils → Adult Social Care Services. SW06 matches every council in every year
+  (192 of 192).
 - **School statistics (Scottish Government).** Five publications by council: school leavers' qualifications and
   destinations (since 2009-10), Curriculum for Excellence levels by stage, subject and deprivation (since 2016-17),
   attendance and absence by sector, reason, stage, sex, support needs, ethnicity, English, deprivation and free school

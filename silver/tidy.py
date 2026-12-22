@@ -268,8 +268,15 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
         needed.discard("area")  # engine 11: found by its names in `read_rows`
     if needed - {known[plain(v)] for v in header if plain(v) in known}:
         raise ReadError("The header lacks the area or the period column")
-    if len(scores) > 1 and scores[1][0] == best[0] and scores[1][1] != best[1]:
-        raise ReadError(f"Two sheets fit equally: {best[1]!r} and {scores[1][1]!r}")
+    tied = {name for score, name, _ in scores if score == best[0]}
+    if len(tied) > 1:
+        # Engine 11: of sheets that fit equally, the one whose whole name the rules give
+        # ("Data", not "DATA_NI20"). Two such, or none, and the file is refused.
+        exact = [n for n in tied if any(plain(n) == plain(w) for w in wanted)]
+        if len(exact) != 1:
+            other = sorted(tied - {best[1]})[0]
+            raise ReadError(f"Two sheets fit equally: {best[1]!r} and {other!r}")
+        best = next(item for item in scores if item[1] == exact[0] and item[0] == best[0])
     return best[1], best[2]
 
 
@@ -493,13 +500,23 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
         if period_spec:
             raw = get("period")
+            kind, year_rule = period_spec["kind"], rule
             try:
-                found = period(raw, period_spec["kind"])
+                found = period(raw, kind)
             except ValueError:
-                if not raw:
-                    continue
-                raise ReadError(f"Can't read the period {raw[:30]!r}") from None
-            year = lgbf_year(found, period_spec["kind"], rule)
+                # Engine 11: `also`, a second kind among the first, with its own LGBF year rule:
+                # PHS's latest calendar year (provisional) beside financial years.
+                also = period_spec.get("also")
+                try:
+                    if not also:
+                        raise
+                    kind, year_rule = also["kind"], also.get("lgbf_year", "none")
+                    found = period(raw, kind)
+                except ValueError:
+                    if not raw:
+                        continue
+                    raise ReadError(f"Can't read the period {raw[:30]!r}") from None
+            year = lgbf_year(found, kind, year_rule)
         elif across:
             found = year = ""  # each column's own, below
         else:
@@ -656,9 +673,16 @@ def validate(tables) -> None:
         ways = [w for w in ("period", "period_is", "period_of_file", "periods_across") if w in spec]
         need(len(ways) <= 1, f"{here}: give the period one way, not {ways}")
         if "period" in spec:
-            obj(spec["period"], f"{here}.period", {"names", "kind"}, {"names", "kind"})
+            obj(spec["period"], f"{here}.period", {"names", "kind", "also"}, {"names", "kind"})
             names(spec["period"]["names"], f"{here}.period.names")
             need(spec["period"]["kind"] in PERIODS, f"{here}.period.kind is unknown")
+            if "also" in spec["period"]:
+                also = obj(spec["period"]["also"], f"{here}.period.also", {"kind", "lgbf_year"},
+                           {"kind"})  # fmt: skip
+                need(also["kind"] in PERIODS and also["kind"] != spec["period"]["kind"],
+                     f"{here}.period.also: another known kind")  # fmt: skip
+                need(also.get("lgbf_year", "none") in YEAR_RULES,
+                     f"{here}.period.also.lgbf_year is unknown")  # fmt: skip
         elif "period_of_file" in spec:
             # The period each file covers, as its publisher's title states it.
             item = obj(spec["period_of_file"], f"{here}.period_of_file", {"kind", "files"},

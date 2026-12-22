@@ -1,0 +1,1775 @@
+{
+ "source": "phs",
+ "number": 2,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Adds the core suite of integration indicators (NI1 to NI20) by partnership.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "child_development": {
+   "title": "Child development at 27-30 months",
+   "about": "Children's development at their 27-30 month health visitor review, by the council they live in. Areas a child wasn't assessed in are 'not valid'; problem solving wasn't assessed in the early years (flag z).",
+   "files": [
+    "phs_cd_council"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "FinancialYear"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "domain": {
+     "title": "Developmental area",
+     "names": [],
+     "values": {
+      "personal_social": [
+       "Personal and social"
+      ],
+      "emotional_behavioural": [
+       "Emotional and behavioural"
+      ],
+      "speech": [
+       "Speech, language and communication"
+      ],
+      "gross_motor": [
+       "Gross motor"
+      ],
+      "fine_motor": [
+       "Fine motor"
+      ],
+      "vision": [
+       "Vision"
+      ],
+      "hearing": [
+       "Hearing"
+      ],
+      "problem_solving": [
+       "Problem solving"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "eligible": {
+     "title": "Eligible children",
+     "names": [
+      "NumberOfEligibleChildren"
+     ]
+    },
+    "reviews": {
+     "title": "Reviews",
+     "names": [
+      "NumberOfReviews"
+     ]
+    },
+    "concern_any": {
+     "title": "Reviews with a concern in any area",
+     "names": [
+      "ConcernAny"
+     ]
+    },
+    "no_concerns_not_all_valid": {
+     "title": "No concern, but not every area assessed",
+     "names": [
+      "NoConcernsNotAllValid"
+     ]
+    },
+    "no_concerns": {
+     "title": "No concern in any area, all assessed",
+     "names": [
+      "NoConcerns"
+     ]
+    },
+    "all_valid": {
+     "title": "Every area assessed",
+     "names": [
+      "AllValid"
+     ]
+    },
+    "personal_social.no_concern": {
+     "title": "Personal and social: no concern",
+     "names": [
+      "PersonalSocialNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.not_valid": {
+     "title": "Personal and social: not assessed",
+     "names": [
+      "PersonalSocialNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.concern": {
+     "title": "Personal and social: concern",
+     "names": [
+      "PersonalSocialConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.new_concern": {
+     "title": "Personal and social: new concern",
+     "names": [
+      "PersonalSocialNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.previous_concern": {
+     "title": "Personal and social: concern known before",
+     "names": [
+      "PersonalSocialPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.valid": {
+     "title": "Personal and social: assessed",
+     "names": [
+      "PersonalSocialValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "emotional_behavioural.no_concern": {
+     "title": "Emotional and behavioural: no concern",
+     "names": [
+      "EmotionalBehaviouralNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.not_valid": {
+     "title": "Emotional and behavioural: not assessed",
+     "names": [
+      "EmotionalBehaviouralNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.concern": {
+     "title": "Emotional and behavioural: concern",
+     "names": [
+      "EmotionalBehaviouralConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.new_concern": {
+     "title": "Emotional and behavioural: new concern",
+     "names": [
+      "EmotionalBehaviouralNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.previous_concern": {
+     "title": "Emotional and behavioural: concern known before",
+     "names": [
+      "EmotionalBehaviouralPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.valid": {
+     "title": "Emotional and behavioural: assessed",
+     "names": [
+      "EmotionalBehaviouralValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "speech.no_concern": {
+     "title": "Speech, language and communication: no concern",
+     "names": [
+      "SpeechNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.not_valid": {
+     "title": "Speech, language and communication: not assessed",
+     "names": [
+      "SpeechNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.concern": {
+     "title": "Speech, language and communication: concern",
+     "names": [
+      "SpeechConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.new_concern": {
+     "title": "Speech, language and communication: new concern",
+     "names": [
+      "SpeechNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.previous_concern": {
+     "title": "Speech, language and communication: concern known before",
+     "names": [
+      "SpeechPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.valid": {
+     "title": "Speech, language and communication: assessed",
+     "names": [
+      "SpeechValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "gross_motor.no_concern": {
+     "title": "Gross motor: no concern",
+     "names": [
+      "GrossMotorNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.not_valid": {
+     "title": "Gross motor: not assessed",
+     "names": [
+      "GrossMotorNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.concern": {
+     "title": "Gross motor: concern",
+     "names": [
+      "GrossMotorConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.new_concern": {
+     "title": "Gross motor: new concern",
+     "names": [
+      "GrossMotorNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.previous_concern": {
+     "title": "Gross motor: concern known before",
+     "names": [
+      "GrossMotorPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.valid": {
+     "title": "Gross motor: assessed",
+     "names": [
+      "GrossMotorValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "fine_motor.no_concern": {
+     "title": "Fine motor: no concern",
+     "names": [
+      "FineMotorNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.not_valid": {
+     "title": "Fine motor: not assessed",
+     "names": [
+      "FineMotorNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.concern": {
+     "title": "Fine motor: concern",
+     "names": [
+      "FineMotorConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.new_concern": {
+     "title": "Fine motor: new concern",
+     "names": [
+      "FineMotorNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.previous_concern": {
+     "title": "Fine motor: concern known before",
+     "names": [
+      "FineMotorPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.valid": {
+     "title": "Fine motor: assessed",
+     "names": [
+      "FineMotorValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "vision.no_concern": {
+     "title": "Vision: no concern",
+     "names": [
+      "VisionNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.not_valid": {
+     "title": "Vision: not assessed",
+     "names": [
+      "VisionNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.concern": {
+     "title": "Vision: concern",
+     "names": [
+      "VisionConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.new_concern": {
+     "title": "Vision: new concern",
+     "names": [
+      "VisionNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.previous_concern": {
+     "title": "Vision: concern known before",
+     "names": [
+      "VisionPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.valid": {
+     "title": "Vision: assessed",
+     "names": [
+      "VisionValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "hearing.no_concern": {
+     "title": "Hearing: no concern",
+     "names": [
+      "HearingNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.not_valid": {
+     "title": "Hearing: not assessed",
+     "names": [
+      "HearingNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.concern": {
+     "title": "Hearing: concern",
+     "names": [
+      "HearingConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.new_concern": {
+     "title": "Hearing: new concern",
+     "names": [
+      "HearingNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.previous_concern": {
+     "title": "Hearing: concern known before",
+     "names": [
+      "HearingPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.valid": {
+     "title": "Hearing: assessed",
+     "names": [
+      "HearingValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "problem_solving.no_concern": {
+     "title": "Problem solving: no concern",
+     "names": [
+      "ProblemSolvingNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNoConcernQF"
+     ]
+    },
+    "problem_solving.not_valid": {
+     "title": "Problem solving: not assessed",
+     "names": [
+      "ProblemSolvingNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNotValidQF"
+     ]
+    },
+    "problem_solving.concern": {
+     "title": "Problem solving: concern",
+     "names": [
+      "ProblemSolvingConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingConcernQF"
+     ]
+    },
+    "problem_solving.new_concern": {
+     "title": "Problem solving: new concern",
+     "names": [
+      "ProblemSolvingNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNewConcernQF"
+     ]
+    },
+    "problem_solving.previous_concern": {
+     "title": "Problem solving: concern known before",
+     "names": [
+      "ProblemSolvingPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingPreviousConcernQF"
+     ]
+    },
+    "problem_solving.valid": {
+     "title": "Problem solving: assessed",
+     "names": [
+      "ProblemSolvingValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingValidQF"
+     ]
+    },
+    "problem_solving.not_applicable": {
+     "title": "Problem solving: not applicable",
+     "names": [
+      "ProblemSolvingNotApplicable"
+     ],
+     "measure": "not_applicable",
+     "dims": {
+      "domain": "problem_solving"
+     }
+    }
+   }
+  },
+  "child_development_sex": {
+   "title": "Child development at 27-30 months, by sex",
+   "about": "Children's development at their 27-30 month health visitor review, by the council they live in. Areas a child wasn't assessed in are 'not valid'; problem solving wasn't assessed in the early years (flag z).",
+   "files": [
+    "phs_cd_sex"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "FinancialYear"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "domain": {
+     "title": "Developmental area",
+     "names": [],
+     "values": {
+      "personal_social": [
+       "Personal and social"
+      ],
+      "emotional_behavioural": [
+       "Emotional and behavioural"
+      ],
+      "speech": [
+       "Speech, language and communication"
+      ],
+      "gross_motor": [
+       "Gross motor"
+      ],
+      "fine_motor": [
+       "Fine motor"
+      ],
+      "vision": [
+       "Vision"
+      ],
+      "hearing": [
+       "Hearing"
+      ],
+      "problem_solving": [
+       "Problem solving"
+      ]
+     }
+    },
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "Sex"
+     ],
+     "values": {
+      "female": [
+       "Female"
+      ],
+      "male": [
+       "Male"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "eligible": {
+     "title": "Eligible children",
+     "names": [
+      "NumberOfEligibleChildren"
+     ]
+    },
+    "reviews": {
+     "title": "Reviews",
+     "names": [
+      "NumberOfReviews"
+     ]
+    },
+    "concern_any": {
+     "title": "Reviews with a concern in any area",
+     "names": [
+      "ConcernAny"
+     ]
+    },
+    "no_concerns_not_all_valid": {
+     "title": "No concern, but not every area assessed",
+     "names": [
+      "NoConcernsNotAllValid"
+     ]
+    },
+    "no_concerns": {
+     "title": "No concern in any area, all assessed",
+     "names": [
+      "NoConcerns"
+     ]
+    },
+    "all_valid": {
+     "title": "Every area assessed",
+     "names": [
+      "AllValid"
+     ]
+    },
+    "personal_social.no_concern": {
+     "title": "Personal and social: no concern",
+     "names": [
+      "PersonalSocialNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.not_valid": {
+     "title": "Personal and social: not assessed",
+     "names": [
+      "PersonalSocialNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.concern": {
+     "title": "Personal and social: concern",
+     "names": [
+      "PersonalSocialConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.new_concern": {
+     "title": "Personal and social: new concern",
+     "names": [
+      "PersonalSocialNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.previous_concern": {
+     "title": "Personal and social: concern known before",
+     "names": [
+      "PersonalSocialPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "personal_social.valid": {
+     "title": "Personal and social: assessed",
+     "names": [
+      "PersonalSocialValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "personal_social"
+     }
+    },
+    "emotional_behavioural.no_concern": {
+     "title": "Emotional and behavioural: no concern",
+     "names": [
+      "EmotionalBehaviouralNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.not_valid": {
+     "title": "Emotional and behavioural: not assessed",
+     "names": [
+      "EmotionalBehaviouralNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.concern": {
+     "title": "Emotional and behavioural: concern",
+     "names": [
+      "EmotionalBehaviouralConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.new_concern": {
+     "title": "Emotional and behavioural: new concern",
+     "names": [
+      "EmotionalBehaviouralNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.previous_concern": {
+     "title": "Emotional and behavioural: concern known before",
+     "names": [
+      "EmotionalBehaviouralPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "emotional_behavioural.valid": {
+     "title": "Emotional and behavioural: assessed",
+     "names": [
+      "EmotionalBehaviouralValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "emotional_behavioural"
+     }
+    },
+    "speech.no_concern": {
+     "title": "Speech, language and communication: no concern",
+     "names": [
+      "SpeechNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.not_valid": {
+     "title": "Speech, language and communication: not assessed",
+     "names": [
+      "SpeechNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.concern": {
+     "title": "Speech, language and communication: concern",
+     "names": [
+      "SpeechConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.new_concern": {
+     "title": "Speech, language and communication: new concern",
+     "names": [
+      "SpeechNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.previous_concern": {
+     "title": "Speech, language and communication: concern known before",
+     "names": [
+      "SpeechPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "speech.valid": {
+     "title": "Speech, language and communication: assessed",
+     "names": [
+      "SpeechValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "speech"
+     }
+    },
+    "gross_motor.no_concern": {
+     "title": "Gross motor: no concern",
+     "names": [
+      "GrossMotorNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.not_valid": {
+     "title": "Gross motor: not assessed",
+     "names": [
+      "GrossMotorNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.concern": {
+     "title": "Gross motor: concern",
+     "names": [
+      "GrossMotorConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.new_concern": {
+     "title": "Gross motor: new concern",
+     "names": [
+      "GrossMotorNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.previous_concern": {
+     "title": "Gross motor: concern known before",
+     "names": [
+      "GrossMotorPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "gross_motor.valid": {
+     "title": "Gross motor: assessed",
+     "names": [
+      "GrossMotorValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "gross_motor"
+     }
+    },
+    "fine_motor.no_concern": {
+     "title": "Fine motor: no concern",
+     "names": [
+      "FineMotorNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.not_valid": {
+     "title": "Fine motor: not assessed",
+     "names": [
+      "FineMotorNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.concern": {
+     "title": "Fine motor: concern",
+     "names": [
+      "FineMotorConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.new_concern": {
+     "title": "Fine motor: new concern",
+     "names": [
+      "FineMotorNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.previous_concern": {
+     "title": "Fine motor: concern known before",
+     "names": [
+      "FineMotorPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "fine_motor.valid": {
+     "title": "Fine motor: assessed",
+     "names": [
+      "FineMotorValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "fine_motor"
+     }
+    },
+    "vision.no_concern": {
+     "title": "Vision: no concern",
+     "names": [
+      "VisionNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.not_valid": {
+     "title": "Vision: not assessed",
+     "names": [
+      "VisionNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.concern": {
+     "title": "Vision: concern",
+     "names": [
+      "VisionConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.new_concern": {
+     "title": "Vision: new concern",
+     "names": [
+      "VisionNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.previous_concern": {
+     "title": "Vision: concern known before",
+     "names": [
+      "VisionPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "vision.valid": {
+     "title": "Vision: assessed",
+     "names": [
+      "VisionValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "vision"
+     }
+    },
+    "hearing.no_concern": {
+     "title": "Hearing: no concern",
+     "names": [
+      "HearingNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.not_valid": {
+     "title": "Hearing: not assessed",
+     "names": [
+      "HearingNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.concern": {
+     "title": "Hearing: concern",
+     "names": [
+      "HearingConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.new_concern": {
+     "title": "Hearing: new concern",
+     "names": [
+      "HearingNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.previous_concern": {
+     "title": "Hearing: concern known before",
+     "names": [
+      "HearingPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "hearing.valid": {
+     "title": "Hearing: assessed",
+     "names": [
+      "HearingValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "hearing"
+     }
+    },
+    "problem_solving.no_concern": {
+     "title": "Problem solving: no concern",
+     "names": [
+      "ProblemSolvingNoConcern"
+     ],
+     "measure": "no_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNoConcernQF"
+     ]
+    },
+    "problem_solving.not_valid": {
+     "title": "Problem solving: not assessed",
+     "names": [
+      "ProblemSolvingNotValid"
+     ],
+     "measure": "not_valid",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNotValidQF"
+     ]
+    },
+    "problem_solving.concern": {
+     "title": "Problem solving: concern",
+     "names": [
+      "ProblemSolvingConcern"
+     ],
+     "measure": "concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingConcernQF"
+     ]
+    },
+    "problem_solving.new_concern": {
+     "title": "Problem solving: new concern",
+     "names": [
+      "ProblemSolvingNewConcern"
+     ],
+     "measure": "new_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingNewConcernQF"
+     ]
+    },
+    "problem_solving.previous_concern": {
+     "title": "Problem solving: concern known before",
+     "names": [
+      "ProblemSolvingPreviousConcern"
+     ],
+     "measure": "previous_concern",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingPreviousConcernQF"
+     ]
+    },
+    "problem_solving.valid": {
+     "title": "Problem solving: assessed",
+     "names": [
+      "ProblemSolvingValid"
+     ],
+     "measure": "valid",
+     "dims": {
+      "domain": "problem_solving"
+     },
+     "flag": [
+      "ProblemSolvingValidQF"
+     ]
+    },
+    "problem_solving.not_applicable": {
+     "title": "Problem solving: not applicable",
+     "names": [
+      "ProblemSolvingNotApplicable"
+     ],
+     "measure": "not_applicable",
+     "dims": {
+      "domain": "problem_solving"
+     }
+    }
+   }
+  },
+  "child_development_simd": {
+   "title": "Child development at 27-30 months, by deprivation",
+   "about": "Children's development at their 27-30 month health visitor review, by the council they live in. Areas a child wasn't assessed in are 'not valid'; problem solving wasn't assessed in the early years (flag z). Fifths are of Scotland, not of the council. SIMD versions change, so gaps over time aren't like for like.",
+   "files": [
+    "phs_cd_simd"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "FinancialYear"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "simd_version": {
+     "title": "SIMD version",
+     "names": [
+      "SIMDVersion"
+     ],
+     "values": {
+      "2012": [
+       "2012Quintiles - Scotland Level"
+      ],
+      "2016": [
+       "2016Quintiles - Scotland Level"
+      ],
+      "2020": [
+       "2020Quintiles - Scotland Level"
+      ]
+     }
+    },
+    "simd_fifth": {
+     "title": "SIMD fifth (1 most deprived)",
+     "names": [
+      "SIMDQuintile"
+     ],
+     "flag": [
+      "SIMDQuintileQF"
+     ],
+     "values": {
+      "unknown": [
+       "0"
+      ],
+      "1": [
+       "1"
+      ],
+      "2": [
+       "2"
+      ],
+      "3": [
+       "3"
+      ],
+      "4": [
+       "4"
+      ],
+      "5": [
+       "5"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "eligible": {
+     "title": "Eligible children",
+     "names": [
+      "NumberOfEligibleChildren"
+     ]
+    },
+    "reviews": {
+     "title": "Reviews",
+     "names": [
+      "NumberOfReviews"
+     ]
+    },
+    "concern_any": {
+     "title": "Reviews with a concern in any area",
+     "names": [
+      "ConcernAny"
+     ]
+    },
+    "no_concerns_not_all_valid": {
+     "title": "No concern, but not every area assessed",
+     "names": [
+      "NoConcernsNotAllValid"
+     ]
+    },
+    "no_concerns": {
+     "title": "No concern in any area, all assessed",
+     "names": [
+      "NoConcerns"
+     ]
+    },
+    "all_valid": {
+     "title": "Every area assessed",
+     "names": [
+      "AllValid"
+     ]
+    }
+   }
+  },
+  "child_development_age": {
+   "title": "Child development at 27-30 months, by age at review",
+   "about": "Children's development at their 27-30 month health visitor review, by the council they live in. Areas a child wasn't assessed in are 'not valid'; problem solving wasn't assessed in the early years (flag z).",
+   "files": [
+    "phs_cd_age"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "FinancialYear"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age_at_review": {
+     "title": "Age at review",
+     "names": [
+      "AgeGroup"
+     ],
+     "values": {
+      "24-26 months": [
+       "24-26Months"
+      ],
+      "27-29 months": [
+       "27-29Months"
+      ],
+      "30-32 months": [
+       "30-32Months"
+      ],
+      "33-35 months": [
+       "33-35Months"
+      ],
+      "not applicable": [
+       "Not Applicable"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "eligible": {
+     "title": "Eligible children",
+     "names": [
+      "NumberOfEligibleChildren"
+     ]
+    },
+    "reviews": {
+     "title": "Reviews",
+     "names": [
+      "NumberOfReviews"
+     ]
+    }
+   }
+  },
+  "delayed_discharge_bed_days": {
+   "title": "Delayed discharge bed days",
+   "about": "Delays in leaving hospital once ready, by the council the person lives in, each month. '18plus' and 'All delay reasons' are totals of the others: never add them to their parts. Until June 2016 the reasons were only standard and code 9.",
+   "files": [
+    "phs_dd_beddays_old",
+    "phs_dd_beddays"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code",
+    "flag": [
+     "CAQF"
+    ]
+   },
+   "period": {
+    "names": [
+     "MonthOfDelay"
+    ],
+    "kind": "month"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age_group": {
+     "title": "Age group",
+     "names": [
+      "AgeGroup"
+     ],
+     "flag": [
+      "AgeGroupQF"
+     ],
+     "values": {
+      "18-74": [
+       "18-74"
+      ],
+      "75 and over": [
+       "75plus"
+      ],
+      "18 and over": [
+       "18plus"
+      ]
+     },
+     "totals": [
+      "18 and over"
+     ]
+    },
+    "reason": {
+     "title": "Reason for delay",
+     "names": [
+      "ReasonForDelay"
+     ],
+     "flag": [
+      "ReasonForDelayQF"
+     ],
+     "totals": [
+      "all"
+     ],
+     "values": {
+      "all": [
+       "All Delay Reasons"
+      ],
+      "health and social care": [
+       "Health and Social Care Reasons"
+      ],
+      "patient and family": [
+       "Patient and Family Related Reasons"
+      ],
+      "code 9 awi": [
+       "Code 9 AWI"
+      ],
+      "code 9 non-awi": [
+       "Code 9 Non-AWI"
+      ],
+      "code 9": [
+       "Code 9 Reasons"
+      ],
+      "standard": [
+       "Standard Delay Reasons"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "bed_days": {
+     "title": "Delayed bed days",
+     "names": [
+      "NumberOfDelayedBedDays"
+     ]
+    },
+    "average_beds": {
+     "title": "Average delayed beds a day",
+     "names": [
+      "AverageDailyNumberOfDelayedBeds"
+     ],
+     "unit": "number"
+    }
+   }
+  },
+  "delayed_discharge_census": {
+   "title": "Delayed discharges on census day",
+   "about": "Delays in leaving hospital once ready, by the council the person lives in, each month. '18plus' and 'All delay reasons' are totals of the others: never add them to their parts. People waiting on one day each month.",
+   "files": [
+    "phs_dd_census"
+   ],
+   "area": {
+    "names": [
+     "CA"
+    ],
+    "by": "code",
+    "flag": [
+     "CAQF"
+    ]
+   },
+   "period": {
+    "names": [
+     "MonthOfDelay"
+    ],
+    "kind": "month"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age_group": {
+     "title": "Age group",
+     "names": [
+      "AgeGroup"
+     ],
+     "flag": [
+      "AgeGroupQF"
+     ],
+     "values": {
+      "18-74": [
+       "18-74"
+      ],
+      "75 and over": [
+       "75plus"
+      ],
+      "18 and over": [
+       "18plus"
+      ]
+     },
+     "totals": [
+      "18 and over"
+     ]
+    },
+    "reason": {
+     "title": "Reason for delay",
+     "names": [
+      "ReasonForDelay"
+     ],
+     "flag": [
+      "ReasonForDelayQF"
+     ],
+     "totals": [
+      "all"
+     ],
+     "values": {
+      "all": [
+       "All Delay Reasons"
+      ],
+      "health and social care": [
+       "Health and Social Care Reasons"
+      ],
+      "patient and family": [
+       "Patient and Family Related Reasons"
+      ],
+      "code 9 awi": [
+       "Code 9 AWI"
+      ],
+      "code 9 non-awi": [
+       "Code 9 Non-AWI"
+      ],
+      "code 9": [
+       "Code 9 Reasons"
+      ],
+      "standard": [
+       "Standard Delay Reasons"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "census_delays": {
+     "title": "People delayed on census day",
+     "names": [
+      "NumberOfCensusDelays"
+     ]
+    }
+   }
+  },
+  "integration_indicators": {
+   "title": "Health and social care integration indicators",
+   "about": "Public Health Scotland's core suite of integration indicators, by health and social care partnership, from the newest July workbook. Survey indicators (NI1 to NI9) are every other year; NI11 and NI18 are calendar years; the others are financial years, with the latest calendar year (provisional) after them, which the LGBF files as the next financial year. Clackmannanshire and Stirling are one partnership: the joint figure is given for both councils. Rates are per the indicator's own base, shown in its name. NI14 is the LGBF's SW06.",
+   "files": [
+    "phs_integration"
+   ],
+   "sheet": [
+    "Data"
+   ],
+   "area": {
+    "names": [
+     "Partnership"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "financial",
+    "also": {
+     "kind": "calendar",
+     "lgbf_year": "year_starts"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "indicator": {
+     "title": "Indicator",
+     "names": [
+      "Indicator"
+     ],
+     "values": {
+      "NI1 Adults able to look after their health well (%)": [
+       "NI1"
+      ],
+      "NI2 Supported at home: able to live as independently as possible (%)": [
+       "NI2"
+      ],
+      "NI3 Supported at home: had a say in their help, care or support (%)": [
+       "NI3"
+      ],
+      "NI4 Supported at home: services seemed well co-ordinated (%)": [
+       "NI4"
+      ],
+      "NI5 Care or support rated excellent or good (%)": [
+       "NI5"
+      ],
+      "NI6 Positive experience of care at their GP practice (%)": [
+       "NI6"
+      ],
+      "NI7 Supported at home: services improved or kept up their quality of life (%)": [
+       "NI7"
+      ],
+      "NI8 Carers who feel supported to keep caring (%)": [
+       "NI8"
+      ],
+      "NI9 Supported at home: felt safe (%)": [
+       "NI9"
+      ],
+      "NI11 Premature deaths (per 100,000 people)": [
+       "NI11"
+      ],
+      "NI12 Emergency admissions (per 100,000 people)": [
+       "NI12"
+      ],
+      "NI13 Emergency bed days (per 100,000 people)": [
+       "NI13"
+      ],
+      "NI14 Readmissions within 28 days (per 1,000 discharges)": [
+       "NI14"
+      ],
+      "NI15 Last 6 months of life at home or in the community (%)": [
+       "NI15"
+      ],
+      "NI16 Falls, aged 65 and over (per 1,000 people)": [
+       "NI16"
+      ],
+      "NI17 Care services graded good or better (%)": [
+       "NI17"
+      ],
+      "NI18 Adults with intensive care needs cared for at home (%)": [
+       "NI18"
+      ],
+      "NI19 Days in hospital once ready to leave (per 1,000 people aged 75 and over)": [
+       "NI19"
+      ],
+      "NI20 Health and care spending on emergency hospital stays (%)": [
+       "NI20"
+      ]
+     },
+     "first": "NI14 Readmissions within 28 days (per 1,000 discharges)"
+    }
+   },
+   "measures": {
+    "rate": {
+     "title": "Rate or percentage",
+     "names": [
+      "Rate"
+     ],
+     "unit": "number"
+    },
+    "numerator": {
+     "title": "Numerator",
+     "names": [
+      "Numerator"
+     ],
+     "unit": "number"
+    },
+    "denominator": {
+     "title": "Denominator",
+     "names": [
+      "Denominator"
+     ],
+     "unit": "number"
+    },
+    "lower_ci": {
+     "title": "Lower confidence limit",
+     "names": [
+      "LowerCI"
+     ],
+     "unit": "number"
+    },
+    "upper_ci": {
+     "title": "Upper confidence limit",
+     "names": [
+      "UpperCI"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Lookup",
+    "Ind no"
+   ]
+  }
+ }
+}

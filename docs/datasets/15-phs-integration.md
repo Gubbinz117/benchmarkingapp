@@ -34,3 +34,17 @@ at home or in the community, delayed discharge bed days, and the survey indicato
 
 ## Size and effort
 1 MB a year. Effort: small.
+
+## As built (2026-12-22, pack `phs` 2, engine 11, not released)
+- `phs_integration`: `Linked` finds the workbook on the release page by its link's title, "Core suite integration
+  indicators". Each July's workbook replaces the last as a new version, so revisions are kept.
+- One table, `integration_indicators`, from the `Data` sheet: NI1 to NI20 by partnership (the breakdown `indicator`,
+  NI14 first), with rate, numerator, denominator and confidence limits. `DATA_NI20` repeats NI20, so it isn't read.
+  The rate is a percentage or a rate per the indicator's own base, so each indicator's name gives its unit.
+- Engine 11 additions: `period.also` reads a second kind of period in the same column (the latest calendar year
+  among financial years), each kept as published (`2025`, `2024-25`), with its own LGBF year rule (`2025` is the
+  LGBF's `2025-26`, as SW06 proves). Of sheets that fit equally, the one whose whole name the rules give is read
+  (`Data`, not `DATA_NI20`).
+- `Clackmannanshire and Stirling` is kept as its own area as well; the file's `Clackmannanshire` and `Stirling` lines
+  already carry the joint figure, as the table's description says.
+- **SW06 = NI14 rate: 192 of 192 match**, every council, 2020-21 to 2025-26.

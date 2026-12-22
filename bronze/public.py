@@ -27,6 +27,7 @@ from .schedule import is_due
 logger = logging.getLogger(__name__)
 
 PHS = "www.opendata.nhs.scot"
+PHS_SITE = "publichealthscotland.scot"
 SHR = "shrpublicdata.blob.core.windows.net"
 SHR_SITE = "www.housingregulator.gov.scot"
 SEPA = "www.sepa.org.uk"
@@ -518,6 +519,9 @@ FILES = (
                Ckan(PHS, "2a07d2e2-fa0b-4bf7-8a49-36db4ca5f35e")),
     PublicFile("phs_dd_census", "phs", "Delayed discharges on census day",
                Ckan(PHS, "0924cb38-25e6-431f-b144-7e30ab4a1a0b")),
+    PublicFile("phs_integration", "phs", "Core suite of integration indicators",
+               Linked(PHS_SITE, "/publications/core-suite-of-integration-indicators/",
+                      "Core suite integration indicators", starts=True)),
     PublicFile("shr_charter", "shr", "Charter returns, every landlord and year",
                Fixed(SHR, "/csv/charter_all_years.csv")),
     PublicFile("shr_corrections", "shr", "Charter corrections, latest year",

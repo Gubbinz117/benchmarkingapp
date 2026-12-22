@@ -1,6 +1,7 @@
 """Sources read whole by tables: areas, periods, the reader, the packs, builds and checks."""
 
 import gzip
+import io
 import json
 import urllib.error
 from pathlib import Path
@@ -445,6 +446,50 @@ class ScotlandOnlyTests(SimpleTestCase):
         self.assertEqual(sorted((v.area, v.value) for v in found), [("Angus", 5), ("Fife", 34)])
         with self.assertRaisesRegex(tidy.ReadError, "area"):
             tidy.read(text, "csv", {**spec, "area": {**spec["area"], "unnamed": False}}, COUNCILS)
+
+    def test_a_calendar_year_among_financial_years_keeps_its_own_period(self):
+        spec = {
+            "title": "Integration", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Partnership"], "by": "name"},
+            "period": {"names": ["Year"], "kind": "financial",
+                       "also": {"kind": "calendar", "lgbf_year": "year_starts"}},
+            "lgbf_year": "same",
+            "measures": {"rate": {"title": "Rate", "names": ["Rate"]}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = b"Year,Partnership,Rate\n2024/25,Fife,132.7\n2025,Fife,136.6\n"
+        found = tidy.read(text, "csv", spec, COUNCILS, "test_file").values
+        self.assertEqual(sorted((v.period, v.year) for v in found),
+                         [("2024-25", "2024-25"), ("2025", "2025-26")])  # fmt: skip
+        with self.assertRaisesRegex(tidy.ReadError, "period"):
+            tidy.read(text, "csv", {**spec, "period": {"names": ["Year"], "kind": "financial"}},
+                      COUNCILS)  # fmt: skip
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate(
+                {"t": {**spec, "period": {**spec["period"], "also": {"kind": "financial"}}}}
+            )
+
+    def test_of_sheets_that_fit_equally_the_one_named_exactly_is_read(self):
+        from openpyxl import Workbook
+
+        book = Workbook()
+        book.active.title = "Data"
+        book.create_sheet("DATA_NI20")
+        for sheet, rate in (("Data", "1"), ("DATA_NI20", "2")):
+            book[sheet].append(["Partnership", "Rate"])
+            book[sheet].append(["Fife", rate])
+        content = io.BytesIO()
+        book.save(content)
+        spec = {
+            "title": "Integration", "about": "Test.", "files": ["test_file"], "sheet": ["Data"],
+            "period_is": "2025", "area": {"names": ["Partnership"], "by": "name"},
+            "measures": {"rate": {"title": "Rate", "names": ["Rate"]}},
+        }  # fmt: skip
+        found = tidy.read(content.getvalue(), "xlsx", spec, COUNCILS, "test_file").values
+        self.assertEqual([v.value for v in found], [1])
+        with self.assertRaisesRegex(tidy.ReadError, "Two sheets"):
+            tidy.read(content.getvalue(), "xlsx", {**spec, "sheet": ["Data", "DATA_NI20"]},
+                      COUNCILS)  # fmt: skip
 
     def test_a_repeat_of_a_column_may_be_ignored_by_its_number(self):
         spec = {
