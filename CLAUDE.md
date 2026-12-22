@@ -83,12 +83,14 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     Log them in `docs/datasets/to-review.md` and carry on: the user goes through them all at the end.
 - **Layout: council first** (user's choice, 2026-12-21). The sidebar: Overview, Councils, Indicators (LGBF), Data map,
   Sources and data; then Yours: My groups, My datasets, Reports, Connect.
-  - `silver/council_views.py`: a council's figures from every source by topic (LGBF service areas, council spending,
-    other sources), **over a range of years, never one year**, beside Scotland, the family group, people's own groups
+  - `silver/council_views.py`: a council's figures from every source by topic. **No source is set apart** (user's
+    request, 2026-12-22): each topic holds the LGBF's indicators and the other sources' tables (`silver/topics.py` places
+    each table; a new source needs its rule there), with a filter by source and the source on each card. Council spending stays its own topic, **over a range of years, never one year**, beside Scotland, the family group, people's own groups
     (`core.models.CouncilGroup`, owner only) and chosen councils. `compare.py` (no Django) makes the series.
     **Comparisons are calculated medians, never the publishers' averages** (user's choice, as in their LGBF report
     repo): Scotland and family groups from `IndicatorAverage.value_median`; labels say what they're the median of.
-  - `core/linechart.py` draws the charts as SVG on the server, in the condensed report's style (user's choice: smoothed
+  - `core/linechart.py` draws the charts as SVG on the server, **on the table's columns** (PC first, user's request:
+    each point above its period's column, the chart as wide as the page), in the condensed report's style (user's choice: smoothed
     lines from `reports/charts.py`, the family group's range as a grey band, dashed years): colours by kind (`.k-council` and so on in `app.css`),
     never by rank; every line named at its end, a tooltip on each point, and a table beside it.
   - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF

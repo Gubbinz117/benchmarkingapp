@@ -16,7 +16,12 @@
   thousands and as a percentage, each year since 2012. Provisional and revised years are marked.
 - Checked against the LGBF: low pay (ECON07) matches all 372 council-years. Claimants (ECON12a, ECON12b) match every
   council in every year to 2024-25; 2025-26 differs because Nomis has since revised March 2026.
-- Other sources' tables open faster on the council page.
+- **Every source in its topic.** The council page has no "Other sources" tab any more: each topic (the service areas,
+  and a new Population topic) shows the LGBF's indicators and every other source's tables together. Choose a source
+  above the charts to see only its figures; each chart says which source it's from. The LGBF is one source among them.
+- **Charts for wide screens.** Charts fill the page's width and line up with the table below them: each point sits
+  above its year's column.
+- Each source table has its own choices (measure, breakdowns, months) on its card, and they open faster.
 
 ## 0.9.3 (2026-12-21)
 

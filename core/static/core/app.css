@@ -342,11 +342,26 @@ table.numbers tr.own > * { font-weight: 700; }
   .k-group.x4, .k-other.x4 { --series: #d6b26a; }
 }
 .chip.k-group.on, .chip.k-other.on { border-left: 6px solid var(--series); }
-svg.chart { display: block; width: 100%; min-width: 36rem; height: auto; max-height: 18rem; margin: 0 0 .5rem; overflow: visible; }
-.chart-scroll { overflow-x: auto; }
+/* A chart on its table's columns (PC first, user's request): a label column that also holds the
+   axis, a column per period with its point at the centre, and a column for the lines' names. */
+.aligned { --label: 13rem; --gutter: 15rem; overflow-x: auto; }
+.aligned-inner { min-width: calc(var(--label) + var(--gutter) + var(--cols) * 4rem); }
+.plot { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--gutter); margin: 0 0 .25rem; }
+.plot .axis, .plot .ends { position: relative; }
+.plot .axis > span { position: absolute; right: .5rem; transform: translateY(-50%); font-size: .75rem; color: var(--fg-3); }
+.plot .ends > span { position: absolute; left: .625rem; transform: translateY(-50%); white-space: nowrap; font-size: .75rem; color: var(--fg); }
+.plot .ends > span::before { content: ""; display: inline-block; width: .625rem; height: .2rem; margin: 0 .375rem .15rem 0; border-radius: 2px; background: var(--series); }
+.plot .ends .figure { font-weight: 400; color: var(--fg-3); }
+.plot .ends .own { font-weight: 600; }
+.plot .ends .own .figure { font-weight: 700; color: var(--fg); }
+svg.chart { display: block; width: 100%; overflow: visible; }
+svg.chart path { vector-effect: non-scaling-stroke; }
+.aligned table.numbers { table-layout: fixed; }
+.aligned col.label { width: var(--label); }
+.aligned col.gutter { width: var(--gutter); }
+.aligned table.numbers .number { text-align: center; }
+.aligned table.numbers th[scope="row"], .aligned table.numbers thead th, .aligned tr.range td { white-space: normal; }
 svg.chart .grid line { stroke: var(--line); stroke-width: 1; }
-svg.chart text { font: 12px system-ui, sans-serif; fill: var(--fg-3); }
-svg.chart text.end { fill: var(--fg); }
 svg.chart .band { fill: var(--band); }
 svg.chart .series path { fill: none; stroke: var(--series); stroke-width: 2; stroke-linecap: round; }
 svg.chart .series.k-council path { stroke-width: 2.75; }
@@ -354,9 +369,6 @@ svg.chart .series path.dashed { stroke-dasharray: 6 4; }
 svg.chart .series .dot { fill: var(--series); stroke: var(--bg-card); stroke-width: 2; }
 svg.chart .series .hit { fill: transparent; }
 svg.chart .series .hit:hover { fill: var(--series); fill-opacity: .35; }
-svg.chart text.end .figure { fill: var(--fg-3); }
-svg.chart text.end.own { font-weight: 600; }
-svg.chart text.end.own .figure { fill: var(--fg); font-weight: 700; }
 @media (forced-colors: active) { svg.chart .series path { stroke: CanvasText; } svg.chart .series .dot { fill: CanvasText; } svg.chart .band { fill: GrayText; fill-opacity: .3; } }
 
 /* My groups */
@@ -406,3 +418,4 @@ details.differs p { margin: .25rem 0; }
 .hero-links a { color: #fff; }
 .key.band { height: .75rem; margin-bottom: -.1rem; background: var(--band); border: 1px solid var(--line); }
 table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-weight: 400; }
+.series-card .subtitle { margin: -.25rem 0 .5rem; color: var(--fg-3); }

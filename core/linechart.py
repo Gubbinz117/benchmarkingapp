@@ -13,8 +13,13 @@ from html import escape
 from reports.charts import curve, runs, stretches
 from silver.formats import format_ticks
 
-WIDTH, HEIGHT = 760, 250
-LEFT, RIGHT, TOP, BOTTOM = 56, 190, 12, 28
+# Drawn to line up with the table below (user's request, 2026-12-22, for wide PC screens): the
+# chart shares the table's columns, a label column on the left (the axis's figures), one equal
+# column per period and a column on the right for the lines' names. Each point sits at the centre
+# of its period's column, so x is a share of the width: the lines stretch with the page, while the
+# text stays page text and the dots stay round.
+HEIGHT, TOP, BOTTOM = 260, 12, 12
+WIDE = 1000  # the stretched drawing's width, for the lines and the band
 LINE = 15  # the least room between two end labels
 ROOM = 30  # the most characters at a line's end, figure included
 
@@ -62,7 +67,8 @@ def line_chart(
 ) -> str:
     """`series` are compare.Series. `show` writes one figure; `pattern` is its number format.
 
-    Drawn as the condensed report's panels are (`reports/charts.py`): smoothed lines, the axis from
+    Returns the plot's HTML, to sit above a table of the same columns (`.aligned`). Drawn as
+    the condensed report's panels are (`reports/charts.py`): smoothed lines, the axis from
     0 unless the indicator sets its own (`axis`), and `band`, [(low, high)] for each label such as
     the family group's range, as a grey band behind the lines. `dashed` holds the positions of
     labels whose figures aren't comparable, such as the Covid years: lines into them are dashed.
@@ -77,72 +83,69 @@ def line_chart(
     marks = ticks(low, high)
     marks = [m for m in marks if m >= low - 1e-9] if low > 0 else marks
     low, high = min(low, marks[0]), max(high, marks[-1])
-    bottom, right = HEIGHT - BOTTOM, WIDTH - RIGHT
-    step = (right - LEFT) / max(len(labels) - 1, 1)
+    bottom, count = HEIGHT - BOTTOM, len(labels)
+
+    def share(i):
+        return (i + 0.5) / count  # the centre of its column
 
     def x(i):
-        return LEFT + (i * step if len(labels) > 1 else (right - LEFT) / 2)
+        return share(i) * WIDE
+
+    def at(i):
+        return f"{share(i) * 100:.3f}%"
 
     def y(v):
         return bottom - (v - low) / (high - low) * (bottom - TOP)
 
-    parts = ['<g class="grid">']
+    axis_text, grid = [], []
     for mark, text in zip(marks, format_ticks(marks, pattern), strict=False):
-        parts.append(f'<line x1="{LEFT}" x2="{right}" y1="{y(mark):.1f}" y2="{y(mark):.1f}"/>')
-        parts.append(
-            f'<text x="{LEFT - 6}" y="{y(mark) + 4:.1f}" text-anchor="end">{escape(text)}</text>'
-        )
-    every = max(1, round(len(labels) / 8 + 0.49))
-    last = len(labels) - 1
-    for i, label in enumerate(labels):
-        # Every few, and always the last: never one so close to the last that they touch.
-        if (i % every == 0 and (i == last or last - i >= every)) or i == last:
-            parts.append(
-                f'<text x="{x(i):.1f}" y="{HEIGHT - 8}" text-anchor="middle">{escape(label)}</text>'
-            )
-    parts.append("</g>")
+        grid.append(f'<line x1="0" x2="100%" y1="{y(mark):.1f}" y2="{y(mark):.1f}"/>')
+        axis_text.append(f'<span style="top:{y(mark):.1f}px">{escape(text)}</span>')
+    lines, points = [], []
     for run in runs([None if None in pair else 1 for pair in band]):
         if len(run) < 2:
             continue
         upper = [(x(i), y(band[i][1])) for i in run]
         lower = [(x(i), y(band[i][0])) for i in reversed(run)]
         path = curve(upper, TOP, bottom) + "L" + curve(lower, TOP, bottom)[1:] + "Z"
-        parts.append(f'<path class="band" d="{path}"><title>{escape(band_label)}</title></path>')
+        lines.append(f'<path class="band" d="{path}"><title>{escape(band_label)}</title></path>')
     ends = []
     for slot, item in reversed(list(enumerate(series))):
         kind = f"k-{item.kind} x{item.slot}"
-        parts.append(f'<g class="series {kind}">')
+        lines.append(f'<g class="series {kind}">')
+        points.append(f'<g class="series {kind}">')
         for run in runs(item.values):
-            points = [(x(i), y(item.values[i])) for i in run]
-            if len(points) == 1:
+            found = [(x(i), y(item.values[i])) for i in run]
+            if len(found) == 1:
                 continue
             # A line into a dashed year is dashed. Draw each stretch from the same curve.
-            pieces = curve(points, TOP, bottom).split("C")
-            for broken, piece in stretches(pieces, points, [i in dashed for i in run]):
-                parts.append(f'<path class="{"dashed" if broken else "line"}" d="{piece}"/>')
+            pieces = curve(found, TOP, bottom).split("C")
+            for broken, piece in stretches(pieces, found, [i in dashed for i in run]):
+                lines.append(f'<path class="{"dashed" if broken else "line"}" d="{piece}"/>')
         for i, v in enumerate(item.values):
             if v is not None:
                 tip = f"{item.label}, {labels[i]}: {show(v)}"
-                parts.append(
-                    f'<circle class="hit" cx="{x(i):.1f}" cy="{y(v):.1f}" r="8"><title>'
+                points.append(
+                    f'<circle class="hit" cx="{at(i)}" cy="{y(v):.1f}" r="9"><title>'
                     f"{escape(tip)}</title></circle>"
                 )
         latest = max((i for i, v in enumerate(item.values) if v is not None), default=None)
         if latest is not None:
-            parts.append(
-                f'<circle class="dot" cx="{x(latest):.1f}" cy="{y(item.values[latest]):.1f}" '
-                'r="4"/>'
+            points.append(
+                f'<circle class="dot" cx="{at(latest)}" cy="{y(item.values[latest]):.1f}" r="4"/>'
             )
             ends.append((slot, item, latest))
-        parts.append("</g>")
-    places = spread([y(item.values[last]) + 4 for _, item, last in ends], TOP + 8, bottom)
+        lines.append("</g>")
+        points.append("</g>")
+    names = []
+    places = spread([y(item.values[last]) for _, item, last in ends], TOP + 6, bottom)
     for (_, item, last), place in zip(ends, places, strict=False):
         figure = show(item.values[last])
         name = shorten(item.label, ROOM - len(figure) - 1)
-        own = item.kind == "council"
-        parts.append(
-            f'<text class="end{" own" if own else ""}" x="{right + 10}" y="{place:.1f}">'
-            f'{escape(name)} <tspan class="figure">{escape(figure)}</tspan></text>'
+        own = " own" if item.kind == "council" else ""
+        names.append(
+            f'<span class="end{own} k-{item.kind} x{item.slot}" style="top:{place:.1f}px">'
+            f'{escape(name)} <span class="figure">{escape(figure)}</span></span>'
         )
     first, latest = labels[0], labels[-1]
     told = "; ".join(
@@ -151,9 +154,17 @@ def line_chart(
     if band and band[-1][0] is not None:
         told += f"; {band_label} {show(band[-1][0])} to {show(band[-1][1])}"
     summary = f"Line chart of {title}, {first} to {latest}. {told}. Figures in the table below."
+    drawing = (
+        f'<svg class="chart" width="100%" height="{HEIGHT}" role="img" '
+        f'aria-label="{escape(summary)}"><g class="grid">{"".join(grid)}</g>'
+        f'<svg width="100%" height="{HEIGHT}" viewBox="0 0 {WIDE} {HEIGHT}" '
+        f'preserveAspectRatio="none" aria-hidden="true">{"".join(lines)}</svg>'
+        f"{''.join(points)}</svg>"
+    )
     return (
-        f'<svg class="chart" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" '
-        f'aria-label="{escape(summary)}">{"".join(parts)}</svg>'
+        f'<div class="plot" style="height:{HEIGHT}px">'
+        f'<div class="axis" aria-hidden="true">{"".join(axis_text)}</div>{drawing}'
+        f'<div class="ends" aria-hidden="true">{"".join(names)}</div></div>'
     )
 
 

@@ -1,0 +1,39 @@
+"""Which topic each source's tables belong to, and each source's short name for its label.
+
+Topics are the LGBF's service areas, plus Population, with every source's tables in them: the LGBF
+is one dataset among the others (user's request, 2026-12-22). A table is placed by the first rule
+its key starts with. A new source needs its rules here; `test_every_shipped_table_has_a_topic`
+says so.
+"""
+
+POPULATION = "Population"
+RULES = (
+    ("phs.child_development", "Children's Services"),
+    ("phs.delayed_discharge", "Adult Social Care Services"),
+    ("shr.", "Housing Services"),
+    ("sepa.carbon", "Tackling Climate Change"),
+    ("sepa.scotland_carbon", "Tackling Climate Change"),
+    ("sepa.", "Environmental Services"),
+    ("nrs.", POPULATION),
+    ("nomis.", "Economic Development"),
+    ("ashe.", "Economic Development"),
+)
+SHORT = {
+    "lgbf": "LGBF",
+    "lfr": "Council spending returns",
+    "phs": "Public Health Scotland",
+    "shr": "Housing Regulator",
+    "sepa": "SEPA",
+    "nrs": "NRS",
+    "nomis": "Nomis",
+    "ashe": "Earnings survey",
+}
+
+
+def topic_of(table_key: str) -> str:
+    """The topic a table belongs to, or "" if no rule places it."""
+    return next((topic for start, topic in RULES if table_key.startswith(start)), "")
+
+
+def short(source: str) -> str:
+    return SHORT.get(source, source.upper())

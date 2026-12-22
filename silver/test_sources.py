@@ -283,6 +283,14 @@ class PackTests(SimpleTestCase):
             for number, content in packs.built_in(source):
                 packs.load(content, source, number)
 
+    def test_every_shipped_table_has_a_topic(self):
+        from .topics import topic_of
+
+        for source in packs.TABLES:
+            for _, content in packs.built_in(source):
+                for key in json.loads(content)["tables"]:
+                    self.assertTrue(topic_of(f"{source}.{key}"), f"{source}.{key} has no topic")
+
     def test_only_the_allowed_shape(self):
         for change in (
             {"title": "<script>"},

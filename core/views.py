@@ -15,6 +15,7 @@ from bronze.models import Check, Snapshot
 from bronze.sources import SOURCES
 from reports.pictures import picture_svg
 from silver import cost_checks, layer, name_views, prices, spending
+from silver.council_views import topic_list
 from silver.models import Build, CostCheck
 
 from . import updates, upkeep
@@ -128,6 +129,8 @@ def home(request):
             "results": results,
             "groups": [(key, label, counts[key]) for key, label in GROUPS.items()],
             "areas": sorted({r["indicator"].service_area for r in results} - {""}),
+            # Every topic, from every source, as on the council page.
+            "topics": topic_list(request.user)[1:],
         },
     )
 

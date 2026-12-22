@@ -190,10 +190,17 @@ class PageTests(SignedIn, TestCase):
         spending = self.client.get("/councils/Fife/?topic=spending")
         self.assertContains(spending, "All education: Net expenditure")
         self.assertContains(spending, "Scotland, median of 2")
-        sources = self.client.get("/councils/Fife/?topic=sources")
+        # Every source's tables are in their topic, each labelled, with a filter by source.
+        sources = self.client.get("/councils/Fife/?topic=housing-services")
         self.assertContains(sources, "Rent arrears")
         self.assertNotContains(sources, "Landlord type")  # text isn't charted
         self.assertContains(sources, "Scotland, median of 1")  # not the regulator's average
+        self.assertContains(sources, 'title="Scottish Housing Regulator">Housing Regulator</span>')
+        self.assertNotContains(self.client.get("/councils/Fife/"), ">Other sources<")
+        older = self.client.get("/councils/Fife/?topic=sources&table=shr.charter")
+        self.assertContains(older, "Rent arrears")  # an older link still finds its table
+        children = self.client.get("/councils/Fife/?topic=childrens-services&source=lgbf")
+        self.assertContains(children, "Cost per pupil")
         self.assertContains(self.client.get("/councils/Fife/"), "Cost per pupil")  # overview
 
     def test_where_other_sources_differ_it_says_so_beside_the_lgbfs_figure(self):
@@ -270,14 +277,13 @@ class PageTests(SignedIn, TestCase):
                 SourceValue.objects.create(table=stock, area="Fife", area_type="council",
                                            period="2024-25", measure=measure, value=value,
                                            dims={"landlord": landlord})  # fmt: skip
-        page = self.client.get("/councils/Fife/?topic=sources&table=shr.stock&measure=homes")
+        url = "/councils/Fife/?topic=housing-services&shr.stock.measure="
+        page = self.client.get(url + "homes")
         self.assertContains(page, "All, added up (2)")
         self.assertContains(page, "31,051")  # both landlords' homes
-        one = self.client.get(
-            "/councils/Fife/?topic=sources&table=shr.stock&measure=homes&dim_landlord=Kingdom+HA"
-        )
+        one = self.client.get(url + "homes&shr.stock.landlord=Kingdom+HA")
         self.assertContains(one, "4,539")
-        rent = self.client.get("/councils/Fife/?topic=sources&table=shr.stock&measure=rent")
+        rent = self.client.get(url + "rent")
         self.assertNotContains(rent, "added up")  # averages can't be added
         self.assertNotContains(page, "Corrections log")  # a list, not figures over time
 
@@ -293,17 +299,17 @@ class PageTests(SignedIn, TestCase):
                                            period=f"{year}-{month:02d}", measure="claimants",
                                            value=year * 10 + month,
                                            dims={"age": "16 and over"})  # fmt: skip
-        url = "/councils/Fife/?topic=sources&table=nomis.claimants"
+        url = "/councils/Fife/?topic=economic-development"
         march = self.client.get(url)
         self.assertContains(march, "March each year, as the LGBF")
         self.assertContains(march, "March 2026")
         self.assertNotContains(march, "April 2026")
-        every = self.client.get(url + "&dim__months=all")
-        self.assertContains(every, "December 2026")
-        self.assertContains(every, "January 2025")  # the latest two years
-        self.assertNotContains(every, "December 2024")
-        since = self.client.get(url + "&dim__months=all&from=2023")
-        self.assertContains(since, "January 2023")
+        every = self.client.get(url + "&nomis.claimants.months=all")
+        self.assertContains(every, "Dec 2026")
+        self.assertContains(every, "Dec 2025")  # the same month a year before
+        self.assertNotContains(every, "Nov 2025")
+        since = self.client.get(url + "&nomis.claimants.months=all&from=2023")
+        self.assertContains(since, "Jan 2023")
 
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
@@ -362,7 +368,7 @@ class PageTests(SignedIn, TestCase):
         self.assertContains(page, 'class="diagram"')
         self.assertContains(page, "Charter returns")
         self.assertContains(
-            page, '<th scope="row"><a href="/councils/?topic=sources&amp;table=shr.charter">'
+            page, '<th scope="row"><a href="/councils/?topic=housing-services#shrcharter">'
         )
         self.assertContains(page, "Council spending")
         self.assertContains(page, "Councils, Periods")

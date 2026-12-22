@@ -124,10 +124,10 @@ export DRIVE="$BACKUP_DIR" COLLECT_SPENDING=false # over 60 MB at a first check
 export DATA_DIR="$DRIVE/benchmarkingapp-collector/data"
 deploy/collector.sh &
 pid=$!
-n=0
+n=0  # up to three minutes: the LGBF's site sometimes takes ten seconds a request
 until [ -f "$DATA_DIR/last-ok" ]; do
   n=$((n + 1))
-  [ "$n" -lt 90 ] && kill -0 "$pid" || { echo "the collector did not finish a check"; exit 1; }
+  [ "$n" -lt 180 ] && kill -0 "$pid" || { echo "the collector did not finish a check"; exit 1; }
   sleep 1
 done
 python deploy/collector-health.py

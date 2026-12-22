@@ -43,6 +43,10 @@
   above ~280,000 rows (building 410,000 took 588 MB). ECON07 matches 372 of 372; ECON12a/b every year to 2024-25,
   2025-26 differs by Nomis's revision (to-review). Engine 10: `section`, `area.scotland`, notes on year columns.
   `check_packs --source <name>` checks one source.
+  **Council page reworked (2026-12-22, not released, user's requests):** PC first; charts share the table's columns
+  (`core/linechart.py`, `.aligned` in app.css). No "Other sources" tab: `silver/topics.py` puts each source table in a
+  topic beside the LGBF's indicators, with source chips and a badge per card; Population is a new topic. Card choices are
+  named `<table>.<breakdown>`. The smoke test waits 3 minutes for the collector: the LGBF's site was taking ~10 s a request.
   Checked 22 December: both are complete and the app reads their indexes (`history-lfr` 130 workbooks; `history-lgbf` all
   6 files, finished by the collector's retry after GitHub answered 503 once). Uploads now also retry GitHub's 502/503/504
   at once, removing a half file first (`share.upload`); reads retry too (`github.send`). The Care Inspectorate needs a removal process first

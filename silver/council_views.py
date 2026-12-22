@@ -9,9 +9,11 @@ group figures; medians we work out say what they're the median of.
 
 from urllib.parse import urlencode
 
+from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -23,13 +25,14 @@ from . import areas, compare, layer, mismatches
 from .formats import format_number
 from .models import CouncilSpending, SourceTable, SourceValue
 from .periods import shown
+from .topics import short, topic_of
 
 SCOTLAND = "Scotland"
 ALL = "*"  # a breakdown's values added up
 
 BASES = {"real": "Real terms", "cash": "Cash"}
 YEARS = 10  # shown at first: the latest ten
-MONTHS = 24  # a monthly table's every month, with no start chosen
+MONTHS = 13  # a monthly table's every month, with no start chosen: a year apart
 UNITS = {
     "thousand": "£ thousands",
     "pounds": "£",
@@ -75,6 +78,8 @@ def council(request, name):
     years = year_range(request)
     topics = topic_list(request.user)
     topic = request.GET.get("topic", "")
+    if topic == "sources" and (key := request.GET.get("table")):  # an older link
+        topic = slugify(topic_of(key))
     topic = topic if topic in dict(topics) else "overview"
     basis = request.GET.get("basis") or request.session.get("council_basis", "real")
     basis = basis if basis in BASES else "real"
@@ -88,6 +93,7 @@ def council(request, name):
         "to": years["end"],
         "basis": basis,
         "per": per,
+        "source": request.GET.get("source", ""),
         "with": choice.tokens(),
         "c": 1,
     }
@@ -126,12 +132,23 @@ def council(request, name):
         context["results"] = council_results(request.user, name)
     elif topic == "spending":
         context.update(spending(request, name, choice, years, basis, per))
-    elif topic == "sources":
-        context.update(sources(request, name, choice, years))
     else:
-        context["sections"] = lgbf_sections(
-            request.user, name, dict(topics)[topic], choice, years, basis
-        )
+        title = dict(topics)[topic]
+        found = lgbf_sections(request.user, name, title, choice, years, basis)
+        for item in found:
+            item |= {"source": "lgbf", "source_name": "Local Government Benchmarking Framework"}
+        for table in topic_tables(title):
+            if item := table_section(request, table, name, choice, years):
+                found.append(item)
+        # A filter by source, and each chart says which it's from (user's request).
+        here = sorted({item["source"] for item in found}, key=lambda s: (s != "lgbf", s))
+        source = request.GET.get("source", "")
+        source = source if source in here else ""
+        context["source_links"] = [("", f"All ({len(found)})", link(source=""), not source)] + [
+            (key, short(key), link(source=key), key == source) for key in here
+        ]
+        context["sections"] = [i for i in found if not source or i["source"] == source]
+        context["has_lgbf"] = any(i["source"] == "lgbf" for i in context["sections"])
     return render(request, "silver/council.html", context)
 
 
@@ -147,7 +164,7 @@ def pairs(state: dict) -> list[tuple[str, str]]:
 
 def year_range(request) -> dict:
     """From and to, as the first year of each: 2017 is 2017-18, or 2017 for calendar years."""
-    options = list(range(2010, 2031))
+    options = list(range(1981, 2031))  # population from 1981, claimants from 1986
     found = {}
     for part in ("from", "to"):
         value = request.GET.get(part) or request.session.get(f"council_{part}")
@@ -199,12 +216,14 @@ def chips(choice, groups, link) -> list[dict]:
 
 
 def topic_list(user) -> list[tuple[str, str]]:
+    """Overview, then every topic any source has figures in, then council spending. The LGBF's
+    service areas and the other sources' topics are one list: no source is set apart."""
     found = [("overview", "Overview")]
-    service_areas = sorted(set(layer.indicators(user).values_list("service_area", flat=True)))
-    found += [(slugify(area), area) for area in service_areas if area]
+    names = set(layer.indicators(user).values_list("service_area", flat=True))
+    keys = SourceTable.objects.values_list("key", flat=True)
+    names |= {topic_of(key) for key in keys}
+    found += [(slugify(name), name) for name in sorted(n for n in names if n)]
     found += [("spending", "Council spending")]
-    if SourceTable.objects.exists():
-        found += [("sources", "Other sources")]
     return found
 
 
@@ -417,26 +436,42 @@ def spending(request, council, choice, years, basis, per="total") -> dict:
     }
 
 
-def sources(request, council, choice, years) -> dict:
-    """One measure of one table from the other sources, with its breakdowns chosen."""
-    # Lists, such as a log of corrections, aren't figures over time.
-    tables = [t for t in SourceTable.objects.order_by("source", "title") if "line" not in t.dims]
-    key = request.GET.get("table")
-    table = next((t for t in tables if t.key == key), tables[0])
+def topic_tables(topic: str) -> list:
+    """The source tables in a topic that have councils' figures. Lists, such as a log of
+    corrections, aren't figures over time, and Scotland's own tables have no council to show."""
+    found = []
+    for table in SourceTable.objects.order_by("source", "title"):
+        if topic_of(table.key) != topic or "line" in table.dims:
+            continue
+        if SourceValue.objects.filter(table=table, area_type="council").exists():
+            found.append(table)
+    return found
+
+
+def table_section(request, table, council, choice, years) -> dict | None:
+    """One measure of one source table, its breakdowns chosen on its own card. Its choices are
+    named `<table>.measure` and `<table>.<breakdown>`, so each card keeps its own."""
+    prefix = f"{table.key}."
     measures = [
         (k, m["title"], m["unit"])
         for k, m in table.measures.items()
         if m["unit"] not in ("text", "date")
     ]
     if not measures:
-        return {"tables": tables, "table": table, "empty": "This table holds only text."}
-    measure = request.GET.get("measure")
+        return None
+    measure = request.GET.get(prefix + "measure")
     measure = measure if measure in [m[0] for m in measures] else measures[0][0]
     unit = next(m[2] for m in measures if m[0] == measure)
     rows = SourceValue.objects.filter(table=table, measure=measure).order_by()
     # The database finds the breakdowns and picks the chosen one's rows: a claimant table has
     # a quarter of a million.
-    combos = list(rows.filter(area_type="council").values_list("dims", flat=True).distinct())
+    # They change only when the table is built again, so they're kept until then.
+    built = table.built_at.timestamp() if table.built_at else 0
+    combos = cache.get_or_set(
+        f"combos:{table.pk}:{built}:{measure}",
+        lambda: list(rows.filter(area_type="council").values_list("dims", flat=True).distinct()),
+        60 * 60 * 24 * 7,
+    )
     dims, chosen = [], {}
     for dim, about in table.dims.items():
         values = sorted({c[dim] for c in combos if dim in c})
@@ -449,14 +484,26 @@ def sources(request, council, choice, years) -> dict:
         if not totals and unit == "count" and len(values) > 1:
             options.insert(0, (ALL, f"All, added up ({len(values)})"))
             totals = [ALL]
-        pick = request.GET.get(f"dim_{dim}")
+        pick = request.GET.get(prefix + dim)
         pick = pick if pick in {k for k, _ in options} else (totals[0] if totals else values[0])
         chosen[dim] = pick
-        dims.append({"key": dim, "title": about["title"], "options": options, "value": pick})
+        dims.append({"name": prefix + dim, "title": about["title"], "options": options,
+                     "value": pick})  # fmt: skip
     wanted = {k: v for k, v in chosen.items() if v != ALL}
     added = {k for k, v in chosen.items() if v == ALL}
     figures = {}
     picked = rows.filter(area_type="council", **{f"dims__{k}": v for k, v in wanted.items()})
+    months = ""
+    if table.period_kind == "month":
+        # Narrowed in the database: every month since 1986 is 15,000 rows for ten points.
+        months = request.GET.get(prefix + "months")
+        months = months if months in ("march", "all") else "march"
+        if months == "march":
+            picked = picked.filter(period__endswith="-03")
+        elif years["start"]:
+            picked = picked.filter(period__gte=str(years["start"]))
+        else:
+            picked = picked.filter(period__gte=str((years["end"] or timezone.now().year) - 3))
     for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
         if value is None or set(row_dims) != set(chosen):
             continue
@@ -470,9 +517,7 @@ def sources(request, council, choice, years) -> dict:
     if table.period_kind == "month":
         # March each year, the month the LGBF takes, or every month: the latest two years
         # unless a start is chosen.
-        months = request.GET.get("dim__months")
-        months = months if months in ("march", "all") else "march"
-        dims.append({"key": "_months", "title": "Months", "value": months,
+        dims.append({"name": prefix + "months", "title": "Months", "value": months,
                      "options": [("march", "March each year, as the LGBF"),
                                  ("all", "Every month")]})  # fmt: skip
         if months == "march":
@@ -481,17 +526,24 @@ def sources(request, council, choice, years) -> dict:
             keys = sorted(compare.within(sorted(periods), None, years["end"]))[-MONTHS:]
     if keys is None:
         keys = latest(periods, years)
+    if not keys:
+        return None
     pattern = FORMATS.get(unit, "#,##0.##")
 
     def show(value):
         return format_number(value, pattern)
 
-    title = next(m[1] for m in measures if m[0] == measure)
     # Medians where possible (user's request): the publisher's own Scottish figure is often an
     # average or a total, so it's left for the table itself.
     series = compare.series(council, keys, figures, choice)
     labels = [shown(k, table.period_kind) for k in keys]  # "March 2025", not "2025-03"
-    found = section(
+    if months == "all":
+        labels = [f"{label[:3]} {label[-4:]}" for label in labels]  # 24 columns: "Mar 2025"
+    title, named = table.title, next(m[1] for m in measures if m[0] == measure)
+    if len(measures) > 1:
+        title += ": " + named
+    subtitle = named if len(measures) == 1 and named.lower() not in title.lower() else ""
+    return section(
         title,
         labels,
         [(label, "") for label in labels],
@@ -500,17 +552,25 @@ def sources(request, council, choice, years) -> dict:
         pattern,
         unit=UNITS.get(unit, unit),
         about=table.about,
-    )
-    return {
-        "src": {
-            "tables": tables,
-            "table": table,
-            "measures": measures,
+        subtitle=subtitle,
+        source=table.source,
+        source_short=short(table.source),
+        source_name=table_source(table),
+        anchor=slugify(table.key),
+        form={
+            "measures": measures if len(measures) > 1 else [],
+            "measure_name": prefix + "measure",
             "measure": measure,
             "dims": dims,
+            # Every other choice on the page stays as it is.
+            "keep": [
+                (k, v)
+                for k, values in request.GET.lists()
+                for v in values
+                if not k.startswith(prefix)
+            ],  # fmt: skip
         },
-        "sections": [found] if keys else [],
-    }
+    )
 
 
 def table_source(table) -> str:
@@ -666,7 +726,12 @@ def data_map(request):
         checks = [r.indicator for r in CHECKS.get(table.source, ()) if r.table == table.key]
         note = f"{table.row_count:,} values" + (f"; checks {', '.join(checks)}" if checks else "")
         source.tables.append(
-            Table(table.title, fields, note=note, href=f"{first}?topic=sources&table={table.key}")
+            Table(
+                table.title,
+                fields,
+                note=note,
+                href=f"{first}?topic={slugify(topic_of(table.key))}#{slugify(table.key)}",
+            )
         )
     shared = [
         Table(
