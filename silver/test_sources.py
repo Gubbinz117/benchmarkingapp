@@ -447,6 +447,93 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaisesRegex(tidy.ReadError, "area"):
             tidy.read(text, "csv", {**spec, "area": {**spec["area"], "unnamed": False}}, COUNCILS)
 
+    def test_councils_as_columns_are_read_a_line_per_council(self):
+        spec = {
+            "title": "Applications", "about": "Test.", "files": ["test_file"],
+            "area": {"names": [], "by": "name", "scotland": ["Scotland"]},
+            "areas_across": {"until_blank": True, "ends_at": ["compared with"]},
+            "period": {"names": ["Quarter"], "kind": "quarter"}, "lgbf_year": "same",
+            "measures": {"applications": {"title": "Applications", "names": []}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            b"Table 1,,,,\nQuarter,Scotland [note 1],Fife,Angus,Moray\n"
+            b"Jan-Mar 2025,100,10,5,1\nApr-Jun 2025,110,11,6,2\n"
+            b"Apr-Jun 2025 compared with Apr-Jun 2024,10,1,1,1\n,,,,\n"
+            b"Quarter,Male,Female,,\nApr-Jun 2025,50,60,,\n"
+        )  # fmt: skip
+        found = tidy.read(text, "csv", spec, COUNCILS, "test_file").values
+        self.assertEqual(
+            sorted((v.area, v.period, v.year, v.value) for v in found if v.area == "Fife"),
+            [("Fife", "2025-Q1", "2024-25", 10), ("Fife", "2025-Q2", "2025-26", 11)],
+        )
+        self.assertEqual(len(found), 8)  # Scotland and three councils, two quarters
+
+    def test_a_label_column_names_each_measure_of_councils_as_columns(self):
+        spec = {
+            "title": "Budgets", "about": "Test.", "files": ["test_file"],
+            "area": {"names": [], "by": "name", "scotland": ["Scotland"]},
+            "areas_across": {"label": ["Category"]},
+            "period": {"names": ["Year"], "kind": "financial"}, "lgbf_year": "same",
+            "measures": {
+                "spent": {"title": "Spent", "names": ["Spent"], "unit": "pounds"},
+                "budget": {"title": "Budget", "names": ["Allocated + underspend"]},
+            },
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            b"Year,Category,Scotland,Fife,Angus,Moray,Highland\n"
+            b"2024-25,Allocated + underspend,100,10,20,30,40\n2024-25,Spent,90,9,18,27,36\n"
+        )
+        found = {(v.area, v.measure): v.value
+                 for v in tidy.read(text, "csv", spec, COUNCILS, "test_file").values}  # fmt: skip
+        self.assertEqual((found["Fife", "spent"], found["Angus", "budget"]), (9, 20))
+        unnamed = {**spec, "areas_across": {"unnamed_label": True}}
+        tidy.validate({"t": unnamed})
+        found = tidy.read(text.replace(b"Category", b""), "csv", unnamed, COUNCILS).values
+        self.assertEqual(len(found), 10)
+        with self.assertRaises(tidy.ShapeError):  # two measures need a column naming them
+            tidy.validate({"t": {**spec, "areas_across": {}}})
+
+    def test_months_and_quarters_are_read_in_their_publishers_words(self):
+        self.assertEqual(tidy.period("Apr 2021", "month"), "2021-04")
+        self.assertEqual(tidy.period("September 2024", "month"), "2024-09")
+        self.assertEqual(tidy.period("Oct-Dec 2025", "quarter"), "2025-Q4")
+        self.assertEqual(tidy.period("2025 Q1", "quarter"), "2025-Q1")
+        with self.assertRaises(ValueError):
+            tidy.period("Apr-Jul 2025", "quarter")
+        self.assertEqual(tidy.lgbf_year("2026-Q1", "quarter", "same"), "2025-26")
+
+    def test_a_familys_files_each_give_their_period_and_their_layout(self):
+        spec = {
+            "title": "Times", "about": "Test.", "files": ["swf"],
+            "family": {"read": "each", "from": "201806"},
+            "period_of_file": {"kind": "quarter"}, "lgbf_year": "same",
+            "area": {"names": [], "by": "name", "scotland": ["Scotland"]},
+            "areas_across": {"label": ["Processing times"]},
+            "measures": {"within": {"title": "Within", "names": ["Up to 15 working days"]},
+                         "all": {"title": "All", "names": ["All cases"]}},
+            "earlier": [{"to": "202112", "area": {"names": [], "by": "name", "unnamed": True},
+                         "measures": {"within": {"title": "Within", "names": ["Up to 15"]},
+                                      "all": {"title": "All", "names": ["All cases"]}}}],
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        new = (b"Processing times,Scotland,Fife,Angus,Moray,Highland\n"
+               b"Up to 15 working days,9,1,2,3,3\nAll cases,18,2,4,6,6\n")  # fmt: skip
+        old = b",Up to 15,All cases\nFife,5,7\nAngus,1,2\n"
+        found = tidy.read(new, "csv", spec, COUNCILS, "swf_202606").values
+        self.assertIn(("Fife", "2026-Q2", 1), {(v.area, v.period, v.value) for v in found})
+        found = tidy.read(old, "csv", spec, COUNCILS, "swf_201912").values
+        self.assertEqual(
+            sorted((v.area, v.period, v.measure, v.value) for v in found)[:2],
+            [("Angus", "2019-Q4", "all", 2), ("Angus", "2019-Q4", "within", 1)],
+        )
+        self.assertEqual(tidy.period_of_key("dhp_202603", "financial"), "2025-26")
+        self.assertTrue(tidy.in_range("201806", spec["family"]))
+        self.assertFalse(tidy.in_range("201803", spec["family"]))
+        with self.assertRaises(tidy.ShapeError):  # each needs its periods from the keys
+            tidy.validate({"t": {k: v for k, v in spec.items() if k != "period_of_file"}})
+
     def test_a_calendar_year_among_financial_years_keeps_its_own_period(self):
         spec = {
             "title": "Integration", "about": "Test.", "files": ["test_file"],
@@ -1072,6 +1159,44 @@ class FetchTests(TestCase):
         self.assertEqual(
             {f.key: f.find.address()[0].rsplit("/", 1)[1] for f in found},
             {"sch_exclusions_2024": "25.xlsx", "sch_exclusions_2025": "26.xlsx"},
+        )
+
+    def test_a_file_a_quarter_is_saved_by_the_month_its_quarter_ends(self):
+        item = next(f for f in public.files_of("swf") if f.key == "swf")
+        listing = (
+            '<a href="/publications/a/">Scottish Welfare Fund Statistics: update to 30 June '
+            '2026</a><a href="/publications/b/">Scottish Welfare Fund Statistics: annual update '
+            "2023-24</a>"
+            '<a href="/publications/c/">Scottish Welfare Fund: data monitoring guidance</a>'
+        )
+        pages = {
+            "/publications/a/documents/": '<a href="/f/a.xlsx">SWF Tables - April 2022 to June '
+            '2026</a><a href="/f/a.docx">SWF data</a>',
+            "/publications/b/documents/": '<a href="/f/b.xlsm">SWF Tables to March 2024</a>',
+        }  # fmt: skip
+        opened = []
+
+        def download(url, host, since=""):
+            path = url.removeprefix(f"https://{public.GOV_SCOT}")
+            opened.append(path)
+            return (pages.get(path) or listing).encode(), ""
+
+        with patch.object(public, "download", side_effect=download):
+            found = public.years_of(item)
+        self.assertEqual({f.key: f.find.address()[0].rsplit("/", 1)[1] for f in found},
+                         {"swf_202606": "a.xlsx", "swf_202403": "b.xlsm"})  # fmt: skip
+        housing = next(f for f in public.files_of("swf") if f.key == "dhp").find
+        self.assertEqual(
+            housing.quarter(
+                "Discretionary Housing Payments in Scotland: 1 April 2024 to 31 March 2025"
+            ),
+            "202503",
+        )
+        self.assertEqual(
+            housing.quarter(
+                "Discretionary Housing Payments in Scotland: 1 April 2024 to 30 September2024"
+            ),
+            "",
         )
 
     def test_split_years_each_on_their_own_page(self):

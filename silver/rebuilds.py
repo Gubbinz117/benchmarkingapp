@@ -173,6 +173,79 @@ def curriculum_gap(organiser: str) -> Callable[[], dict]:
     return make
 
 
+# Scottish Welfare Fund and Discretionary Housing Payments (docs/datasets/16-welfare-fund-dhp.md).
+
+
+def decided_in_year(table: str, *within: str) -> Callable[[], dict]:
+    """The share of grants decided in time over a year's four quarters added up, each quarter
+    from its own release: the LGBF's own way (CORP09, CORP10). Years without all four, none."""
+
+    def make() -> dict:
+        found: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        quarters: dict[tuple[str, str], set] = defaultdict(set)
+        rows = SourceValue.objects.filter(
+            table__key=table, area_type="council", value__isnull=False,
+            measure__in=[*within, "decided"],
+        ).exclude(lgbf_year="")  # fmt: skip
+        for area, year, period, measure, value in rows.values_list(
+            "area", "lgbf_year", "period", "measure", "value"
+        ):
+            found[area, year][measure] += value
+            quarters[area, year].add(period)
+        return {
+            key: sum(parts[m] for m in within) / parts["decided"]
+            for key, parts in found.items()
+            if len(quarters[key]) == 4 and parts["decided"]
+        }
+
+    return make
+
+
+def year_ratio(table: str, numerator: str, denominator: str) -> dict:
+    top, bottom = by_year(table, numerator), by_year(table, denominator)
+    return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
+
+
+def releases(table: str, numerator: str, denominator: str, count: int = 8) -> Callable[[], list]:
+    """A ratio as each of the newest saved releases of a family gave it, newest first, for a
+    table that reads only the newest (`family: newest`): the LGBF takes the release out when it
+    was made, and later releases revise it (CORP11's 2025-26, revised in June)."""
+
+    def make() -> list:
+        import gzip
+
+        from bronze.models import Snapshot
+
+        from . import packs, tidy
+
+        source, name = table.split(".", 1)
+        pack = packs.active_pack(source)
+        spec = pack.content["tables"].get(name) if pack else None
+        if not spec or spec.get("family", {}).get("read") != "newest":
+            return []
+        keys = sorted(set(Snapshot.objects.filter(
+            source__regex=rf"^{re.escape(spec['files'][0])}_[0-9]{{6}}$"
+        ).values_list("source", flat=True)), reverse=True)[:count]  # fmt: skip
+        found = []
+        for key in keys:
+            snapshot = Snapshot.objects.filter(source=key).first()
+            try:
+                reading = tidy.read(gzip.decompress(snapshot.original.content), snapshot.encoding,
+                                    spec, pack.content["councils"], key)  # fmt: skip
+            except tidy.ReadError:
+                continue  # an older release in another layout
+            parts: dict[str, dict] = {numerator: {}, denominator: {}}
+            for value in reading.values:
+                if value.area_type == "council" and value.measure in parts and value.year:
+                    parts[value.measure][value.area, value.year] = value.value
+            top, bottom = parts[numerator], parts[denominator]
+            figures_ = {k: v / bottom[k] for k, v in top.items() if v is not None and bottom.get(k)}
+            found.append(("the release", f"to {key[-2:]}/{key[-6:-2]}", figures_))
+        return found
+
+    return make
+
+
 def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
     """A table's councils' figures for one measure and breakdown, by (council, LGBF year)."""
     rows = SourceValue.objects.filter(
@@ -603,6 +676,37 @@ CHECKS = {
             "non_emergency_repairs_completed",
         ),
     ),
+    "swf": (
+        Rebuild(
+            "CORP09",
+            "value",
+            None,
+            decided_in_year("swf.crisis_times", "same_day", "next_day"),
+            "swf.crisis_times",
+        ),
+        Rebuild(
+            "CORP10",
+            "value",
+            None,
+            decided_in_year("swf.community_care_times", "within_15"),
+            "swf.community_care_times",
+        ),
+        Rebuild(
+            "CORP11",
+            "value",
+            None,
+            lambda: year_ratio("swf.budgets", "spent", "budget"),
+            "swf.budgets",
+            older=releases("swf.budgets", "spent", "budget"),
+        ),
+        Rebuild(
+            "CORP12",
+            "value",
+            None,
+            lambda: year_ratio("swf.housing_payments_funding", "spent", "funding"),
+            "swf.housing_payments_funding",
+        ),
+    ),  # fmt: skip
 }
 
 

@@ -26,11 +26,12 @@ SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicato
                     "lgbf_metadata", "lgbf_changelog"),
            "lfr": (), "phs": (), "shr": (), "sepa": (), "nrs": (), "nomis": (), "ashe": (),
            "desnz": (), "ofcom": (), "dwp": (), "sds": (), "csw": (), "fpnc": (), "sch": (),
+           "swf": (),
            }  # fmt: skip
 # Read by tidy.py: tables of any shape, by their packs.
 TABLES = (
     "phs", "shr", "sepa", "nrs", "nomis", "ashe", "desnz", "ofcom", "dwp", "sds", "csw", "fpnc",
-    "sch",
+    "sch", "swf",
 )  # fmt: skip
 WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"

@@ -30,12 +30,19 @@ SYMBOLS = {"z", ":", "c", "w", "u", "x", "*", "-", "..", "na", "n/a", "#n/a", "l
 # "fraction": a share written 0 to 1, kept as published and shown as a percentage (engine 11).
 UNITS = {"count", "percent", "fraction", "rate", "pounds", "thousand", "number", "tonnes", "text",
          "date"}  # fmt: skip
-PERIODS = {"financial", "month", "calendar", "academic", "date"}
+PERIODS = {"financial", "month", "calendar", "academic", "date", "quarter"}
 YEAR_RULES = {"same", "year_starts", "year_ends", "none"}
 HEADER_ROWS = 50
 SPLIT = re.compile(r"^((?:19|20)\d\d)\s*[-/]\s*((?:19|20)?\d\d)$")
 MONTH = re.compile(r"^((?:19|20)\d\d)\s*[-/]?\s*(0[1-9]|1[0-2])$")
 YEAR = re.compile(r"^((?:18|19|20)\d\d)(?:\.0)?$")  # engine 9: from 1800
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+# Engine 11: "Apr 2021" or "April 2021"; "Apr-Jun 2021", "2021 Q2" or "Q2 2021" (calendar quarters).
+NAMED_MONTH = re.compile(r"^([a-z]{3})[a-z]*\.?\s+((?:19|20)\d\d)$", re.I)
+QUARTER_SPAN = re.compile(
+    r"^(jan|apr|jul|oct)[a-z]*\s*(?:-|–|to)\s*(mar|jun|sep|dec)[a-z]*\s+((?:19|20)\d\d)$", re.I
+)
+QUARTER = re.compile(r"^(?:((?:19|20)\d\d)\s*-?\s*Q([1-4])|Q([1-4])\s+((?:19|20)\d\d))$", re.I)
 
 
 class ReadError(ValueError):
@@ -129,6 +136,15 @@ def period(value: str, kind: str) -> str:
     elif kind == "month":
         if match := MONTH.match(text):
             return f"{match[1]}-{match[2]}"
+        if (match := NAMED_MONTH.match(text)) and match[1].lower() in MONTHS:
+            return f"{match[2]}-{MONTHS.index(match[1].lower()) + 1:02d}"
+    elif kind == "quarter":
+        if match := QUARTER_SPAN.match(text):
+            start, end = MONTHS.index(match[1].lower()), MONTHS.index(match[2].lower())
+            if end == start + 2:
+                return f"{match[3]}-Q{start // 3 + 1}"
+        if match := QUARTER.match(text):
+            return f"{match[1] or match[4]}-Q{match[2] or match[3]}"
         if match := re.match(r"^((?:19|20)\d\d)-(\d\d)-\d\d", text):
             return f"{match[1]}-{match[2]}"
     elif kind == "calendar":
@@ -147,8 +163,8 @@ def lgbf_year(found: str, kind: str, rule: str) -> str:
     start = int(found[:4])
     if kind in ("financial", "academic"):
         return found if rule == "same" else ""
-    if kind in ("month", "date"):
-        month = int(found[5:7])
+    if kind in ("month", "date", "quarter"):
+        month = int(found[5:7]) if kind != "quarter" else int(found[-1]) * 3 - 2
         start = start if month >= 4 else start - 1  # April to March
         return f"{start}-{(start + 1) % 100:02d}"
     if rule == "year_ends":
@@ -285,6 +301,8 @@ def read(
 ) -> Reading:
     """Read one file by one table's rules. Raises ReadError if it can't be read at all.
     `file` is the file's key, for rules that give each file's period (`period_of_file`)."""
+    if "earlier" in spec:
+        spec = layout_for(spec, file)
     found = [(key, item) for key, item in spec.get("dims", {}).items() if "parts" in item]
     if not found:
         return read_part(content, kind, spec, spellings, file)
@@ -322,9 +340,12 @@ def read_part(
         content, kind = member(content, spec["member"])
     if "period_of_file" in spec:
         item = spec["period_of_file"]
-        if file not in item["files"]:
+        if spec.get("family", {}).get("read") == "each":
+            found = period_of_key(file, item["kind"])
+        elif file not in item["files"]:
             raise ReadError(f"The rules give no period for {file or 'this file'}")
-        found = period(item["files"][file], item["kind"])
+        else:
+            found = period(item["files"][file], item["kind"])
         year = lgbf_year(found, item["kind"], spec.get("lgbf_year", "same"))
         spec = {**spec, "period_is": found, "year_is": year}
     if any("files" in item for item in spec.get("dims", {}).values()):
@@ -336,12 +357,139 @@ def read_part(
             for key, item in spec["dims"].items()
         }}  # fmt: skip
     book, skipped = section(sheets(content, kind, spec.get("sheet", [])), spec)
-    sheet, line = find_header(book, spec)
+    if "areas_across" in spec:
+        sheet, line = find_across(book, spec, spellings)
+    else:
+        sheet, line = find_header(book, spec)
     rows, lines = book[sheet], spec.get("header_lines", 1)
+    header, rows = header_of(rows, line, spec), rows[line + lines :]
+    if "areas_across" in spec:
+        header, rows, spec = melt(header, rows, spec)
     return read_rows(
-        header_of(rows, line, spec), rows[line + lines :], spec, spellings,
+        header, rows, spec, spellings,
         {"sheet": sheet, "line": line + lines + skipped.get(sheet, 0)},
     )  # fmt: skip
+
+
+# Engine 11: what an earlier layout of a family's files may give in place of the table's own.
+LAYOUT = {"sheet", "area", "measures", "areas_across", "ignore", "section", "header_lines"}
+
+
+def layout_of(spec: dict, item: dict) -> dict:
+    """A table's rules for files in an earlier layout: the layout's own parts in place of the
+    table's. A layout without `areas_across` has the areas down the side."""
+    merged = {k: v for k, v in spec.items() if k not in ("earlier", "areas_across")}
+    return {**merged, **{k: v for k, v in item.items() if k != "to"}}
+
+
+def layout_for(spec: dict, file: str) -> dict:
+    """The rules for one file of a family: the first earlier layout that its period ends by."""
+    stamp = re.sub(r"^.*_", "", file)
+    for item in spec.get("earlier", []):
+        if stamp <= item["to"]:
+            return layout_of(spec, item)
+    return {k: v for k, v in spec.items() if k != "earlier"}
+
+
+def in_range(stamp: str, family: dict) -> bool:
+    """A saved file's period (`202603`) within a family's `from` and `to`, both kept."""
+    return family.get("from", "") <= stamp and (not family.get("to") or stamp <= family["to"])
+
+
+def period_of_key(file: str, kind: str) -> str:
+    """Engine 11: a file's period from its own key, as its finder saved it: `swf_202603` is the
+    quarter ending March 2026; `dhp_202603` (financial) the year ending then, 2025-26; `csw_2024`
+    the year 2024 (2024-25 for split years)."""
+    match = re.search(r"_((?:19|20)\d\d)(0[1-9]|1[0-2])?$", file)
+    if not match or (kind == "quarter" and not match[2]):
+        raise ReadError(f"No {kind} period in the file's name {file or '(none)'}")
+    year = int(match[1])
+    if kind == "quarter":
+        return f"{year}-Q{(int(match[2]) - 1) // 3 + 1}"
+    if kind in ("financial", "academic") and match[2]:
+        year = year - 1 if int(match[2]) <= (3 if kind == "financial" else 8) else year
+        return f"{year}-{(year + 1) % 100:02d}"
+    if match[2]:
+        raise ReadError(f"A {kind} period can't be read from {file}")
+    if kind in ("financial", "academic"):
+        return f"{year}-{(year + 1) % 100:02d}"
+    return period(str(year), kind)
+
+
+AREA_ACROSS, VALUE_ACROSS = "\x00area", "\x00value"
+
+
+def melt(header: list[str], rows: list[list[str]], spec: dict) -> tuple[list, list, dict]:
+    """Engine 11: a table with the areas as its columns (`areas_across`), turned to one line per
+    area. The columns the rules name (period, breakdowns) stay; every other named column is an
+    area, found by the area rules as usual. With `label`, that column's words name the measure
+    (a row each for "Accepted", "Spend this quarter"...), so each measure keeps its own unit.
+    With `until_blank`, the table ends at its first blank line; with `ends_at`, at the first
+    line whose first cell holds one of those words (a comparison or a summary line below)."""
+    known = names_of({**{k: v for k, v in spec.items() if k != "area"}, "measures": {}})
+    label = {plain(n) for n in spec["areas_across"].get("label", [])}
+    if spec["areas_across"].get("until_blank"):
+        # The table ends at its first blank line: another may follow (by gender, by age).
+        rows = rows[: next((n for n, row in enumerate(rows) if not any(map(plain, row))), None)]
+    if ends := [f" {plain(w)} " for w in spec["areas_across"].get("ends_at", [])]:
+        # Or at the first line whose first words hold these: "Apr-Jun 2026 compared with ...".
+        def ending(row: list[str]) -> bool:
+            first = f" {plain(next((v for v in row if str(v).strip()), ''))} "
+            return any(word in first for word in ends)
+
+        rows = rows[: next((n for n, row in enumerate(rows) if ending(row)), None)]
+    ignored = {plain(n) for n in spec.get("ignore", [])}
+    kept = [n for n, name in enumerate(header) if plain(name) in known and plain(name) not in label]
+    at = next((n for n, name in enumerate(header) if plain(name) in label), None)
+    if label and at is None:
+        raise ReadError("The label column isn't there")
+    if spec["areas_across"].get("unnamed_label"):
+        # The blank-headed column whose lines are the measures' names: by what it holds.
+        words = {plain(n) for item in spec["measures"].values() for n in item["names"]}
+        counts = {
+            n: sum(1 for row in rows if n < len(row) and plain(row[n]) in words)
+            for n, name in enumerate(header) if not plain(name)
+        }  # fmt: skip
+        best = sorted(counts.items(), key=lambda item: -item[1])
+        if not best or not best[0][1] or len(best) > 1 and best[1][1] == best[0][1]:
+            raise ReadError("No one unnamed column names the measures")
+        at, label = best[0][0], {""}
+    areas = [
+        n for n, name in enumerate(header)
+        if plain(name) and n not in kept and n != at and plain(name) not in ignored
+    ]  # fmt: skip
+    if not areas:
+        raise ReadError("No column is an area")
+
+    def get(row, n):
+        return row[n] if n < len(row) else ""
+
+    spec = {**spec, "area": {**spec["area"], "names": [AREA_ACROSS], "by": "name"}}
+    if at is None:
+        key = next(iter(spec["measures"]))
+        spec["measures"] = {key: {**spec["measures"][key], "names": [VALUE_ACROSS]}}
+        out = [
+            [*(get(row, n) for n in kept), header[a], get(row, a)] for row in rows for a in areas
+        ]
+        return [*(header[n] for n in kept), AREA_ACROSS, VALUE_ACROSS], out, spec
+    # A measure per label: one line per area and the kept columns, a column per measure.
+    measures = {
+        plain(name): key for key, item in spec["measures"].items() for name in item["names"]
+    }
+    order = list(dict.fromkeys(spec["measures"]))
+    lines: dict[tuple, dict[str, str]] = {}
+    for row in rows:
+        what = measures.get(plain(get(row, at)))
+        if what is None:
+            continue  # not a measure: a blank line, a heading or a note
+        for a in areas:
+            line = lines.setdefault((*(get(row, n) for n in kept), header[a]), {})
+            if what in line:
+                raise ReadError(f"Two lines are {what}")
+            line[what] = get(row, a)
+    spec["measures"] = {k: {**item, "names": [f"\x00{k}"]} for k, item in spec["measures"].items()}
+    out = [[*key, *(line.get(k, "") for k in order)] for key, line in lines.items()]
+    return [*(header[n] for n in kept), AREA_ACROSS, *(f"\x00{k}" for k in order)], out, spec
 
 
 def starts(row: list[str], words: str) -> bool:
@@ -390,6 +538,33 @@ def measure_words(name: str, words) -> str:
             if plain(" ".join(raw[-size:])) == plain(spelling):
                 return " ".join(raw[:-size])
     return ""
+
+
+def find_across(book: dict[str, list[list[str]]], spec: dict, spellings) -> tuple[str, int]:
+    """Engine 11: the header of a table with areas as its columns, the line naming the most
+    councils (at least three). Of sheets that fit equally, the one the rules name exactly."""
+    names = {plain(name) for name in (spellings or {})}
+    names |= {plain(s) for found in (spellings or {}).values() for s in found}
+    scores = []
+    for name, rows in book.items():
+        if not named(name, spec.get("sheet", [])):
+            continue
+        for number_ in range(min(len(rows), HEADER_ROWS)):
+            score = sum(1 for v in header_of(rows, number_, spec) if plain(v) in names)
+            if score >= 3:
+                scores.append((score, name, number_))
+    if not scores:
+        raise ReadError("No line names the councils")
+    best = max(score for score, _, _ in scores)
+    found = [(name, line) for score, name, line in scores if score == best]
+    if len({name for name, _ in found}) > 1:
+        exact = [i for i in found if any(plain(i[0]) == plain(w) for w in spec.get("sheet", []))]
+        if len(exact) != 1:
+            raise ReadError(f"Two sheets fit equally: {found[0][0]!r} and {found[1][0]!r}")
+        found = exact
+    if len(found) > 1:
+        raise ReadError(f"Two lines name the councils, {found[0][1] + 1} and {found[1][1] + 1}")
+    return found[0]
 
 
 def unnamed_area(header: list[str], rows: list[list[str]], spellings) -> int:
@@ -625,13 +800,30 @@ def validate(tables) -> None:
         need(isinstance(value, str) and pattern.match(value), f"{where} isn't allowed text")
 
     need(isinstance(tables, dict) and 0 < len(tables) <= 200, "tables must list 1 to 200 tables")
-    for key, spec in tables.items():
+    for key, spec in list(tables.items()):
+        if isinstance(spec, dict) and "earlier" in spec:
+            # Engine 11: a family's earlier files in other layouts, each checked as a table.
+            here = f"tables.{key}.earlier"
+            need(isinstance(spec["earlier"], list) and 0 < len(spec["earlier"]) <= 5,
+                 f"{here} must list 1 to 5 layouts")  # fmt: skip
+            need("family" in spec, f"{here} needs a family")
+            ends = []
+            for n, item in enumerate(spec["earlier"]):
+                obj(item, f"{here}.{n}", LAYOUT | {"to"}, {"to"})
+                text(item["to"], f"{here}.{n}.to", re.compile(r"^(19|20)\d\d(0[1-9]|1[0-2])?$"))
+                ends.append(item["to"])
+                merged = layout_of(spec, item)
+                need(set(merged["measures"]) == set(spec["measures"]),
+                     f"{here}.{n}: the same measures as the table")  # fmt: skip
+                validate({key: merged})
+            need(ends == sorted(set(ends)), f"{here}: layouts in order of their ends")
+            spec = {k: v for k, v in spec.items() if k != "earlier"}
         here = f"tables.{key}"
         need(isinstance(key, str) and ID.match(key), f"{here}: bad id")
         parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
                  "ignore", "each_row", "period_of_file", "periods_across",
-                 "header_lines", "section"}  # fmt: skip
+                 "header_lines", "section", "areas_across", "family", "earlier"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -663,6 +855,34 @@ def validate(tables) -> None:
                 spec["area"].get("by", "name") in ("name", "code"),
                 f"{here}.area.by must be name or code",
             )
+        if "family" in spec:
+            item = obj(spec["family"], f"{here}.family", {"read", "from", "to"}, {"read"})
+            need(item["read"] in ("each", "newest"), f"{here}.family.read: each or newest")
+            for end in ("from", "to"):
+                if end in item:
+                    text(
+                        item[end],
+                        f"{here}.family.{end}",
+                        re.compile(r"^(19|20)\d\d(0[1-9]|1[0-2])?$"),
+                    )
+            need(item["read"] != "each" or "period_of_file" in spec,
+                 f"{here}.family: each needs period_of_file")  # fmt: skip
+        if "areas_across" in spec:
+            item = obj(spec["areas_across"], f"{here}.areas_across",
+                       {"label", "until_blank", "unnamed_label", "ends_at"}, set())  # fmt: skip
+            names(item.get("ends_at", []), f"{here}.areas_across.ends_at", 5)
+            need(item.get("unnamed_label", False) in (True, False),
+                 f"{here}.areas_across.unnamed_label")  # fmt: skip
+            need(not (item.get("label") and item.get("unnamed_label")),
+                 f"{here}.areas_across: label or unnamed_label")  # fmt: skip
+            need(item.get("label") or item.get("unnamed_label") or len(spec["measures"]) == 1,
+                 f"{here}.areas_across: one measure, unless a column names them")  # fmt: skip
+            need(
+                item.get("until_blank", False) in (True, False), f"{here}.areas_across.until_blank"
+            )
+            names(item.get("label", []), f"{here}.areas_across.label", 5)
+            need("area" in spec and "periods_across" not in spec,
+                 f"{here}.areas_across: needs area rules, and periods in a column")  # fmt: skip
         if "section" in spec:
             item = obj(spec["section"], f"{here}.section", {"from", "to"}, set())
             need(item.get("from") or item.get("to"), f"{here}.section: from or to")
@@ -686,12 +906,17 @@ def validate(tables) -> None:
         elif "period_of_file" in spec:
             # The period each file covers, as its publisher's title states it.
             item = obj(spec["period_of_file"], f"{here}.period_of_file", {"kind", "files"},
-                       {"kind", "files"})  # fmt: skip
+                       {"kind"})  # fmt: skip
             need(item["kind"] in PERIODS, f"{here}.period_of_file.kind is unknown")
-            files = obj(item["files"], f"{here}.period_of_file.files", set(spec["files"]))
-            need(set(files) == set(spec["files"]), f"{here}.period_of_file: a period for each file")
-            for value in files.values():
-                text(value, f"{here}.period_of_file.files", re.compile(r"^[\d-]{4,10}$"))
+            each = spec.get("family", {}).get("read") == "each"
+            # Engine 11: a family read "each" takes every file's period from its own key.
+            need(each != ("files" in item), f"{here}.period_of_file: files, or a family's each")
+            if "files" in item:
+                files = obj(item["files"], f"{here}.period_of_file.files", set(spec["files"]))
+                need(set(files) == set(spec["files"]),
+                     f"{here}.period_of_file: a period for each file")  # fmt: skip
+                for value in files.values():
+                    text(value, f"{here}.period_of_file.files", re.compile(r"^[\d-]{4,10}$"))
         elif "periods_across" in spec:
             # Periods as the columns' names, one measure: such as tonnes by category and year.
             # Engine 11: `measures`, each measure's words before the period, for several measures.
@@ -773,7 +998,11 @@ def validate(tables) -> None:
             )
             text(item["title"], f"{where}.title", NAME)
             names(item["names"], f"{where}.names")
-            need(item["names"] or "periods_across" in spec, f"{where}.names is empty")
+            plain_across = "areas_across" in spec and not (
+                spec["areas_across"].get("label") or spec["areas_across"].get("unnamed_label")
+            )
+            need(item["names"] or "periods_across" in spec or plain_across,
+                 f"{where}.names is empty")  # fmt: skip
             names(item.get("flag", []), f"{where}.flag")
             need(item.get("unit", "count") in UNITS, f"{where}.unit is unknown")
             need(ID.match(str(item.get("measure", column))), f"{where}.measure: bad id")

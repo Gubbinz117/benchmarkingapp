@@ -7,6 +7,13 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **Welfare Fund and housing payments built** (2026-12-22, not released): pack `swf` 1, 13 tables. `Quarterly` saves
+  each release as `swf_<YYYYMM>` / `dhp_<YYYYMM>` from the social security collection page. Engine 11: councils as
+  columns (`areas_across`), families of saved files read each or newest (`family`), earlier layouts (`earlier`),
+  quarters and "Apr 2021" months. CORP09 to CORP12 checks; differences in `to-review.md`. Not read yet: the
+  Scotland-only tables (items, payment methods, SIMD, household types, rejections), the summary and review tables
+  (sub-tables numbered differently in each edition), the series before April 2022 (older files, other layouts),
+  housing payments' Tables 1, 3 and 5. Next: planning and Council Tax (dataset 17), the rest of m15.
 - **PHS integration indicators built** (2026-12-22, not released): pack `phs` 2 (pack 1 plus NI1 to NI20);
   SW06 192 of 192. docs/datasets/15 "As built".
 - **School statistics built** (2026-12-22, not released): pack `sch` 1, 60 council tables from five publications;

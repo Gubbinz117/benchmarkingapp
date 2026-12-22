@@ -89,6 +89,20 @@ by about 1%: Stirling 1,440 in the LGBF, 1,435 now; Glasgow 22,155 and 21,870. N
 2026 matches 1 and 9 councils, so Nomis has revised March 2026 since the LGBF took it. Explainable only once an older
 version is saved: from now on each fetch is kept, so the next revision will show.
 
+## Welfare Fund decision times, CORP09 and CORP10 (added 2026-12-22)
+Each quarter's council table from its own release, the four quarters of a year added up (same day + next day ÷ all
+for CORP09; up to 15 working days ÷ all for CORP10). Every year to 2020-21 matches exactly where all four quarters were
+read. From 2021-22, CORP09 differs for 53 of 249 council-years (e.g. Aberdeen City 2022-23: 85.8% against 89%) and
+CORP10 for 43 of 252 (mostly by a point, at the LGBF's rounding edge). Likely reason: counts are rounded to 5 and
+councils revise earlier quarters, so the LGBF's own sums (from councils' returns) differ; not confirmed. 2019-20 and
+2020-21 can't be rebuilt for one to three councils each (a quarter missing).
+
+## Housing payments, CORP12 2021-22 (added 2026-12-22)
+Spent ÷ total estimated funding from each year's Table 4. Every other year matches every council. 2021-22 differs for
+all 32 by under 0.2 points: the LGBF's funding isn't a whole number of pounds (Stirling 906,927.36 against the
+release's 907,003). Likely reason: the LGBF took 2021-22's funding from another source or worked it out; not
+confirmed. CORP11's 33 differences are all explained by the release the LGBF used (March 2026, revised in June).
+
 ## Children's social work, CHN09 (added 2026-12-22)
 Looked after children in the community ÷ all, from each year's `Table 24` (`Table 3.3` before 2024-25). 2022-23 matches
 all 32 councils, 2024-25 31 of 32. 2023-24 differs for 20 of the 27 that can be rebuilt, mostly by under one percentage

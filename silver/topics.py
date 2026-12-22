@@ -25,6 +25,7 @@ RULES = (
     ("csw.", "Children's Services"),
     ("sch.", "Children's Services"),
     ("fpnc.", "Adult Social Care Services"),
+    ("swf.", "Corporate Services"),  # beside CORP09 to CORP12
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -42,6 +43,7 @@ SHORT = {
     "csw": "Children's social work",
     "sch": "School statistics",
     "fpnc": "Free personal care",
+    "swf": "Welfare Fund and housing payments",
 }
 
 

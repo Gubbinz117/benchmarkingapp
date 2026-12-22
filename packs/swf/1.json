@@ -1,0 +1,1438 @@
+{
+ "source": "swf",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "The Scottish Welfare Fund's grants, decision times and budgets, and Discretionary Housing Payments, by council.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "applications": {
+   "title": "Welfare Fund applications",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Applications each quarter, as the newest release gives them (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Quarter"
+    ],
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "All grants": [
+       "All grants"
+      ],
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "All grants": {
+       "sheet": "SWF APPS Q"
+      },
+      "Community Care Grants": {
+       "sheet": "CCG APPS Q"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS APPS Q"
+      }
+     },
+     "first": "All grants"
+    }
+   },
+   "measures": {
+    "applications": {
+     "title": "Welfare Fund applications",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "awards": {
+   "title": "Welfare Fund awards",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Grants awarded each quarter, as the newest release gives them (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Quarter"
+    ],
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "Community Care Grants": {
+       "sheet": "CCG AWARDS Q"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS AWARDS Q"
+      }
+     },
+     "first": "Community Care Grants"
+    }
+   },
+   "measures": {
+    "awards": {
+     "title": "Welfare Fund awards",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "acceptance": {
+   "title": "Welfare Fund applications resulting in an award",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. The share of decisions each quarter that resulted in an award (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Quarter"
+    ],
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "Community Care Grants": {
+       "sheet": "CCG ACCEPTANCE Q"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS ACCEPTANCE Q"
+      }
+     },
+     "first": "Community Care Grants"
+    }
+   },
+   "measures": {
+    "share": {
+     "title": "Welfare Fund applications resulting in an award",
+     "names": [],
+     "unit": "fraction"
+    }
+   }
+  },
+  "spending": {
+   "title": "Welfare Fund spending",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Spending each month, in pounds, as the newest release gives it (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Month"
+    ],
+    "kind": "month"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "All grants": [
+       "All grants"
+      ],
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "All grants": {
+       "sheet": "SWF EXPENDITURE M"
+      },
+      "Community Care Grants": {
+       "sheet": "CCG EXPENDITURE M"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS EXPENDITURE M"
+      }
+     },
+     "first": "All grants"
+    }
+   },
+   "measures": {
+    "spending": {
+     "title": "Welfare Fund spending",
+     "names": [],
+     "unit": "pounds"
+    }
+   }
+  },
+  "repeat_applications": {
+   "title": "Welfare Fund repeat applications",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Applications each quarter from people who had applied before (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Quarter"
+    ],
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "Community Care Grants": {
+       "sheet": "CCG REPEAT APPS Q"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS REPEAT APPS Q"
+      }
+     },
+     "first": "Community Care Grants"
+    }
+   },
+   "measures": {
+    "repeat_applications": {
+     "title": "Welfare Fund repeat applications",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "repeat_awards": {
+   "title": "Welfare Fund repeat awards",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Awards each quarter to people who had had an award before (from April 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true,
+    "ends_at": [
+     "compared with",
+     "Percentage repeated"
+    ]
+   },
+   "period": {
+    "names": [
+     "Quarter"
+    ],
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "grant": {
+     "title": "Grant",
+     "names": [],
+     "values": {
+      "Community Care Grants": [
+       "Community Care Grants"
+      ],
+      "Crisis Grants": [
+       "Crisis Grants"
+      ]
+     },
+     "parts": {
+      "Community Care Grants": {
+       "sheet": "CCG REPEAT AWARDS Q"
+      },
+      "Crisis Grants": {
+       "sheet": "CRISIS REPEAT AWARDS Q"
+      }
+     },
+     "first": "Community Care Grants"
+    }
+   },
+   "measures": {
+    "repeat_awards": {
+     "title": "Welfare Fund repeat awards",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "budgets": {
+   "title": "Welfare Fund budget and spending",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Each council's yearly budget, with last year's underspend carried forward, and what it spent, since the fund began in 2013-14. The LGBF's CORP11 is spent over the budget with underspend.",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "sheet": [
+    "SWF BUDGETS & UNDERSPENDS"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "label": [
+     "Expenditure category"
+    ],
+    "until_blank": true
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "allocated": {
+     "title": "Budget allocated, £",
+     "names": [
+      "Allocated"
+     ],
+     "unit": "pounds"
+    },
+    "budget": {
+     "title": "Budget with underspend carried forward, £",
+     "names": [
+      "Allocated + underspend"
+     ],
+     "unit": "pounds"
+    },
+    "spent": {
+     "title": "Spent, £",
+     "names": [
+      "Spent"
+     ],
+     "unit": "pounds"
+    },
+    "overspend": {
+     "title": "Overspend, £",
+     "names": [
+      "Overspend"
+     ],
+     "unit": "pounds"
+    },
+    "underspend": {
+     "title": "Underspend, £",
+     "names": [
+      "Underspend"
+     ],
+     "unit": "pounds"
+    }
+   }
+  },
+  "community_care_times": {
+   "title": "Community Care Grant decision times",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Days taken to decide Community Care Grants, each quarter from its own release, from April 2018. The LGBF's CORP10 is the share within 15 working days over the year's four quarters added up.",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "each",
+    "from": "201803"
+   },
+   "period_of_file": {
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "CCG INIT TIMES LA"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "label": [
+     "Processing times"
+    ],
+    "until_blank": true
+   },
+   "measures": {
+    "share_15": {
+     "title": "Decided within 15 working days, share",
+     "names": [
+      "Proportion within 15 days (%)",
+      "% Within 15 working days",
+      "% within 15 working days"
+     ],
+     "unit": "fraction"
+    },
+    "within_15": {
+     "title": "Up to 15 working days",
+     "names": [
+      "Up to 15 working days"
+     ],
+     "unit": "count"
+    },
+    "days_16_20": {
+     "title": "16 to 20 working days",
+     "names": [
+      "16 to 20 working days",
+      "16-20 working days"
+     ],
+     "unit": "count"
+    },
+    "days_21_30": {
+     "title": "21 to 30 working days",
+     "names": [
+      "21 to 30 working days",
+      "21-30 working days"
+     ],
+     "unit": "count"
+    },
+    "days_31_50": {
+     "title": "31 to 50 working days",
+     "names": [
+      "31 to 50 working days",
+      "31-50 working days",
+      "30-50 working days"
+     ],
+     "unit": "count"
+    },
+    "days_51": {
+     "title": "51 or more working days",
+     "names": [
+      "51+ working days"
+     ],
+     "unit": "count"
+    },
+    "decided": {
+     "title": "Decided in the quarter",
+     "names": [
+      "All CCG cases with an initial decision in this quarter",
+      "All CCG Cases within an initial decision in this quarter",
+      "All CCG Cases with an initial decision in this quarter"
+     ],
+     "unit": "count"
+    },
+    "unable": {
+     "title": "Unable to calculate",
+     "names": [
+      "Unable to calculate",
+      "Unable to Calulate"
+     ],
+     "unit": "count",
+     "optional": true
+    }
+   },
+   "earlier": [
+    {
+     "to": "202112",
+     "sheet": [
+      "CCG INIT TIMES LA"
+     ],
+     "area": {
+      "names": [],
+      "by": "name",
+      "scotland": [
+       "Scotland",
+       "Scotland1"
+      ],
+      "unnamed": true
+     },
+     "measures": {
+      "share_15": {
+       "title": "Decided within 15 working days, share",
+       "names": [
+        "Proportion within 15 days (%)",
+        "% Within 15 working days",
+        "% within 15 working days"
+       ],
+       "unit": "fraction"
+      },
+      "within_15": {
+       "title": "Up to 15 working days",
+       "names": [
+        "Up to 15 working days"
+       ],
+       "unit": "count"
+      },
+      "days_16_20": {
+       "title": "16 to 20 working days",
+       "names": [
+        "16 to 20 working days",
+        "16-20 working days"
+       ],
+       "unit": "count"
+      },
+      "days_21_30": {
+       "title": "21 to 30 working days",
+       "names": [
+        "21 to 30 working days",
+        "21-30 working days"
+       ],
+       "unit": "count"
+      },
+      "days_31_50": {
+       "title": "31 to 50 working days",
+       "names": [
+        "31 to 50 working days",
+        "31-50 working days",
+        "30-50 working days"
+       ],
+       "unit": "count"
+      },
+      "days_51": {
+       "title": "51 or more working days",
+       "names": [
+        "51+ working days"
+       ],
+       "unit": "count"
+      },
+      "decided": {
+       "title": "Decided in the quarter",
+       "names": [
+        "All CCG cases with an initial decision in this quarter",
+        "All CCG Cases within an initial decision in this quarter",
+        "All CCG Cases with an initial decision in this quarter"
+       ],
+       "unit": "count"
+      },
+      "unable": {
+       "title": "Unable to calculate",
+       "names": [
+        "Unable to calculate",
+        "Unable to Calulate"
+       ],
+       "unit": "count",
+       "optional": true
+      }
+     }
+    }
+   ]
+  },
+  "crisis_times": {
+   "title": "Crisis Grant decision times",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Days taken to decide Crisis Grants, each quarter from its own release, from April 2018. The LGBF's CORP09 is the share by the end of the next working day over the year's four quarters added up.",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "each",
+    "from": "201803"
+   },
+   "period_of_file": {
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "CRISIS INIT TIMES LA"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "label": [
+     "Processing times",
+     "Time"
+    ],
+    "until_blank": true
+   },
+   "measures": {
+    "share_next_day": {
+     "title": "Decided by the end of the next working day, share",
+     "names": [
+      "Proportion by the end of next working day (%)",
+      "% by the end of the next working day"
+     ],
+     "unit": "fraction"
+    },
+    "same_day": {
+     "title": "The same working day",
+     "names": [
+      "No working days / same day",
+      "Same working day"
+     ],
+     "unit": "count"
+    },
+    "next_day": {
+     "title": "The next working day",
+     "names": [
+      "One working day",
+      "Next Day"
+     ],
+     "unit": "count"
+    },
+    "days_2": {
+     "title": "2 working days",
+     "names": [
+      "2 working days"
+     ],
+     "unit": "count"
+    },
+    "days_3_5": {
+     "title": "3 to 5 working days",
+     "names": [
+      "3 to 5 working days"
+     ],
+     "unit": "count"
+    },
+    "days_6": {
+     "title": "6 or more working days",
+     "names": [
+      "6+ working days",
+      "6 working days or more"
+     ],
+     "unit": "count"
+    },
+    "decided": {
+     "title": "Decided in the quarter",
+     "names": [
+      "All Crisis Grant cases with an initial decision in this quarter",
+      "All Crisis Grant Cases within an initial decision in this quarter",
+      "All Crisis Grant Cases with an initial decision in this quarter"
+     ],
+     "unit": "count"
+    },
+    "unable": {
+     "title": "Unable to calculate",
+     "names": [
+      "Unable to calculate",
+      "Unable to Calulate"
+     ],
+     "unit": "count",
+     "optional": true
+    }
+   },
+   "earlier": [
+    {
+     "to": "202112",
+     "sheet": [
+      "CRISIS INIT TIMES LA"
+     ],
+     "area": {
+      "names": [],
+      "by": "name",
+      "scotland": [
+       "Scotland",
+       "Scotland1"
+      ],
+      "unnamed": true
+     },
+     "measures": {
+      "share_next_day": {
+       "title": "Decided by the end of the next working day, share",
+       "names": [
+        "Proportion by the end of next working day (%)",
+        "% by the end of the next working day"
+       ],
+       "unit": "fraction"
+      },
+      "same_day": {
+       "title": "The same working day",
+       "names": [
+        "No working days / same day",
+        "Same working day"
+       ],
+       "unit": "count"
+      },
+      "next_day": {
+       "title": "The next working day",
+       "names": [
+        "One working day",
+        "Next Day"
+       ],
+       "unit": "count"
+      },
+      "days_2": {
+       "title": "2 working days",
+       "names": [
+        "2 working days"
+       ],
+       "unit": "count"
+      },
+      "days_3_5": {
+       "title": "3 to 5 working days",
+       "names": [
+        "3 to 5 working days"
+       ],
+       "unit": "count"
+      },
+      "days_6": {
+       "title": "6 or more working days",
+       "names": [
+        "6+ working days",
+        "6 working days or more"
+       ],
+       "unit": "count"
+      },
+      "decided": {
+       "title": "Decided in the quarter",
+       "names": [
+        "All Crisis Grant cases with an initial decision in this quarter",
+        "All Crisis Grant Cases within an initial decision in this quarter",
+        "All Crisis Grant Cases with an initial decision in this quarter"
+       ],
+       "unit": "count"
+      },
+      "unable": {
+       "title": "Unable to calculate",
+       "names": [
+        "Unable to calculate",
+        "Unable to Calulate"
+       ],
+       "unit": "count",
+       "optional": true
+      }
+     }
+    }
+   ]
+  },
+  "community_care_reasons": {
+   "title": "Community Care Grant applications by reason",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Applications by their reason, each quarter from its own release (from January 2024).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "each",
+    "from": "202403"
+   },
+   "period_of_file": {
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "CCG REASON LA"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true
+   },
+   "dims": {
+    "reason": {
+     "title": "Reason",
+     "names": [
+      "Reason"
+     ],
+     "values": {
+      "Moving out of residential or institutional accommodation": [
+       "Moving out of residential/institutional accommodation"
+      ],
+      "Helping people to stay in the community": [
+       "Helping people to stay in the community"
+      ],
+      "Planned resettlement after an unsettled way of life": [
+       "Planned resettlement after an unsettled way of life"
+      ],
+      "Families facing exceptional pressure": [
+       "Families facing exceptional pressure"
+      ],
+      "Caring for a prisoner or offender on temporary release": [
+       "Caring for a prisoner/offender on temporary release"
+      ],
+      "Other reason": [
+       "Other reason for application – please specify",
+       "Other reason for application - please specify"
+      ],
+      "Information not supplied": [
+       "Information not supplied",
+       "No information supplied"
+      ],
+      "All reasons": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "All reasons"
+     ],
+     "first": "All reasons"
+    }
+   },
+   "measures": {
+    "applications": {
+     "title": "Applications",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "crisis_reasons": {
+   "title": "Crisis Grant applications by reason",
+   "about": "The Scottish Government's Scottish Welfare Fund statistics, published each quarter: councils' Community Care Grants and Crisis Grants. Applications by their reason, each quarter from its own release (from January 2022).",
+   "files": [
+    "swf"
+   ],
+   "family": {
+    "read": "each",
+    "from": "202203"
+   },
+   "period_of_file": {
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "CRISIS REASON LA"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1"
+    ]
+   },
+   "areas_across": {
+    "until_blank": true
+   },
+   "dims": {
+    "reason": {
+     "title": "Reason",
+     "names": [
+      "Reason"
+     ],
+     "values": {
+      "Emergency": [
+       "Emergency"
+      ],
+      "Disaster": [
+       "Disaster"
+      ],
+      "Other": [
+       "Other",
+       "Other – please specify",
+       "Other - please specify"
+      ],
+      "Other: delay in payment of benefits": [
+       "Other – delay in payment of benefits",
+       "Other - delay in payment of benefits"
+      ],
+      "Information not supplied": [
+       "Information not supplied",
+       "No information supplied"
+      ],
+      "All reasons": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "All reasons"
+     ],
+     "first": "All reasons"
+    }
+   },
+   "measures": {
+    "applications": {
+     "title": "Applications",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "housing_payments": {
+   "title": "Discretionary Housing Payments",
+   "about": "The Scottish Government's Discretionary Housing Payments in Scotland: councils' payments to help with housing costs, each year from its own release (from 2017-18). Applications, decisions, awards and their value.",
+   "files": [
+    "dhp"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "Table 2"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1",
+     "Total",
+     "Scotland Total"
+    ]
+   },
+   "areas_across": {
+    "unnamed_label": true,
+    "until_blank": true
+   },
+   "measures": {
+    "applications": {
+     "title": "Applications",
+     "names": [
+      "Applications"
+     ],
+     "unit": "count"
+    },
+    "determinations": {
+     "title": "Decisions",
+     "names": [
+      "Determinations"
+     ],
+     "unit": "count"
+    },
+    "awards": {
+     "title": "Awards",
+     "names": [
+      "Awards"
+     ],
+     "unit": "count"
+    },
+    "spent": {
+     "title": "Value of awards, £",
+     "names": [
+      "Total award value spent"
+     ],
+     "unit": "pounds"
+    },
+    "award_rate": {
+     "title": "Award rate",
+     "names": [
+      "Award Rate"
+     ],
+     "unit": "fraction",
+     "optional": true
+    },
+    "average": {
+     "title": "Average award, £",
+     "names": [
+      "Average award value"
+     ],
+     "unit": "pounds"
+    }
+   },
+   "earlier": [
+    {
+     "to": "202203",
+     "sheet": [
+      "Table 2"
+     ],
+     "area": {
+      "names": [
+       "Local Authority",
+       "Local authority"
+      ],
+      "by": "name",
+      "scotland": [
+       "Scotland",
+       "Scotland1",
+       "Total",
+       "Scotland Total"
+      ]
+     },
+     "section": {
+      "to": "Figures rounded"
+     },
+     "measures": {
+      "applications": {
+       "title": "Applications",
+       "names": [
+        "Applications",
+        "Applications1",
+        "Applications2",
+        "Applications3"
+       ],
+       "unit": "count"
+      },
+      "determinations": {
+       "title": "Decisions",
+       "names": [
+        "Determinations",
+        "Determinations1",
+        "Determinations2",
+        "Determinations3"
+       ],
+       "unit": "count"
+      },
+      "awards": {
+       "title": "Awards",
+       "names": [
+        "Awards",
+        "Awards1",
+        "Awards2",
+        "Awards3"
+       ],
+       "unit": "count"
+      },
+      "spent": {
+       "title": "Value of awards, £",
+       "names": [
+        "Total award value spent",
+        "Total award value spent1",
+        "Total award value spent2",
+        "Total award value spent3"
+       ],
+       "unit": "pounds"
+      },
+      "award_rate": {
+       "title": "Award rate",
+       "names": [
+        "Award Rate",
+        "Award Rate1",
+        "Award Rate2",
+        "Award Rate3"
+       ],
+       "unit": "fraction",
+       "optional": true
+      },
+      "average": {
+       "title": "Average award, £",
+       "names": [
+        "Average award value",
+        "Average award value1",
+        "Average award value2",
+        "Average award value3"
+       ],
+       "unit": "pounds"
+      }
+     }
+    }
+   ]
+  },
+  "housing_payments_funding": {
+   "title": "Discretionary Housing Payments funding and spending",
+   "about": "The Scottish Government's Discretionary Housing Payments in Scotland: councils' payments to help with housing costs, each year from its own release (from 2017-18). Funding and what was spent. The LGBF's CORP12 is spent over the total estimated funding.",
+   "files": [
+    "dhp"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "sheet": [
+    "Table 4"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "Scotland1",
+     "Total",
+     "Scotland Total"
+    ]
+   },
+   "areas_across": {
+    "label": [
+     "Measurement"
+    ],
+    "until_blank": true
+   },
+   "measures": {
+    "share_spent": {
+     "title": "Share of the estimated funding spent",
+     "names": [
+      "% of total estimated funding spent"
+     ],
+     "unit": "fraction"
+    },
+    "announced": {
+     "title": "Funding announced, £",
+     "names": [
+      "Funding announced to date"
+     ],
+     "unit": "pounds"
+    },
+    "funding": {
+     "title": "Total estimated funding, £",
+     "names": [
+      "Total estimated funding"
+     ],
+     "unit": "pounds"
+    },
+    "spent": {
+     "title": "Spent, £",
+     "names": [
+      "Total award value spent"
+     ],
+     "unit": "pounds"
+    },
+    "above_initial": {
+     "title": "Spent above the initial funding, £",
+     "names": [
+      "Expenditure above initial funding announced",
+      "Expenditure above intial funding announced",
+      "Expenditure above intial funding announced 1",
+      "Expenditure above funding announced to date"
+     ],
+     "unit": "pounds"
+    },
+    "below_initial": {
+     "title": "Spent below the initial funding, £",
+     "names": [
+      "Expenditure below initial funding announced",
+      "Expenditure below intial funding announced",
+      "Expenditure below intial funding announced 1",
+      "Expenditure below funding announced to date"
+     ],
+     "unit": "pounds"
+    },
+    "above_estimated": {
+     "title": "Spent above the estimated funding, £",
+     "names": [
+      "Expenditure above estimated funding",
+      "Expenditure above total estimated funding"
+     ],
+     "unit": "pounds"
+    },
+    "remaining": {
+     "title": "Estimated funding left, £",
+     "names": [
+      "Total estimated funding remaining"
+     ],
+     "unit": "pounds"
+    }
+   },
+   "earlier": [
+    {
+     "to": "202203",
+     "sheet": [
+      "Table 4"
+     ],
+     "area": {
+      "names": [
+       "Local Authority",
+       "Local authority"
+      ],
+      "by": "name",
+      "scotland": [
+       "Scotland",
+       "Scotland1",
+       "Total",
+       "Scotland Total"
+      ]
+     },
+     "section": {
+      "to": "Figures rounded"
+     },
+     "measures": {
+      "share_spent": {
+       "title": "Share of the estimated funding spent",
+       "names": [
+        "% of total estimated funding spent",
+        "% of total estimated funding spent1",
+        "% of total estimated funding spent2",
+        "% of total estimated funding spent3"
+       ],
+       "unit": "fraction"
+      },
+      "announced": {
+       "title": "Funding announced, £",
+       "names": [
+        "Funding announced to date",
+        "Funding announced to date1",
+        "Funding announced to date2",
+        "Funding announced to date3"
+       ],
+       "unit": "pounds"
+      },
+      "funding": {
+       "title": "Total estimated funding, £",
+       "names": [
+        "Total estimated funding",
+        "Total estimated funding1",
+        "Total estimated funding2",
+        "Total estimated funding3"
+       ],
+       "unit": "pounds"
+      },
+      "spent": {
+       "title": "Spent, £",
+       "names": [
+        "Total award value spent",
+        "Total award value spent1",
+        "Total award value spent2",
+        "Total award value spent3"
+       ],
+       "unit": "pounds"
+      },
+      "above_initial": {
+       "title": "Spent above the initial funding, £",
+       "names": [
+        "Expenditure above initial funding announced",
+        "Expenditure above intial funding announced",
+        "Expenditure above intial funding announced 1",
+        "Expenditure above funding announced to date",
+        "Expenditure above initial funding announced1",
+        "Expenditure above initial funding announced2",
+        "Expenditure above initial funding announced3",
+        "Expenditure above intial funding announced1",
+        "Expenditure above intial funding announced2",
+        "Expenditure above intial funding announced3",
+        "Expenditure above intial funding announced 11",
+        "Expenditure above intial funding announced 12",
+        "Expenditure above intial funding announced 13",
+        "Expenditure above funding announced to date1",
+        "Expenditure above funding announced to date2",
+        "Expenditure above funding announced to date3"
+       ],
+       "unit": "pounds"
+      },
+      "below_initial": {
+       "title": "Spent below the initial funding, £",
+       "names": [
+        "Expenditure below initial funding announced",
+        "Expenditure below intial funding announced",
+        "Expenditure below intial funding announced 1",
+        "Expenditure below funding announced to date",
+        "Expenditure below initial funding announced1",
+        "Expenditure below initial funding announced2",
+        "Expenditure below initial funding announced3",
+        "Expenditure below intial funding announced1",
+        "Expenditure below intial funding announced2",
+        "Expenditure below intial funding announced3",
+        "Expenditure below intial funding announced 11",
+        "Expenditure below intial funding announced 12",
+        "Expenditure below intial funding announced 13",
+        "Expenditure below funding announced to date1",
+        "Expenditure below funding announced to date2",
+        "Expenditure below funding announced to date3"
+       ],
+       "unit": "pounds"
+      },
+      "above_estimated": {
+       "title": "Spent above the estimated funding, £",
+       "names": [
+        "Expenditure above estimated funding",
+        "Expenditure above total estimated funding",
+        "Expenditure above estimated funding1",
+        "Expenditure above estimated funding2",
+        "Expenditure above estimated funding3",
+        "Expenditure above total estimated funding1",
+        "Expenditure above total estimated funding2",
+        "Expenditure above total estimated funding3"
+       ],
+       "unit": "pounds"
+      },
+      "remaining": {
+       "title": "Estimated funding left, £",
+       "names": [
+        "Total estimated funding remaining",
+        "Total estimated funding remaining1",
+        "Total estimated funding remaining2",
+        "Total estimated funding remaining3"
+       ],
+       "unit": "pounds"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

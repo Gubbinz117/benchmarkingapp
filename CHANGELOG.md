@@ -2,6 +2,14 @@
 
 ## Not released yet
 
+- **Scottish Welfare Fund and Discretionary Housing Payments (Scottish Government).** Every quarterly Welfare Fund
+  release since 2018 and every yearly housing payments release since 2017-18, by council: applications, awards and the
+  share awarded, monthly spending, repeat applications and awards, yearly budgets and spending since 2013-14, how long
+  Community Care Grants and Crisis Grants took to decide each quarter, applications by reason, and housing payments'
+  applications, decisions, awards, funding and spending. Councils → Corporate Services, beside CORP09 to CORP12.
+- Checked against the LGBF: CORP11 (budget spent) matches or is explained by the release the LGBF used for all 416
+  council-years; CORP12 (housing payments funding spent) matches 256 of 288, all but 2021-22; CORP09 and CORP10
+  (decision times) match 196 of 249 and 209 of 252, every year to 2020-21 exactly. The rest are noted for review.
 - **Health and social care integration indicators (Public Health Scotland).** All the national integration
   indicators by partnership: survey results on care and support, premature deaths, emergency admissions, bed days and
   readmissions, the last six months of life at home, falls, care service grades, care at home, delays leaving hospital

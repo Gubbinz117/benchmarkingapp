@@ -11,6 +11,7 @@ import gzip
 import hashlib
 import json
 import logging
+import re
 
 from django.db import transaction
 from django.utils import timezone
@@ -38,6 +39,25 @@ def rules_hash(pack: dict, key: str) -> str:
 
 def newest(spec: dict) -> list[Snapshot] | None:
     """The newest saved version of each of a table's files, or None if one isn't saved yet."""
+    if "family" in spec:
+        # Engine 11: each name in `files` is a family of files saved a period each (`swf_202603`).
+        # "each" reads every one in the range, its period from its key; "newest" the newest.
+        family, found = spec["family"], []
+        for key in spec["files"]:
+            keys = sorted(
+                k
+                for k in set(
+                    Snapshot.objects.filter(
+                        source__regex=rf"^{re.escape(key)}_(19|20)[0-9]{{2}}([0-9]{{2}})?$"
+                    ).values_list("source", flat=True)
+                )  # fmt: skip
+                if tidy.in_range(k[len(key) + 1 :], family)
+            )
+            if not keys:
+                return None
+            keys = keys if family["read"] == "each" else keys[-1:]
+            found += [Snapshot.objects.filter(source=k).first() for k in keys]
+        return found
     found = [Snapshot.objects.filter(source=key).first() for key in spec["files"]]
     return None if any(item is None for item in found) else found
 

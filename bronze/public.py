@@ -421,6 +421,84 @@ class EachYear:
         return found
 
 
+MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
+               "september", "october", "november", "december")  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Quarterly:
+    """A file a quarter, each on its own release page that a collection page links. The page's
+    link title begins `page` and then says the quarter: "update to 30 June 2025" (the quarter
+    ending then), "annual update 2023-24" (to the March that ends it) or "1 April 2025 to 31
+    March 2026" (to its last month); `months` are the months kept. Each release's documents
+    page links one spreadsheet whose title holds `file` ("tables", or one of a few). Each is
+    saved as `<key>_<YYYYMM>`, the month its quarter ends, from `since`. A quarter given
+    twice, a page with two such files or none, and nothing is fetched. Pages of quarters
+    already `saved` are opened again only for the newest four, where revisions come."""
+
+    host: str
+    collection: str
+    page: str
+    file: str | tuple
+    since: str = ""
+    months: tuple = (3, 6, 9, 12)
+
+    def quarter(self, title: str) -> str:
+        rest = plain_words(title)[len(plain_words(self.page)) :].strip()
+        to = r"\d\d? ([a-z]+) ?((?:19|20)\d\d)"
+        if match := re.fullmatch(rf"(?:update to|1 [a-z]+ (?:19|20)\d\d to) {to}", rest):
+            month = MONTH_NAMES.index(match[1]) + 1 if match[1] in MONTH_NAMES else 0
+            return f"{match[2]}{month:02d}" if month in self.months else ""
+        if match := re.fullmatch(r"annual update ((?:19|20)\d\d) (?:(?:19|20)?\d\d)", rest):
+            return f"{int(match[1]) + 1}03" if 3 in self.months else ""
+        return ""
+
+    def addresses(self, saved: frozenset = frozenset()) -> dict[str, str]:
+        listing_url = f"https://{self.host}{self.collection}"
+        listing, _ = download(listing_url, self.host)
+        pages: dict[str, set[str]] = {}
+        for href, text in links(listing.decode("utf-8", "replace")):
+            title = link_title(text)
+            if f" {plain_words(title)} ".startswith(f" {plain_words(self.page)} ") and (
+                when := self.quarter(title)
+            ):
+                if when >= self.since:
+                    pages.setdefault(when, set()).add(urljoin(listing_url, href).rstrip("/"))
+        if not pages:
+            raise ValueError(f"No links on the page are titled {self.page!r} and a quarter")
+        if twice := sorted(when for when, urls in pages.items() if len(urls) > 1):
+            raise ValueError(f"Two pages give {self.page!r} to {twice[0]}")
+        found, recent = {}, sorted(pages)[-4:]
+        for when, urls in sorted(pages.items()):
+            if when in saved and when not in recent:
+                continue
+            page = urls.pop() + "/documents/"
+            if urlsplit(page).hostname != self.host:
+                raise ValueError(f"The page is on another site: {page[:80]}")
+            content, _ = download(page, self.host)
+            files = {
+                urljoin(page, href)
+                for href, text in links(content.decode("utf-8", "replace"))
+                if SPREADSHEET.search(urlsplit(href).path)
+                and any(
+                    f" {plain_words(word)} " in f" {plain_words(link_title(text))} "
+                    for word in ((self.file,) if isinstance(self.file, str) else self.file)
+                )
+            }
+            if len(files) != 1:
+                raise ValueError(
+                    f"{len(files)} spreadsheets on the page for {when} hold {self.file!r}"
+                )
+            url = files.pop()
+            if urlsplit(url).hostname != self.host:
+                raise ValueError(f"The link leads to another site: {url[:80]}")
+            found[when] = url
+        return found
+
+
+SPREADSHEET = re.compile(r"\.(xlsx|xlsm|xls|ods)$", re.I)
+
+
 @dataclass(frozen=True)
 class Found:
     """One year of a `Yearly` file, at the address its page gave just now."""
@@ -462,6 +540,7 @@ class PublicFile:
         | Linked
         | Yearly
         | EachYear
+        | Quarterly
         | Found
         | Nomis
         | Newest
@@ -488,6 +567,7 @@ DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
 SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
 SCHOOLS = "/collections/school-education-statistics/"
+SOCIAL_SECURITY = "/collections/sg-social-security-scotland-stats-publications/"
 SCHOOL_PAGE = "/publications/school-{part}-statistics/documents/"
 SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
 CARE = "/publications/free-personal-and-nursing-care-scotland-{year}/documents/"
@@ -631,6 +711,12 @@ FILES = (
     PublicFile("ofcom_mobile_5g_2023", "ofcom", "Mobile coverage by council with 5G, 2023",
                Linked(OFCOM, DATA_2023,
                       "Mobile coverage local and unitary authority data with 5g", starts=True)),
+    PublicFile("swf", "swf", "Scottish Welfare Fund statistics",
+               Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Scottish Welfare Fund statistics", "tables",
+                         since="201803")),
+    PublicFile("dhp", "swf", "Discretionary Housing Payments in Scotland",
+               Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Discretionary Housing Payments in Scotland",
+                         ("tables", "data"), since="201803", months=(3,))),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
@@ -642,6 +728,7 @@ SOURCES = {
     "csw": "Children's social work statistics (Scottish Government)",
     "sch": "School statistics (Scottish Government)",
     "fpnc": "Free personal and nursing care (Scottish Government)",
+    "swf": "Scottish Welfare Fund and Discretionary Housing Payments (Scottish Government)",
 }  # fmt: skip
 
 
@@ -651,20 +738,25 @@ def files_of(source: str) -> list[PublicFile]:
 
 def years_of(item: PublicFile) -> list[PublicFile]:
     """A `Yearly` file as one file a year, as its page links them now. Others as they are."""
-    if not isinstance(item.find, Yearly | EachYear):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly):
         return [item]
+    if isinstance(item.find, Quarterly):
+        saved = frozenset(key[len(item.key) + 1 :] for key in saved_keys(item))
+        found = item.find.addresses(saved)
+    else:
+        found = item.find.addresses()
     return [
         PublicFile(f"{item.key}_{year}", item.source, f"{item.title}, {year}",
                    Found(item.find.host, url))
-        for year, url in item.find.addresses().items()
+        for year, url in found.items()
     ]  # fmt: skip
 
 
 def saved_keys(item: PublicFile) -> list[str]:
     """The keys a file is saved under: a `Yearly` file's years, newest first."""
-    if not isinstance(item.find, Yearly | EachYear):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly):
         return [item.key]
-    keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}$").values_list(
+    keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}(\d\d)?$").values_list(
         "source", flat=True
     )
     return sorted(set(keys), reverse=True)

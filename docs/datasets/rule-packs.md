@@ -172,6 +172,12 @@ pack or touches `release`.
   And: `period.also` gives a second kind of period read from the same column, with its own `lgbf_year` rule (PHS's
   latest calendar year among financial years); of sheets that fit equally, the one whose whole name the rules give is
   read. PHS pack 2 needs them.
+  And: `areas_across` reads councils as columns, found by the line naming the most councils (a `label` column, or
+  with `unnamed_label` a blank-headed one found by what it holds, names each line's measure; `until_blank` and
+  `ends_at` end the table); `family` reads every saved file of a family (`swf_202603`) in a range (`each`, each
+  file's period from its key, `period_of_file` with only `kind`) or only the newest (`newest`); `earlier` gives older
+  files of a family their own layout, up to a period (`to`); periods `quarter` ("Apr-Jun 2025", "2025 Q1") and months
+  written "Apr 2021". Welfare Fund pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the
