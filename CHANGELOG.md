@@ -1,27 +1,28 @@
 # Changelog
 
-## Not released yet
+## 0.9.4 (2026-12-22)
 
-- **Population from National Records of Scotland.** Every council's and health board's population by sex and single year
-  of age, every year since 1981, as NRS has revised it; Scotland's since 1855. Councils → Other sources → "Population by
-  council, sex and age".
-- The LGBF's population figures are checked against it: all 5,096 match exactly (twelve indicators, every year).
-- **Council spending per person.** On a council's Council spending tab, choose **Per person** beside Total: every line is
-  divided by that year's population, as the LGBF does (mid-2024 for 2024-25), and compared with Scotland's median and your
-  chosen councils and groups. Counts such as staff are shown per 1,000 people.
-- **People claiming unemployment benefits (Nomis).** Every council's claimant count, every month since January 1986, by
-  sex and every age band, and Nomis's claimant rates. Councils → Other sources → "People claiming...". Monthly tables
-  show March of each year, as the LGBF does, or choose **Every month**.
-- **Low pay (earnings survey).** Employees paid less than the real living wage, and the living wage or more, in
-  thousands and as a percentage, each year since 2012. Provisional and revised years are marked.
-- Checked against the LGBF: low pay (ECON07) matches all 372 council-years. Claimants (ECON12a, ECON12b) match every
-  council in every year to 2024-25; 2025-26 differs because Nomis has since revised March 2026.
 - **Every source in its topic.** The council page has no "Other sources" tab any more: each topic (the service areas,
   and a new Population topic) shows the LGBF's indicators and every other source's tables together. Choose a source
   above the charts to see only its figures; each chart says which source it's from. The LGBF is one source among them.
 - **Charts for wide screens.** Charts fill the page's width and line up with the table below them: each point sits
-  above its year's column.
-- Each source table has its own choices (measure, breakdowns, months) on its card, and they open faster.
+  above its year's column. Each source table has its own choices (measure, breakdowns, months) on its card.
+- **Population from National Records of Scotland.** Every council's and health board's population by sex and single year
+  of age, every year since 1981, as NRS has revised it; Scotland's since 1855. Councils → Population. The LGBF's
+  population figures are checked against it: all 5,096 match exactly (twelve indicators, every year).
+- **Council spending per person.** On a council's Council spending tab, choose **Per person** beside Total: every line is
+  divided by that year's population, as the LGBF does (mid-2024 for 2024-25). Counts such as staff are per 1,000 people.
+- **People claiming unemployment benefits (Nomis).** Every council's claimant count, every month since January 1986, by
+  sex and every age band, and Nomis's claimant rates: Councils → Economic Development. Monthly tables show March of each
+  year, as the LGBF does, or choose **Every month**.
+- **Low pay (earnings survey).** Employees paid less than the real living wage, and the living wage or more, in
+  thousands and as a percentage, each year since 2012, also in Economic Development. Provisional and revised years are marked.
+- Checked against the LGBF: low pay (ECON07) matches all 372 council-years. Claimants (ECON12a, ECON12b) match every
+  council in every year to 2024-25; 2025-26 differs because Nomis has since revised March 2026.
+- The collector retries GitHub's passing faults when sharing history.
+- What to try: a council's Economic Development and Population topics, the source chips, and a wide window.
+- The first start after updating rebuilds every source table once (new reading rules), and fetches Nomis's claimant
+  files (about 100 MB, once a month after that). Nothing to change in Portainer.
 
 ## 0.9.3 (2026-12-21)
 
