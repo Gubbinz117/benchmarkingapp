@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.9.5 (2026-12-22)
 
 - **Councils' climate change reports (Sustainable Scotland Network).** Every council's yearly climate change duties
   report since the 2014-15 pilot, kept whole: each council's own carbon footprint by scope for every year since its
@@ -81,6 +81,13 @@
   came from End Child Poverty's estimates, not DWP's, so aren't checked.
 - Long time series fit wide screens better: figures are rounded to suit their size, and the LGBF's year labels under
   each column no longer run into each other.
+- What to try: a council's topics with the source chips: Tackling Climate Change (DESNZ and climate reports),
+  Children's Services (school statistics, child poverty, looked after children), Economic Development (planning,
+  Ofcom, participation), Corporate Services (Council Tax, the Welfare Fund), Adult Social Care (integration indicators,
+  free personal care) and Culture & Leisure (the household survey). The Data map shows every new table.
+- The first start after updating fetches each new source's files and builds their tables once. It takes a while
+  (the climate reports alone are about 1 GB, kept whole) and needs about 2 GB more space on the data volume. Nothing
+  to change in Portainer.
 
 ## 0.9.4 (2026-12-22)
 

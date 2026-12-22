@@ -1,6 +1,6 @@
 # Handover
 
-## Current state (2026-12-21)
+## Current state (2026-12-22)
 - In 0.9.0: the cost check (`silver/cost_checks.py`, silver migration 0008), shown on the Data page under council
   spending. On the real workbooks it finds the 24 differences already in `docs/datasets/to-review.md` and nothing else.
   Also `replay_lfr` and what it led to (`docs/datasets/02-lfr.md`, "Replaying past years"). The review page came out of it.
@@ -51,6 +51,8 @@
   See docs/datasets/09 "As built".
 - **DESNZ emissions built** (2026-12-22, not released): pack 1, engine 11, `public.GovUk`; CLIM01 and CLIM02
   match 960 of 960. See docs/datasets/08 "As built".
+- **0.9.5 prepared** (2026-12-22, not live until the user asks): every source built since 0.9.4, DESNZ to the climate
+  reports. Items above marked "not released" are in it. Tailscale stays v1.106.6 (v1.106.7 isn't on Docker Hub yet).
 - **0.9.4 is live** (2026-12-22, confirmed by its health page): spending per person, NRS population, Nomis claimants, ASHE low pay,
   every source in its topic and charts on the table's columns. Items below marked "not released" are in it.
 - **0.9.3 is live** (2026-12-22, confirmed by its health page): the Housing Regulator's correction logs and stock data, and SEPA
