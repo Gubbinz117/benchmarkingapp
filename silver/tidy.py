@@ -262,6 +262,14 @@ def header_of(rows: list[list[str]], line: int, spec: dict) -> list[str]:
     return names
 
 
+def is_period(text: str, kind: str) -> bool:
+    try:
+        period(text, kind)
+    except ValueError:
+        return False
+    return bool(text.strip())
+
+
 def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]:
     """The sheet and line of the header: the one with the most known names, which must be clear."""
     known, wanted = names_of(spec), spec.get("sheet", [])
@@ -272,6 +280,9 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
         for number_, row in enumerate(rows[:HEADER_ROWS]):
             row = header_of(rows, number_, spec)
             score = len({known[plain(v)] for v in row if plain(v) in known})
+            if across := spec.get("periods_across", {}).get("kind"):
+                # Engine 11: years as the columns' names count as the period, found.
+                score += sum(1 for v in row if is_period(across_name(v)[0], across)) >= 2
             if score:
                 scores.append((score, name, number_))
     if not scores:
@@ -357,6 +368,12 @@ def read_part(
             for key, item in spec["dims"].items()
         }}  # fmt: skip
     book, skipped = section(sheets(content, kind, spec.get("sheet", [])), spec)
+    if "blocks" in spec:
+        # Engine 11: years side by side in blocks of columns (planning's five years).
+        sheet = only_sheet(book)
+        rows = book[sheet]
+        header, body, spec, line = unblock(rows, spec)
+        return read_rows(header, body, spec, spellings, {"sheet": sheet, "line": line + 1})
     if "areas_across" in spec:
         sheet, line = find_across(book, spec, spellings)
     else:
@@ -389,6 +406,79 @@ def layout_for(spec: dict, file: str) -> dict:
         if stamp <= item["to"]:
             return layout_of(spec, item)
     return {k: v for k, v in spec.items() if k != "earlier"}
+
+
+def only_sheet(book: dict) -> str:
+    if len(book) != 1:
+        raise ReadError(f"{len(book)} sheets fit the rules' names, not one")
+    return next(iter(book))
+
+
+BLOCK_PERIOD = "\x00period"
+
+
+def unblock(rows: list[list[str]], spec: dict) -> tuple[list, list, dict, int]:
+    """Engine 11: a table whose years stand side by side, each in a block of the same columns
+    (planning's "2025/26", then "2024/25" ...), turned to one line per area and year. The line
+    with the area column's name is found; `blocks` gives where the years, the measures' names
+    and (if any) their groups are, as lines above (-1) or below (+1) it. A block is the shortest
+    run of columns whose names then repeat; there must be as many years as blocks, and each
+    year's label must lie inside its own block, or nothing is read. A measure's name is its
+    group's and its own, "Group: Name", the group carried across its columns."""
+    item, wanted = spec["blocks"], {plain(n) for n in spec["area"]["names"]}
+    found = [(n, c) for n, row in enumerate(rows[:HEADER_ROWS]) for c, v in enumerate(row)
+             if plain(v) in wanted]  # fmt: skip
+    if len(found) != 1:
+        raise ReadError(f"{len(found)} lines name the area column")
+    line, at = found[0]
+
+    def cells(offset: int) -> list[str]:
+        n = line + offset
+        if not 0 <= n < len(rows):
+            raise ReadError("The year or measure line isn't there")
+        return [" ".join(str(v).split()) for v in rows[n]]
+
+    years, names_ = cells(item["years"]), cells(item["measures"])
+    groups = cells(item["groups"]) if "groups" in item else None
+    columns = [c for c in range(at + 1, len(names_)) if plain(names_[c])]
+    if not columns or columns != list(range(columns[0], columns[-1] + 1)):
+        raise ReadError("The measures' columns aren't side by side")
+    full, group = [], ""
+    for c in columns:
+        if groups is not None:
+            group = groups[c] if c < len(groups) and plain(groups[c]) else group
+        full.append(f"{group}: {names_[c]}" if groups is not None else names_[c])
+    keys = [plain(f) for f in full]
+    width = next(w for w in range(1, len(keys) + 1)
+                 if len(keys) % w == 0 and keys == keys[:w] * (len(keys) // w))  # fmt: skip
+    count = len(keys) // width
+    # Only the years count: the line may hold other words, such as generated names ("Column7").
+    # A year may carry a stray generated number after it ("2023/24 16").
+    years = [re.sub(r"^(\S+)\s+\d{1,3}$", r"\1", y) for y in years]
+    # A year the publisher mistyped, as the rules spell it out ("20223/24" is 2023/24).
+    years = [item.get("spellings", {}).get(y, y) for y in years]
+    labels = [(c, years[c]) for c in range(at + 1, len(years)) if is_period(years[c], item["kind"])]
+    if len(labels) != count:
+        raise ReadError(f"{len(labels)} years for {count} blocks of columns")
+    if len({period(label, item["kind"]) for _, label in labels}) != len(labels):
+        raise ReadError("Two blocks give the same year")
+    periods = []
+    for k, (c, label) in enumerate(labels):
+        first = columns[0] + k * width
+        if not first <= c < first + width:
+            raise ReadError(f"The year {label!r} lies outside its block of columns")
+        periods.append(label)
+    start = line + max(item["years"], item["measures"], item.get("groups", 0), 0) + 1
+    body = []
+    for row in rows[start:]:
+        area = row[at] if at < len(row) else ""
+        for k, label in enumerate(periods):
+            first = columns[0] + k * width
+            body.append([area, label, *(row[c] if c < len(row) else "" for c in
+                                        range(first, first + width))])  # fmt: skip
+    header = [spec["area"]["names"][0], BLOCK_PERIOD, *full[:width]]
+    spec = {**spec, "period": {"names": [BLOCK_PERIOD], "kind": item["kind"]}}
+    return header, body, spec, start - 1
 
 
 def in_range(stamp: str, family: dict) -> bool:
@@ -659,6 +749,10 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             continue
         if area_spec:
             raw, flag = get("area"), get("area:flag")
+            if raw and area_spec.get("drop_notes"):
+                # Engine 11: "Angus (c-n)", "Moray *" or "Moray2": the notes change every year.
+                notes = r"\([^)]*\)|\*+|(?<=[a-z])\s*\d{1,2}$"
+                raw = " ".join(re.sub(notes, " ", raw.strip()).split())
             if not raw and not flag:
                 continue  # notes below the table
             scotland = {plain(w) for w in area_spec.get("scotland", [])}
@@ -823,7 +917,8 @@ def validate(tables) -> None:
         parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
                  "ignore", "each_row", "period_of_file", "periods_across",
-                 "header_lines", "section", "areas_across", "family", "earlier"}  # fmt: skip
+                 "header_lines", "section", "areas_across", "family", "earlier",
+                 "blocks"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -844,7 +939,10 @@ def validate(tables) -> None:
                 text(item, f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
             obj(spec["area"], f"{here}.area",
-                {"names", "by", "flag", "scotland", "only", "unnamed"}, {"names"})  # fmt: skip
+                {"names", "by", "flag", "scotland", "only", "unnamed", "drop_notes"},
+                {"names"})  # fmt: skip
+            need(spec["area"].get("drop_notes", False) in (True, False),
+                 f"{here}.area.drop_notes")  # fmt: skip
             need(spec["area"].get("unnamed", False) in (True, False),
                  f"{here}.area.unnamed must be true or false")  # fmt: skip
             need(spec["area"].get("only", "scotland") == "scotland", f"{here}.area.only: scotland")
@@ -855,6 +953,20 @@ def validate(tables) -> None:
                 spec["area"].get("by", "name") in ("name", "code"),
                 f"{here}.area.by must be name or code",
             )
+        if "blocks" in spec:
+            item = obj(spec["blocks"], f"{here}.blocks",
+                       {"years", "measures", "groups", "kind", "spellings"},
+                       {"years", "measures", "kind"})  # fmt: skip
+            for wrong, right in obj(item.get("spellings", {}), f"{here}.blocks.spellings",
+                                    set(item.get("spellings", {}))).items():  # fmt: skip
+                text(wrong, f"{here}.blocks.spellings", NAME)
+                need(is_period(right, item["kind"]), f"{here}.blocks.spellings: {right!r}")
+            for part in ("years", "measures", "groups"):
+                need(item.get(part, 0) in range(-3, 4), f"{here}.blocks.{part}: -3 to 3")
+            need(item["kind"] in PERIODS, f"{here}.blocks.kind is unknown")
+            need("area" in spec and spec["area"]["names"], f"{here}.blocks: the area column's name")
+            need(not {"period", "periods_across", "areas_across", "period_of_file"} & set(spec),
+                 f"{here}.blocks: the years come from the blocks")  # fmt: skip
         if "family" in spec:
             item = obj(spec["family"], f"{here}.family", {"read", "from", "to"}, {"read"})
             need(item["read"] in ("each", "newest"), f"{here}.family.read: each or newest")
@@ -935,7 +1047,7 @@ def validate(tables) -> None:
                 len(spec["measures"]) == 1 or set(words) == set(spec["measures"]),
                 f"{here}.periods_across: one measure, or the words of each",
             )
-        else:
+        elif "blocks" not in spec:
             text(spec.get("period_is", ""), f"{here}.period_is", re.compile(r"^[\d-]{4,10}$"))
         need(spec.get("header_lines", 1) in (1, 2), f"{here}.header_lines must be 1 or 2")
         need(spec.get("lgbf_year", "same") in YEAR_RULES, f"{here}.lgbf_year is unknown")

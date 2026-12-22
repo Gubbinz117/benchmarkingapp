@@ -134,7 +134,7 @@ class Collected:
     host: str
     collection: str
     page: str
-    page_year: str
+    page_year: str | tuple
     file: str
     file_has: str
     years: int = 2
@@ -145,14 +145,17 @@ class Collected:
         found_links = links(listing.decode("utf-8", "replace"))
         now = timezone.localdate().year
         for year in range(now, now - self.years - 1, -1):
-            wanted = self.page_year.format(year=year_label(year, self.split))
+            # `page_year` may be a few ways of writing it; {long} is "2025/2026".
+            ways = (self.page_year,) if isinstance(self.page_year, str) else self.page_year
+            wanted = [way.format(year=year_label(year, self.split), long=f"{year} {year + 1}")
+                      for way in ways]  # fmt: skip
             pages = {
                 urljoin(f"https://{self.host}{self.collection}", href)
                 for href, text in found_links
-                if titled(link_title(text), self.page, wanted)
+                if any(titled(link_title(text), self.page, w) for w in wanted)
             }
             if len(pages) > 1:
-                raise ValueError(f"{len(pages)} pages are titled {self.page!r}, {wanted!r}")
+                raise ValueError(f"{len(pages)} pages are titled {self.page!r}, {wanted[0]!r}")
             if not pages:
                 continue
             page = pages.pop().rstrip("/") + "/documents/"
@@ -711,6 +714,14 @@ FILES = (
     PublicFile("ofcom_mobile_5g_2023", "ofcom", "Mobile coverage by council with 5G, 2023",
                Linked(OFCOM, DATA_2023,
                       "Mobile coverage local and unitary authority data with 5g", starts=True)),
+    PublicFile("pas", "pas", "Planning Application Statistics, annual tables",
+               Collected(GOV_SCOT, "/collections/planning-statistics/", "Planning",
+                         ("{year} Annual", "{long} Annual"), "Planning", "Annual Tables",
+                         split=True)),
+    PublicFile("ctx_collection", "ctx", "Council Tax Collection Statistics, publication tables",
+               Collected(GOV_SCOT, "/collections/local-government-finance-statistics/",
+                         "Council Tax Collection Statistics", "{year}",
+                         "Council Tax Collection Statistics", "Publication tables", split=True)),
     PublicFile("swf", "swf", "Scottish Welfare Fund statistics",
                Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Scottish Welfare Fund statistics", "tables",
                          since="201803")),
@@ -729,6 +740,8 @@ SOURCES = {
     "sch": "School statistics (Scottish Government)",
     "fpnc": "Free personal and nursing care (Scottish Government)",
     "swf": "Scottish Welfare Fund and Discretionary Housing Payments (Scottish Government)",
+    "pas": "Planning Application Statistics (Scottish Government)",
+    "ctx": "Council Tax Collection Statistics (Scottish Government)",
 }  # fmt: skip
 
 

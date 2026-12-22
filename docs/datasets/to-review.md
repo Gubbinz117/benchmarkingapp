@@ -103,6 +103,17 @@ all 32 by under 0.2 points: the LGBF's funding isn't a whole number of pounds (S
 release's 907,003). Likely reason: the LGBF took 2021-22's funding from another source or worked it out; not
 confirmed. CORP11's 33 differences are all explained by the release the LGBF used (March 2026, revised in June).
 
+## Council Tax collection, CORP07 (added 2026-12-22)
+In-year share from the newest release's Figure 3. 232 of 384 council-years match; 128 of the other 152 by under half a
+point. Biggest: Orkney 2025-26 (91.5% against the LGBF's 96.3%), Orkney 2022-23 (95.5% against 98.8%), West
+Dunbartonshire 2022-23 (92.7% against 94.8%), Dumfries and Galloway 2024-25 and Dundee 2025-26 (the release higher).
+Likely reason: the LGBF takes councils' own figures at the time, and the release has since been revised; not
+confirmed. The letters after councils' names mark years reported on a "line by line" accounting basis, not revisions.
+
+## Planning tables 21 and 28 (added 2026-12-22)
+Two of their five year blocks are labelled 2024/25 in the 2025/26 annual file, so which is which can't be told. Left
+out of pack 1; a later file, or the publisher, may settle it.
+
 ## Children's social work, CHN09 (added 2026-12-22)
 Looked after children in the community ÷ all, from each year's `Table 24` (`Table 3.3` before 2024-25). 2022-23 matches
 all 32 councils, 2024-25 31 of 32. 2023-24 differs for 20 of the 27 that can be rebuilt, mostly by under one percentage

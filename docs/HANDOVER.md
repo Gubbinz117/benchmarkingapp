@@ -13,7 +13,15 @@
   quarters and "Apr 2021" months. CORP09 to CORP12 checks; differences in `to-review.md`. Not read yet: the
   Scotland-only tables (items, payment methods, SIMD, household types, rejections), the summary and review tables
   (sub-tables numbered differently in each edition), the series before April 2022 (older files, other layouts),
-  housing payments' Tables 1, 3 and 5. Next: planning and Council Tax (dataset 17), the rest of m15.
+  housing payments' Tables 1, 3 and 5.
+- **Planning and Council Tax built** (2026-12-22, not released): packs `pas` 1 (33 tables from the newest annual ODS,
+  found with `Collected`, `page_year` now a few spellings with `{long}` "2025 2026") and `ctx` 1 (Figures 3 and 5).
+  Engine 11: `blocks` reads years side by side (each year a block of the same columns, its label above the block;
+  a mistyped year only through `blocks.spellings`), `area.drop_notes` drops "(c-n)", "*" and "Moray2" from names,
+  year columns count when finding a header. Planning tables 21 and 28 are left out: two of their blocks are labelled
+  2024/25. ECON03 matches 153 of 153; CORP07 232 of 384 (`to-review.md`). Not read: planning's quarterly tables and
+  tables 36 to 37, Council Tax's billed and received amounts (Figure 1) and chargeable dwellings. m15 is done; next
+  m16, the household survey (dataset 18).
 - **PHS integration indicators built** (2026-12-22, not released): pack `phs` 2 (pack 1 plus NI1 to NI20);
   SW06 192 of 192. docs/datasets/15 "As built".
 - **School statistics built** (2026-12-22, not released): pack `sch` 1, 60 council tables from five publications;

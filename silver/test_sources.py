@@ -504,6 +504,51 @@ class ScotlandOnlyTests(SimpleTestCase):
             tidy.period("Apr-Jul 2025", "quarter")
         self.assertEqual(tidy.lgbf_year("2026-Q1", "quarter", "same"), "2025-26")
 
+    def test_years_side_by_side_in_blocks_are_read_a_line_per_year(self):
+        spec = {
+            "title": "Planning", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Planning Authority"], "by": "name", "scotland": ["SCOTLAND"],
+                     "drop_notes": True},
+            "blocks": {"years": -1, "measures": 1, "kind": "financial",
+                       "spellings": {"20223/24": "2023/24"}},
+            "lgbf_year": "same",
+            "measures": {
+                "number": {"title": "Number", "names": ["Number"]},
+                "weeks": {"title": "Weeks", "names": ["Average"]},
+                "weeks_pa": {"title": "Weeks, agreed", "names": ["Average"], "occurrence": 2},
+            },
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            b",2024/25 16,,,20223/24,,\n"
+            b"Planning Authority,Group,,,Group,,\n"
+            b",Number,Average,Average,Number,Average,Average\n"
+            b"Fife,10,8.5,4,12,9,5\nMoray2,3,7,,4,6,\nSCOTLAND,100,8,4,110,8.1,4.2\n"
+        )  # fmt: skip
+        found = {(v.area, v.period, v.measure): v.value
+                 for v in tidy.read(text, "csv", spec, COUNCILS, "test_file").values}  # fmt: skip
+        self.assertEqual(found["Fife", "2024-25", "weeks"], 8.5)
+        self.assertEqual(found["Fife", "2023-24", "weeks_pa"], 5)
+        self.assertEqual(found["Moray", "2023-24", "number"], 4)  # "Moray2": a footnote
+        self.assertEqual(found["Scotland", "2024-25", "number"], 100)
+        with self.assertRaisesRegex(tidy.ReadError, "isn't|year"):  # never guessed
+            tidy.read(text, "csv", {**spec, "blocks": {**spec["blocks"], "spellings": {}}},
+                      COUNCILS)  # fmt: skip
+
+    def test_a_councils_notes_in_brackets_are_left_out_of_its_name(self):
+        spec = {
+            "title": "Collected", "about": "Test.", "files": ["test_file"],
+            "area": {"names": [], "by": "name", "unnamed": True, "drop_notes": True,
+                     "scotland": ["Scotland"]},
+            "periods_across": {"kind": "financial"}, "lgbf_year": "same",
+            "measures": {"share": {"title": "Share", "names": [], "unit": "percent"}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = b"Notes,,\n,2014-15,2015-16\nScotland,95,96\nAngus (c-n),97,98\nMoray *,90,91\n"
+        found = {(v.area, v.period): v.value
+                 for v in tidy.read(text, "csv", spec, COUNCILS, "test_file").values}  # fmt: skip
+        self.assertEqual((found["Angus", "2015-16"], found["Moray", "2014-15"]), (98, 90))
+
     def test_a_familys_files_each_give_their_period_and_their_layout(self):
         spec = {
             "title": "Times", "about": "Test.", "files": ["swf"],

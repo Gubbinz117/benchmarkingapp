@@ -676,6 +676,19 @@ CHECKS = {
             "non_emergency_repairs_completed",
         ),
     ),
+    "pas": (
+        Rebuild(
+            "ECON03",
+            "value",
+            None,
+            lambda: by_year(
+                "pas.planning_business_and_industry_local",
+                "no_pa_overall_average_time_weeks",
+            ),
+            "pas.planning_business_and_industry_local",
+        ),
+    ),
+    "ctx": (Rebuild("CORP07", "value", None, as_fraction("ctx.in_year", "share"), "ctx.in_year"),),
     "swf": (
         Rebuild(
             "CORP09",

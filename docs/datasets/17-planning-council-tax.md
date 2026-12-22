@@ -39,5 +39,12 @@ table as detail behind CORP07 and record mismatch notes; the LGBF's figures stay
 ## Size and effort
 Under 5 MB a year. Effort: small, once the engine reads ODS.
 
+## As built (2026-12-22)
+- Packs `pas` 1 and `ctx` 1. Planning: 33 of tables 1 to 35, every year block, read by the engine's `blocks`; the
+  publisher's typos "20223/24" (table 10) and "2022/22" (table 15) are named in the pack. Tables 21 and 28 have two
+  blocks labelled 2024/25 and are left out. National parks are kept as other areas.
+- Council Tax: Figures 3 and 5. The letters after names mark a "line by line" accounting basis, not revisions (the
+  study above was wrong about that). ECON03 153 of 153; CORP07 232 of 384, noted in `to-review.md`.
+
 ## Open questions
 - None for the user. CORP04's dwellings could be asked about if ever wanted.

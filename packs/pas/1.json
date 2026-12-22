@@ -1,0 +1,2270 @@
+{
+ "source": "pas",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Planning applications by planning authority: decision times and counts for every kind of application, approvals, delegation, local reviews, appeals and enforcement.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "City of Edinburgh Council",
+   "Edinburgh",
+   "Edinburgh, City of"
+  ],
+  "Eilean Siar": [
+   "Comhairle nan Eilean Siar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan",
+   "Na h-Eileanan Siar",
+   "Na h-Eileanan an Iar",
+   "Western Isles"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "planning_processing_agreements": {
+   "title": "Planning: Processing Agreements",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 1.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_1"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "number_of_decisions_major_developments": {
+     "title": "Number of decisions: Major Developments",
+     "names": [
+      "Major Developments"
+     ],
+     "unit": "count"
+    },
+    "number_of_decisions_local_developments": {
+     "title": "Number of decisions: Local Developments",
+     "names": [
+      "Local Developments"
+     ],
+     "unit": "count"
+    },
+    "number_of_decisions_eia_developments": {
+     "title": "Number of decisions: EIA Developments",
+     "names": [
+      "EIA Developments"
+     ],
+     "unit": "count"
+    },
+    "number_of_decisions_other_consents": {
+     "title": "Number of decisions: Other Consents",
+     "names": [
+      "Other Consents"
+     ],
+     "unit": "count"
+    },
+    "number_of_decisions_total_number_of_decisions": {
+     "title": "Number of decisions: Total number of decisions",
+     "names": [
+      "Total number of decisions"
+     ],
+     "unit": "count"
+    },
+    "percentage_within_agreed_timescales_major_developments": {
+     "title": "Percentage within agreed timescales: Major Developments",
+     "names": [
+      "Major Developments"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "percentage_within_agreed_timescales_local_developments": {
+     "title": "Percentage within agreed timescales: Local Developments",
+     "names": [
+      "Local Developments"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "percentage_within_agreed_timescales_eia_developments": {
+     "title": "Percentage within agreed timescales: EIA Developments",
+     "names": [
+      "EIA Developments"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "percentage_within_agreed_timescales_other_consents": {
+     "title": "Percentage within agreed timescales: Other Consents",
+     "names": [
+      "Other Consents"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "percentage_within_agreed_timescales_overall_percentage_withi": {
+     "title": "Percentage within agreed timescales: Overall percentage within agreed timescales",
+     "names": [
+      "Overall percentage within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_all_major_applications_legal_agreements": {
+   "title": "Planning: All Major Applications: Legal Agreements",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 2.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_2"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -2,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_average_time_weeks_without_legal_agreement": {
+     "title": "Without a processing agreement: Average Time (weeks): Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "no_pa_number_of_applications_without_legal_agreement": {
+     "title": "Without a processing agreement: Number of applications: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count"
+    },
+    "no_pa_number_of_applications_with_legal_agreement": {
+     "title": "Without a processing agreement: Number of applications: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count"
+    },
+    "no_pa_number_of_applications_total": {
+     "title": "Without a processing agreement: Number of applications: Total",
+     "names": [
+      "Total"
+     ],
+     "unit": "count"
+    },
+    "no_pa_average_time_weeks_with_legal_agreement": {
+     "title": "Without a processing agreement: Average Time (weeks): With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "no_pa_average_time_weeks_overall_average": {
+     "title": "Without a processing agreement: Average Time (weeks): Overall average",
+     "names": [
+      "Overall average"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications_without_legal_agreement": {
+     "title": "With a processing agreement: Number of applications: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 3
+    },
+    "pa_number_of_applications_with_legal_agreement": {
+     "title": "With a processing agreement: Number of applications: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 3
+    },
+    "pa_number_of_applications_total": {
+     "title": "With a processing agreement: Number of applications: Total",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales_without_legal": {
+     "title": "With a processing agreement: % determined within agreed timescales: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 4
+    },
+    "pa_percent_determined_within_agreed_timescales_with_legal_ag": {
+     "title": "With a processing agreement: % determined within agreed timescales: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 4
+    },
+    "pa_percent_determined_within_agreed_timescales_overall_perce": {
+     "title": "With a processing agreement: % determined within agreed timescales: Overall percentage",
+     "names": [
+      "Overall percentage"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_all_local_applications_legal_agreements": {
+   "title": "Planning: All Local Applications: Legal Agreements",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 3.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_3"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -2,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_average_time_weeks_without_legal_agreement": {
+     "title": "Without a processing agreement: Average Time (weeks): Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "no_pa_number_of_applications_without_legal_agreement": {
+     "title": "Without a processing agreement: Number of applications: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count"
+    },
+    "no_pa_number_of_applications_with_legal_agreement": {
+     "title": "Without a processing agreement: Number of applications: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count"
+    },
+    "no_pa_number_of_applications_total": {
+     "title": "Without a processing agreement: Number of applications: Total",
+     "names": [
+      "Total"
+     ],
+     "unit": "count"
+    },
+    "no_pa_average_time_weeks_with_legal_agreement": {
+     "title": "Without a processing agreement: Average Time (weeks): With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "no_pa_average_time_weeks_overall_average": {
+     "title": "Without a processing agreement: Average Time (weeks): Overall average",
+     "names": [
+      "Overall average"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications_without_legal_agreement": {
+     "title": "With a processing agreement: Number of applications: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 3
+    },
+    "pa_number_of_applications_with_legal_agreement": {
+     "title": "With a processing agreement: Number of applications: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 3
+    },
+    "pa_number_of_applications_total": {
+     "title": "With a processing agreement: Number of applications: Total",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales_without_legal": {
+     "title": "With a processing agreement: % determined within agreed timescales: Without Legal Agreement",
+     "names": [
+      "Without Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 4
+    },
+    "pa_percent_determined_within_agreed_timescales_with_legal_ag": {
+     "title": "With a processing agreement: % determined within agreed timescales: With Legal Agreement",
+     "names": [
+      "With Legal Agreement"
+     ],
+     "unit": "count",
+     "occurrence": 4
+    },
+    "pa_percent_determined_within_agreed_timescales_overall_perce": {
+     "title": "With a processing agreement: % determined within agreed timescales: Overall percentage",
+     "names": [
+      "Overall percentage"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_all_local_applications_without_processin": {
+   "title": "Planning: All Local Applications without processing agreements",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 4.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_4"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 0,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "overall_average_time_weeks": {
+     "title": "Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "number_of_applications": {
+     "title": "Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "percent_under_2_months": {
+     "title": "Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "average_time_under_2_months": {
+     "title": "Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "average_time_over_2_months": {
+     "title": "Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    }
+   }
+  },
+  "planning_all_local_non_householder": {
+   "title": "Planning: All Local (non householder)",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 5.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_5"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "no_pa_average_time_under_2_months": {
+     "title": "Without a processing agreement: Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "no_pa_average_time_over_2_months": {
+     "title": "Without a processing agreement: Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_householder": {
+   "title": "Planning: Householder",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 6.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_6"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "no_pa_average_time_under_2_months": {
+     "title": "Without a processing agreement: Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "no_pa_average_time_over_2_months": {
+     "title": "Without a processing agreement: Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_minerals_applications_major": {
+   "title": "Planning: Minerals Applications: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 7.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_7"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_minerals_applications_local": {
+   "title": "Planning: Minerals Applications: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 8.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_8"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "average_time": {
+     "title": "Average Time",
+     "names": [
+      "Average Time"
+     ],
+     "unit": "number"
+    },
+    "number_of_local_applications": {
+     "title": "Number of local applications",
+     "names": [
+      "Number of local applications"
+     ],
+     "unit": "count"
+    },
+    "percent_under_2_months": {
+     "title": "Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "number_of_applications": {
+     "title": "Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "percent_determined_within_agreed_timescales": {
+     "title": "% determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_housing_major": {
+   "title": "Planning: Housing: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 9.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_9"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_housing_local": {
+   "title": "Planning: Housing: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 10.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_10"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial",
+    "spellings": {
+     "20223/24": "2023/24"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "no_pa_average_time_under_2_months": {
+     "title": "Without a processing agreement: Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "no_pa_average_time_over_2_months": {
+     "title": "Without a processing agreement: Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_business_and_industry_major": {
+   "title": "Planning: Business and Industry: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 11.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_11"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_business_and_industry_local": {
+   "title": "Planning: Business and Industry: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 12.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_12"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "no_pa_average_time_under_2_months": {
+     "title": "Without a processing agreement: Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "no_pa_average_time_over_2_months": {
+     "title": "Without a processing agreement: Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_waste_management_major": {
+   "title": "Planning: Waste Management: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 13.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_13"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_waste_management_local": {
+   "title": "Planning: Waste Management: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 14.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_14"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_electricity_generation_major": {
+   "title": "Planning: Electricity Generation: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 15.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_15"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial",
+    "spellings": {
+     "2022/22": "2021/22"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_electricity_generation_local": {
+   "title": "Planning: Electricity Generation: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 16.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_16"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_fish_farming_major": {
+   "title": "Planning: Fish Farming: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 17.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_17"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_freshwater_fish": {
+     "title": "Without a processing agreement: Freshwater Fish",
+     "names": [
+      "Freshwater Fish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_marine_finfish": {
+     "title": "Without a processing agreement: Marine Finfish",
+     "names": [
+      "Marine Finfish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_marine_shellfish": {
+     "title": "Without a processing agreement: Marine Shellfish",
+     "names": [
+      "Marine Shellfish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_total_number_of_applications": {
+     "title": "Without a processing agreement: Total Number of applications",
+     "names": [
+      "Total Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_freshwater_fish": {
+     "title": "With a processing agreement: Freshwater Fish",
+     "names": [
+      "Freshwater Fish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_marine_finfish": {
+     "title": "With a processing agreement: Marine Finfish",
+     "names": [
+      "Marine Finfish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_marine_shellfish": {
+     "title": "With a processing agreement: Marine Shellfish",
+     "names": [
+      "Marine Shellfish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_total_number_of_applications": {
+     "title": "With a processing agreement: Total Number of applications",
+     "names": [
+      "Total Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_fish_farming_local": {
+   "title": "Planning: Fish Farming: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 18.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_18"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_freshwater_fish": {
+     "title": "Without a processing agreement: Freshwater Fish",
+     "names": [
+      "Freshwater Fish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_marine_finfish": {
+     "title": "Without a processing agreement: Marine Finfish",
+     "names": [
+      "Marine Finfish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_marine_shellfish": {
+     "title": "Without a processing agreement: Marine Shellfish",
+     "names": [
+      "Marine Shellfish"
+     ],
+     "unit": "count"
+    },
+    "no_pa_total_number_of_applications": {
+     "title": "Without a processing agreement: Total Number of applications",
+     "names": [
+      "Total Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "pa_freshwater_fish": {
+     "title": "With a processing agreement: Freshwater Fish",
+     "names": [
+      "Freshwater Fish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_marine_finfish": {
+     "title": "With a processing agreement: Marine Finfish",
+     "names": [
+      "Marine Finfish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_marine_shellfish": {
+     "title": "With a processing agreement: Marine Shellfish",
+     "names": [
+      "Marine Shellfish"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_total_number_of_applications": {
+     "title": "With a processing agreement: Total Number of applications",
+     "names": [
+      "Total Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_other_developments_major": {
+   "title": "Planning: Other Developments: Major",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 19.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_19"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_other_developments_local": {
+   "title": "Planning: Other Developments: Local",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 20.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_20"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "no_pa_average_time_under_2_months": {
+     "title": "Without a processing agreement: Average Time Under 2 months",
+     "names": [
+      "Average Time Under 2 months"
+     ],
+     "unit": "number"
+    },
+    "no_pa_average_time_over_2_months": {
+     "title": "Without a processing agreement: Average Time Over 2 months",
+     "names": [
+      "Average Time Over 2 months"
+     ],
+     "unit": "number"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_amscs_under_2_months": {
+   "title": "Planning: AMSCs: (under 2 months)",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 22.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_22"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "no_pa_percent_under_2_months": {
+     "title": "Without a processing agreement: Percent Under 2 Months",
+     "names": [
+      "Percent Under 2 Months"
+     ],
+     "unit": "fraction"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_amscs_under_4_months_subject_to_environm": {
+   "title": "Planning: AMSCs (Under 4 months - Subject to Environmental Impact Assessment)",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 23.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_23"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_listed_buildings_and_conservation_area_c": {
+   "title": "Planning: Listed Buildings and Conservation Area Consents",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 24.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_24"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_advertisments": {
+   "title": "Planning: Advertisments",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 25.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_25"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_hazardous_substances": {
+   "title": "Planning: Hazardous Substances",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 26.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_26"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_other_consents_and_certificates": {
+   "title": "Planning: Other Consents and Certificates",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 27.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_27"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_applications_subject_to_planning_legal_a": {
+   "title": "Planning: Applications subject to Planning/Legal Agreement",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 29.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_29"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "no_pa_overall_average_time_weeks": {
+     "title": "Without a processing agreement: Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "no_pa_number_of_applications": {
+     "title": "Without a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "pa_number_of_applications": {
+     "title": "With a processing agreement: Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count",
+     "occurrence": 2
+    },
+    "pa_percent_determined_within_agreed_timescales": {
+     "title": "With a processing agreement: % determined within agreed timescales",
+     "names": [
+      "% determined within agreed timescales"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_local_review_bodies": {
+   "title": "Planning: Local Review Bodies",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 30.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_30"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 0,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "overall_average_time_weeks": {
+     "title": "Overall Average Time (weeks)",
+     "names": [
+      "Overall Average Time (weeks)"
+     ],
+     "unit": "number"
+    },
+    "number_of_applications": {
+     "title": "Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "percent_original_decision_upheld": {
+     "title": "% Original decision upheld",
+     "names": [
+      "% Original decision upheld"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_appeals_to_scottish_ministers": {
+   "title": "Planning: Appeals to Scottish Ministers",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 31.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_31"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": -1,
+    "measures": 0,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "number_of_applications": {
+     "title": "Number of applications",
+     "names": [
+      "Number of applications"
+     ],
+     "unit": "count"
+    },
+    "percent_original_decision_upheld": {
+     "title": "% Original decision upheld",
+     "names": [
+      "% Original decision upheld"
+     ],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_enforcement_activity": {
+   "title": "Planning: Enforcement Activity",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 32.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_32"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "blocks": {
+    "years": 0,
+    "measures": 1,
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "cases_taken_up": {
+     "title": "Cases Taken Up",
+     "names": [
+      "Cases Taken Up"
+     ],
+     "unit": "count"
+    },
+    "notices_served": {
+     "title": "Notices Served",
+     "names": [
+      "Notices Served"
+     ],
+     "unit": "count"
+    },
+    "reports_to_procurator_fiscal": {
+     "title": "Reports to Procurator Fiscal",
+     "names": [
+      "Reports to Procurator Fiscal [Note 6]"
+     ],
+     "unit": "count"
+    },
+    "prosecutions": {
+     "title": "Prosecutions",
+     "names": [
+      "Prosecutions [Note 6]"
+     ],
+     "unit": "count"
+    },
+    "number_of_breaches_resolved": {
+     "title": "Number of breaches resolved",
+     "names": [
+      "Number of breaches resolved"
+     ],
+     "unit": "count"
+    }
+   }
+  },
+  "planning_percentage_of_all_applications_approved": {
+   "title": "Planning: Percentage of all applications approved in period",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 33.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_33"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Percentage of all applications approved in period",
+     "names": [],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_percentage_of_all_applications_delegated": {
+   "title": "Planning: Percentage of all applications delegated in period",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 34.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_34"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Percentage of all applications delegated in period",
+     "names": [],
+     "unit": "fraction"
+    }
+   }
+  },
+  "planning_total_number_of_applications_decided": {
+   "title": "Planning: Total Number of Applications Decided",
+   "about": "The Scottish Government's Planning Application Statistics, the annual tables published each December: planning authorities' decisions and their times, five years side by side, as the newest release gives them. National parks are planning authorities too. Table 35.",
+   "files": [
+    "pas"
+   ],
+   "sheet": [
+    "Table_35"
+   ],
+   "area": {
+    "names": [
+     "Planning Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND"
+    ],
+    "drop_notes": true
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Total Number of Applications Decided",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  }
+ }
+}

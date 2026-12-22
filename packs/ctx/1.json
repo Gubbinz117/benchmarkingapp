@@ -1,0 +1,134 @@
+{
+ "source": "ctx",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Council Tax collection rates by council, in year and since.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "City of Edinburgh Council",
+   "Edinburgh",
+   "Edinburgh, City of"
+  ],
+  "Eilean Siar": [
+   "Comhairle nan Eilean Siar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan",
+   "Na h-Eileanan Siar",
+   "Na h-Eileanan an Iar",
+   "Western Isles"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "in_year": {
+   "title": "Council Tax collected in the year it was billed",
+   "about": "The Scottish Government's Council Tax Collection Statistics, published each June from councils' own returns: the share of each year's Council Tax received by the end of that year (31 March), since 2014-15, as revised in the newest release. Letters after a council's name mark the years it reported on a 'line by line' accounting basis; they're left out here. The LGBF's CORP07 is the same share, though often not quite the same figure.",
+   "files": [
+    "ctx_collection"
+   ],
+   "sheet": [
+    "Figure 3"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "unnamed": true,
+    "drop_notes": true,
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Received in year, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "collected_since": {
+   "title": "Council Tax collected to date",
+   "about": "The Scottish Government's Council Tax Collection Statistics, published each June from councils' own returns: the share of each year's Council Tax received by the end of the newest year, so later collection of earlier years' bills is included.",
+   "files": [
+    "ctx_collection"
+   ],
+   "sheet": [
+    "Figure 5"
+   ],
+   "area": {
+    "names": [],
+    "by": "name",
+    "unnamed": true,
+    "drop_notes": true,
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Received to date, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

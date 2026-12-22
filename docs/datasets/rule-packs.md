@@ -178,6 +178,11 @@ pack or touches `release`.
   file's period from its key, `period_of_file` with only `kind`) or only the newest (`newest`); `earlier` gives older
   files of a family their own layout, up to a period (`to`); periods `quarter` ("Apr-Jun 2025", "2025 Q1") and months
   written "Apr 2021". Welfare Fund pack 1 needs them.
+  And: `blocks` reads years side by side, each a block of the same columns (`years`, `measures` and `groups`: lines
+  from the area column's name; a repeated name is told apart with `occurrence`), with each year's label inside its
+  own block and `spellings` for a year the publisher mistyped; `area.drop_notes` leaves bracketed notes, stars and a
+  footnote number out of names; years as columns count when finding the header. Planning pack 1 and Council Tax
+  pack 1 need them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

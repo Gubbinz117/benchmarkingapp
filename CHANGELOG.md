@@ -2,6 +2,16 @@
 
 ## Not released yet
 
+- **Planning applications (Scottish Government).** The newest annual Planning Application Statistics, five years side
+  by side, by planning authority (councils and the two national parks): decisions and average times for every kind of
+  application, with and without processing agreements and legal agreements, local reviews, appeals, enforcement, and
+  the shares approved and delegated. Councils → Economic Development.
+- Checked against the LGBF: ECON03 (local business and industry applications, weeks) matches every council in every
+  year from 2021-22 to 2025-26 (153 of 153).
+- **Council Tax collection (Scottish Government).** The share of each year's Council Tax collected in that year, and
+  collected to date, by council since 2014-15. Councils → Corporate Services, beside CORP07.
+- Checked against the LGBF: CORP07 matches 232 of 384 council-years; the published table is often a little different
+  from the LGBF's (128 of the other 152 by under half a point). They're noted for review; the LGBF's figures stay.
 - **Scottish Welfare Fund and Discretionary Housing Payments (Scottish Government).** Every quarterly Welfare Fund
   release since 2018 and every yearly housing payments release since 2017-18, by council: applications, awards and the
   share awarded, monthly spending, repeat applications and awards, yearly budgets and spending since 2013-14, how long
