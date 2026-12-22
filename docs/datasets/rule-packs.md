@@ -163,6 +163,8 @@ pack or touches `release`.
   A breakdown with a `first` is never added up on the council page: its values overlap or hold a total.
   And: `periods_across.measures` words may follow the period ("2025 Rate per 1,000") and may be a list of spellings;
   a `section` may have only `to` (a table above its notes). Children's social work pack 1 needs them.
+  And: a breakdown's `files` gives its value by file, with no column (each age group's own workbook). Free personal
+  care pack 1 needs it.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

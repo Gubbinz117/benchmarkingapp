@@ -1,0 +1,666 @@
+{
+ "source": "fpnc",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "Free personal and nursing care by council, every annual table for both age groups. The quarterly tables (b) aren't read yet: they need a quarter period.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "care_home_residents": {
+   "title": "Long-stay care home residents",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. Long-stay residents supported in care homes on the year's last day.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 1a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funders": {
+   "title": "Self-funders in care homes getting free personal or nursing care",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. On the year's last day.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 2a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funders_both": {
+   "title": "Self-funders in care homes getting both free personal and nursing care",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. On the year's last day.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 3a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funders_personal": {
+   "title": "Self-funders in care homes getting free personal care only",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. On the year's last day.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 4a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "care_at_home": {
+   "title": "Care at home clients",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. During the year's last week. Before 2017-18 the source was the Social Care Survey: compare with care.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 5a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "personal_care_at_home": {
+   "title": "Care at home clients getting free personal care",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. During the year's last week. Some councils can't tell personal care from other care at home, so their count may be too high. The LGBF's SW03a uses this with care home residents.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 6a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "People",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "personal_care_hours": {
+   "title": "Hours of free personal care at home",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. During the year's last week. From 2025-26 these are staff hours, not hours received: not comparable with earlier years, so only 2025-26 is published.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 7a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "Hours",
+     "names": [],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funder_spending": {
+   "title": "Spending on free personal and nursing care for self-funders",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. Estimated, for the year. From 2021-22 (the source changed).",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 8a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "£",
+     "names": [],
+     "unit": "pounds"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funder_personal_spending": {
+   "title": "Spending on free personal care for self-funders",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. Estimated, for the year.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 9a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "£",
+     "names": [],
+     "unit": "pounds"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "self_funder_nursing_spending": {
+   "title": "Spending on free nursing care for self-funders",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. Estimated, for the year.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 10a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "£",
+     "names": [],
+     "unit": "pounds"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  },
+  "personal_care_at_home_spending": {
+   "title": "Spending on free personal care at home",
+   "about": "The Scottish Government's Free Personal and Nursing Care statistics, by council, each financial year: people aged 65 and over and, since 2018-19, 18 to 64 (each its own workbook). Each release repeats every year and councils revise past years. Counts are rounded to 10, hours to 100 and spending to £1,000. [c] marks small numbers. Estimated, for the year.",
+   "files": [
+    "fpnc_65",
+    "fpnc_18_64"
+   ],
+   "sheet": [
+    "Table 11a"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "SCOTLAND total (reported or estimated)",
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "65 and over": [
+       "65 and over"
+      ],
+      "18 to 64": [
+       "18 to 64"
+      ]
+     },
+     "first": "65 and over",
+     "files": {
+      "fpnc_65": "65 and over",
+      "fpnc_18_64": "18 to 64"
+     }
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "£",
+     "names": [],
+     "unit": "pounds"
+    }
+   },
+   "ignore": [
+    "Values for this area which are estimated, and/or have been revised, or are missing"
+   ]
+  }
+ }
+}

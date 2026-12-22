@@ -204,13 +204,15 @@ class Newest:
     host: str
     page: str
     title: str
+    split: bool = False  # {year} is "2025-26"
     YEARS = 4
 
     def address(self) -> tuple[str, str]:
         for year in range(timezone.now().year, timezone.now().year - self.YEARS, -1):
-            path = self.page.format(year=year)
+            label = f"{year}-{(year + 1) % 100:02d}" if self.split else year
+            path = self.page.format(year=label)
             try:
-                url, _ = Linked(self.host, path, self.title.format(year=year)).address()
+                url, _ = Linked(self.host, path, self.title.format(year=label)).address()
             except ValueError as error:
                 if not str(error).startswith("0 links"):
                     raise
@@ -408,6 +410,8 @@ COUNCIL_DATA = "local and unitary authority data ZIP"
 GOV_SCOT = "www.gov.scot"
 SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
 SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
+CARE = "/publications/free-personal-and-nursing-care-scotland-{year}/documents/"
+CARE_TITLE = "FPNC, Scotland, {year} data tables - Age "
 SDS = "www.skillsdevelopmentscotland.co.uk"
 PARTICIPATION = "/publications-statistics/statistics/annual-participation-measure"
 LOW_INCOME = "/government/{kind}/children-in-low-income-families-local-area-statistics"
@@ -500,6 +504,10 @@ FILES = (
                     "Publication Tables"),
                    (2023, SOCIAL_WORK.format(part="child-protection-2023-24"),
                     "Child Protection Statistics 2023-24 - Publication Tables")))),
+    PublicFile("fpnc_65", "fpnc", "Free personal and nursing care, aged 65 and over",
+               Newest(GOV_SCOT, CARE, CARE_TITLE + "65+", split=True)),
+    PublicFile("fpnc_18_64", "fpnc", "Free personal and nursing care, aged 18 to 64",
+               Newest(GOV_SCOT, CARE, CARE_TITLE + "18-64", split=True)),
     PublicFile("sds_participation", "sds", "Annual Participation Measure, supplementary tables",
                Linked(SDS, PARTICIPATION,
                       "Annual Participation Measure {year} Supplementary Tables",
@@ -531,6 +539,7 @@ SOURCES = {
     "dwp": "Department for Work and Pensions",
     "sds": "Skills Development Scotland",
     "csw": "Children's social work statistics (Scottish Government)",
+    "fpnc": "Free personal and nursing care (Scottish Government)",
 }  # fmt: skip
 
 

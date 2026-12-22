@@ -11,6 +11,11 @@
   and mobile coverage by service, place and number of networks (2023's 5G too). Councils → Economic Development.
 - Checked against the LGBF: ECON08 matches every council from 2021-22 to 2025-26 (160 of 160), with the release and
   premises type the LGBF used each year. Earlier years' releases aren't on Ofcom's site.
+- **Free personal and nursing care (Scottish Government).** Every council's care home residents, self-funders, care at
+  home clients, hours and spending, for people aged 65 and over and 18 to 64, every year in the release (since 2016-17).
+  Councils → Adult Social Care Services.
+- Checked against the LGBF: SW03a matches every council from 2017-18 to 2020-21. From 2021-22 most councils differ by
+  more than the publisher's rounding allows; it's noted for review.
 - **Children's social work (Scottish Government).** Looked after children by placement, by sex, age, ethnicity and
   disability, and by destination on leaving care (2022-23 to 2024-25); continuing care (since 2020-21); and children on
   the child protection register, number and rate, since 2014, and by age. Councils → Children's Services.

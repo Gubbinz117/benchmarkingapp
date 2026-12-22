@@ -97,6 +97,12 @@ provisional at another time; not confirmed. East Lothian 2024-25: 82.7% against 
 - 2023-24 can't be rebuilt for 5 councils (Eilean Siar, Fife, Orkney, Shetland and Stirling: at
   least one placement cell is suppressed).
 
+## Free personal care, SW03a (added 2026-12-22)
+Personal care at home ÷ (that + care home residents), 65 and over, from the newest workbook's Tables 6a and 1a. Every
+council matches from 2017-18 to 2020-21. From 2021-22, 118 of 160 differ by more than the rounding to 10 allows (e.g.
+Aberdeen City 2023-24: 54.1% against 52.8%; Orkney 2021-22: 56.5% against 63.2%). Likely reason: the LGBF uses another
+return or date for these counts from 2021-22 (perhaps the quarterly tables, not read yet); not confirmed.
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

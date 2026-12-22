@@ -286,6 +286,14 @@ def read(
         found = period(item["files"][file], item["kind"])
         year = lgbf_year(found, item["kind"], spec.get("lgbf_year", "same"))
         spec = {**spec, "period_is": found, "year_is": year}
+    if any("files" in item for item in spec.get("dims", {}).values()):
+        # Engine 11: a breakdown given by the file, such as an age group's own workbook.
+        if not all(file in item.get("files", {file: ""}) for item in spec["dims"].values()):
+            raise ReadError(f"The rules give no breakdown for {file or 'this file'}")
+        spec = {**spec, "dims": {
+            key: {**item, "is": item["files"][file]} if "files" in item else item
+            for key, item in spec["dims"].items()
+        }}  # fmt: skip
     book, skipped = section(sheets(content, kind, spec.get("sheet", [])), spec)
     sheet, line = find_header(book, spec)
     rows, lines = book[sheet], spec.get("header_lines", 1)
@@ -443,6 +451,9 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             found, year = spec["period_is"], spec.get("year_is", "")
         dims = {}
         for key, item in spec.get("dims", {}).items():
+            if "is" in item:
+                dims[key] = item["is"]  # the file's own
+                continue
             if not item["names"]:
                 continue  # given by the measures' own `dims`
             raw = get(f"dim:{key}")
@@ -623,8 +634,14 @@ def validate(tables) -> None:
             where = f"{here}.dims.{dim}"
             need(KEY.match(dim), f"{where}: bad id")
             # Engine 11: `first`, the value shown first where there's no total (4G, not 2G).
-            obj(item, where, {"title", "names", "flag", "values", "totals", "first"},
+            obj(item, where, {"title", "names", "flag", "values", "totals", "first", "files"},
                 {"title", "names"})  # fmt: skip
+            if "files" in item:
+                given = obj(item["files"], f"{where}.files", set(spec["files"]))
+                need(set(given) == set(spec["files"]) and not item["names"],
+                     f"{where}.files: a value for each file, and no names")  # fmt: skip
+                need(set(given.values()) <= set(item.get("values", {})),
+                     f"{where}.files: values must be the breakdown's values")  # fmt: skip
             text(item["title"], f"{where}.title", NAME)
             names(item["names"], f"{where}.names")
             names(item.get("flag", []), f"{where}.flag")

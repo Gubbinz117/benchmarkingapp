@@ -41,3 +41,14 @@ Care home residents, self-funders, care at home clients, hours and spending, by 
 
 ## Open questions
 - None for the user.
+
+## As built (2026-12-22, pack `fpnc` 1, engine 11, not released)
+- `fpnc_65` and `fpnc_18_64`: `Newest(split=True)` takes the newest year's page that links "FPNC, Scotland, {year} data
+  tables - Age 65+" (or 18-64). Each workbook has every year, so each release is kept as a new version (revisions).
+- Eleven tables, one per annual table (1a to 11a), each with both age groups as the breakdown `age` (engine 11's
+  breakdown by file). The quarterly tables (b) aren't read yet: they need a quarter period kind.
+- **SW03a** = Table 6a ÷ (6a + 1a), 65 and over. 128 of 128 match exactly, 2017-18 to 2020-21. From 2021-22 the check
+  allows the range the counts rounded to 10 could give (`Rebuild.spread`): 42 of 160 fall in it, **118 don't**, some by
+  over a percentage point. So rounding isn't the whole reason: the LGBF probably takes these counts from another
+  return or date from 2021-22 (perhaps the quarterly returns). Logged in `to-review.md`; not confirmed.
+

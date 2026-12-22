@@ -429,6 +429,27 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": {**spec, "section": {}}})
 
+    def test_a_breakdown_may_be_given_by_the_file(self):
+        spec = {
+            "title": "Care", "about": "Test.", "files": ["fpnc_65", "fpnc_18_64"],
+            "area": {"names": ["Local Authority"], "by": "name"},
+            "periods_across": {"kind": "financial"},
+            "dims": {"age": {"title": "Age", "names": [],
+                             "values": {"65 and over": ["65 and over"], "18 to 64": ["18 to 64"]},
+                             "files": {"fpnc_65": "65 and over", "fpnc_18_64": "18 to 64"}}},
+            "measures": {"value": {"title": "People", "names": []}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = b"Local Authority,2024-25,2025-26\nFife,10,20\n"
+        found = tidy.read(text, "csv", spec, COUNCILS, "fpnc_18_64").values
+        self.assertEqual({(v.period, v.dims["age"], v.value) for v in found},
+                         {("2024-25", "18 to 64", 10), ("2025-26", "18 to 64", 20)})  # fmt: skip
+        with self.assertRaisesRegex(tidy.ReadError, "no breakdown"):
+            tidy.read(text, "csv", spec, COUNCILS, "other")
+        bad = {**spec, "dims": {"age": {**spec["dims"]["age"], "files": {"fpnc_65": "x"}}}}
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": bad})
+
     def test_desnz_figures_are_rounded_to_fit(self):
         from .council_views import decimals
 
@@ -543,6 +564,24 @@ class RebuildTests(TestCase):
         self.assertEqual([d["council"] for d in check.differences], ["Angus"])
         self.assertEqual(SourceCheck.objects.count(), 1)
         self.assertEqual(IndicatorValue.objects.get(local_authority="Angus").value, 0.8)
+
+    def test_a_figure_from_rounded_counts_differs_only_outside_their_range(self):
+        home = SourceTable.objects.create(
+            source="fpnc", key="fpnc.personal_care_at_home", title="x"
+        )
+        homes = SourceTable.objects.create(source="fpnc", key="fpnc.care_home_residents", title="x")
+        # 600 at home and 400 in care homes, each rounded to 10: 0.6, or 0.5945 to 0.6055.
+        for council, lgbf in (("Fife", 0.603), ("Angus", 0.62)):
+            for table, value in ((home, 600), (homes, 400)):
+                SourceValue.objects.create(table=table, area=council, area_type="council",
+                                           period="2024-25", lgbf_year="2024-25", measure="value",
+                                           value=value, dims={"age": "65 and over"})  # fmt: skip
+            IndicatorValue.objects.create(source_row=1, price_basis="cash", code="SW03a",
+                                          local_authority=council, year="2024-25",
+                                          family_group="", value=lgbf)  # fmt: skip
+        check = rebuilds.run("fpnc")
+        self.assertEqual(check.compared, {"SW03a": {"2024-25": 2}})
+        self.assertEqual([d["council"] for d in check.differences], ["Angus"])
 
     def test_housing_is_rebuilt_from_each_councils_own_return(self):
         table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")

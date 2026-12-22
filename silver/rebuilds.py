@@ -34,6 +34,9 @@ class Rebuild:
     # Versions of the source's figure, newest first: [(field, what, {(council, year): figure})].
     # A difference is explained if one gives the LGBF's figure (`older_match`).
     older: Callable[[], list] | None = None
+    # For figures rebuilt from rounded counts: {(council, LGBF year): (lowest, highest)} the true
+    # counts allow. The LGBF's figure differs only if it's outside that range.
+    spread: Callable[[], dict] | None = None
 
 
 def figures(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -127,6 +130,21 @@ def in_the_community() -> dict[tuple[str, str], float]:
         for key, total in every.items()
         if total and all(key in part for part in parts)
     }
+
+
+def cared_for_at_home() -> tuple[dict, dict]:
+    """SW03a: people 65 and over getting personal care at home, of them and long-stay care home
+    residents; and the range the true counts allow, as both are published rounded to 10 (the
+    LGBF uses the unrounded ones, so from 2021-22 it differs a little)."""
+    home = by_year("fpnc.personal_care_at_home", "value", age="65 and over")
+    homes = by_year("fpnc.care_home_residents", "value", age="65 and over")
+    share, spread = {}, {}
+    for key, value in home.items():
+        if key in homes and value + homes[key]:
+            share[key] = value / (value + homes[key])
+            low, high = max(value - 5, 0), value + 5
+            spread[key] = (low / (low + homes[key] + 5), high / (high + max(homes[key] - 5, 0)))
+    return share, spread
 
 
 def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -385,6 +403,16 @@ CHECKS = {
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
+    "fpnc": (
+        Rebuild(
+            "SW03a",
+            "value",
+            None,
+            lambda: cared_for_at_home()[0],
+            "fpnc.personal_care_at_home",
+            spread=lambda: cared_for_at_home()[1],
+        ),
+    ),
     "csw": (Rebuild("CHN09", "value", None, in_the_community, "csw.placements"),),
     "sds": (
         Rebuild(
@@ -453,6 +481,7 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
     differences = []
     logged, parts = {}, ()
     versions = rebuild.older() if rebuild.older else []
+    spread = rebuild.spread() if rebuild.spread else {}
     if rebuild.parts:
         logged = corrections()
         parts = (figures(rebuild.table, rebuild.parts[0]), figures(rebuild.table, rebuild.parts[1]))
@@ -461,7 +490,8 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
             continue
         compared[year] += 1
         allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
-        if abs(ours[council, year] - theirs) > allowed:
+        low, high = spread.get((council, year), (ours[council, year],) * 2)
+        if theirs < low - allowed or theirs > high + allowed:
             differences.append({
                 "indicator": rebuild.indicator, "field": rebuild.field, "year": year,
                 "council": council,
