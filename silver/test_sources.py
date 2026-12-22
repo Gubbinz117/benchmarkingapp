@@ -408,6 +408,28 @@ class RebuildTests(TestCase):
 
         self.assertIn("which the LGBF hasn't taken in", notes("ENV06")["Angus", "2020-21"][0])
 
+    def test_population_denominators_by_age(self):
+        table = SourceTable.objects.create(source="nrs", key="nrs.population", title="x")
+        for age, people in (("All ages", 94040), ("16", 1000), ("64", 900), ("65", 800),
+                            ("89", 50), ("90 and over", 40)):  # fmt: skip
+            SourceValue.objects.create(table=table, area="Stirling", area_type="council",
+                                       period="2025", lgbf_year="2025-26", measure="people",
+                                       value=people,
+                                       dims={"sex": "Persons", "age": age})  # fmt: skip
+        SourceValue.objects.create(table=table, area="Stirling", area_type="council",
+                                   period="2025", lgbf_year="2025-26", measure="people",
+                                   value=999, dims={"sex": "Males", "age": "16"})  # fmt: skip
+        self.assertEqual(rebuilds.people(0)()["Stirling", "2025-26"], 94040)
+        self.assertEqual(rebuilds.people(16, 64)()["Stirling", "2025-26"], 1900)
+        self.assertEqual(rebuilds.people(75)()["Stirling", "2025-26"], 90)
+        IndicatorValue.objects.create(source_row=1, price_basis="cash", code="ECON12a",
+                                      local_authority="Stirling", year="2025-26",
+                                      family_group="", value=1, denominator=1900)  # fmt: skip
+        check = rebuilds.run("nrs")
+        self.assertEqual(check.compared["ECON12a"], {"2025-26": 1})
+        self.assertEqual(check.differences, [])
+        self.assertEqual(tidy.period("1855.0", "calendar"), "1855")  # Scotland's series
+
     def test_a_correction_that_doesnt_give_the_lgbfs_figure_explains_nothing(self):
         table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
         logs = SourceTable.objects.create(source="shr", key="shr.corrections", title="x")

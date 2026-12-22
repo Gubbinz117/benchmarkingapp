@@ -56,3 +56,17 @@ Under 1 MB a year. Effort: small. The engine needs one rule for "revised figures
 
 ## Open questions
 - Where SW08's 75+ population comes from.
+
+## As built (2026-12-22, NRS pack 1, engine 9, not released)
+- **One file:** NRS's "Mid Year Population Estimates Time Series Data" workbook, found by its link's title on the
+  [time series page](https://www.nrscotland.gov.uk/publications/population-estimates-time-series-data/). It holds every
+  year since 1981 as NRS has revised it, and is reissued each summer with the new year, so the yearly workbooks aren't needed.
+- **NRS refuses Python's own User-Agent** (403), so the downloader now sends a plain one of its own,
+  `open-data-fetcher/1.0`, for every source. Every source's site was checked with it.
+- **Tables:** `nrs.population` (Table 1: every council and Scotland by sex and single year of age, 1981 to 2025, 409,860
+  values), `nrs.health_boards` (Table 2), `nrs.scotland_since_1855` (Table 4) and `nrs.scotland_by_age_band` (Table 5,
+  since 1911). Table 3 repeats Tables 1 and 2's totals, so isn't read. Engine 9 reads years before 1900.
+- **Checks:** the LGBF's denominators for C&L04, CLIM03, CLIM04, CLIM05, ECON05, ECON06, ENV03a, ENV05, ENV05a, ENV05b
+  (all ages), ECON12a (16 to 64) and ECON12b (16 to 24): **5,096 compared, all exact.** Mid-2025 is 2025-26.
+- **SW08 isn't checked:** its people aged 75 and over are no year of NRS's estimates as revised (Stirling 2024-25: 9,471,
+  between mid-2023's 9,355 and mid-2024's 9,724). Probably PHS's own or earlier figures (`to-review.md`).

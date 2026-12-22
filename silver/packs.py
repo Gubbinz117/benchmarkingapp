@@ -21,11 +21,11 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 8  # raise when the app learns something new that packs may use
+ENGINE = 9  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
-           "lfr": (), "phs": (), "shr": (), "sepa": ()}  # fmt: skip
-TABLES = ("phs", "shr", "sepa")  # read by tidy.py: tables of any shape, by their packs
+           "lfr": (), "phs": (), "shr": (), "sepa": (), "nrs": ()}  # fmt: skip
+TABLES = ("phs", "shr", "sepa", "nrs")  # read by tidy.py: tables of any shape, by their packs
 WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024

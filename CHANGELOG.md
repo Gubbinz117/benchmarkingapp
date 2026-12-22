@@ -1,5 +1,12 @@
 # Changelog
 
+## Not released yet
+
+- **Population from National Records of Scotland.** Every council's and health board's population by sex and single year
+  of age, every year since 1981, as NRS has revised it; Scotland's since 1855. Councils → Other sources → "Population by
+  council, sex and age".
+- The LGBF's population figures are checked against it: all 5,096 match exactly (twelve indicators, every year).
+
 ## 0.9.3 (2026-12-21)
 
 - **Housing: every landlord's homes, and why figures differ.** The Housing Regulator's stock data is now read: every council's

@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 MAX_BYTES = 200 * 1024 * 1024
 ATTEMPTS = 3
+# Some sites (NRS) refuse Python's own name. A plain one of our own, never a browser's.
+AGENT = "open-data-fetcher/1.0"
 
 
 def download(url: str, host: str, since: str = "") -> tuple[bytes | None, str]:
@@ -28,7 +30,8 @@ def download(url: str, host: str, since: str = "") -> tuple[bytes | None, str]:
     parts = urlsplit(url)
     if parts.scheme != "https" or parts.hostname != host:
         raise ValueError(f"Unexpected download address: {url}")
-    request = urllib.request.Request(url, headers={"If-Modified-Since": since} if since else {})
+    headers = {"User-Agent": AGENT} | ({"If-Modified-Since": since} if since else {})
+    request = urllib.request.Request(url, headers=headers)
     for attempt in range(1, ATTEMPTS + 1):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:

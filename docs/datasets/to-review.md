@@ -78,6 +78,11 @@ Rebuilt from SEPA's newest figure for each council-year: 442 of 448 match.
 | 2022-23 | Dundee City | 33.8% | 35.6% | **Not explained.** The 2022 old-method figure is 33.8% too. Perhaps revised in the 2023 tables, which aren't published |
 | 2022-23 | East Dunbartonshire | 51.8% | 48.6% | **Not explained**, as above |
 
+## NRS population (added 2026-12-22)
+Every population denominator checked matches exactly (5,096). **SW08's 75 and over isn't NRS's estimate**, for any year as
+revised: Stirling 2025-26 is 9,641 in the LGBF, 9,724 at mid-2024 and 9,899 at mid-2025. Probably PHS's own figures or
+NRS's before the 2022 census revisions. Not checked, so no notes; ask PHS or compare with an older NRS release.
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

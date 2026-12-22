@@ -33,7 +33,7 @@ YEAR_RULES = {"same", "year_starts", "year_ends", "none"}
 HEADER_ROWS = 50
 SPLIT = re.compile(r"^((?:19|20)\d\d)\s*[-/]\s*((?:19|20)?\d\d)$")
 MONTH = re.compile(r"^((?:19|20)\d\d)\s*[-/]?\s*(0[1-9]|1[0-2])$")
-YEAR = re.compile(r"^((?:19|20)\d\d)(?:\.0)?$")
+YEAR = re.compile(r"^((?:18|19|20)\d\d)(?:\.0)?$")  # engine 9: from 1800
 
 
 class ReadError(ValueError):

@@ -167,6 +167,36 @@ def older_match(rebuild: Rebuild, council: str, year: str, theirs: float, versio
     return []
 
 
+# National Records of Scotland (docs/datasets/06-statistics-gov-scot.md). The LGBF divides by the
+# mid-year estimate, mid-2025 for 2025-26, as NRS has revised it since.
+
+
+def people(lowest: int, highest: int | None = None) -> Callable[[], dict]:
+    """Each council's people aged `lowest` to `highest` (None: all ages), by LGBF year."""
+
+    def make() -> dict:
+        if lowest == 0 and highest is None:
+            return by_year("nrs.population", "people", sex="Persons", age="All ages")
+        found: dict[tuple[str, str], float] = defaultdict(float)
+        ages = {str(a) for a in range(lowest, min(highest or 200, 89) + 1)}
+        if highest is None or highest >= 90:
+            ages.add("90 and over")
+        rows = SourceValue.objects.filter(
+            table__key="nrs.population", measure="people", area_type="council",
+            value__isnull=False, dims__sex="Persons",
+        ).exclude(lgbf_year="")  # fmt: skip
+        for area, year, value, dims in rows.values_list("area", "lgbf_year", "value", "dims"):
+            if dims.get("age") in ages:
+                found[area, year] += value
+        return dict(found)
+
+    return make
+
+
+def population_check(indicator: str, lowest: int = 0, highest: int | None = None) -> Rebuild:
+    return Rebuild(indicator, "denominator", None, people(lowest, highest), "nrs.population")
+
+
 # Explaining differences by the regulator's corrections. Its log is never taken as evidence on its
 # own (CLAUDE.md): a difference is explained only if putting back the old values of the fields it
 # corrected gives the LGBF's figure, to the LGBF's own rounding.
@@ -243,6 +273,26 @@ CHECKS = {
     "phs": (
         Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
         Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
+    ),
+    "nrs": tuple(
+        population_check(code)
+        for code in (
+            "C&L04",
+            "CLIM03",
+            "CLIM04",
+            "CLIM05",
+            "ECON05",
+            "ECON06",
+            "ENV03a",
+            "ENV05",
+            "ENV05a",
+            "ENV05b",
+        )
+    )
+    + (
+        population_check("ECON12a", 16, 64),
+        population_check("ECON12b", 16, 24),
+        # Not SW08: its people aged 75 and over are no year of NRS's estimates as revised.
     ),
     "sepa": (Rebuild("ENV06", "value", None, env06, "sepa.household", older=env06_older),),
     "shr": (

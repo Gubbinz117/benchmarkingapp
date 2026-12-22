@@ -1,0 +1,3204 @@
+{
+ "source": "nrs",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 9,
+ "why": "NRS's mid-year population estimates time series: councils and health boards by sex and single year of age since 1981, and Scotland since 1855. Table 3 repeats Tables 1 and 2's totals, so isn't read.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "population": {
+   "title": "Population by council, sex and age",
+   "about": "National Records of Scotland's mid-year population estimates (30 June) for every council and Scotland, by sex and single year of age, since 1981, as revised: each year's figures are replaced when NRS revises them. The LGBF divides by these, mid-2025 for 2025-26.",
+   "files": [
+    "nrs_population"
+   ],
+   "sheet": [
+    "Table 1"
+   ],
+   "area": {
+    "names": [
+     "Area code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "Sex"
+     ],
+     "values": {
+      "Persons": [
+       "Persons"
+      ],
+      "Females": [
+       "Females"
+      ],
+      "Males": [
+       "Males"
+      ]
+     },
+     "totals": [
+      "Persons"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "All ages": [
+       "All ages"
+      ],
+      "0": [
+       "0"
+      ],
+      "1": [
+       "1"
+      ],
+      "2": [
+       "2"
+      ],
+      "3": [
+       "3"
+      ],
+      "4": [
+       "4"
+      ],
+      "5": [
+       "5"
+      ],
+      "6": [
+       "6"
+      ],
+      "7": [
+       "7"
+      ],
+      "8": [
+       "8"
+      ],
+      "9": [
+       "9"
+      ],
+      "10": [
+       "10"
+      ],
+      "11": [
+       "11"
+      ],
+      "12": [
+       "12"
+      ],
+      "13": [
+       "13"
+      ],
+      "14": [
+       "14"
+      ],
+      "15": [
+       "15"
+      ],
+      "16": [
+       "16"
+      ],
+      "17": [
+       "17"
+      ],
+      "18": [
+       "18"
+      ],
+      "19": [
+       "19"
+      ],
+      "20": [
+       "20"
+      ],
+      "21": [
+       "21"
+      ],
+      "22": [
+       "22"
+      ],
+      "23": [
+       "23"
+      ],
+      "24": [
+       "24"
+      ],
+      "25": [
+       "25"
+      ],
+      "26": [
+       "26"
+      ],
+      "27": [
+       "27"
+      ],
+      "28": [
+       "28"
+      ],
+      "29": [
+       "29"
+      ],
+      "30": [
+       "30"
+      ],
+      "31": [
+       "31"
+      ],
+      "32": [
+       "32"
+      ],
+      "33": [
+       "33"
+      ],
+      "34": [
+       "34"
+      ],
+      "35": [
+       "35"
+      ],
+      "36": [
+       "36"
+      ],
+      "37": [
+       "37"
+      ],
+      "38": [
+       "38"
+      ],
+      "39": [
+       "39"
+      ],
+      "40": [
+       "40"
+      ],
+      "41": [
+       "41"
+      ],
+      "42": [
+       "42"
+      ],
+      "43": [
+       "43"
+      ],
+      "44": [
+       "44"
+      ],
+      "45": [
+       "45"
+      ],
+      "46": [
+       "46"
+      ],
+      "47": [
+       "47"
+      ],
+      "48": [
+       "48"
+      ],
+      "49": [
+       "49"
+      ],
+      "50": [
+       "50"
+      ],
+      "51": [
+       "51"
+      ],
+      "52": [
+       "52"
+      ],
+      "53": [
+       "53"
+      ],
+      "54": [
+       "54"
+      ],
+      "55": [
+       "55"
+      ],
+      "56": [
+       "56"
+      ],
+      "57": [
+       "57"
+      ],
+      "58": [
+       "58"
+      ],
+      "59": [
+       "59"
+      ],
+      "60": [
+       "60"
+      ],
+      "61": [
+       "61"
+      ],
+      "62": [
+       "62"
+      ],
+      "63": [
+       "63"
+      ],
+      "64": [
+       "64"
+      ],
+      "65": [
+       "65"
+      ],
+      "66": [
+       "66"
+      ],
+      "67": [
+       "67"
+      ],
+      "68": [
+       "68"
+      ],
+      "69": [
+       "69"
+      ],
+      "70": [
+       "70"
+      ],
+      "71": [
+       "71"
+      ],
+      "72": [
+       "72"
+      ],
+      "73": [
+       "73"
+      ],
+      "74": [
+       "74"
+      ],
+      "75": [
+       "75"
+      ],
+      "76": [
+       "76"
+      ],
+      "77": [
+       "77"
+      ],
+      "78": [
+       "78"
+      ],
+      "79": [
+       "79"
+      ],
+      "80": [
+       "80"
+      ],
+      "81": [
+       "81"
+      ],
+      "82": [
+       "82"
+      ],
+      "83": [
+       "83"
+      ],
+      "84": [
+       "84"
+      ],
+      "85": [
+       "85"
+      ],
+      "86": [
+       "86"
+      ],
+      "87": [
+       "87"
+      ],
+      "88": [
+       "88"
+      ],
+      "89": [
+       "89"
+      ],
+      "90 and over": [
+       "90 and over"
+      ]
+     },
+     "totals": [
+      "All ages"
+     ]
+    }
+   },
+   "measures": {
+    "all_ages": {
+     "title": "People, all ages",
+     "names": [
+      "All Ages",
+      "All ages"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "All ages"
+     }
+    },
+    "age_0": {
+     "title": "People aged 0",
+     "names": [
+      "0"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "0"
+     }
+    },
+    "age_1": {
+     "title": "People aged 1",
+     "names": [
+      "1"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "1"
+     }
+    },
+    "age_2": {
+     "title": "People aged 2",
+     "names": [
+      "2"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "2"
+     }
+    },
+    "age_3": {
+     "title": "People aged 3",
+     "names": [
+      "3"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "3"
+     }
+    },
+    "age_4": {
+     "title": "People aged 4",
+     "names": [
+      "4"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "4"
+     }
+    },
+    "age_5": {
+     "title": "People aged 5",
+     "names": [
+      "5"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "5"
+     }
+    },
+    "age_6": {
+     "title": "People aged 6",
+     "names": [
+      "6"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "6"
+     }
+    },
+    "age_7": {
+     "title": "People aged 7",
+     "names": [
+      "7"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "7"
+     }
+    },
+    "age_8": {
+     "title": "People aged 8",
+     "names": [
+      "8"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "8"
+     }
+    },
+    "age_9": {
+     "title": "People aged 9",
+     "names": [
+      "9"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "9"
+     }
+    },
+    "age_10": {
+     "title": "People aged 10",
+     "names": [
+      "10"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "10"
+     }
+    },
+    "age_11": {
+     "title": "People aged 11",
+     "names": [
+      "11"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "11"
+     }
+    },
+    "age_12": {
+     "title": "People aged 12",
+     "names": [
+      "12"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "12"
+     }
+    },
+    "age_13": {
+     "title": "People aged 13",
+     "names": [
+      "13"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "13"
+     }
+    },
+    "age_14": {
+     "title": "People aged 14",
+     "names": [
+      "14"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "14"
+     }
+    },
+    "age_15": {
+     "title": "People aged 15",
+     "names": [
+      "15"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "15"
+     }
+    },
+    "age_16": {
+     "title": "People aged 16",
+     "names": [
+      "16"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "16"
+     }
+    },
+    "age_17": {
+     "title": "People aged 17",
+     "names": [
+      "17"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "17"
+     }
+    },
+    "age_18": {
+     "title": "People aged 18",
+     "names": [
+      "18"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "18"
+     }
+    },
+    "age_19": {
+     "title": "People aged 19",
+     "names": [
+      "19"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "19"
+     }
+    },
+    "age_20": {
+     "title": "People aged 20",
+     "names": [
+      "20"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "20"
+     }
+    },
+    "age_21": {
+     "title": "People aged 21",
+     "names": [
+      "21"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "21"
+     }
+    },
+    "age_22": {
+     "title": "People aged 22",
+     "names": [
+      "22"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "22"
+     }
+    },
+    "age_23": {
+     "title": "People aged 23",
+     "names": [
+      "23"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "23"
+     }
+    },
+    "age_24": {
+     "title": "People aged 24",
+     "names": [
+      "24"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "24"
+     }
+    },
+    "age_25": {
+     "title": "People aged 25",
+     "names": [
+      "25"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "25"
+     }
+    },
+    "age_26": {
+     "title": "People aged 26",
+     "names": [
+      "26"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "26"
+     }
+    },
+    "age_27": {
+     "title": "People aged 27",
+     "names": [
+      "27"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "27"
+     }
+    },
+    "age_28": {
+     "title": "People aged 28",
+     "names": [
+      "28"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "28"
+     }
+    },
+    "age_29": {
+     "title": "People aged 29",
+     "names": [
+      "29"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "29"
+     }
+    },
+    "age_30": {
+     "title": "People aged 30",
+     "names": [
+      "30"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "30"
+     }
+    },
+    "age_31": {
+     "title": "People aged 31",
+     "names": [
+      "31"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "31"
+     }
+    },
+    "age_32": {
+     "title": "People aged 32",
+     "names": [
+      "32"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "32"
+     }
+    },
+    "age_33": {
+     "title": "People aged 33",
+     "names": [
+      "33"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "33"
+     }
+    },
+    "age_34": {
+     "title": "People aged 34",
+     "names": [
+      "34"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "34"
+     }
+    },
+    "age_35": {
+     "title": "People aged 35",
+     "names": [
+      "35"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "35"
+     }
+    },
+    "age_36": {
+     "title": "People aged 36",
+     "names": [
+      "36"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "36"
+     }
+    },
+    "age_37": {
+     "title": "People aged 37",
+     "names": [
+      "37"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "37"
+     }
+    },
+    "age_38": {
+     "title": "People aged 38",
+     "names": [
+      "38"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "38"
+     }
+    },
+    "age_39": {
+     "title": "People aged 39",
+     "names": [
+      "39"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "39"
+     }
+    },
+    "age_40": {
+     "title": "People aged 40",
+     "names": [
+      "40"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "40"
+     }
+    },
+    "age_41": {
+     "title": "People aged 41",
+     "names": [
+      "41"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "41"
+     }
+    },
+    "age_42": {
+     "title": "People aged 42",
+     "names": [
+      "42"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "42"
+     }
+    },
+    "age_43": {
+     "title": "People aged 43",
+     "names": [
+      "43"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "43"
+     }
+    },
+    "age_44": {
+     "title": "People aged 44",
+     "names": [
+      "44"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "44"
+     }
+    },
+    "age_45": {
+     "title": "People aged 45",
+     "names": [
+      "45"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "45"
+     }
+    },
+    "age_46": {
+     "title": "People aged 46",
+     "names": [
+      "46"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "46"
+     }
+    },
+    "age_47": {
+     "title": "People aged 47",
+     "names": [
+      "47"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "47"
+     }
+    },
+    "age_48": {
+     "title": "People aged 48",
+     "names": [
+      "48"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "48"
+     }
+    },
+    "age_49": {
+     "title": "People aged 49",
+     "names": [
+      "49"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "49"
+     }
+    },
+    "age_50": {
+     "title": "People aged 50",
+     "names": [
+      "50"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "50"
+     }
+    },
+    "age_51": {
+     "title": "People aged 51",
+     "names": [
+      "51"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "51"
+     }
+    },
+    "age_52": {
+     "title": "People aged 52",
+     "names": [
+      "52"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "52"
+     }
+    },
+    "age_53": {
+     "title": "People aged 53",
+     "names": [
+      "53"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "53"
+     }
+    },
+    "age_54": {
+     "title": "People aged 54",
+     "names": [
+      "54"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "54"
+     }
+    },
+    "age_55": {
+     "title": "People aged 55",
+     "names": [
+      "55"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "55"
+     }
+    },
+    "age_56": {
+     "title": "People aged 56",
+     "names": [
+      "56"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "56"
+     }
+    },
+    "age_57": {
+     "title": "People aged 57",
+     "names": [
+      "57"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "57"
+     }
+    },
+    "age_58": {
+     "title": "People aged 58",
+     "names": [
+      "58"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "58"
+     }
+    },
+    "age_59": {
+     "title": "People aged 59",
+     "names": [
+      "59"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "59"
+     }
+    },
+    "age_60": {
+     "title": "People aged 60",
+     "names": [
+      "60"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "60"
+     }
+    },
+    "age_61": {
+     "title": "People aged 61",
+     "names": [
+      "61"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "61"
+     }
+    },
+    "age_62": {
+     "title": "People aged 62",
+     "names": [
+      "62"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "62"
+     }
+    },
+    "age_63": {
+     "title": "People aged 63",
+     "names": [
+      "63"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "63"
+     }
+    },
+    "age_64": {
+     "title": "People aged 64",
+     "names": [
+      "64"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "64"
+     }
+    },
+    "age_65": {
+     "title": "People aged 65",
+     "names": [
+      "65"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "65"
+     }
+    },
+    "age_66": {
+     "title": "People aged 66",
+     "names": [
+      "66"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "66"
+     }
+    },
+    "age_67": {
+     "title": "People aged 67",
+     "names": [
+      "67"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "67"
+     }
+    },
+    "age_68": {
+     "title": "People aged 68",
+     "names": [
+      "68"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "68"
+     }
+    },
+    "age_69": {
+     "title": "People aged 69",
+     "names": [
+      "69"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "69"
+     }
+    },
+    "age_70": {
+     "title": "People aged 70",
+     "names": [
+      "70"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "70"
+     }
+    },
+    "age_71": {
+     "title": "People aged 71",
+     "names": [
+      "71"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "71"
+     }
+    },
+    "age_72": {
+     "title": "People aged 72",
+     "names": [
+      "72"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "72"
+     }
+    },
+    "age_73": {
+     "title": "People aged 73",
+     "names": [
+      "73"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "73"
+     }
+    },
+    "age_74": {
+     "title": "People aged 74",
+     "names": [
+      "74"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "74"
+     }
+    },
+    "age_75": {
+     "title": "People aged 75",
+     "names": [
+      "75"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "75"
+     }
+    },
+    "age_76": {
+     "title": "People aged 76",
+     "names": [
+      "76"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "76"
+     }
+    },
+    "age_77": {
+     "title": "People aged 77",
+     "names": [
+      "77"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "77"
+     }
+    },
+    "age_78": {
+     "title": "People aged 78",
+     "names": [
+      "78"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "78"
+     }
+    },
+    "age_79": {
+     "title": "People aged 79",
+     "names": [
+      "79"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "79"
+     }
+    },
+    "age_80": {
+     "title": "People aged 80",
+     "names": [
+      "80"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "80"
+     }
+    },
+    "age_81": {
+     "title": "People aged 81",
+     "names": [
+      "81"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "81"
+     }
+    },
+    "age_82": {
+     "title": "People aged 82",
+     "names": [
+      "82"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "82"
+     }
+    },
+    "age_83": {
+     "title": "People aged 83",
+     "names": [
+      "83"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "83"
+     }
+    },
+    "age_84": {
+     "title": "People aged 84",
+     "names": [
+      "84"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "84"
+     }
+    },
+    "age_85": {
+     "title": "People aged 85",
+     "names": [
+      "85"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "85"
+     }
+    },
+    "age_86": {
+     "title": "People aged 86",
+     "names": [
+      "86"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "86"
+     }
+    },
+    "age_87": {
+     "title": "People aged 87",
+     "names": [
+      "87"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "87"
+     }
+    },
+    "age_88": {
+     "title": "People aged 88",
+     "names": [
+      "88"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "88"
+     }
+    },
+    "age_89": {
+     "title": "People aged 89",
+     "names": [
+      "89"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "89"
+     }
+    },
+    "age_90_and_over": {
+     "title": "People aged 90 and over",
+     "names": [
+      "90 and over"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "90 and over"
+     }
+    }
+   },
+   "ignore": [
+    "Area name"
+   ]
+  },
+  "health_boards": {
+   "title": "Population by health board, sex and age",
+   "about": "The same estimates for each NHS health board.",
+   "files": [
+    "nrs_population"
+   ],
+   "sheet": [
+    "Table 2"
+   ],
+   "area": {
+    "names": [
+     "Area code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "Sex"
+     ],
+     "values": {
+      "Persons": [
+       "Persons"
+      ],
+      "Females": [
+       "Females"
+      ],
+      "Males": [
+       "Males"
+      ]
+     },
+     "totals": [
+      "Persons"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "All ages": [
+       "All ages"
+      ],
+      "0": [
+       "0"
+      ],
+      "1": [
+       "1"
+      ],
+      "2": [
+       "2"
+      ],
+      "3": [
+       "3"
+      ],
+      "4": [
+       "4"
+      ],
+      "5": [
+       "5"
+      ],
+      "6": [
+       "6"
+      ],
+      "7": [
+       "7"
+      ],
+      "8": [
+       "8"
+      ],
+      "9": [
+       "9"
+      ],
+      "10": [
+       "10"
+      ],
+      "11": [
+       "11"
+      ],
+      "12": [
+       "12"
+      ],
+      "13": [
+       "13"
+      ],
+      "14": [
+       "14"
+      ],
+      "15": [
+       "15"
+      ],
+      "16": [
+       "16"
+      ],
+      "17": [
+       "17"
+      ],
+      "18": [
+       "18"
+      ],
+      "19": [
+       "19"
+      ],
+      "20": [
+       "20"
+      ],
+      "21": [
+       "21"
+      ],
+      "22": [
+       "22"
+      ],
+      "23": [
+       "23"
+      ],
+      "24": [
+       "24"
+      ],
+      "25": [
+       "25"
+      ],
+      "26": [
+       "26"
+      ],
+      "27": [
+       "27"
+      ],
+      "28": [
+       "28"
+      ],
+      "29": [
+       "29"
+      ],
+      "30": [
+       "30"
+      ],
+      "31": [
+       "31"
+      ],
+      "32": [
+       "32"
+      ],
+      "33": [
+       "33"
+      ],
+      "34": [
+       "34"
+      ],
+      "35": [
+       "35"
+      ],
+      "36": [
+       "36"
+      ],
+      "37": [
+       "37"
+      ],
+      "38": [
+       "38"
+      ],
+      "39": [
+       "39"
+      ],
+      "40": [
+       "40"
+      ],
+      "41": [
+       "41"
+      ],
+      "42": [
+       "42"
+      ],
+      "43": [
+       "43"
+      ],
+      "44": [
+       "44"
+      ],
+      "45": [
+       "45"
+      ],
+      "46": [
+       "46"
+      ],
+      "47": [
+       "47"
+      ],
+      "48": [
+       "48"
+      ],
+      "49": [
+       "49"
+      ],
+      "50": [
+       "50"
+      ],
+      "51": [
+       "51"
+      ],
+      "52": [
+       "52"
+      ],
+      "53": [
+       "53"
+      ],
+      "54": [
+       "54"
+      ],
+      "55": [
+       "55"
+      ],
+      "56": [
+       "56"
+      ],
+      "57": [
+       "57"
+      ],
+      "58": [
+       "58"
+      ],
+      "59": [
+       "59"
+      ],
+      "60": [
+       "60"
+      ],
+      "61": [
+       "61"
+      ],
+      "62": [
+       "62"
+      ],
+      "63": [
+       "63"
+      ],
+      "64": [
+       "64"
+      ],
+      "65": [
+       "65"
+      ],
+      "66": [
+       "66"
+      ],
+      "67": [
+       "67"
+      ],
+      "68": [
+       "68"
+      ],
+      "69": [
+       "69"
+      ],
+      "70": [
+       "70"
+      ],
+      "71": [
+       "71"
+      ],
+      "72": [
+       "72"
+      ],
+      "73": [
+       "73"
+      ],
+      "74": [
+       "74"
+      ],
+      "75": [
+       "75"
+      ],
+      "76": [
+       "76"
+      ],
+      "77": [
+       "77"
+      ],
+      "78": [
+       "78"
+      ],
+      "79": [
+       "79"
+      ],
+      "80": [
+       "80"
+      ],
+      "81": [
+       "81"
+      ],
+      "82": [
+       "82"
+      ],
+      "83": [
+       "83"
+      ],
+      "84": [
+       "84"
+      ],
+      "85": [
+       "85"
+      ],
+      "86": [
+       "86"
+      ],
+      "87": [
+       "87"
+      ],
+      "88": [
+       "88"
+      ],
+      "89": [
+       "89"
+      ],
+      "90 and over": [
+       "90 and over"
+      ]
+     },
+     "totals": [
+      "All ages"
+     ]
+    }
+   },
+   "measures": {
+    "all_ages": {
+     "title": "People, all ages",
+     "names": [
+      "All Ages",
+      "All ages"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "All ages"
+     }
+    },
+    "age_0": {
+     "title": "People aged 0",
+     "names": [
+      "0"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "0"
+     }
+    },
+    "age_1": {
+     "title": "People aged 1",
+     "names": [
+      "1"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "1"
+     }
+    },
+    "age_2": {
+     "title": "People aged 2",
+     "names": [
+      "2"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "2"
+     }
+    },
+    "age_3": {
+     "title": "People aged 3",
+     "names": [
+      "3"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "3"
+     }
+    },
+    "age_4": {
+     "title": "People aged 4",
+     "names": [
+      "4"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "4"
+     }
+    },
+    "age_5": {
+     "title": "People aged 5",
+     "names": [
+      "5"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "5"
+     }
+    },
+    "age_6": {
+     "title": "People aged 6",
+     "names": [
+      "6"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "6"
+     }
+    },
+    "age_7": {
+     "title": "People aged 7",
+     "names": [
+      "7"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "7"
+     }
+    },
+    "age_8": {
+     "title": "People aged 8",
+     "names": [
+      "8"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "8"
+     }
+    },
+    "age_9": {
+     "title": "People aged 9",
+     "names": [
+      "9"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "9"
+     }
+    },
+    "age_10": {
+     "title": "People aged 10",
+     "names": [
+      "10"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "10"
+     }
+    },
+    "age_11": {
+     "title": "People aged 11",
+     "names": [
+      "11"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "11"
+     }
+    },
+    "age_12": {
+     "title": "People aged 12",
+     "names": [
+      "12"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "12"
+     }
+    },
+    "age_13": {
+     "title": "People aged 13",
+     "names": [
+      "13"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "13"
+     }
+    },
+    "age_14": {
+     "title": "People aged 14",
+     "names": [
+      "14"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "14"
+     }
+    },
+    "age_15": {
+     "title": "People aged 15",
+     "names": [
+      "15"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "15"
+     }
+    },
+    "age_16": {
+     "title": "People aged 16",
+     "names": [
+      "16"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "16"
+     }
+    },
+    "age_17": {
+     "title": "People aged 17",
+     "names": [
+      "17"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "17"
+     }
+    },
+    "age_18": {
+     "title": "People aged 18",
+     "names": [
+      "18"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "18"
+     }
+    },
+    "age_19": {
+     "title": "People aged 19",
+     "names": [
+      "19"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "19"
+     }
+    },
+    "age_20": {
+     "title": "People aged 20",
+     "names": [
+      "20"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "20"
+     }
+    },
+    "age_21": {
+     "title": "People aged 21",
+     "names": [
+      "21"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "21"
+     }
+    },
+    "age_22": {
+     "title": "People aged 22",
+     "names": [
+      "22"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "22"
+     }
+    },
+    "age_23": {
+     "title": "People aged 23",
+     "names": [
+      "23"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "23"
+     }
+    },
+    "age_24": {
+     "title": "People aged 24",
+     "names": [
+      "24"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "24"
+     }
+    },
+    "age_25": {
+     "title": "People aged 25",
+     "names": [
+      "25"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "25"
+     }
+    },
+    "age_26": {
+     "title": "People aged 26",
+     "names": [
+      "26"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "26"
+     }
+    },
+    "age_27": {
+     "title": "People aged 27",
+     "names": [
+      "27"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "27"
+     }
+    },
+    "age_28": {
+     "title": "People aged 28",
+     "names": [
+      "28"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "28"
+     }
+    },
+    "age_29": {
+     "title": "People aged 29",
+     "names": [
+      "29"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "29"
+     }
+    },
+    "age_30": {
+     "title": "People aged 30",
+     "names": [
+      "30"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "30"
+     }
+    },
+    "age_31": {
+     "title": "People aged 31",
+     "names": [
+      "31"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "31"
+     }
+    },
+    "age_32": {
+     "title": "People aged 32",
+     "names": [
+      "32"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "32"
+     }
+    },
+    "age_33": {
+     "title": "People aged 33",
+     "names": [
+      "33"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "33"
+     }
+    },
+    "age_34": {
+     "title": "People aged 34",
+     "names": [
+      "34"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "34"
+     }
+    },
+    "age_35": {
+     "title": "People aged 35",
+     "names": [
+      "35"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "35"
+     }
+    },
+    "age_36": {
+     "title": "People aged 36",
+     "names": [
+      "36"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "36"
+     }
+    },
+    "age_37": {
+     "title": "People aged 37",
+     "names": [
+      "37"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "37"
+     }
+    },
+    "age_38": {
+     "title": "People aged 38",
+     "names": [
+      "38"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "38"
+     }
+    },
+    "age_39": {
+     "title": "People aged 39",
+     "names": [
+      "39"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "39"
+     }
+    },
+    "age_40": {
+     "title": "People aged 40",
+     "names": [
+      "40"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "40"
+     }
+    },
+    "age_41": {
+     "title": "People aged 41",
+     "names": [
+      "41"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "41"
+     }
+    },
+    "age_42": {
+     "title": "People aged 42",
+     "names": [
+      "42"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "42"
+     }
+    },
+    "age_43": {
+     "title": "People aged 43",
+     "names": [
+      "43"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "43"
+     }
+    },
+    "age_44": {
+     "title": "People aged 44",
+     "names": [
+      "44"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "44"
+     }
+    },
+    "age_45": {
+     "title": "People aged 45",
+     "names": [
+      "45"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "45"
+     }
+    },
+    "age_46": {
+     "title": "People aged 46",
+     "names": [
+      "46"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "46"
+     }
+    },
+    "age_47": {
+     "title": "People aged 47",
+     "names": [
+      "47"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "47"
+     }
+    },
+    "age_48": {
+     "title": "People aged 48",
+     "names": [
+      "48"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "48"
+     }
+    },
+    "age_49": {
+     "title": "People aged 49",
+     "names": [
+      "49"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "49"
+     }
+    },
+    "age_50": {
+     "title": "People aged 50",
+     "names": [
+      "50"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "50"
+     }
+    },
+    "age_51": {
+     "title": "People aged 51",
+     "names": [
+      "51"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "51"
+     }
+    },
+    "age_52": {
+     "title": "People aged 52",
+     "names": [
+      "52"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "52"
+     }
+    },
+    "age_53": {
+     "title": "People aged 53",
+     "names": [
+      "53"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "53"
+     }
+    },
+    "age_54": {
+     "title": "People aged 54",
+     "names": [
+      "54"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "54"
+     }
+    },
+    "age_55": {
+     "title": "People aged 55",
+     "names": [
+      "55"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "55"
+     }
+    },
+    "age_56": {
+     "title": "People aged 56",
+     "names": [
+      "56"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "56"
+     }
+    },
+    "age_57": {
+     "title": "People aged 57",
+     "names": [
+      "57"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "57"
+     }
+    },
+    "age_58": {
+     "title": "People aged 58",
+     "names": [
+      "58"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "58"
+     }
+    },
+    "age_59": {
+     "title": "People aged 59",
+     "names": [
+      "59"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "59"
+     }
+    },
+    "age_60": {
+     "title": "People aged 60",
+     "names": [
+      "60"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "60"
+     }
+    },
+    "age_61": {
+     "title": "People aged 61",
+     "names": [
+      "61"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "61"
+     }
+    },
+    "age_62": {
+     "title": "People aged 62",
+     "names": [
+      "62"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "62"
+     }
+    },
+    "age_63": {
+     "title": "People aged 63",
+     "names": [
+      "63"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "63"
+     }
+    },
+    "age_64": {
+     "title": "People aged 64",
+     "names": [
+      "64"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "64"
+     }
+    },
+    "age_65": {
+     "title": "People aged 65",
+     "names": [
+      "65"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "65"
+     }
+    },
+    "age_66": {
+     "title": "People aged 66",
+     "names": [
+      "66"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "66"
+     }
+    },
+    "age_67": {
+     "title": "People aged 67",
+     "names": [
+      "67"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "67"
+     }
+    },
+    "age_68": {
+     "title": "People aged 68",
+     "names": [
+      "68"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "68"
+     }
+    },
+    "age_69": {
+     "title": "People aged 69",
+     "names": [
+      "69"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "69"
+     }
+    },
+    "age_70": {
+     "title": "People aged 70",
+     "names": [
+      "70"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "70"
+     }
+    },
+    "age_71": {
+     "title": "People aged 71",
+     "names": [
+      "71"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "71"
+     }
+    },
+    "age_72": {
+     "title": "People aged 72",
+     "names": [
+      "72"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "72"
+     }
+    },
+    "age_73": {
+     "title": "People aged 73",
+     "names": [
+      "73"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "73"
+     }
+    },
+    "age_74": {
+     "title": "People aged 74",
+     "names": [
+      "74"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "74"
+     }
+    },
+    "age_75": {
+     "title": "People aged 75",
+     "names": [
+      "75"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "75"
+     }
+    },
+    "age_76": {
+     "title": "People aged 76",
+     "names": [
+      "76"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "76"
+     }
+    },
+    "age_77": {
+     "title": "People aged 77",
+     "names": [
+      "77"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "77"
+     }
+    },
+    "age_78": {
+     "title": "People aged 78",
+     "names": [
+      "78"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "78"
+     }
+    },
+    "age_79": {
+     "title": "People aged 79",
+     "names": [
+      "79"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "79"
+     }
+    },
+    "age_80": {
+     "title": "People aged 80",
+     "names": [
+      "80"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "80"
+     }
+    },
+    "age_81": {
+     "title": "People aged 81",
+     "names": [
+      "81"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "81"
+     }
+    },
+    "age_82": {
+     "title": "People aged 82",
+     "names": [
+      "82"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "82"
+     }
+    },
+    "age_83": {
+     "title": "People aged 83",
+     "names": [
+      "83"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "83"
+     }
+    },
+    "age_84": {
+     "title": "People aged 84",
+     "names": [
+      "84"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "84"
+     }
+    },
+    "age_85": {
+     "title": "People aged 85",
+     "names": [
+      "85"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "85"
+     }
+    },
+    "age_86": {
+     "title": "People aged 86",
+     "names": [
+      "86"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "86"
+     }
+    },
+    "age_87": {
+     "title": "People aged 87",
+     "names": [
+      "87"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "87"
+     }
+    },
+    "age_88": {
+     "title": "People aged 88",
+     "names": [
+      "88"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "88"
+     }
+    },
+    "age_89": {
+     "title": "People aged 89",
+     "names": [
+      "89"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "89"
+     }
+    },
+    "age_90_and_over": {
+     "title": "People aged 90 and over",
+     "names": [
+      "90 and over"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "90 and over"
+     }
+    }
+   },
+   "ignore": [
+    "Area name"
+   ]
+  },
+  "scotland_since_1855": {
+   "title": "Scotland's population since 1855",
+   "about": "Mid-year estimates for Scotland, by sex, since 1855.",
+   "files": [
+    "nrs_population"
+   ],
+   "sheet": [
+    "Table 4"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Persons": [
+       "Persons"
+      ],
+      "Females": [
+       "Females"
+      ],
+      "Males": [
+       "Males"
+      ]
+     },
+     "totals": [
+      "Persons"
+     ]
+    }
+   },
+   "measures": {
+    "persons": {
+     "title": "People: persons",
+     "names": [
+      "Persons"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "sex": "Persons"
+     }
+    },
+    "females": {
+     "title": "People: females",
+     "names": [
+      "Females"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "sex": "Females"
+     }
+    },
+    "males": {
+     "title": "People: males",
+     "names": [
+      "Males"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "sex": "Males"
+     }
+    }
+   }
+  },
+  "scotland_by_age_band": {
+   "title": "Scotland's population by age band since 1911",
+   "about": "Mid-year estimates for Scotland by sex and five-year age band, since 1911. 85 and over is split from 1991.",
+   "files": [
+    "nrs_population"
+   ],
+   "sheet": [
+    "Table 5"
+   ],
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_starts",
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "Sex"
+     ],
+     "values": {
+      "Persons": [
+       "Persons"
+      ],
+      "Females": [
+       "Females"
+      ],
+      "Males": [
+       "Males"
+      ]
+     },
+     "totals": [
+      "Persons"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [],
+     "values": {
+      "All ages": [
+       "All ages"
+      ],
+      "0 to 4": [
+       "0 to 4"
+      ],
+      "5 to 9": [
+       "5 to 9"
+      ],
+      "10 to 14": [
+       "10 to 14"
+      ],
+      "15 to 19": [
+       "15 to 19"
+      ],
+      "20 to 24": [
+       "20 to 24"
+      ],
+      "25 to 29": [
+       "25 to 29"
+      ],
+      "30 to 34": [
+       "30 to 34"
+      ],
+      "35 to 39": [
+       "35 to 39"
+      ],
+      "40 to 44": [
+       "40 to 44"
+      ],
+      "45 to 49": [
+       "45 to 49"
+      ],
+      "50 to 54": [
+       "50 to 54"
+      ],
+      "55 to 59": [
+       "55 to 59"
+      ],
+      "60 to 64": [
+       "60 to 64"
+      ],
+      "65 to 69": [
+       "65 to 69"
+      ],
+      "70 to 74": [
+       "70 to 74"
+      ],
+      "75 to 79": [
+       "75 to 79"
+      ],
+      "80 to 84": [
+       "80 to 84"
+      ],
+      "85 and over": [
+       "85 and over"
+      ],
+      "85 to 89": [
+       "85 to 89"
+      ],
+      "90 and over": [
+       "90 and over"
+      ]
+     },
+     "totals": [
+      "All ages"
+     ]
+    }
+   },
+   "measures": {
+    "all_ages": {
+     "title": "People, all ages",
+     "names": [
+      "All Ages"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "All ages"
+     }
+    },
+    "age_0_to_4": {
+     "title": "People aged 0 to 4",
+     "names": [
+      "0 to 4"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "0 to 4"
+     },
+     "optional": false
+    },
+    "age_5_to_9": {
+     "title": "People aged 5 to 9",
+     "names": [
+      "5 to 9"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "5 to 9"
+     },
+     "optional": false
+    },
+    "age_10_to_14": {
+     "title": "People aged 10 to 14",
+     "names": [
+      "10 to 14"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "10 to 14"
+     },
+     "optional": false
+    },
+    "age_15_to_19": {
+     "title": "People aged 15 to 19",
+     "names": [
+      "15 to 19"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "15 to 19"
+     },
+     "optional": false
+    },
+    "age_20_to_24": {
+     "title": "People aged 20 to 24",
+     "names": [
+      "20 to 24"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "20 to 24"
+     },
+     "optional": false
+    },
+    "age_25_to_29": {
+     "title": "People aged 25 to 29",
+     "names": [
+      "25 to 29"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "25 to 29"
+     },
+     "optional": false
+    },
+    "age_30_to_34": {
+     "title": "People aged 30 to 34",
+     "names": [
+      "30 to 34"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "30 to 34"
+     },
+     "optional": false
+    },
+    "age_35_to_39": {
+     "title": "People aged 35 to 39",
+     "names": [
+      "35 to 39"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "35 to 39"
+     },
+     "optional": false
+    },
+    "age_40_to_44": {
+     "title": "People aged 40 to 44",
+     "names": [
+      "40 to 44"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "40 to 44"
+     },
+     "optional": false
+    },
+    "age_45_to_49": {
+     "title": "People aged 45 to 49",
+     "names": [
+      "45 to 49"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "45 to 49"
+     },
+     "optional": false
+    },
+    "age_50_to_54": {
+     "title": "People aged 50 to 54",
+     "names": [
+      "50 to 54"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "50 to 54"
+     },
+     "optional": false
+    },
+    "age_55_to_59": {
+     "title": "People aged 55 to 59",
+     "names": [
+      "55 to 59"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "55 to 59"
+     },
+     "optional": false
+    },
+    "age_60_to_64": {
+     "title": "People aged 60 to 64",
+     "names": [
+      "60 to 64"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "60 to 64"
+     },
+     "optional": false
+    },
+    "age_65_to_69": {
+     "title": "People aged 65 to 69",
+     "names": [
+      "65 to 69"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "65 to 69"
+     },
+     "optional": false
+    },
+    "age_70_to_74": {
+     "title": "People aged 70 to 74",
+     "names": [
+      "70 to 74"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "70 to 74"
+     },
+     "optional": false
+    },
+    "age_75_to_79": {
+     "title": "People aged 75 to 79",
+     "names": [
+      "75 to 79"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "75 to 79"
+     },
+     "optional": false
+    },
+    "age_80_to_84": {
+     "title": "People aged 80 to 84",
+     "names": [
+      "80 to 84"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "80 to 84"
+     },
+     "optional": false
+    },
+    "age_85_and_over": {
+     "title": "People aged 85 and over",
+     "names": [
+      "85 and over"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "85 and over"
+     },
+     "optional": false
+    },
+    "age_85_to_89": {
+     "title": "People aged 85 to 89",
+     "names": [
+      "85 to 89"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "85 to 89"
+     },
+     "optional": true
+    },
+    "age_90_and_over": {
+     "title": "People aged 90 and over",
+     "names": [
+      "90 and over"
+     ],
+     "unit": "count",
+     "measure": "people",
+     "dims": {
+      "age": "90 and over"
+     },
+     "optional": true
+    }
+   }
+  }
+ }
+}

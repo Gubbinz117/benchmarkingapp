@@ -30,6 +30,7 @@ PHS = "www.opendata.nhs.scot"
 SHR = "shrpublicdata.blob.core.windows.net"
 SHR_SITE = "www.housingregulator.gov.scot"
 SEPA = "www.sepa.org.uk"
+NRS = "www.nrscotland.gov.uk"
 WASTE_DATA = (
     "/dataset/generation_and_management_of_household_waste/resource/"
     "0cf5395e-4ccf-48ab-9d4c-c8a8162ef021/download"
@@ -199,10 +200,13 @@ FILES = (
                       "Household Waste data tables")),
     PublicFile("sepa_materials", "sepa", "Household waste by material, councils, to 2021",
                Fixed("data.gov.scot", WASTE_DATA, "household-waste.csv")),
+    PublicFile("nrs_population", "nrs", "Mid-year population estimates, every year since 1981",
+               Linked(NRS, "/publications/population-estimates-time-series-data/",
+                      "Mid Year Population Estimates Time Series Data")),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
-    "sepa": "Scottish Environment Protection Agency",
+    "sepa": "Scottish Environment Protection Agency", "nrs": "National Records of Scotland",
 }  # fmt: skip
 
 

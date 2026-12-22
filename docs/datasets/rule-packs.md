@@ -147,7 +147,7 @@ pack or touches `release`.
 - Other packs need engine 2. The collector doesn't watch the LFR yet (`packs.WATCHED`).
 - Engine 7 (2026-12-21) adds `each_row` (a list kept line by line); engine 8 adds `period_of_file`, `header_lines`,
   `periods_across` and a measure's `occurrence`, and names sheets by whole words ("Table 1" is not "Table 15").
-  Housing Regulator pack 2 needs engine 7, SEPA pack 1 engine 8.
+  Housing Regulator pack 2 needs engine 7, SEPA pack 1 engine 8. Engine 9 reads years from 1800 (NRS pack 1).
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the
