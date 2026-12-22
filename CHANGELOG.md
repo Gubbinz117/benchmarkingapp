@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- **A demo link.** Under People → Demo link, an administrator can let anyone look around without an account. It's off
+  by default. When it's on, `/demo/` (and the sign-in page) offers a **Look around** button: each visitor gets a
+  temporary account of their own for 2 hours, then it's removed with everything they made. Visitors can try
+  everything an ordinary user can, with their own copy, but not account settings, API tokens, picture uploads or data
+  checks. At most 20 at once. Turning it off ends every visit.
+
 ## 0.9.7 (2026-12-22)
 
 - **Sharing history is on for every source by default.** The collector's `SHARE_HISTORY` now takes `all`, which is

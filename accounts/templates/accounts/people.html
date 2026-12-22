@@ -19,6 +19,13 @@
 </div>
 <p><small>Approving makes an ordinary account, never an administrator. Requests not answered in 30 days are deleted.
   {% if not email_on %}Email isn't set up (EMAIL_HOST, EMAIL_FROM and APP_URL), so requests don't need a confirmed address, and nobody can reset their own password.{% endif %}</small></p>
+<h2>Demo link</h2>
+<div class="card rows">
+  <div><span>{% if switches.demo_open %}<span class="badge success">On</span> Anyone with the link <a href="{% url 'demo' %}">/demo/</a> can look around with a temporary account, removed after {{ demo_hours }} hours.{% if visitors %} <small>{{ visitors }} visiting now.</small>{% endif %}{% else %}<span class="badge">Off</span> The demo link doesn't work.{% endif %}</span>
+    <form method="post">{% csrf_token %}<button type="submit" name="action" value="{% if switches.demo_open %}demo-close{% else %}demo-open{% endif %}">Turn {% if switches.demo_open %}off{% else %}on{% endif %}</button></form></div>
+</div>
+<p><small>Visitors are ordinary users: what they change is their own, never what everyone shares. They can't change account
+  settings, make API tokens, upload pictures or check for new data. Turning it off ends every visit.</small></p>
 <h2>Everyone</h2>
 <div class="card table">
 <table class="stack">

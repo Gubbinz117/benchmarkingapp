@@ -49,6 +49,7 @@ urlpatterns = [
     path("account/email/", accounts.email_page, name="email"),
     path("account/email/confirm/<str:token>/", accounts.email_confirm, name="email-confirm"),
     path("account/ask/", accounts.ask, name="ask"),
+    path("demo/", accounts.demo_page, name="demo"),
     path("account/ask/confirm/<str:token>/", accounts.ask_confirm, name="ask-confirm"),
     # allauth looks these up by name. They exist only when email is set up.
     path("account/reset/", accounts.reset_password, name="account_reset_password"),

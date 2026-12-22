@@ -137,6 +137,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - `accounts/`: custom user model, setup, sign-in and People pages. Every page needs a signed-in
   user unless marked `login_not_required`. `admin_required` guards what everyone shares.
   In tests, use `accounts.testing.SignedIn`.
+  - The demo link (`accounts/demo.py`, off until an administrator turns it on): temporary visitors, removed with all they made. A page a visitor
+    mustn't use goes in `demo.NOT_IN_DEMO`. `docs/SIGN_UP.md`.
   - Account requests (`ask`, off until an administrator turns them on), email addresses confirmed by link,
     password resets and ntfy notices: `docs/SIGN_UP.md`, `docs/EMAIL.md`. Emails and notices go through `Outbox`;
     never put personal data in a notice or a log. Links in emails come from `APP_URL`, never the request.

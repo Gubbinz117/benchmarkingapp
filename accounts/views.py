@@ -24,7 +24,7 @@ from django.views.decorators.http import require_http_methods
 
 from silver.enrich import claim_edits
 
-from . import emails
+from . import demo, emails
 from .access import admin_required
 from .adapter import AccountAdapter
 from .forms import AskForm, EmailForm, FirstPersonForm, PersonForm
@@ -46,6 +46,7 @@ class SignIn(LoginView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs) | {
             "can_ask": Switches.get().requests_open,
+            "can_demo": Switches.get().demo_open,
             "can_reset": settings.EMAIL_ENABLED,
         }
 
@@ -130,19 +131,27 @@ def people(request):
             switches.requests_open = action == "open"
             switches.save()
             return redirect("people")
+        if action in ("demo-open", "demo-close"):
+            switches.demo_open = action == "demo-open"
+            switches.save()
+            if not switches.demo_open:
+                demo.visitors().delete()  # turned off: nobody stays in
+            return redirect("people")
         if action == "test-email":
             queue_email(request.user.email, "Test", "Email from the app works.")
             return redirect(f"{reverse_lazy('people')}?done=email")
         if action == "test-notice":
             notify("Test notice", "Notices from the app work.")
             return redirect(f"{reverse_lazy('people')}?done=notice")
-    everyone = User.objects.order_by("-is_active", "username")
+    everyone = User.objects.filter(demo_until=None).order_by("-is_active", "username")
     protected = set(Authenticator.objects.values_list("user_id", flat=True))
     context = {
         "form": form,
         "people": everyone,
         "protected": protected,
         "switches": switches,
+        "visitors": demo.visitors().count(),
+        "demo_hours": demo.HOURS,
         "requests": AccountRequest.objects.exclude(confirmed_at=None),
         "unconfirmed": AccountRequest.objects.filter(confirmed_at=None).count(),
         "email_on": settings.EMAIL_ENABLED,
@@ -379,3 +388,21 @@ def clean_up_requests() -> int:
         | Q(created_at__lt=now - timedelta(days=30))
     ).delete()
     return gone
+
+
+@login_not_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def demo_page(request):
+    """The demo link. A button starts a visit, so link previews and crawlers never do."""
+    if request.method == "POST":
+        if request.user.is_authenticated:
+            return redirect("home")
+        try:
+            demo.start(request)
+        except demo.DemoClosed as closed:
+            return render(request, "accounts/demo.html", {"problem": str(closed)}, status=503)
+        return redirect("home")
+    status = 200 if demo.is_open() else 404
+    return render(request, "accounts/demo.html", {"open": demo.is_open(), "hours": demo.HOURS},
+                  status=status)  # fmt: skip

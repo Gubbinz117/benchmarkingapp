@@ -7,6 +7,8 @@ class User(AbstractUser):
     """Someone who can sign in. `is_staff` marks an administrator."""
 
     council = models.CharField(max_length=100, blank=True)  # the one their overview shows
+    # A demo visitor's account (demo.py): removed, with all it made, after this time.
+    demo_until = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -41,6 +43,7 @@ class Switches(models.Model):
     """Settings administrators change on People. There is only ever one row."""
 
     requests_open = models.BooleanField(default=False)
+    demo_open = models.BooleanField(default=False)  # the demo link works (demo.py)
     last_request_notice = models.DateTimeField(null=True)
 
     def __str__(self):

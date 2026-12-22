@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Not in the demo{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Not in the demo</h1>
+  <p>This page needs an account of your own: it's for account settings, connecting other tools, uploads or checking
+    for new data. Everything else is open to try.</p>
+  <p class="actions"><a class="button" href="{% url 'home' %}">Back to the overview</a></p>
+</div>
+{% endblock %}

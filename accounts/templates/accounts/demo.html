@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Look around{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Look around</h1>
+  {% if problem %}<div class="message warning" role="status">{{ problem }}</div>
+  {% elif open %}
+  <p>See every council's figures from every source, compare them, and try making your own groups, datasets and reports.
+    You get a temporary account of your own: nobody else sees what you change, and it's all removed after {{ hours }} hours.</p>
+  <form method="post">{% csrf_token %}<p class="actions"><button type="submit" class="primary">Look around</button></p></form>
+  {% else %}
+  <p>The demo isn't open at the moment.</p>
+  {% endif %}
+  <p><small><a href="{% url 'account_login' %}">Sign in</a> if you have an account.</small></p>
+</div>
+{% endblock %}

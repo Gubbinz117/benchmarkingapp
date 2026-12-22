@@ -40,3 +40,17 @@ the "Without email" section below.
 Nobody's identity is proved: the administrator goes by the note, so should check with the person another way. Email would
 allow confirmed addresses, "you're approved" messages and password resets, but needs a mail account and its
 password on the server, and stores more personal data. Could be added later as an option.
+
+## The demo link (built 2026-12-22, 0.9.8)
+An administrator turns it on under **People → Demo link** (off by default; turning it off ends every visit). Then
+`/demo/` shows a page with one **Look around** button, and the sign-in page offers it too. A button, not the link itself,
+starts a visit, so link previews and crawlers never do.
+- Each visitor gets a temporary ordinary account (`demo-<random>`, no password, `User.demo_until`), so what they change
+  is theirs alone and never what everyone shares. Every link to a person deletes with them.
+- It lasts 2 hours (`demo.HOURS`). Then `DemoVisitor` signs them out, and the scheduler removes the account and all it
+  made (`demo.remove_expired`, every minute).
+- At most 20 at once and 40 new ones an hour (`AT_ONCE`, `AN_HOUR`), so the link can't fill the database.
+- Not open to visitors (`demo.NOT_IN_DEMO`): their account, email and two-step pages, API tokens, picture uploads,
+  data checks and To settle. Everything shared already needs an administrator. They're never asked to set up two-step
+  sign-in or give an email address, and aren't listed on People (a count shows instead).
+- Flows and PDF exports work, and wait their turn with everyone's.

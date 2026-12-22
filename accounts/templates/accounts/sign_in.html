@@ -9,4 +9,6 @@
   <p><small>{% if can_reset %}<a href="{% url 'account_reset_password' %}">Forgotten your password?</a>{% else %}Forgotten your password? Ask an administrator.{% endif %}
     {% if can_ask %}<br>No account? <a href="{% url 'ask' %}">Ask for one</a>.{% else %}<br>No account? Ask an administrator.{% endif %}</small></p>
 </form>
+{% if can_demo %}<form method="post" action="{% url 'demo' %}" class="card narrow">{% csrf_token %}
+  <p>No account? <button type="submit">Look around</button> <small>with a temporary account, removed after a few hours.</small></p></form>{% endif %}
 {% endblock %}

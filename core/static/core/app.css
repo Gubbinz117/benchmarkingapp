@@ -45,7 +45,7 @@ a { color: var(--link); }
 }
 .brand { margin: 0 .75rem 1rem; color: #fff; font-size: 1.125rem; font-weight: 700; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
-.sidebar a {
+.sidebar a, .account .visitor {
   position: relative; display: flex; align-items: center; gap: .625rem; min-height: 2.25rem;
   margin: 2px 0; padding: .375rem .75rem; border-radius: 6px; color: var(--side-fg); text-decoration: none;
 }

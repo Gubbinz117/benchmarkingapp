@@ -108,6 +108,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    "accounts.middleware.DemoVisitor",
     "accounts.middleware.RequireTwoStep",
     "accounts.middleware.AskForEmail",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

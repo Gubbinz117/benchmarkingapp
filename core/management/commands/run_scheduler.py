@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from accounts import demo
 from accounts.outbox import notify
 from accounts.views import clean_up_requests
 from bronze import history, lfr, public
@@ -32,6 +33,7 @@ class Command(BaseCommand):
             asked, detail = updates.waiting(), ""
             history_only = bool(asked and asked.kind == asked.Kind.HISTORY)
             try:
+                demo.remove_expired()  # visitors whose time is up (accounts/demo.py)
                 if asked:
                     updates.start(asked)
                 due = due_sources(timezone.now(), settings.INGEST_TIME)
