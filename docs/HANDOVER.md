@@ -22,6 +22,16 @@
   2024/25. ECON03 matches 153 of 153; CORP07 232 of 384 (`to-review.md`). Not read: planning's quarterly tables and
   tables 36 to 37, Council Tax's billed and received amounts (Figure 1) and chargeable dwellings. m15 is done; next
   m16, the household survey (dataset 18).
+- **Household survey built** (2026-12-22, not released): pack `shs` 1, 110 tables from five families of `EachYear`
+  files (`shs_culture`, `_health`, `_leisure`, `_councils`, `_schools`, 2023 on). Culture moved into "Cultural
+  engagement in Scotland" in 2025 (sheets 40 to 55; the rest are also by council and read as `engagement_*`).
+  Engine 11 `answers`: an answer a line (the label column names the measure), years (`across: period`) or a
+  breakdown's groups across; pooled years "2007/2008" are calendar periods "2007-2008". By-year tables read the
+  newest file, breakdowns each year's file. Left out: 2023's Scotland-only "every answer" council sheets (percentages,
+  and two answers written twice), and the "Base" column of the tables with answers across. Checks C&L05a/c/d and
+  CHN10 (`rebuilds.survey_average`); differences in `to-review.md`. Parks, refuse and street cleaning aren't
+  published. The pack was written by a one-off script (not kept): a new number starts from this pack.
+  Next: m17, councils' climate reports (dataset 19).
 - **PHS integration indicators built** (2026-12-22, not released): pack `phs` 2 (pack 1 plus NI1 to NI20);
   SW06 192 of 192. docs/datasets/15 "As built".
 - **School statistics built** (2026-12-22, not released): pack `sch` 1, 60 council tables from five publications;

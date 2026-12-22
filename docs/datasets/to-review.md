@@ -103,6 +103,15 @@ all 32 by under 0.2 points: the LGBF's funding isn't a whole number of pounds (S
 release's 907,003). Likely reason: the LGBF took 2021-22's funding from another source or worked it out; not
 confirmed. CORP11's 33 differences are all explained by the release the LGBF used (March 2026, revised in June).
 
+## Household survey, C&L05a/c/d and CHN10 (added 2026-12-22)
+Each survey year's share satisfied, of those with an opinion, as a whole percent, averaged over the three latest
+surveys (2024-25: 2022, 2023, 2024). Libraries, museums and sport match all or nearly all councils for 2014-15 to
+2017-18 and 2024-25 (and libraries and museums 2025-26), but differ for about 30 councils in 2013-14, 2018-19,
+2019-20, 2022-23 and 2023-24. No choice of survey years explains those; likely reason: the survey's figures were
+revised after the LGBF took them; not confirmed. CHN10 matches the unrounded average for about 24 councils a year
+before 2024-25, and the rounded rule for 30 of 32 since. 2023's Scotland-only "every answer" council sheets write
+"Somewhat agree" and "Strongly agree" twice (for the disagree answers), so they're left out.
+
 ## Council Tax collection, CORP07 (added 2026-12-22)
 In-year share from the newest release's Figure 3. 232 of 384 council-years match; 128 of the other 152 by under half a
 point. Biggest: Orkney 2025-26 (91.5% against the LGBF's 96.3%), Orkney 2022-23 (95.5% against 98.8%), West

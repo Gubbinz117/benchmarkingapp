@@ -28,6 +28,12 @@ RULES = (
     ("swf.", "Corporate Services"),  # beside CORP09 to CORP12
     ("pas.", "Economic Development"),  # beside ECON02 and ECON03
     ("ctx.", "Corporate Services"),  # beside CORP07
+    ("shs.culture_", "Culture & Leisure Services"),  # beside C&L05a and C&L05c
+    ("shs.engagement_", "Culture & Leisure Services"),
+    ("shs.leisure_", "Culture & Leisure Services"),  # beside C&L05d
+    ("shs.schools_", "Children's Services"),  # beside CHN10
+    ("shs.health_", "Adult Social Care Services"),
+    ("shs.councils_", "Corporate Services"),
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -48,6 +54,7 @@ SHORT = {
     "swf": "Welfare Fund and housing payments",
     "pas": "Planning statistics",
     "ctx": "Council Tax collection",
+    "shs": "Household survey",
 }
 
 

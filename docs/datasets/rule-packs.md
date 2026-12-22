@@ -183,6 +183,10 @@ pack or touches `release`.
   own block and `spellings` for a year the publisher mistyped; `area.drop_notes` leaves bracketed notes, stars and a
   footnote number out of names; years as columns count when finding the header. Planning pack 1 and Council Tax
   pack 1 need them.
+  And: `answers` reads a table with an answer a line, the label column (any of `label`'s names) naming each line's
+  measure and refusing a label it doesn't know unless `skip` names it, with the years (`across: "period"`, `kind`)
+  or a breakdown's groups (`across: "<breakdown>"`, which has no names) as the other columns; calendar periods may
+  be two years pooled ("2007/2008"). Household survey pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

@@ -47,5 +47,11 @@ Satisfaction by council and year back to 2007, split by sex, age, deprivation, d
 ## Size and effort
 Under 5 MB a year. Effort: medium, because each topic has its own layout.
 
+## As built (2026-12-22)
+- Pack `shs` 1: 110 tables, every council-level sheet of the 2023 to 2025 topic releases, and the 2025 cultural
+  engagement tables (where cultural services' satisfaction moved). Engine 11 `answers` reads them all.
+- The rule above holds for 2014-15 to 2017-18 and from 2024-25; other years are noted in `to-review.md`.
+- Left out: 2023's Scotland-only "every answer" sheets of views of the council (percentages, and repeated answers).
+
 ## Open questions
 - None for the user. Parks, refuse and street cleaning could be asked for, as the FOI shows.

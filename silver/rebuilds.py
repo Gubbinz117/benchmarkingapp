@@ -9,6 +9,7 @@ because some LGBF years are labelled as split years where the source's are calen
 
 import itertools
 import logging
+import math
 import re
 from collections import defaultdict
 from collections.abc import Callable
@@ -197,6 +198,32 @@ def decided_in_year(table: str, *within: str) -> Callable[[], dict]:
             for key, parts in found.items()
             if len(quarters[key]) == 4 and parts["decided"]
         }
+
+    return make
+
+
+def survey_average(table: str, satisfied: str, no_opinion: str = "") -> Callable[[], dict]:
+    """The household survey's satisfaction as the LGBF gives it: each survey year's share
+    satisfied, of those with an opinion, as a whole percent; then the average of the three
+    latest survey years (2024-25 is 2022, 2023 and 2024: none was asked by council in 2020 and
+    2021). Pooled years (2007/2008) aren't used."""
+
+    def make() -> dict:
+        shares, none_ = figures(table, satisfied), figures(table, no_opinion) if no_opinion else {}
+        found: dict[str, dict[int, int]] = {}
+        for (council, when), share in shares.items():
+            if re.fullmatch(r"\d{4}", when):
+                asked = 1 - none_.get((council, when), 0)
+                found.setdefault(council, {})[int(when)] = math.floor(100 * share / asked + 0.5)
+        made = {}
+        for council, years in found.items():
+            for year in years:
+                window = [y for y in sorted(years) if y <= year][-3:]
+                if len(window) == 3:
+                    made[council, f"{year}-{(year + 1) % 100:02d}"] = (
+                        sum(years[y] for y in window) / 300
+                    )
+        return made
 
     return make
 
@@ -676,6 +703,36 @@ CHECKS = {
             "non_emergency_repairs_completed",
         ),
     ),
+    "shs": (
+        Rebuild(
+            "C&L05a",
+            "value",
+            None,
+            survey_average("shs.culture_9_1", "libraries_satisfied", "libraries_no_opinion"),
+            "shs.culture_9_1",
+        ),
+        Rebuild(
+            "C&L05c",
+            "value",
+            None,
+            survey_average("shs.culture_9_1", "museums_satisfied", "museums_no_opinion"),
+            "shs.culture_9_1",
+        ),
+        Rebuild(
+            "C&L05d",
+            "value",
+            None,
+            survey_average("shs.leisure_1", "satisfied", "no_opinion"),
+            "shs.leisure_1",
+        ),
+        Rebuild(
+            "CHN10",
+            "value",
+            None,
+            survey_average("shs.schools_table_1", "satisfied"),
+            "shs.schools_table_1",
+        ),
+    ),  # fmt: skip
     "pas": (
         Rebuild(
             "ECON03",

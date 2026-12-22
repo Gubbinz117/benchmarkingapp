@@ -2,6 +2,16 @@
 
 ## Not released yet
 
+- **Scottish Household Survey (Scottish Government).** Every council-level table of its topic releases since 2023:
+  satisfaction with schools, local health services, sport and leisure, and libraries, museums and theatres; being treated
+  with dignity by health services; views of the council (high-quality services, listening, influence); and the
+  cultural engagement tables (attendance, participation, what limits it, views on culture). Each by year since
+  2007/2008, and by sex, age, deprivation, disability, ethnicity and more for each survey year. 110 tables. Councils →
+  Culture & Leisure, Children's, Adult Social Care and Corporate Services.
+- Checked against the LGBF: C&L05a (libraries), C&L05c (museums), C&L05d (sport and leisure) and CHN10 (schools) are
+  each year's share satisfied (of those with an opinion), averaged over the three latest surveys. They match every or
+  nearly every council from 2014-15 to 2017-18 and from 2024-25; the years around the COVID gap differ, and are noted
+  for review. The LGBF's figures stay.
 - **Planning applications (Scottish Government).** The newest annual Planning Application Statistics, five years side
   by side, by planning authority (councils and the two national parks): decisions and average times for every kind of
   application, with and without processing agreements and legal agreements, local reviews, appeals, enforcement, and

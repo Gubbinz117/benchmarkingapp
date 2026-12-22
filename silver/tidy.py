@@ -150,6 +150,11 @@ def period(value: str, kind: str) -> str:
     elif kind == "calendar":
         if match := YEAR.match(text):
             return match[1]
+        # Engine 11: two years pooled, as the household survey's "2007/2008" (never "2007/08").
+        if (match := re.match(r"^((?:19|20)\d\d)\s*/\s*((?:19|20)\d\d)$", text)) and int(
+            match[2]
+        ) == int(match[1]) + 1:
+            return f"{match[1]}-{match[2]}"
     elif kind == "date":
         if match := re.match(r"^((?:19|20)\d\d)-(\d\d)-(\d\d)", text):
             return match[0]
@@ -368,6 +373,11 @@ def read_part(
             for key, item in spec["dims"].items()
         }}  # fmt: skip
     book, skipped = section(sheets(content, kind, spec.get("sheet", [])), spec)
+    if "answers" in spec:
+        # Engine 11: an answer a line, years or groups across (the household survey).
+        sheet = only_sheet(book)
+        header, body, spec, line = unanswer(book[sheet], spec)
+        return read_rows(header, body, spec, spellings, {"sheet": sheet, "line": line + 1})
     if "blocks" in spec:
         # Engine 11: years side by side in blocks of columns (planning's five years).
         sheet = only_sheet(book)
@@ -479,6 +489,69 @@ def unblock(rows: list[list[str]], spec: dict) -> tuple[list, list, dict, int]:
     header = [spec["area"]["names"][0], BLOCK_PERIOD, *full[:width]]
     spec = {**spec, "period": {"names": [BLOCK_PERIOD], "kind": item["kind"]}}
     return header, body, spec, start - 1
+
+
+ACROSS = "\x00across"
+
+
+def unanswer(rows: list[list[str]], spec: dict) -> tuple[list, list, dict, int]:
+    """Engine 11: a table with an area column, a label column whose words name each line's
+    measure ("Libraries - Very/fairly satisfied", "Base - Libraries"), and the years, or a
+    breakdown's groups, as the other columns: one line per area and column, a column per
+    measure. A label the rules don't know refuses the file, unless `skip` names it."""
+    item = spec["answers"]
+    areas_, labels = {plain(n) for n in spec["area"]["names"]}, {plain(n) for n in item["label"]}
+    found = [
+        n for n, row in enumerate(rows[:HEADER_ROWS])
+        if areas_ & {plain(v) for v in row} and labels & {plain(v) for v in row}
+    ]  # fmt: skip
+    if len(found) != 1:
+        raise ReadError(f"{len(found)} lines name the area and label columns")
+    line = found[0]
+    head = [plain(v) for v in rows[line]]
+    at_area = next(n for n, v in enumerate(head) if v in areas_)
+    at_label = next(n for n, v in enumerate(head) if v in labels)
+    ignored = {plain(n) for n in spec.get("ignore", [])}
+    across = [
+        n for n, v in enumerate(head)
+        if v and n not in (at_area, at_label) and n > at_label and v not in ignored
+    ]  # fmt: skip
+    if not across:
+        raise ReadError("No columns across")
+    if item["across"] == "period":
+        for n in across:
+            if not is_period(rows[line][n], item["kind"]):
+                raise ReadError(f"{rows[line][n]!r} isn't a {item['kind']} period")
+    measures = {plain(n): key for key, m in spec["measures"].items() for n in m["names"]}
+    skip = {plain(n) for n in item.get("skip", [])}
+    lines: dict[tuple, dict[str, str]] = {}
+    for row in rows[line + 1 :]:
+
+        def get(n, row=row):
+            return row[n] if n < len(row) else ""
+
+        label = plain(get(at_label))
+        if not label or label in skip:
+            continue  # a note, a blank line, or a line the rules leave out ("All")
+        if label not in measures:
+            raise ReadError(f"Unknown line {get(at_label)!r}")
+        for n in across:
+            cell_ = lines.setdefault((get(at_area), rows[line][n]), {})
+            if measures[label] in cell_:
+                raise ReadError(f"Two lines are {measures[label]} for {get(at_area)!r}")
+            cell_[measures[label]] = get(n)
+    seen = [k for k in spec["measures"] if any(k in v for v in lines.values())]
+    out = [[area, col, *(v.get(k, "") for k in seen)] for (area, col), v in lines.items()]
+    header = [spec["area"]["names"][0], ACROSS, *(f"\x00{k}" for k in seen)]
+    spec = {**spec, "measures": {
+        k: {**m, "names": [f"\x00{k}"]} for k, m in spec["measures"].items()
+    }}  # fmt: skip
+    if item["across"] == "period":
+        spec["period"] = {"names": [ACROSS], "kind": item["kind"]}
+    else:
+        dim = item["across"]
+        spec["dims"] = {**spec["dims"], dim: {**spec["dims"][dim], "names": [ACROSS]}}
+    return header, out, spec, line
 
 
 def in_range(stamp: str, family: dict) -> bool:
@@ -918,7 +991,7 @@ def validate(tables) -> None:
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
                  "ignore", "each_row", "period_of_file", "periods_across",
                  "header_lines", "section", "areas_across", "family", "earlier",
-                 "blocks"}  # fmt: skip
+                 "blocks", "answers"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -967,6 +1040,23 @@ def validate(tables) -> None:
             need("area" in spec and spec["area"]["names"], f"{here}.blocks: the area column's name")
             need(not {"period", "periods_across", "areas_across", "period_of_file"} & set(spec),
                  f"{here}.blocks: the years come from the blocks")  # fmt: skip
+        if "answers" in spec:
+            item = obj(spec["answers"], f"{here}.answers", {"label", "across", "kind", "skip"},
+                       {"label", "across"})  # fmt: skip
+            names(item["label"], f"{here}.answers.label")
+            names(item.get("skip", []), f"{here}.answers.skip")
+            need(item["label"] and spec.get("area", {}).get("names"),
+                 f"{here}.answers: the area and label columns' names")  # fmt: skip
+            need(not {"periods_across", "areas_across", "blocks"} & set(spec),
+                 f"{here}.answers: not with other layouts")  # fmt: skip
+            if item["across"] == "period":
+                need(item.get("kind") in PERIODS, f"{here}.answers.kind is unknown")
+                need(not {"period", "period_of_file", "period_is"} & set(spec),
+                     f"{here}.answers: the years are the columns")  # fmt: skip
+            else:
+                need(item["across"] in spec.get("dims", {}) and "kind" not in item
+                     and not spec["dims"][item["across"]]["names"],
+                     f"{here}.answers.across: a breakdown with no names, or period")  # fmt: skip
         if "family" in spec:
             item = obj(spec["family"], f"{here}.family", {"read", "from", "to"}, {"read"})
             need(item["read"] in ("each", "newest"), f"{here}.family.read: each or newest")
@@ -1047,7 +1137,7 @@ def validate(tables) -> None:
                 len(spec["measures"]) == 1 or set(words) == set(spec["measures"]),
                 f"{here}.periods_across: one measure, or the words of each",
             )
-        elif "blocks" not in spec:
+        elif "blocks" not in spec and spec.get("answers", {}).get("across") != "period":
             text(spec.get("period_is", ""), f"{here}.period_is", re.compile(r"^[\d-]{4,10}$"))
         need(spec.get("header_lines", 1) in (1, 2), f"{here}.header_lines must be 1 or 2")
         need(spec.get("lgbf_year", "same") in YEAR_RULES, f"{here}.lgbf_year is unknown")

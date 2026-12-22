@@ -570,6 +570,7 @@ DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
 SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
 SCHOOLS = "/collections/school-education-statistics/"
+SHS = "/publications/{part}/documents/"
 SOCIAL_SECURITY = "/collections/sg-social-security-scotland-stats-publications/"
 SCHOOL_PAGE = "/publications/school-{part}-statistics/documents/"
 SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
@@ -722,6 +723,35 @@ FILES = (
                Collected(GOV_SCOT, "/collections/local-government-finance-statistics/",
                          "Council Tax Collection Statistics", "{year}",
                          "Council Tax Collection Statistics", "Publication tables", split=True)),
+    PublicFile("shs_culture", "shs", "Household survey: satisfaction with cultural services",
+               EachYear(GOV_SCOT, SHS.format(part="cultural-engagement-in-scotland-{year}"),
+                        "Cultural engagement in Scotland {year} Excel Tables", 2025,
+                        earlier=((2024, SHS.format(part="satisfaction-with-local-authority-"
+                                                        "cultural-services-in-scotland-2024"),
+                                  "Scottish Household Survey SHS 2024 Satisfaction With Local "
+                                  "Authority Cultural Services"),))),
+    PublicFile("shs_health", "shs", "Household survey: local health services",
+               EachYear(GOV_SCOT, SHS.format(part="scottish-household-survey-{year}-local-health-"
+                                                  "services-and-local-authority-sport-and-leisure-"
+                                                  "facilities"),
+                        "Scottish Household Survey SHS {year} Local Health Services publication "
+                        "tables", 2024)),
+    PublicFile("shs_leisure", "shs", "Household survey: sport and leisure facilities",
+               EachYear(GOV_SCOT, SHS.format(part="scottish-household-survey-{year}-local-health-"
+                                                  "services-and-local-authority-sport-and-leisure-"
+                                                  "facilities"),
+                        "Scottish Household Survey SHS {year} Satisfaction with Local Leisure "
+                        "Facilities", 2024)),
+    PublicFile("shs_councils", "shs", "Household survey: perceptions of local councils",
+               EachYear(GOV_SCOT, SHS.format(part="scottish-household-survey-perceptions-of-local-"
+                                                  "councils-{year}"),
+                        "Scottish Household Survey Perceptions of Local Councils {year} Tables",
+                        2023)),
+    PublicFile("shs_schools", "shs", "Household survey: satisfaction with schools",
+               EachYear(GOV_SCOT, SHS.format(part="scottish-household-survey-satisfaction-with-"
+                                                  "schools-{year}"),
+                        "Scottish Household Survey Satisfaction with Schools {year} Tables",
+                        2023)),
     PublicFile("swf", "swf", "Scottish Welfare Fund statistics",
                Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Scottish Welfare Fund statistics", "tables",
                          since="201803")),
@@ -742,6 +772,7 @@ SOURCES = {
     "swf": "Scottish Welfare Fund and Discretionary Housing Payments (Scottish Government)",
     "pas": "Planning Application Statistics (Scottish Government)",
     "ctx": "Council Tax Collection Statistics (Scottish Government)",
+    "shs": "Scottish Household Survey (Scottish Government)",
 }  # fmt: skip
 
 

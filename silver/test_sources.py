@@ -535,6 +535,45 @@ class ScotlandOnlyTests(SimpleTestCase):
             tidy.read(text, "csv", {**spec, "blocks": {**spec["blocks"], "spellings": {}}},
                       COUNCILS)  # fmt: skip
 
+    def test_an_answer_a_line_with_years_or_groups_across_is_read(self):
+        measures = {
+            "satisfied": {"title": "Satisfied", "names": ["Libraries - Very/fairly satisfied"],
+                          "unit": "fraction"},
+            "base": {"title": "Asked", "names": ["Base - Libraries", "Libraries - Base"]},
+        }  # fmt: skip
+        spec = {
+            "title": "Survey", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Council"], "by": "name", "scotland": ["Scotland"]},
+            "answers": {"label": ["Response"], "across": "period", "kind": "calendar",
+                        "skip": ["Libraries - All"]},
+            "lgbf_year": "none", "measures": measures,
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            b"Title,,,\nCouncil,Response,2007/2008,2024\n"
+            b"Fife,Libraries - Very/fairly satisfied,0.5,[u]\nFife,Libraries - All,1,1\n"
+            b"Fife,Base - Libraries,700,300\nScotland,Libraries - Very/fairly satisfied,0.6,0.7\n"
+        )  # fmt: skip
+        found = {(v.area, v.period, v.measure): v.value
+                 for v in tidy.read(text, "csv", spec, COUNCILS, "test_file").values}  # fmt: skip
+        self.assertEqual(found["Fife", "2007-2008", "satisfied"], 0.5)  # two years pooled
+        self.assertEqual(found["Fife", "2024", "base"], 300)
+        self.assertIsNone(found["Fife", "2024", "satisfied"])  # [u]: too few answers
+        with self.assertRaisesRegex(tidy.ReadError, "Unknown line"):  # never guessed
+            tidy.read(text.replace(b"Base - Libraries", b"Libraries - Asked"), "csv", spec,
+                      COUNCILS)  # fmt: skip
+        groups = {
+            **spec, "answers": {"label": ["Response"], "across": "sex"},
+            "dims": {"sex": {"title": "Sex", "names": [], "totals": ["All"]}},
+            "period_is": "2024",
+        }  # fmt: skip
+        tidy.validate({"t": groups})
+        text = (b"Council,Response,Male,Female,All\n"
+                b"Fife,Libraries - Very/fairly satisfied,0.4,0.6,0.5\n")  # fmt: skip
+        found = {(v.dims["sex"], v.period): v.value
+                 for v in tidy.read(text, "csv", groups, COUNCILS, "test_file").values}  # fmt: skip
+        self.assertEqual((found["Female", "2024"], found["All", "2024"]), (0.6, 0.5))
+
     def test_a_councils_notes_in_brackets_are_left_out_of_its_name(self):
         spec = {
             "title": "Collected", "about": "Test.", "files": ["test_file"],
