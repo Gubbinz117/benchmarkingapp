@@ -7,7 +7,7 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
-- **0.9.3 is promoted** (2026-12-22; waiting for the user to pull and redeploy): the Housing Regulator's correction logs and stock data, and SEPA
+- **0.9.3 is live** (2026-12-22, confirmed by its health page): the Housing Regulator's correction logs and stock data, and SEPA
   household waste.
 - **0.9.2 is live** (2026-12-21, confirmed by its health page): everything marked "not released" below, up to the council-first layout.
   No new settings. Tailscale stays 1.106.6: 1.106.7 was tagged but had no Docker image yet.
