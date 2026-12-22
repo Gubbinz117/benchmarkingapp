@@ -58,6 +58,10 @@ def describe(draft: Draft) -> str:
     if draft.content["source"] == "lfr":
         returns = draft.content["returns"].items()
         titles = {code: f"Council spending, {spec['title']}" for code, spec in returns}
+    elif "tables" in draft.content:
+        from bronze.public import SOURCES as PUBLIC
+
+        titles = dict.fromkeys(draft.content["tables"], PUBLIC[draft.content["source"]])
 
     def lines(findings):
         return [

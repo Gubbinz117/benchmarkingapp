@@ -51,6 +51,10 @@
   See docs/datasets/09 "As built".
 - **DESNZ emissions built** (2026-12-22, not released): pack 1, engine 11, `public.GovUk`; CLIM01 and CLIM02
   match 960 of 960. See docs/datasets/08 "As built".
+- **0.9.6 prepared** (2026-12-22): every source through the collector (user's rule: all datasets follow the same steps).
+  `silver/watch_tables.py` watches the other sources' tables and drafts packs on proof; `history.public_family` makes
+  each source shareable (`SHARE_HISTORY` any source; ask the user before each first upload; `share.OWN_TERMS` for
+  sources not under the OGL, so far the climate reports). The user held back redeploying 0.9.5 until this was in.
 - **0.9.5 prepared** (2026-12-22, not live until the user asks): every source built since 0.9.4, DESNZ to the climate
   reports. Items above marked "not released" are in it. Tailscale stays v1.106.6 (v1.106.7 isn't on Docker Hub yet).
 - **0.9.4 is live** (2026-12-22, confirmed by its health page): spending per person, NRS population, Nomis claimants, ASHE low pay,

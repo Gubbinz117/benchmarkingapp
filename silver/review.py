@@ -20,7 +20,7 @@ from .models import NameChoice, NameReview, NotFromGuidance
 logger = logging.getLogger(__name__)
 
 YEARS_BACK = 3  # to compare figures with
-FAMILIES = ("lgbf", "lfr")
+FAMILIES = ("lgbf", "lfr", *packs.TABLES)
 FITS = 90  # how near the figures must be, of 100, to settle a name from the guidance
 
 

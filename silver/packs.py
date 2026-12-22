@@ -33,7 +33,9 @@ TABLES = (
     "phs", "shr", "sepa", "nrs", "nomis", "ashe", "desnz", "ofcom", "dwp", "sds", "csw", "fpnc",
     "sch", "swf", "pas", "ctx", "shs", "ccr",
 )  # fmt: skip
-WATCHED = ("lgbf",)  # sources the collector compares and drafts rules for
+# Sources the collector compares and drafts rules for: every one but council spending, whose
+# names are settled on the To settle page instead.
+WATCHED = ("lgbf", *TABLES)
 BUILT_IN = Path(settings.BASE_DIR) / "packs"
 MAX_BYTES = 2 * 1024 * 1024
 API_HOST, DOWNLOAD_HOSTS = "api.github.com", {"github.com", "objects.githubusercontent.com",

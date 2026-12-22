@@ -6,7 +6,7 @@
 
 services:
   collector:
-    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.5
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.6
     command: ["/app/deploy/collector.sh"]
     restart: unless-stopped
     environment:
@@ -15,6 +15,7 @@ services:
       # It makes its own key for your app and shows it in its log. Any new word here makes another.
       NEW_KEY: ${NEW_KEY:-}
       COLLECT_SPENDING: ${COLLECT_SPENDING:-true}
+      COLLECT_SOURCES: ${COLLECT_SOURCES:-all}
       SHARE_HISTORY: ${SHARE_HISTORY:-}
       NTFY_URL: ${NTFY_URL:-}
       NTFY_TOKEN: ${NTFY_TOKEN:-}

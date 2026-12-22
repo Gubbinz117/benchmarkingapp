@@ -195,11 +195,19 @@ if env_bool("COLLECTOR"):
 
 # Only for the collector: whether it also saves the council spending workbooks.
 COLLECT_SPENDING = os.environ.get("COLLECT_SPENDING", "true").strip().lower() != "false"
-# Only for the collector: which files' versions it makes public there, such as "lgbf".
+# Only for the collector: which of the other sources it saves and watches: "all" (the default),
+# "none", or names such as "phs,ccr". The LGBF is always watched.
+COLLECT_SOURCES = [
+    n.strip() for n in os.environ.get("COLLECT_SOURCES", "all").split(",") if n.strip()
+]
+if odd := [name for name in COLLECT_SOURCES if not re.fullmatch(r"[a-z]{2,10}", name)]:
+    raise ImproperlyConfigured(f"COLLECT_SOURCES can't name {', '.join(sorted(odd))}")
+# Only for the collector: which files' versions it makes public there, such as "lgbf,lfr,ccr":
+# any source's name. `watch_sources` refuses a name it doesn't know (bronze/history.FAMILIES).
 SHARE_HISTORY = [name for name in os.environ.get("SHARE_HISTORY", "").split(",") if name.strip()]
 SHARE_HISTORY = [name.strip() for name in SHARE_HISTORY]
-if unknown := set(SHARE_HISTORY) - {"lgbf", "lfr"}:
-    raise ImproperlyConfigured(f"SHARE_HISTORY can't share {', '.join(sorted(unknown))}")
+if odd := [name for name in SHARE_HISTORY if not re.fullmatch(r"[a-z]{2,10}", name)]:
+    raise ImproperlyConfigured(f"SHARE_HISTORY can't share {', '.join(sorted(odd))}")
 
 # django-allauth does sign-in, its limits on guessing, two-step sign-in and password resets.
 # Only the pages in config/urls.py exist: never allauth's own sign-up.

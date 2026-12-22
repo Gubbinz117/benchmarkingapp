@@ -7,13 +7,13 @@ import urllib.error
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import transaction
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from accounts.models import Outbox
-from bronze import history, lfr
+from bronze import history, lfr, public
 from bronze import ingest as ingest_module
 from bronze.models import Check, Snapshot
 from bronze.sources import HOST, SOURCES
@@ -57,14 +57,16 @@ class FakeReleases(GitHub):
     def call(self, method, path, data=None):
         path, _, query = path.partition("?")
         match method, path.split("/"):
-            case "GET", ["releases", "tags", ("history-lgbf" | "history-lfr") as tag]:
+            case "GET", ["releases", "tags", tag] if tag.startswith("history-"):
                 if self.release is None or self.release["tag_name"] != tag:
                     raise GitHubError(404, path)
                 return self.release
             case "POST", ["releases"]:
                 assert data["make_latest"] == "false"
-                assert data["tag_name"] in ("history-lgbf", "history-lfr")
-                assert "Open Government Licence" in data["body"]
+                assert data["tag_name"].startswith("history-")
+                assert (
+                    "Open Government Licence" in data["body"] or "publisher's terms" in data["body"]
+                )
                 self.release = {"id": 7, "tag_name": data["tag_name"]}
                 return self.release
             case "GET", ["releases", "7", "assets"]:
@@ -308,14 +310,16 @@ class HistoryTests(TestCase):
     def test_council_spending_is_shared_and_its_amendments_worked_out(self):
         use_small_pack()
         before = transaction.savepoint()
+        # Made once: a workbook holds the second it was made, so a second copy may differ.
+        changed = both(fife=more_support())
         self.workbook(both(), 5)
         self.workbook(b"%PDF-1.7 %%EOF", 5, "guide.pdf", "lfr_2024-25_guidance")
-        self.workbook(both(fife=more_support()), 3)
+        self.workbook(changed, 3)
         self.assertEqual(share.publish(self.github, "lfr"), 2)  # no documents
         self.assertIn("Crown copyright", self.github.index()["credit"])
         transaction.savepoint_rollback(before)
 
-        self.workbook(both(fife=more_support()), 1)
+        self.workbook(changed, 1)
         spending.build_spending()
         rows = CouncilSpending.objects.filter(service_code="roads.construction")
         self.assertIsNone(rows.get(local_authority="Fife", measure_code="support").amendments)
@@ -325,6 +329,67 @@ class HistoryTests(TestCase):
         self.assertEqual(change["changes"]["amount"]["to"], 10)
         self.assertEqual(spending.build_spending(), [])
         self.assertFalse(history.start("lfr"))
+
+    def test_any_source_is_shared_and_a_new_install_starts_with_it(self):
+        def saved(key, content, days, host=public.SSN, name="report.xlsx"):
+            return lfr.save_version(
+                key, content, name, url=f"https://{host}/{name}", modified="then",
+                now=timezone.now() - timedelta(days=days),
+            )  # fmt: skip
+
+        book = both()  # any whole workbook
+        before = transaction.savepoint()
+        saved("ccr_fife_2024", book, 3)
+        saved("ccr_fife_2023", book, 2)
+        saved("phs_other", book, 2)  # another source's: not this family's
+        self.assertEqual(share.publish(self.github, "ccr"), 2)
+        self.assertIn("publisher's terms", self.github.index()["licence"])
+        transaction.savepoint_rollback(before)
+
+        self.assertTrue(history.start("ccr"))
+        self.assertEqual(sorted(Snapshot.objects.values_list("source", flat=True)),
+                         ["ccr_fife_2023", "ccr_fife_2024"])  # fmt: skip
+        self.assertFalse(history.start("ccr"))  # once, on a new install
+        index = self.github.index()
+        for key, value in (("source", "ccr_fife_2024_x"), ("source", "phs_other"),
+                           ("url", "https://www.gov.scot/report.xlsx")):  # fmt: skip
+            changed = json.loads(json.dumps(index))
+            changed["versions"][0][key] = value
+            with self.subTest(value), self.assertRaises(history.HistoryError):
+                history.read_index(json.dumps(changed).encode(), "ccr")
+
+    def test_the_scheduler_loads_a_sources_history_before_its_files(self):
+        before = transaction.savepoint()
+        lfr.save_version("ccr_fife_2024", both(), "report.xlsx",
+                         url=f"https://{public.SSN}/report.xlsx", modified="then",
+                         now=timezone.now() - timedelta(days=2))  # fmt: skip
+        share.publish(self.github, "ccr")
+        transaction.savepoint_rollback(before)
+        order = []
+        with (
+            patch.object(run_scheduler, "ingest"),
+            patch.object(run_scheduler.upkeep, "look_after"),
+            patch.object(run_scheduler.packs, "update_all"),
+            patch.object(run_scheduler.history, "start", wraps=history.start),
+            patch.object(run_scheduler.lfr, "due", return_value=False),
+            patch.object(run_scheduler.public, "due", return_value=["ccr"]),
+            patch.object(run_scheduler.public, "ingest",
+                         lambda source: order.append(Snapshot.objects.count())),
+            patch.object(run_scheduler.datasets, "build_all"),
+            patch.object(run_scheduler.time, "sleep", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):  # fmt: skip
+            call_command("run_scheduler")
+        self.assertEqual(order, [1])
+
+    def test_every_source_is_a_family_of_its_own_files(self):
+        self.assertEqual(set(history.FAMILIES), {"lgbf", "lfr", *public.SOURCES})
+        swf = history.FAMILIES["swf"]
+        self.assertTrue(swf.allows("dhp_202503", "xlsx"))  # the housing payments' files too
+        self.assertFalse(swf.allows("swf_202503", "pdf"))
+        self.assertTrue(history.FAMILIES["ofcom"].allows("ofcom_coverage_202407", "zip"))
+        with override_settings(SHARE_HISTORY=["nosuch"]), self.assertRaises(CommandError):
+            call_command("watch_sources")
 
     def test_one_family_failing_does_not_stop_the_other(self):
         self.shared(REAL_V1)

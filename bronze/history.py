@@ -28,7 +28,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from . import lfr
+from . import lfr, public
 from .ingest import MAX_BYTES, save_version
 from .models import Check, Snapshot
 from .parse import NotTheFile
@@ -40,7 +40,7 @@ FORMAT = 1
 LGBF = {source.key: source for source in SOURCES}
 WORKBOOKS = ("xlsx", "xlsm", "xls", "ods", "csv")
 INDEX = re.compile(r"^index-(\d+)\.json$")
-FILE = re.compile(r"^[a-z0-9_-]+-\d{8}T\d{6}-[0-9a-f]{8}\.(?:csv|xlsx|xlsm|xls|ods)\.gz$")
+FILE = re.compile(r"^[a-z0-9_-]+-\d{8}T\d{6}-[0-9a-f]{8}\.(?:csv|xlsx|xlsm|xls|ods|zip)\.gz$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
 MAX_TOTAL = 2 * 1024 * 1024 * 1024
 MAX_INDEX = 20 * 1024 * 1024
@@ -58,13 +58,17 @@ class Family:
 
     key: str
     title: str
-    host: str
+    hosts: frozenset  # where its files may come from
     keys: re.Pattern  # the sources that belong to it
+    formats: tuple = WORKBOOKS
 
     def saved(self):
         """What this install has of it, newest first. Documents aren't shared, only figures."""
-        found = Snapshot.objects.filter(source__startswith=f"{self.key}_")
-        return found.filter(encoding__in=WORKBOOKS) if self.key == "lfr" else found
+        if self.key in ("lgbf", "lfr"):
+            found = Snapshot.objects.filter(source__startswith=f"{self.key}_")
+        else:
+            found = Snapshot.objects.filter(source__regex=self.keys.pattern)
+        return found.filter(encoding__in=self.formats) if self.key != "lgbf" else found
 
     def format_of(self, snapshot: Snapshot) -> str:
         return LGBF[snapshot.source].format if self.key == "lgbf" else snapshot.encoding
@@ -72,14 +76,29 @@ class Family:
     def allows(self, source: str, file_format: str) -> bool:
         if self.key == "lgbf":
             return source in LGBF and LGBF[source].format == file_format
-        return bool(self.keys.match(source)) and file_format in WORKBOOKS
+        return bool(self.keys.match(source)) and file_format in self.formats
+
+
+def public_family(source: str) -> Family:
+    """One of the other sources (bronze/public.py): its files, each year's too (`ccr_fife_2024`),
+    from the hosts its finders use. Spreadsheets, CSV and zip files only."""
+    files = public.files_of(source)
+    keys = "|".join(sorted(re.escape(item.key) for item in files))
+    return Family(
+        source, public.SOURCES[source], frozenset(item.find.host for item in files),
+        re.compile(rf"^(?:{keys})(?:_(?:19|20)\d\d(?:\d\d)?)?$"), (*WORKBOOKS, "zip"),
+    )  # fmt: skip
 
 
 FAMILIES = {
-    "lgbf": Family("lgbf", "LGBF", HOST, re.compile(r"^lgbf_[a-z_]+$")),
+    "lgbf": Family("lgbf", "LGBF", frozenset({HOST}), re.compile(r"^lgbf_[a-z_]+$")),
     "lfr": Family(
-        "lfr", "council spending", lfr.HOST, re.compile(r"^lfr_20\d\d-\d\d_[a-z0-9-]{1,40}$")
-    ),
+        "lfr",
+        "council spending",
+        frozenset({lfr.HOST}),
+        re.compile(r"^lfr_20\d\d-\d\d_[a-z0-9-]{1,40}$"),
+    ),  # fmt: skip
+    **{source: public_family(source) for source in public.SOURCES},
 }
 
 
@@ -102,7 +121,7 @@ def read_index(content: bytes, family: str) -> list[dict]:
                 timezone.is_aware(when)
                 and when <= timezone.now()
                 and address.scheme == "https"
-                and address.hostname == FAMILIES[family].host
+                and address.hostname in FAMILIES[family].hosts
                 and len(version["url"]) <= 500
                 and SHA.match(version["sha256"])
                 and FAMILIES[family].allows(version["source"], version["format"])

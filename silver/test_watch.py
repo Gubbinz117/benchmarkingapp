@@ -299,6 +299,7 @@ class CommandTests(TestCase):
             (watch_sources, "fetch_resources", lambda: self.resources),
             (watch_sources, "send_waiting", lambda: 0),
             (watch_sources.lfr, "ingest", lambda: self.spending),
+            (watch_sources.public, "ingest", lambda name: Check(outcome="unchanged")),
             (watch_sources, "SOURCES", SOURCES[:1]),
             (ingest_module, "fetch", lambda url: self.versions[REAL]),
             (watch_sources, "fetch", lambda url: self.versions[REAL]),

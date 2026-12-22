@@ -120,7 +120,8 @@ python manage.py shell -c "from silver.models import RulePack as P; assert P.obj
 # The collector: refuses to run without the drive, then checks the files once and stops cleanly.
 unset SECRET_KEY ALLOWED_HOSTS
 if DRIVE=/nonexistent WAIT=0 deploy/collector.sh; then echo "collector ran without its drive"; exit 1; fi
-export DRIVE="$BACKUP_DIR" COLLECT_SPENDING=false # over 60 MB at a first check
+# Council spending is over 60 MB at a first check, and all the sources over 1 GB: one small one.
+export DRIVE="$BACKUP_DIR" COLLECT_SPENDING=false COLLECT_SOURCES=ashe
 export DATA_DIR="$DRIVE/benchmarkingapp-collector/data"
 deploy/collector.sh &
 pid=$!

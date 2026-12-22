@@ -45,9 +45,22 @@ It only needs updating when it says so ("The collector needs updating"), but it 
   2026-12-21, where GitHub accepted the token for reading. No real pull request has been opened yet, so its write
   permissions are unproven: if the first one fails with 403, check them.
 - For the shared history it makes and adds to releases tagged `history-<family>` only. The token's **Contents** permission covers it.
+- **Every source follows the same steps** (user's rule, 2026-12-22; built for 0.9.6). The LGBF by `watch.py`; the
+  other sources by `watch_tables.py`: each day the collector saves their files with the same finders as the app
+  (`public.ingest`), reads every table with the newest pack and compares it with the version before its newest
+  files. A renamed column (its figures the same in the rows both versions have) and a council's new spelling (every
+  one of its figures the same) are settled by themselves; a new column nobody uses goes in `ignore`. A table that
+  can't be read, new breakdown values or anything unproved wait for a person, on To settle and in a draft pull
+  request, as for the LGBF. The draft must read the versions before exactly as the published pack does. Council
+  spending's names stay on To settle (`review.py`).
+- `COLLECT_SOURCES` (default `all`; `none`, or names) chooses which; the smoke test uses `ashe`, one small file.
+- Its first run after 0.9.6 downloads every source's files once: about 1.4 GB, 1 GB of it the climate reports (the shared history allows 2 GB a source).
 
 ## Shared history, as built
 - **To turn it on:** add `SHARE_HISTORY` = `lgbf,lfr` (or one of them) to the collector's stack. Each daily check then adds new versions.
+  Since 0.9.6 any source's name can go there too (`lgbf,lfr,phs,ccr`, the names in `bronze/public.SOURCES`): a family is each
+  source's own files, from its own hosts, spreadsheets, CSV and zip files only (`history.public_family`). A new install
+  loads a source's history before that source's first download. Ask the user before the first upload of each.
 - One release per family (`history-lgbf`), never marked "latest". It holds each original gzipped, named by source, time and
   checksum, and a numbered index with each file's date, address and checksum. Files are only ever added. A new index goes up
   after its files, and the last three are kept, so an install always finds a whole one.
@@ -70,10 +83,13 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 
 ## Before publishing a source
 - Its licence must allow it, and the source must be credited beside the files. The LGBF and gov.scot (checked 2026-12-21, "except for graphic assets") are Open Government Licence v3.0.
+  The other sources' releases say Open Government Licence v3.0 unless `share.OWN_TERMS` says otherwise: the climate reports
+  (published by the Sustainable Scotland Network, no licence stated) say "on the publisher's terms". Check a source's terms
+  before asking the user to share it.
 - Care Inspectorate: no licence is stated and the files can hold personal details. Leave it out unless both are settled.
 - It's public and can't be recalled, so ask the user before the first upload of each source.
 
 ## Order
 1. The collector, with the watcher only: built.
 2. Publish the LGBF's history, then loading it at first set-up: built, waiting for `SHARE_HISTORY`.
-3. Each later source as it's built.
+3. Each later source as it's built: every source can be watched and shared since 0.9.6.

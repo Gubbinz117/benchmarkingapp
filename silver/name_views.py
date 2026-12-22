@@ -10,12 +10,12 @@ from accounts.access import admin_required
 from bronze.lfr import RETURNS
 from bronze.models import Snapshot
 
-from . import ask_claude, collector_api, lfr_form, review
+from . import ask_claude, collector_api, lfr_form, review, topics
 from .collector_api import CollectorError
 from .mappings import BY_SOURCE
 from .models import Build, NameChoice, RulePack
 
-TITLES = {"lfr": "Council spending", "lgbf": "LGBF"}
+TITLES = {"lfr": "Council spending", "lgbf": "LGBF", **topics.SHORT}
 LIKELY = 0.5  # the least a match must score to be filled in
 PARTS = ("family", "code", "kind", "name")
 MESSAGES = {

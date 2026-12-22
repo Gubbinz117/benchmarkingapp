@@ -55,6 +55,7 @@ class Command(BaseCommand):
                 now = timezone.now()
                 again = asked and not history_only
                 for source in public.SOURCES if again else public.due(now, settings.INGEST_TIME):
+                    history.start(source)  # a new install: the shared earlier versions first
                     public.ingest(source)
                 datasets.build_all()
                 if due or tidy:

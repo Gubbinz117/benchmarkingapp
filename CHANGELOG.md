@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.6 (2026-12-22)
+
+- **Every source follows the same steps in the collector.** Until now the collector watched only the LGBF's files for
+  layout changes. It now also saves and reads every other source (Public Health Scotland to the climate reports) each
+  day, with the newest rules. When a file changes, it drafts the next rules as a pull request, as it does for the LGBF:
+  - a renamed column is settled by itself when its figures are the same as before, and so is a council's new spelling;
+  - a new column nobody uses is left out;
+  - anything else (a table it can't find, new kinds of breakdown, figures that don't prove a change) waits for you on
+    the To settle page, from the Data page, and in a draft pull request.
+- **Any source's history can be shared.** `SHARE_HISTORY` in the collector can name any source as well as `lgbf` and
+  `lfr`, and a new install loads a source's shared files before that source's first download.
+- What to try: nothing changes in the app itself. After updating the collector, its first daily run downloads every
+  source's files once (about 1.4 GB, most of it the climate reports) and its log should say each source's rules
+  "cover every file".
+- Update the collector's stack too (it pins the same version). A new optional collector setting, `COLLECT_SOURCES`
+  (`all` by default), chooses which sources it watches. Nothing else to change in Portainer.
+
 ## 0.9.5 (2026-12-22)
 
 - **Councils' climate change reports (Sustainable Scotland Network).** Every council's yearly climate change duties

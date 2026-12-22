@@ -20,7 +20,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.outbox import notify, send_waiting
-from bronze import lfr
+from bronze import lfr, public
+from bronze.history import FAMILIES
 from bronze.ingest import fetch, fetch_resources, ingest_source
 from bronze.models import Snapshot
 from bronze.parse import NotTheFile
@@ -36,6 +37,7 @@ from silver import (
     share,
     spending,
     watch,
+    watch_tables,
 )
 from silver import lfr as lfr_rules
 from silver.github import GitHub
@@ -60,6 +62,13 @@ class Memory(dict):
         os.replace(part, self.path)
 
 
+def watched() -> list[str]:
+    """The LGBF, and the other sources COLLECT_SOURCES names."""
+    chosen = set(settings.COLLECT_SOURCES)
+    return [name for name in packs.WATCHED
+            if name == "lgbf" or "all" in chosen or name in chosen]  # fmt: skip
+
+
 class Command(BaseCommand):
     help = "Look for changes in the published files that no rule pack covers yet."
 
@@ -67,7 +76,9 @@ class Command(BaseCommand):
         parser.add_argument(
             "--propose", action="store_true", help="push the draft and open a pull request"
         )
-        parser.add_argument("--only", choices=("lgbf", "lfr"), help="look at one family's rules")
+        parser.add_argument(
+            "--only", choices=("lfr", *packs.WATCHED), help="look at one family's rules"
+        )
 
     def handle(self, *args, propose, only=None, **options):
         self.memory, self.now, self.told = Memory(), timezone.now(), False
@@ -76,13 +87,19 @@ class Command(BaseCommand):
         )
         if propose and not (self.github and settings.GH_TOKEN):
             raise CommandError("Set PACKS_REPO and GH_TOKEN to open pull requests.")
+        if unknown := set(settings.SHARE_HISTORY) - set(FAMILIES):
+            raise CommandError(f"SHARE_HISTORY names no source called {', '.join(sorted(unknown))}")
+        if unknown := set(settings.COLLECT_SOURCES) - {"all", "none", *packs.TABLES}:
+            raise CommandError(
+                f"COLLECT_SOURCES names no source called {', '.join(sorted(unknown))}"
+            )
         # With a link to the app, a person sees every draft before it's offered (docs/NAMES.md).
         self.reviewed = propose and collector_api.is_linked()
         try:
             if only:
                 failed = [] if self.look_at(only, propose) else [only]
                 return
-            failed = [name for name in packs.WATCHED if not self.watch(name, propose)]
+            failed = [name for name in watched() if not self.watch(name, propose)]
             compact()
             if settings.COLLECT_SPENDING and not self.save_spending():
                 failed.append("lfr")
@@ -113,19 +130,27 @@ class Command(BaseCommand):
 
         chosen = NameChoice.objects.filter(family=name)
         chosen = {(item.code, item.kind, item.name): item.target for item in chosen}
-        draft = watch.draft_for(name, base, chosen)
-        reached = self.fetch_all(name, draft)
-        for key in packs.SOURCES[name]:
-            watch.compare_saved(draft, key)
-        if not draft.findings and (problem := packs.try_pack(base)[0]):
-            draft.add(packs.SOURCES[name][0], watch.plain(problem, 300), "", proved=False)
+        if name in packs.TABLES:
+            # The other sources: saved by their finders, then each table read with the newest
+            # rules and compared with the version before (watch_tables.py).
+            draft = watch_tables.draft_for(base, chosen)
+            reached = self.save_public(name)
+            watch_tables.compare_all(draft)
+        else:
+            draft = watch.draft_for(name, base, chosen)
+            reached = self.fetch_all(name, draft)
+            for key in packs.SOURCES[name]:
+                watch.compare_saved(draft, key)
+            if not draft.findings and (problem := packs.try_pack(base)[0]):
+                draft.add(packs.SOURCES[name][0], watch.plain(problem, 300), "", proved=False)
         if not draft.findings:
             self.stdout.write(f"{name}: rules no. {newest} cover every file")
             if reached:
                 RuleDraft.objects.filter(family=name).delete()
                 NameChoice.objects.filter(family=name).delete()
             return reached
-        watch.finish(draft, base, f"{self.now:%Y-%m-%d}")
+        finish = watch_tables.finish if name in packs.TABLES else watch.finish
+        finish(draft, base, f"{self.now:%Y-%m-%d}")
         self.report(draft)
         if self.reviewed:
             self.hold(name, draft)
@@ -269,6 +294,17 @@ class Command(BaseCommand):
         row.findings = [dataclasses.asdict(finding) for finding in draft.findings]
         row.problems, row.questions = draft.problems, list(draft.questions.values())
         row.save()
+
+    def save_public(self, name: str) -> bool:
+        """Keep every version of one of the other sources' files."""
+        check = public.ingest(name)
+        if check.outcome == check.Outcome.FAILED:
+            self.unreachable(name, "files")
+            self.stdout.write(f"{name}: {check.detail}")
+            return False
+        self.reached(name, "files")
+        self.stdout.write(f"{name}: {check.detail or 'no new files'}")
+        return True
 
     def save_spending(self) -> bool:
         """Keep every version of the council spending workbooks. Their rules aren't watched yet."""

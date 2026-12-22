@@ -35,6 +35,24 @@ ABOUT = {
         "licence": OGL,
     },
 }
+# The other sources' publishers state no other terms than these. Ask the user before a source's
+# first upload (CLAUDE.md), and say where its terms are less clear.
+OWN_TERMS = {
+    "ccr": "Reports made by Scotland's councils under their climate change reporting duties, as "
+    "published by the Sustainable Scotland Network. Re-use is on the publisher's terms.",
+}
+
+
+def about(family: str) -> dict:
+    """What a family's release says about its files: whose they are and the terms."""
+    if family in ABOUT:
+        return ABOUT[family]
+    title = FAMILIES[family].title
+    return {
+        "title": f"{title}: files, every version since the collector started",
+        "credit": f"{title}. Files as published.",
+        "licence": OWN_TERMS.get(family, OGL),
+    }
 
 
 def unshared(family: str, versions: list[dict]) -> list[tuple[Snapshot, dict]]:
@@ -80,9 +98,9 @@ def upload(github, release: dict, name: str, content: bytes) -> None:
 
 def publish(github, family: str) -> int:
     """Upload what isn't shared yet. Returns how many versions were added."""
-    about = ABOUT[family]
+    said = about(family)
     release = github.history(family) or github.start_history(
-        family, about["title"], f"{about['credit']}\n\n{about['licence']}"
+        family, said["title"], f"{said['credit']}\n\n{said['licence']}"
     )
     assets = github.assets(release)
     current = newest_index(assets)
@@ -101,8 +119,8 @@ def publish(github, family: str) -> int:
     index = {
         "format": FORMAT,
         "source": family,
-        "credit": about["credit"],
-        "licence": about["licence"],
+        "credit": said["credit"],
+        "licence": said["licence"],
         "versions": [*versions, *(item for _, item in new)],
     }
     content = json.dumps(index, indent=1).encode()
