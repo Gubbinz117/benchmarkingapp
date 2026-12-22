@@ -38,6 +38,11 @@
   **Spending per person is built (not released):** the council page's spending tab has Total and Per person
   (`council_views.per_head`, NRS all ages by LGBF year). Tests now never fetch the real shared history (settings:
   `HISTORY_REPO` is off under `manage.py test`); the collector published `history-lgbf` and `history-lfr` on 22 December.
+  **Nomis claimants and ASHE low pay are read (2026-12-22, packs nomis 1 and ashe 1, engine 10, not released):**
+  `07-nomis.md`. Claimants: whole series since 1986 in four files fetched in pages (`public.Nomis`), split so no table is
+  above ~280,000 rows (building 410,000 took 588 MB). ECON07 matches 372 of 372; ECON12a/b every year to 2024-25,
+  2025-26 differs by Nomis's revision (to-review). Engine 10: `section`, `area.scotland`, notes on year columns.
+  `check_packs --source <name>` checks one source.
   Checked: `history-lfr` is complete (index-1.json, 130 workbooks, the app reads its index). `history-lgbf` stopped after 4 of
   6 files (no metadata, changelog or index), so installs can't use it yet. It resumes on the next run; check again, and ask
   the user for the collector's log lines about "Shared history" if it's still incomplete.

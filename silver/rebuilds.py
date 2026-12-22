@@ -123,6 +123,26 @@ def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
     }
 
 
+def march(table: str, measure: str, **dims) -> Callable[[], dict]:
+    """A monthly table's March figures by LGBF year: the LGBF takes the financial year's last
+    month (2024-25 is March 2025), shown by the claimant counts matching every council."""
+
+    def make() -> dict:
+        rows = SourceValue.objects.filter(
+            table__key=table, measure=measure, area_type="council", value__isnull=False,
+            period__endswith="-03",
+        ).exclude(lgbf_year="")  # fmt: skip
+        fields = rows.values_list("area", "lgbf_year", "value", "dims")
+        return {(area, year): value for area, year, value, found in fields if found == dims}
+
+    return make
+
+
+def low_pay() -> dict:
+    """ECON07: the survey's percentage, which the LGBF writes as a fraction."""
+    return {k: v / 100 for k, v in by_year("ashe.below_living_wage_percent", "percent").items()}
+
+
 def recycling(table: str, **dims) -> dict:
     top, bottom = by_year(table, "recycled", **dims), by_year(table, "generated", **dims)
     return {key: value / bottom[key] for key, value in top.items() if bottom.get(key)}
@@ -295,6 +315,23 @@ CHECKS = {
         # Not SW08: its people aged 75 and over are no year of NRS's estimates as revised.
     ),
     "sepa": (Rebuild("ENV06", "value", None, env06, "sepa.household", older=env06_older),),
+    "nomis": (
+        Rebuild(
+            "ECON12a",
+            "numerator",
+            None,
+            march("nomis.claimants", "claimants", sex="All", age="16 and over"),
+            "nomis.claimants",
+        ),
+        Rebuild(
+            "ECON12b",
+            "numerator",
+            None,
+            march("nomis.claimants", "claimants", sex="All", age="16 to 24"),
+            "nomis.claimants",
+        ),
+    ),  # fmt: skip
+    "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "shr": (
         charter_check("HSN01b", "gross_rent_arrears_year_end", "rent_due_in_year"),
         charter_check("HSN02", "rent_lost_through_empty_properties", "rent_due_in_year"),

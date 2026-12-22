@@ -29,6 +29,7 @@ ALL = "*"  # a breakdown's values added up
 
 BASES = {"real": "Real terms", "cash": "Cash"}
 YEARS = 10  # shown at first: the latest ten
+MONTHS = 24  # a monthly table's every month, with no start chosen
 UNITS = {
     "thousand": "£ thousands",
     "pounds": "£",
@@ -433,13 +434,9 @@ def sources(request, council, choice, years) -> dict:
     measure = measure if measure in [m[0] for m in measures] else measures[0][0]
     unit = next(m[2] for m in measures if m[0] == measure)
     rows = SourceValue.objects.filter(table=table, measure=measure).order_by()
-    combos = [
-        dict(d)
-        for d in {
-            tuple(sorted(d.items()))
-            for d in rows.filter(area_type="council").values_list("dims", flat=True)
-        }
-    ]
+    # The database finds the breakdowns and picks the chosen one's rows: a claimant table has
+    # a quarter of a million.
+    combos = list(rows.filter(area_type="council").values_list("dims", flat=True).distinct())
     dims, chosen = [], {}
     for dim, about in table.dims.items():
         values = sorted({c[dim] for c in combos if dim in c})
@@ -459,9 +456,8 @@ def sources(request, council, choice, years) -> dict:
     wanted = {k: v for k, v in chosen.items() if v != ALL}
     added = {k for k, v in chosen.items() if v == ALL}
     figures = {}
-    for area, period, value, row_dims in rows.filter(area_type="council").values_list(
-        "area", "period", "value", "dims"
-    ):
+    picked = rows.filter(area_type="council", **{f"dims__{k}": v for k, v in wanted.items()})
+    for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
         if value is None or set(row_dims) != set(chosen):
             continue
         if any(row_dims.get(k) != v for k, v in wanted.items()):
@@ -470,7 +466,21 @@ def sources(request, council, choice, years) -> dict:
             figures[area, period] = figures.get((area, period), 0) + value
         else:
             figures[area, period] = value
-    keys = latest({period for _, period in figures}, years)
+    periods, keys = {period for _, period in figures}, None
+    if table.period_kind == "month":
+        # March each year, the month the LGBF takes, or every month: the latest two years
+        # unless a start is chosen.
+        months = request.GET.get("dim__months")
+        months = months if months in ("march", "all") else "march"
+        dims.append({"key": "_months", "title": "Months", "value": months,
+                     "options": [("march", "March each year, as the LGBF"),
+                                 ("all", "Every month")]})  # fmt: skip
+        if months == "march":
+            periods = {p for p in periods if p.endswith("-03")}
+        elif not years["start"]:
+            keys = sorted(compare.within(sorted(periods), None, years["end"]))[-MONTHS:]
+    if keys is None:
+        keys = latest(periods, years)
     pattern = FORMATS.get(unit, "#,##0.##")
 
     def show(value):
@@ -480,10 +490,11 @@ def sources(request, council, choice, years) -> dict:
     # Medians where possible (user's request): the publisher's own Scottish figure is often an
     # average or a total, so it's left for the table itself.
     series = compare.series(council, keys, figures, choice)
+    labels = [shown(k, table.period_kind) for k in keys]  # "March 2025", not "2025-03"
     found = section(
         title,
-        keys,
-        [(k, "") for k in keys],
+        labels,
+        [(label, "") for label in labels],
         series,
         show,
         pattern,

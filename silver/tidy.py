@@ -269,13 +269,47 @@ def read(
         found = period(item["files"][file], item["kind"])
         year = lgbf_year(found, item["kind"], spec.get("lgbf_year", "same"))
         spec = {**spec, "period_is": found, "year_is": year}
-    book = sheets(content, kind)
+    book, skipped = section(sheets(content, kind), spec)
     sheet, line = find_header(book, spec)
     rows, lines = book[sheet], spec.get("header_lines", 1)
     return read_rows(
         header_of(rows, line, spec), rows[line + lines :], spec, spellings,
-        {"sheet": sheet, "line": line + lines},
+        {"sheet": sheet, "line": line + lines + skipped.get(sheet, 0)},
     )  # fmt: skip
+
+
+def starts(row: list[str], words: str) -> bool:
+    """The line's first words are these: "Proportion [%] of employees ..." for "Proportion"."""
+    first = next((value for value in row if str(value).strip()), "")
+    return f"{plain(first)} ".startswith(f"{plain(words)} ")
+
+
+def section(book: dict, spec: dict) -> tuple[dict, dict[str, int]]:
+    """Engine 10: only the lines after the line starting `from`, up to one starting `to`, for
+    sheets with two tables one under the other. Sheets without it are left out. Returns the cut
+    sheets and how many lines each lost above, so places still count from the sheet's top."""
+    if "section" not in spec:
+        return book, {}
+    first, last = spec["section"]["from"], spec["section"].get("to", "")
+    cut, skipped = {}, {}
+    for name, rows in book.items():
+        found = [n for n, row in enumerate(rows) if starts(row, first)]
+        if not found:
+            continue
+        if len(found) > 1:
+            raise ReadError(f"Two lines in {name!r} begin {first!r}")
+        rows = rows[found[0] + 1 :]
+        if last:
+            rows = rows[: next((n for n, row in enumerate(rows) if starts(row, last)), len(rows))]
+        cut[name], skipped[name] = rows, found[0] + 1
+    return cut, skipped
+
+
+def across_name(name: str) -> tuple[str, str]:
+    """A period column's name without its notes, and "p" or "r" if it's provisional or revised."""
+    found = re.findall(r"\[([^\]]*)\]", name)
+    note = next((n.strip().lower() for n in found if n.strip().lower() in ("p", "r")), "")
+    return " ".join(re.sub(r"\[[^\]]*\]", " ", name).split()), note
 
 
 def read_rows(
@@ -285,6 +319,7 @@ def read_rows(
     columns: dict[str, int] = {}
     across = spec.get("periods_across", {}).get("kind")
     times: dict[str, int] = {}
+    notes: dict[str, str] = {}  # engine 10: "2025 [p]" is 2025, provisional
     for position, name in enumerate(header):
         times[plain(name)] = times.get(plain(name), 0) + 1
         if times[plain(name)] > 1 and f"{plain(name)}#{times[plain(name)]}" in known:
@@ -292,8 +327,10 @@ def read_rows(
         else:
             what = known.get(plain(name))
         if what is None and across and name.strip():
+            bare, note = across_name(name)
             try:
-                what = f"across:{period(name.strip(), across)}"
+                what = f"across:{period(bare, across)}"
+                notes[what] = note
             except ValueError:
                 pass
         if what is None:
@@ -313,6 +350,7 @@ def read_rows(
             reading.problems.append(f"Missing column: {spec['measures'][item]['names'][0]}")
     if reading.problems and not any(c.startswith("measure:") for c in columns):
         raise ReadError("None of the measures' columns is there")
+    columns |= {f"note:{c}": n for c, n in notes.items() if n}  # not positions: notes
     for values in iterate(rows, columns, spec, spellings, reading, (place or {}).get("line", 0)):
         reading.values.extend(values)
     return reading
@@ -337,7 +375,9 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             raw, flag = get("area"), get("area:flag")
             if not raw and not flag:
                 continue  # notes below the table
-            if raw:
+            if raw and plain(raw) in {plain(w) for w in area_spec.get("scotland", [])}:
+                area, area_type, code = "Scotland", areas.SCOTLAND, "S92000003"
+            elif raw:
                 area, area_type, code = areas.find(raw, area_spec.get("by", "name"), spellings)
             else:
                 area, area_type, code = f"Not known ({flag})", areas.OTHER, ""
@@ -376,6 +416,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
                 (key, item, column, column[7:], lgbf_year(column[7:], across, rule))
                 for column in columns if column.startswith("across:")
             ]  # fmt: skip
+            noted = {c[5:]: n for c, n in columns.items() if c.startswith("note:")}
         for key, item, column, found, year in reads:
             if column not in columns:
                 continue
@@ -389,6 +430,8 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
                     flag = flag or raw
                 else:
                     text = raw
+            if across and not flag and (value is not None or text):
+                flag = noted.get(column, "")  # the column's [p] or [r], below the cell's own
             if flag and flag.casefold() in ("z", ":"):
                 value = None  # PHS writes 0 for "not applicable"
             if value is None and not text and not flag and not raw:
@@ -453,7 +496,7 @@ def validate(tables) -> None:
         parts = {"title", "about", "files", "sheet", "member", "area", "period", "period_is",
                  "year_is", "lgbf_year", "dims", "measures", "measure_titles",
                  "ignore", "each_row", "period_of_file", "periods_across",
-                 "header_lines"}  # fmt: skip
+                 "header_lines", "section"}  # fmt: skip
         obj(spec, here, parts, {"title", "about", "files", "measures"})
         need(spec.get("each_row", False) in (True, False), f"{here}.each_row must be true or false")
         need(
@@ -469,13 +512,20 @@ def validate(tables) -> None:
         if "member" in spec:
             text(spec["member"], f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
-            obj(spec["area"], f"{here}.area", {"names", "by", "flag"}, {"names"})
+            obj(spec["area"], f"{here}.area", {"names", "by", "flag", "scotland"}, {"names"})
             names(spec["area"]["names"], f"{here}.area.names")
+            names(spec["area"].get("scotland", []), f"{here}.area.scotland", 5)
             names(spec["area"].get("flag", []), f"{here}.area.flag")
             need(
                 spec["area"].get("by", "name") in ("name", "code"),
                 f"{here}.area.by must be name or code",
             )
+        if "section" in spec:
+            item = obj(spec["section"], f"{here}.section", {"from", "to"}, {"from"})
+            for part in ("from", "to"):
+                if part in item:
+                    text(item[part], f"{here}.section.{part}", NAME)
+                    need(plain(item[part]), f"{here}.section.{part} has no words")
         ways = [w for w in ("period", "period_is", "period_of_file", "periods_across") if w in spec]
         need(len(ways) <= 1, f"{here}: give the period one way, not {ways}")
         if "period" in spec:

@@ -281,6 +281,30 @@ class PageTests(SignedIn, TestCase):
         self.assertNotContains(rent, "added up")  # averages can't be added
         self.assertNotContains(page, "Corrections log")  # a list, not figures over time
 
+    def test_a_monthly_table_shows_each_march_or_every_month(self):
+        table = SourceTable.objects.create(
+            source="nomis", key="nomis.claimants", title="People claiming", about="x",
+            period_kind="month", measures={"claimants": {"title": "Claimants", "unit": "count"}},
+            dims={"age": {"title": "Age", "values": [], "totals": ["16 and over"]}},
+        )  # fmt: skip
+        for year in range(2023, 2027):
+            for month in range(1, 13):
+                SourceValue.objects.create(table=table, area="Fife", area_type="council",
+                                           period=f"{year}-{month:02d}", measure="claimants",
+                                           value=year * 10 + month,
+                                           dims={"age": "16 and over"})  # fmt: skip
+        url = "/councils/Fife/?topic=sources&table=nomis.claimants"
+        march = self.client.get(url)
+        self.assertContains(march, "March each year, as the LGBF")
+        self.assertContains(march, "March 2026")
+        self.assertNotContains(march, "April 2026")
+        every = self.client.get(url + "&dim__months=all")
+        self.assertContains(every, "December 2026")
+        self.assertContains(every, "January 2025")  # the latest two years
+        self.assertNotContains(every, "December 2024")
+        since = self.client.get(url + "&dim__months=all&from=2023")
+        self.assertContains(since, "January 2023")
+
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
         self.user.save()

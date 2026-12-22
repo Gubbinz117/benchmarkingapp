@@ -1,6 +1,8 @@
 """Sources read whole by tables: areas, periods, the reader, the packs, builds and checks."""
 
+import gzip
 import json
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -203,6 +205,46 @@ class ReadTests(SimpleTestCase):
         )  # fmt: skip
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": across | {"period_is": "2011"}})  # one way only
+
+    def test_two_tables_on_one_sheet_and_notes_on_years(self):
+        """Engine 10: the earnings survey's sheet, thousands then percentages, no line between."""
+        text = (
+            "Table 5.7.1: Employees earning less than the Real Living Wage\n"
+            "Number ['000] of employees earning less than the Real Living Wage by local authority\n"
+            "Local Authority,2024 [r],2025 [p],Annual Change,Notes\n"
+            "Fife,23,[c],1,[Note 16] applies\n"
+            "All,300,286,-6,\n"
+            "Proportion [%] of employees earning less than the Real Living Wage\n"
+            "Local Authority,2024 [r],2025 [p],Annual Change,Notes\n"
+            "Fife,13.5,12.4,-1.1,\n"
+        )
+
+        def spec(start, end=""):
+            found = {"title": "t", "about": "a", "files": ["ashe_tables"],
+                     "section": {"from": start} | ({"to": end} if end else {}),
+                     "area": {"names": ["Local Authority"], "scotland": ["All"]},
+                     "periods_across": {"kind": "calendar"}, "lgbf_year": "year_ends",
+                     "measures": {"n": {"title": "N", "names": [], "unit": "number"}},
+                     "ignore": ["Annual Change", "Notes"]}  # fmt: skip
+            tidy.validate({"t": found})
+            return found
+
+        number = tidy.read(text.encode(), "csv", spec("Number of employees", "Proportion"),
+                           COUNCILS)  # fmt: skip
+        found = {(v.area, v.period): (v.year, v.value, v.flag) for v in number.values}
+        self.assertEqual(found["Fife", "2024"], ("2023-24", 23, "r"))
+        self.assertEqual(found["Fife", "2025"], ("2024-25", None, "[c]"))  # its own symbol wins
+        self.assertEqual(found["Scotland", "2025"], ("2024-25", 286, "p"))
+        self.assertEqual(len(found), 4)  # nothing from the table below
+        self.assertEqual(number.place["line"], 3)  # counted from the sheet's top
+        share = tidy.read(text.encode(), "csv", spec("Proportion"), COUNCILS).values
+        self.assertEqual([(v.area, v.period, v.value) for v in share][:1], [("Fife", "2024", 13.5)])
+        with self.assertRaisesRegex(tidy.ReadError, "No sheet"):
+            tidy.read(text.encode(), "csv", spec("Median pay"), COUNCILS)
+        with self.assertRaisesRegex(tidy.ReadError, "Two lines"):
+            tidy.read(text.encode(), "csv", spec("Local Authority"), COUNCILS)
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": spec("x") | {"section": {"to": "y"}}})
 
     def test_a_sheet_is_named_by_whole_words(self):
         spec = {"title": "t", "about": "a", "files": ["f_x"], "sheet": ["Table 1"],
@@ -430,6 +472,28 @@ class RebuildTests(TestCase):
         self.assertEqual(check.differences, [])
         self.assertEqual(tidy.period("1855.0", "calendar"), "1855")  # Scotland's series
 
+    def test_claimants_are_marchs_and_low_pay_a_fraction(self):
+        table = SourceTable.objects.create(source="nomis", key="nomis.claimants", title="x")
+        for period, year, people in (("2025-02", "2024-25", 1500), ("2025-03", "2024-25", 1440),
+                                     ("2025-04", "2025-26", 1400)):  # fmt: skip
+            SourceValue.objects.create(table=table, area="Stirling", area_type="council",
+                                       period=period, lgbf_year=year, measure="claimants",
+                                       value=people,
+                                       dims={"sex": "All", "age": "16 and over"})  # fmt: skip
+        pay = SourceTable.objects.create(source="ashe", key="ashe.below_living_wage_percent",
+                                         title="x")  # fmt: skip
+        SourceValue.objects.create(table=pay, area="Stirling", area_type="council", period="2025",
+                                   lgbf_year="2024-25", measure="percent", value=14.2,
+                                   flag="p")  # fmt: skip
+        for code, value, numerator in (("ECON12a", 1, 1440), ("ECON07", 0.142, None)):
+            IndicatorValue.objects.create(source_row=1, price_basis="cash", code=code,
+                                          local_authority="Stirling", year="2024-25",
+                                          family_group="", value=value,
+                                          numerator=numerator)  # fmt: skip
+        self.assertEqual(rebuilds.run("nomis").differences, [])
+        check = rebuilds.run("ashe")
+        self.assertEqual((check.compared["ECON07"], check.differences), ({"2024-25": 1}, []))
+
     def test_a_correction_that_doesnt_give_the_lgbfs_figure_explains_nothing(self):
         table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
         logs = SourceTable.objects.create(source="shr", key="shr.corrections", title="x")
@@ -542,6 +606,86 @@ class FetchTests(TestCase):
             with self.assertRaisesRegex(ValueError, "another site"):
                 public.years_of(item)
 
+    def test_nomis_comes_in_pages_and_only_when_updated(self):
+        item = next(f for f in public.files_of("nomis") if f.key == "nomis_claimants")
+        header = b'"DATE","GEOGRAPHY_CODE","OBS_VALUE"'
+        updated, pages = ["2026-12-15 07:00:00"], []
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.NOMIS)
+            if url.endswith(".def.sdmx.json"):
+                notes = [{"annotationtitle": "LastUpdated", "annotationtext": updated[0]}]
+                family = {"annotations": {"annotation": notes}}
+                return json.dumps(
+                    {"structure": {"keyfamilies": {"keyfamily": [family]}}}
+                ).encode(), ""
+            self.assertIn("date=first-latest", url)
+            pages.append(url)
+            offset = int(url.split("recordoffset=")[1].split("&")[0])
+            rows = 2 if offset == 0 else 1
+            return header + b"\n" + b"".join(
+                b'"2026-11","S12000030",%d\n' % n for n in range(rows)
+            ), ""
+
+        with patch.object(public, "download", side_effect=download), \
+                patch.object(public.Nomis, "PAGE", 2):  # fmt: skip
+            self.assertTrue(public.save(item, timezone.now()))
+            self.assertEqual(len(pages), 2)  # the second page was short: the end
+            self.assertFalse(public.save(item, timezone.now()))  # not updated: nothing fetched
+            self.assertEqual(len(pages), 2)
+            updated[0] = "2027-01-19 07:00:00"
+            self.assertFalse(public.save(item, timezone.now()))  # updated, but the same rows
+            self.assertEqual(len(pages), 4)
+        saved = Snapshot.objects.get(source=item.key)
+        self.assertEqual(saved.source_modified, "2026-12-15 07:00:00")
+        content = save_text(saved)
+        self.assertEqual(content.count("DATE"), 1)  # one header for every page
+        self.assertEqual(content.count("S12000030"), 3)
+
+        def changing(url, host, since=""):
+            if url.endswith(".def.sdmx.json"):
+                updated[0] += "!"  # Nomis updated it while the pages came
+            return download(url, host, since)
+
+        with patch.object(public, "download", side_effect=changing):
+            with self.assertRaisesRegex(ValueError, "while it was fetched"):
+                item.find.fetch("")
+        with patch.object(public, "download", return_value=(b"<html>busy</html>", "")), \
+                patch.object(public.Nomis, "updated", return_value="x"):  # fmt: skip
+            with self.assertRaisesRegex(ValueError, "didn't answer with a table"):
+                item.find.fetch("")
+
+    def test_the_newest_years_tables_passing_over_a_report_only_year(self):
+        item = next(f for f in public.files_of("ashe") if f.key == "ashe_tables")
+        year = timezone.now().year
+        seen = []
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.GOV_SCOT)
+            seen.append(url)
+            if f"earnings-{year}/" in url:
+                return (
+                    b'<a href="/binaries/report.pdf">Annual survey of hours and earnings: x</a>',
+                    "",
+                )
+            if f"earnings-{year - 1}/" in url:
+                return (
+                    f'<a href="/binaries/t.xlsx">Annual Survey of Hours and Earnings: {year - 1}'
+                    " - Supporting Tables</a>"
+                ).encode(), ""
+            raise AssertionError(url)
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(item.find.address()[0], f"https://{public.GOV_SCOT}/binaries/t.xlsx")
+        self.assertEqual(len(seen), 2)
+
+        def missing(url, host, since=""):
+            raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+
+        with patch.object(public, "download", side_effect=missing):
+            with self.assertRaisesRegex(ValueError, "No page of the last"):
+                item.find.address()
+
     def test_a_fixed_address_can_name_its_file(self):
         item = next(f for f in public.files_of("sepa") if f.key == "sepa_materials")
         with patch.object(public, "download", return_value=(b"GeographyCode,DateCode\n", "")):
@@ -584,3 +728,7 @@ class PageTests(SignedIn, TestCase):
                 response = self.client.post("/data/phs.reviews/accept", {"build": held.pk})
         self.assertRedirects(response, "/data/")
         self.assertFalse(SourceValue.objects.filter(period="2013-14").exists())
+
+
+def save_text(snapshot) -> str:
+    return gzip.decompress(snapshot.original.content).decode()

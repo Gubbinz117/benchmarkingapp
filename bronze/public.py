@@ -31,6 +31,8 @@ SHR = "shrpublicdata.blob.core.windows.net"
 SHR_SITE = "www.housingregulator.gov.scot"
 SEPA = "www.sepa.org.uk"
 NRS = "www.nrscotland.gov.uk"
+NOMIS = "www.nomisweb.co.uk"
+GOV_SCOT = "www.gov.scot"
 WASTE_DATA = (
     "/dataset/generation_and_management_of_household_waste/resource/"
     "0cf5395e-4ccf-48ab-9d4c-c8a8162ef021/download"
@@ -131,6 +133,87 @@ class Yearly:
 
 
 @dataclass(frozen=True)
+class Nomis:
+    """A query of a Nomis dataset, every month since its first, saved as one CSV. Nomis gives at
+    most 25,000 rows an answer, so the answer comes in pages, joined in order under one header.
+    The dataset says when it was last updated, so nothing is fetched until it is again; a date
+    that changes while the pages come, or a page that doesn't fit, and nothing is saved."""
+
+    dataset: str
+    query: str
+    name: str
+    host: str = NOMIS
+    PAGE = 25_000
+    MAX_PAGES = 80
+
+    def updated(self) -> str:
+        url = f"https://{self.host}/api/v01/dataset/{self.dataset}.def.sdmx.json"
+        content, _ = download(url, self.host)
+        family = json.loads(content)["structure"]["keyfamilies"]["keyfamily"][0]
+        notes = {a["annotationtitle"]: a["annotationtext"]
+                 for a in family["annotations"]["annotation"]}  # fmt: skip
+        return str(notes["LastUpdated"])
+
+    def address(self) -> tuple[str, str]:
+        query = f"{self.query}&date=first-latest"
+        return f"https://{self.host}/api/v01/dataset/{self.dataset}.data.csv?{query}", ""
+
+    def fetch(self, since: str) -> tuple[bytes | None, str]:
+        updated = self.updated()
+        if since and updated == since:
+            return None, since
+        url, _ = self.address()
+        header, lines = b"", []
+        for page in range(self.MAX_PAGES):
+            content, _ = download(
+                f"{url}&recordoffset={page * self.PAGE}&recordlimit={self.PAGE}", self.host
+            )
+            first, _, rest = content.partition(b"\n")
+            if not first.startswith(b'"'):
+                raise ValueError("Nomis didn't answer with a table")
+            if header and first != header:
+                raise ValueError("A page's columns differ from the first page's")
+            header = first
+            rows = [line for line in rest.split(b"\n") if line.strip()]
+            lines += rows
+            if len(rows) < self.PAGE:
+                break
+        else:
+            raise ValueError(f"More than {self.MAX_PAGES} pages")
+        if self.updated() != updated:
+            raise ValueError("Nomis updated the dataset while it was fetched: next time")
+        return header + b"\n" + b"\n".join(lines) + b"\n", updated
+
+
+@dataclass(frozen=True)
+class Newest:
+    """The newest year's file, linked from a page with the year in its address. Years are tried
+    from this one back; a year whose page doesn't link the file yet (a report first, its tables
+    later) is passed over. `page` and `title` hold {year}."""
+
+    host: str
+    page: str
+    title: str
+    YEARS = 4
+
+    def address(self) -> tuple[str, str]:
+        for year in range(timezone.now().year, timezone.now().year - self.YEARS, -1):
+            path = self.page.format(year=year)
+            try:
+                url, _ = Linked(self.host, path, self.title.format(year=year)).address()
+            except ValueError as error:
+                if not str(error).startswith("0 links"):
+                    raise
+                continue
+            except OSError as error:
+                if getattr(error, "code", 0) != 404:
+                    raise
+                continue
+            return url, ""
+        raise ValueError(f"No page of the last {self.YEARS} years links {self.title!r}")
+
+
+@dataclass(frozen=True)
 class Found:
     """One year of a `Yearly` file, at the address its page gave just now."""
 
@@ -165,10 +248,17 @@ class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed | Linked | Yearly | Found
+    find: Ckan | Fixed | Linked | Yearly | Found | Nomis | Newest
 
 
 STATISTICS = "/landlord-performance/statistical-information/"
+ASHE = "/publications/annual-survey-of-hours-and-earnings-{year}/documents/"
+ASHE_TITLE = "Annual Survey of Hours and Earnings {year} Supporting Tables"
+# Scotland's 32 councils (S12 codes), every sex, the counts as people.
+CLAIMANTS = (
+    "geography=2092957701TYPE432&gender=0,1,2&measures=20100&select=date,date_name,"
+    "geography_code,geography_name,gender_name,age_name,measure_name,obs_value,obs_status_name"
+)
 FILES = (
     PublicFile("phs_cd_council", "phs", "Child development: councils",
                Ckan(PHS, "018ba0e1-6562-43bb-82c5-97b6c6cc22d8")),
@@ -203,10 +293,23 @@ FILES = (
     PublicFile("nrs_population", "nrs", "Mid-year population estimates, every year since 1981",
                Linked(NRS, "/publications/population-estimates-time-series-data/",
                       "Mid Year Population Estimates Time Series Data")),
+    PublicFile("nomis_claimants", "nomis", "Claimant count, councils, main age bands",
+               Nomis("NM_162_1", CLAIMANTS + "&measure=1&age=0,1,2,3,4", "claimants.csv")),
+    PublicFile("nomis_claimants_younger", "nomis", "Claimant count, councils, ages 16 to 39",
+               Nomis("NM_162_1", CLAIMANTS + "&measure=1&age=10,11,30,12,13,14",
+                     "claimants-younger.csv")),
+    PublicFile("nomis_claimants_older", "nomis", "Claimant count, councils, ages 40 and over",
+               Nomis("NM_162_1", CLAIMANTS + "&measure=1&age=15,16,17,18,19,20",
+                     "claimants-older.csv")),
+    PublicFile("nomis_claimant_rates", "nomis", "Claimant rates, councils",
+               Nomis("NM_162_1", CLAIMANTS + "&measure=2,3&age=0", "claimant-rates.csv")),
+    PublicFile("ashe_tables", "ashe", "Earnings survey's Scottish tables, newest year",
+               Newest(GOV_SCOT, ASHE, ASHE_TITLE)),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
     "sepa": "Scottish Environment Protection Agency", "nrs": "National Records of Scotland",
+    "nomis": "Nomis (ONS claimant count)", "ashe": "Annual Survey of Hours and Earnings",
 }  # fmt: skip
 
 
@@ -247,7 +350,10 @@ def save(item: PublicFile, now: datetime) -> bool:
         raise ValueError(f"The address doesn't name a known type of file: {name[:60]}")
     latest = Snapshot.objects.filter(source=item.key).first()
     since = latest.source_modified if latest and latest.url == url else ""
-    content, modified = download(url, item.find.host, since)  # never another host
+    if isinstance(item.find, Nomis):
+        content, modified = item.find.fetch(since)
+    else:
+        content, modified = download(url, item.find.host, since)  # never another host
     if content is None:
         return False
     if latest and latest.sha256 == hashlib.sha256(content).hexdigest():

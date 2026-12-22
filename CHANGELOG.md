@@ -9,6 +9,14 @@
 - **Council spending per person.** On a council's Council spending tab, choose **Per person** beside Total: every line is
   divided by that year's population, as the LGBF does (mid-2024 for 2024-25), and compared with Scotland's median and your
   chosen councils and groups. Counts such as staff are shown per 1,000 people.
+- **People claiming unemployment benefits (Nomis).** Every council's claimant count, every month since January 1986, by
+  sex and every age band, and Nomis's claimant rates. Councils → Other sources → "People claiming...". Monthly tables
+  show March of each year, as the LGBF does, or choose **Every month**.
+- **Low pay (earnings survey).** Employees paid less than the real living wage, and the living wage or more, in
+  thousands and as a percentage, each year since 2012. Provisional and revised years are marked.
+- Checked against the LGBF: low pay (ECON07) matches all 372 council-years. Claimants (ECON12a, ECON12b) match every
+  council in every year to 2024-25; 2025-26 differs because Nomis has since revised March 2026.
+- Other sources' tables open faster on the council page.
 
 ## 0.9.3 (2026-12-21)
 

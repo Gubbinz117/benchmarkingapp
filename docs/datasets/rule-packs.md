@@ -148,6 +148,9 @@ pack or touches `release`.
 - Engine 7 (2026-12-21) adds `each_row` (a list kept line by line); engine 8 adds `period_of_file`, `header_lines`,
   `periods_across` and a measure's `occurrence`, and names sheets by whole words ("Table 1" is not "Table 15").
   Housing Regulator pack 2 needs engine 7, SEPA pack 1 engine 8. Engine 9 reads years from 1800 (NRS pack 1).
+  Engine 10 (2026-12-22) adds `section` (`from` and optional `to`: the words lines begin with, for two tables one under the
+  other), `area.scotland` (the area column's words for Scotland, such as "All") and notes on year columns ("2025 [p]" is
+  2025, flagged p). Nomis pack 1 and ASHE pack 1 need it. `check_packs --source <name>` checks one source.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

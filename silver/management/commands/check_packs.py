@@ -14,9 +14,12 @@ from silver import datasets, lfr, packs
 class Command(BaseCommand):
     help = "Check the rule packs in packs/."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--source", choices=sorted(packs.SOURCES), help="only this source")
+
     def handle(self, *args, **options):
         failed = False
-        for source in packs.SOURCES:
+        for source in [options["source"]] if options["source"] else packs.SOURCES:
             numbers = [number for number, _ in packs.built_in(source)]
             if numbers and sorted(numbers) != list(range(1, max(numbers) + 1)):
                 self.stderr.write(f"{source}: pack numbers must run 1, 2, 3 with no gaps")

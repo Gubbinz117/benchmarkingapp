@@ -83,6 +83,12 @@ Every population denominator checked matches exactly (5,096). **SW08's 75 and ov
 revised: Stirling 2025-26 is 9,641 in the LGBF, 9,724 at mid-2024 and 9,899 at mid-2025. Probably PHS's own figures or
 NRS's before the 2022 census revisions. Not checked, so no notes; ask PHS or compare with an older NRS release.
 
+## Nomis claimants, ECON12a and ECON12b (added 2026-12-22)
+Every council matches in every year from 2010-11 to 2024-25. **2025-26 differs** for 31 councils (ECON12a) and 23 (ECON12b),
+by about 1%: Stirling 1,440 in the LGBF, 1,435 now; Glasgow 22,155 and 21,870. No other month of 2026 matches, and March
+2026 matches 1 and 9 councils, so Nomis has revised March 2026 since the LGBF took it. Explainable only once an older
+version is saved: from now on each fetch is kept, so the next revision will show.
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

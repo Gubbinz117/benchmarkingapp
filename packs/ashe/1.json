@@ -1,0 +1,226 @@
+{
+ "source": "ashe",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 10,
+ "why": "The earnings survey's tables by council: employees earning less than the real living wage, and the living wage or more, in thousands and as a percentage, each year since 2012.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "below_living_wage": {
+   "title": "Employees paid less than the real living wage, thousands",
+   "about": "The Scottish Government's tables from the ONS Annual Survey of Hours and Earnings, each April since 2012, employees aged 18 and over, by where they work. Small councils' figures are suppressed ([c]). The newest year is provisional (p), the one before revised (r). The LGBF takes the survey in the April its financial year ends: 2024-25 is April 2025.",
+   "files": [
+    "ashe_tables"
+   ],
+   "sheet": [
+    "Table 5.7.1"
+   ],
+   "section": {
+    "from": "Number of employees earning less than the Real Living Wage",
+    "to": "Proportion of employees earning"
+   },
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "employees": {
+     "title": "Employees, thousands",
+     "names": [
+      "Value"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Annual Change",
+    "Notes"
+   ]
+  },
+  "below_living_wage_percent": {
+   "title": "Employees paid less than the real living wage, %",
+   "about": "The Scottish Government's tables from the ONS Annual Survey of Hours and Earnings, each April since 2012, employees aged 18 and over, by where they work. Small councils' figures are suppressed ([c]). The newest year is provisional (p), the one before revised (r). The LGBF takes the survey in the April its financial year ends: 2024-25 is April 2025.",
+   "files": [
+    "ashe_tables"
+   ],
+   "sheet": [
+    "Table 5.7.1"
+   ],
+   "section": {
+    "from": "Proportion of employees earning less than the Real Living Wage"
+   },
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "percent": {
+     "title": "Employees, %",
+     "names": [
+      "Value"
+     ],
+     "unit": "percent"
+    }
+   },
+   "ignore": [
+    "Annual Change",
+    "Notes"
+   ]
+  },
+  "living_wage_or_more": {
+   "title": "Employees paid the real living wage or more, thousands",
+   "about": "The Scottish Government's tables from the ONS Annual Survey of Hours and Earnings, each April since 2012, employees aged 18 and over, by where they work. Small councils' figures are suppressed ([c]). The newest year is provisional (p), the one before revised (r). The LGBF takes the survey in the April its financial year ends: 2024-25 is April 2025.",
+   "files": [
+    "ashe_tables"
+   ],
+   "sheet": [
+    "Table 5.7.2"
+   ],
+   "section": {
+    "from": "Number of employees earning the Real Living Wage or more",
+    "to": "Proportion of employees earning"
+   },
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "employees": {
+     "title": "Employees, thousands",
+     "names": [
+      "Value"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Annual Change",
+    "Notes"
+   ]
+  },
+  "living_wage_or_more_percent": {
+   "title": "Employees paid the real living wage or more, %",
+   "about": "The Scottish Government's tables from the ONS Annual Survey of Hours and Earnings, each April since 2012, employees aged 18 and over, by where they work. Small councils' figures are suppressed ([c]). The newest year is provisional (p), the one before revised (r). The LGBF takes the survey in the April its financial year ends: 2024-25 is April 2025.",
+   "files": [
+    "ashe_tables"
+   ],
+   "sheet": [
+    "Table 5.7.2"
+   ],
+   "section": {
+    "from": "Proportion of employees earning the Real Living Wage or more"
+   },
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "scotland": [
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "percent": {
+     "title": "Employees, %",
+     "names": [
+      "Value"
+     ],
+     "unit": "percent"
+    }
+   },
+   "ignore": [
+    "Annual Change",
+    "Notes"
+   ]
+  }
+ }
+}

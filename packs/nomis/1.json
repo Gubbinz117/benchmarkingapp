@@ -1,0 +1,393 @@
+{
+ "source": "nomis",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 10,
+ "why": "The ONS claimant count by council from Nomis (dataset NM_162_1): every month since 1986, by sex and every age band, and the claimant rates Nomis gives (as a share of residents aged 16 to 64, by sex, and of economically active residents).",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "claimants": {
+   "title": "People claiming unemployment benefits, by council",
+   "about": "ONS claimant count (Jobseeker's Allowance, and Universal Credit for those required to look for work), not seasonally adjusted, from Nomis, every month since January 1986. Rounded to 5. The LGBF takes March, the financial year's last month. Main age bands.",
+   "files": [
+    "nomis_claimants"
+   ],
+   "area": {
+    "names": [
+     "GEOGRAPHY_CODE"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "DATE"
+    ],
+    "kind": "month"
+   },
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "GENDER_NAME"
+     ],
+     "values": {
+      "All": [
+       "Total"
+      ],
+      "Male": [
+       "Male"
+      ],
+      "Female": [
+       "Female"
+      ]
+     },
+     "totals": [
+      "All"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [
+      "AGE_NAME"
+     ],
+     "values": {
+      "16 and over": [
+       "All categories: Age 16+"
+      ],
+      "16 to 24": [
+       "Aged 16-24"
+      ],
+      "25 to 49": [
+       "Aged 25-49"
+      ],
+      "50 and over": [
+       "Aged 50+"
+      ],
+      "Age unknown": [
+       "Age unknown (clerical claims)"
+      ]
+     },
+     "totals": [
+      "16 and over"
+     ]
+    }
+   },
+   "measures": {
+    "claimants": {
+     "title": "People claiming",
+     "names": [
+      "OBS_VALUE"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "DATE_NAME",
+    "GEOGRAPHY_NAME",
+    "MEASURE_NAME",
+    "OBS_STATUS_NAME"
+   ]
+  },
+  "claimants_younger": {
+   "title": "People claiming, ages 16 to 39 in detail",
+   "about": "ONS claimant count (Jobseeker's Allowance, and Universal Credit for those required to look for work), not seasonally adjusted, from Nomis, every month since January 1986. Rounded to 5. The LGBF takes March, the financial year's last month. Five-year bands to 39, and 16 to 17, 18 to 21, 18 to 24.",
+   "files": [
+    "nomis_claimants_younger"
+   ],
+   "area": {
+    "names": [
+     "GEOGRAPHY_CODE"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "DATE"
+    ],
+    "kind": "month"
+   },
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "GENDER_NAME"
+     ],
+     "values": {
+      "All": [
+       "Total"
+      ],
+      "Male": [
+       "Male"
+      ],
+      "Female": [
+       "Female"
+      ]
+     },
+     "totals": [
+      "All"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [
+      "AGE_NAME"
+     ],
+     "values": {
+      "16 to 17": [
+       "Aged 16-17"
+      ],
+      "18 to 21": [
+       "Aged 18-21"
+      ],
+      "18 to 24": [
+       "Aged 18-24"
+      ],
+      "25 to 29": [
+       "Aged 25-29"
+      ],
+      "30 to 34": [
+       "Aged 30-34"
+      ],
+      "35 to 39": [
+       "Aged 35-39"
+      ]
+     },
+     "totals": []
+    }
+   },
+   "measures": {
+    "claimants": {
+     "title": "People claiming",
+     "names": [
+      "OBS_VALUE"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "DATE_NAME",
+    "GEOGRAPHY_NAME",
+    "MEASURE_NAME",
+    "OBS_STATUS_NAME"
+   ]
+  },
+  "claimants_older": {
+   "title": "People claiming, ages 40 and over in detail",
+   "about": "ONS claimant count (Jobseeker's Allowance, and Universal Credit for those required to look for work), not seasonally adjusted, from Nomis, every month since January 1986. Rounded to 5. The LGBF takes March, the financial year's last month. Five-year bands from 40, and 65 and over.",
+   "files": [
+    "nomis_claimants_older"
+   ],
+   "area": {
+    "names": [
+     "GEOGRAPHY_CODE"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "DATE"
+    ],
+    "kind": "month"
+   },
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "GENDER_NAME"
+     ],
+     "values": {
+      "All": [
+       "Total"
+      ],
+      "Male": [
+       "Male"
+      ],
+      "Female": [
+       "Female"
+      ]
+     },
+     "totals": [
+      "All"
+     ]
+    },
+    "age": {
+     "title": "Age",
+     "names": [
+      "AGE_NAME"
+     ],
+     "values": {
+      "40 to 44": [
+       "Aged 40-44"
+      ],
+      "45 to 49": [
+       "Aged 45-49"
+      ],
+      "50 to 54": [
+       "Aged 50-54"
+      ],
+      "55 to 59": [
+       "Aged 55-59"
+      ],
+      "60 to 64": [
+       "Aged 60-64"
+      ],
+      "65 and over": [
+       "Aged 65+"
+      ]
+     },
+     "totals": []
+    }
+   },
+   "measures": {
+    "claimants": {
+     "title": "People claiming",
+     "names": [
+      "OBS_VALUE"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "DATE_NAME",
+    "GEOGRAPHY_NAME",
+    "MEASURE_NAME",
+    "OBS_STATUS_NAME"
+   ]
+  },
+  "claimant_rates": {
+   "title": "Claimant rates, by council",
+   "about": "Nomis's claimant rates for everyone aged 16 and over: as a percentage of residents aged 16 to 64 (by sex, since 1992) and of economically active residents (since 2004). The LGBF calculates its own from NRS's population.",
+   "files": [
+    "nomis_claimant_rates"
+   ],
+   "area": {
+    "names": [
+     "GEOGRAPHY_CODE"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "DATE"
+    ],
+    "kind": "month"
+   },
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [
+      "GENDER_NAME"
+     ],
+     "values": {
+      "All": [
+       "Total"
+      ],
+      "Male": [
+       "Male"
+      ],
+      "Female": [
+       "Female"
+      ]
+     },
+     "totals": [
+      "All"
+     ]
+    },
+    "rate": {
+     "title": "Share of",
+     "names": [
+      "MEASURE_NAME"
+     ],
+     "values": {
+      "Residents aged 16 to 64": [
+       "Claimants as a proportion of residents aged 16-64"
+      ],
+      "Economically active residents": [
+       "Claimants as a proportion of economically active residents aged 16+"
+      ]
+     },
+     "totals": [
+      "Residents aged 16 to 64"
+     ]
+    }
+   },
+   "measures": {
+    "rate": {
+     "title": "Claimants, %",
+     "names": [
+      "OBS_VALUE"
+     ],
+     "unit": "percent"
+    }
+   },
+   "ignore": [
+    "DATE_NAME",
+    "GEOGRAPHY_NAME",
+    "AGE_NAME",
+    "OBS_STATUS_NAME"
+   ]
+  }
+ }
+}
