@@ -4,6 +4,8 @@ The web process only writes down what was asked. The collector's own loop makes 
 talks to GitHub, so the process that listens on the network never has the token.
 """
 
+from bronze import removal
+
 from . import review
 from .models import NameChoice, RuleDraft
 
@@ -43,6 +45,12 @@ def state() -> dict:
 def answer(data: dict) -> None:
     """Keep the answers, then ask the loop to make the rules, or to hand them over as they are."""
     action, family = data.get("action"), data.get("family")
+    if "remove" in data:  # the app's removal list (bronze/removal.py)
+        try:
+            removal.take(data["remove"])
+        except removal.RemovalError as error:
+            raise review.ChoiceError(str(error)) from error
+        return
     if keys := data.get("forget"):
         review.forget(keys)
         RuleDraft.objects.filter(family__in={key.get("family") for key in keys}).update(

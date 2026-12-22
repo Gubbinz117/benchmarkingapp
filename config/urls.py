@@ -6,7 +6,7 @@ from django.views.generic import RedirectView
 
 from accounts import views as accounts
 from api import views as api
-from bronze.views import document, original, snapshot
+from bronze.views import document, original, removals, snapshot
 from core import views
 from gold import views as gold
 from reports import views as reports
@@ -41,6 +41,7 @@ urlpatterns = [
     path("account/two-step/", RedirectView.as_view(pattern_name="password"), name="mfa_index"),
     path("account/two-step/", include("allauth.mfa.urls")),
     path("data/names/", names_page, name="names"),
+    path("data/removals/", removals, name="removals"),
     path("data/check", views.check_now, name="check-now"),
     path("data/check/status", views.check_status, name="check-status"),
     path("setup/", accounts.setup, name="setup"),

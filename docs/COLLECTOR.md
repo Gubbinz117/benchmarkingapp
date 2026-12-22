@@ -59,7 +59,9 @@ It only needs updating when it says so ("The collector needs updating"), but it 
 ## Shared history, as built
 - **To turn it on:** add `SHARE_HISTORY` = `lgbf,lfr` (or one of them) to the collector's stack. Each daily check then adds new versions.
   **Since 0.9.7 it's `all` by default** (user's choice, 2026-12-22): every source under the Open Government Licence;
-  `none` stops it; sources in `share.OWN_TERMS` (the climate reports) are shared only when named.
+  `none` stops it; sources in `share.OWN_TERMS` (the climate reports) are shared only when named. The Care
+  Inspectorate's (`share.NEVER`) never are, even named: its files hold personal details that may have to be removed,
+  and the app tells the collector its removal list over the link, so the collector blanks its own copies too.
   Since 0.9.6 any source's name can go there too (`lgbf,lfr,phs,ccr`, the names in `bronze/public.SOURCES`): a family is each
   source's own files, from its own hosts, spreadsheets, CSV and zip files only (`history.public_family`). A new install
   loads a source's history before that source's first download. Ask the user before the first upload of each.

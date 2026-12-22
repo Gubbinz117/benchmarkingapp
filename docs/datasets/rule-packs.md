@@ -193,6 +193,10 @@ pack or touches `release`.
   total); `ends_at_column` ends the table at a column (notes typed beside it are not columns); `section` headings may
   run on into the next cells ("3b" | "Breakdown of ..."); `period.blank` names a form's unfilled year ("0"), whose line
   is left out. Climate reports pack 1 needs them.
+- Engine 12 (2026-12-22): an `ignore` name may hold `{year}`, for columns renamed as the years roll on
+  (`Complaints_upheld_{year}` is Complaints_upheld_2627, _2526...; `Dec{year}_Annual_Return_Submitted`); a `family`'s
+  `months` reads only those months of a monthly family (`[3]`: each March's file); and `period_of_file` takes the
+  newest file's month from its key too (`ci_datastore_202611` is 2026-11). Care Inspectorate pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

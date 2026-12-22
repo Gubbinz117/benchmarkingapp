@@ -116,9 +116,10 @@ class WatchTablesTests(TestCase):
         from .management.commands.watch_sources import shared
 
         self.assertEqual(settings.SHARE_HISTORY, ["all"])  # the default
-        self.assertEqual(set(shared()), set(FAMILIES) - {"ccr"})
-        with override_settings(SHARE_HISTORY=["all", "ccr"]):
-            self.assertEqual(set(shared()), set(FAMILIES))
+        self.assertEqual(set(shared()), set(FAMILIES) - {"ccr", "ci"})
+        with override_settings(SHARE_HISTORY=["all", "ccr", "ci"]):
+            # The Care Inspectorate's files hold personal details: never shared, even named.
+            self.assertEqual(set(shared()), set(FAMILIES) - {"ci"})
         with override_settings(SHARE_HISTORY=["none"]):
             self.assertEqual(shared(), [])
         with override_settings(SHARE_HISTORY=["lfr"]):

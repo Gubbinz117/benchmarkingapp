@@ -35,6 +35,7 @@ RULES = (
     ("shs.schools_", "Children's Services"),  # beside CHN10
     ("shs.health_", "Adult Social Care Services"),
     ("shs.councils_", "Corporate Services"),
+    ("ci.", "Adult Social Care Services"),  # beside SW07; also children's day care and childminders
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -57,6 +58,7 @@ SHORT = {
     "ctx": "Council Tax collection",
     "shs": "Household survey",
     "ccr": "Climate reports",
+    "ci": "Care Inspectorate",
 }
 
 

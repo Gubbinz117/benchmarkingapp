@@ -10,6 +10,7 @@ import gzip
 from collections.abc import Iterator
 from itertools import islice
 
+from django.conf import settings
 from django.db import models
 
 from .parse import lines
@@ -112,3 +113,34 @@ class Check(models.Model):
 
     def __str__(self):
         return f"{self.source} {self.checked_at:%Y-%m-%d %H:%M} {self.outcome}"
+
+
+class RemovedService(models.Model):
+    """A care service whose personal details are removed (removal.py): from every saved version,
+    and from each new file before it's saved. Holds the registration number only, never the
+    details removed."""
+
+    number = models.CharField(max_length=20, unique=True)  # the Care Inspectorate's CSNumber
+    name_too = models.BooleanField(default=False)  # its name and provider as well
+    removed_at = models.DateTimeField()
+    removed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    done_at = models.DateTimeField(null=True)  # blanked in every saved version, by the scheduler
+    sent = models.BooleanField(default=False)  # to the owner's collector
+
+    class Meta:
+        ordering = ["-removed_at"]
+
+    def __str__(self):
+        return self.number
+
+
+class Blanking(models.Model):
+    """While a row is here, its snapshot's original may be rewritten, by removal.py only, within
+    one transaction. The database refuses any other change to an original (migration 0006)."""
+
+    snapshot = models.OneToOneField(Snapshot, on_delete=models.CASCADE, related_name="+")
+
+    def __str__(self):
+        return str(self.snapshot_id)

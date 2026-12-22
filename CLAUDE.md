@@ -59,7 +59,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `share.py` adds the saved files to the `history-<family>` release if `SHARE_HISTORY` names them; `all` (the default, user's choice) is every source under the OGL. A source with unclear terms goes in `share.OWN_TERMS`, so it's shared only when named.
     They must never write elsewhere, force, merge or publish anything else. Never run `watch_sources` on the app's own database.
     Check `gh pr list` when starting a chat: the user isn't notified without ntfy.
-  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE, DESNZ, Ofcom, DWP, SDS, children's social work, free personal care, school statistics, the Welfare Fund, planning, Council Tax, the household survey and councils' climate reports so far): `bronze/public.py` saves their files (`Linked` finds a file on a
+  - The other sources (PHS, the Housing Regulator, SEPA, NRS, Nomis, ASHE, DESNZ, Ofcom, DWP, SDS, children's social work, free personal care, school statistics, the Welfare Fund, planning, Council Tax, the household survey, councils' climate reports and the Care Inspectorate so far): `bronze/public.py` saves their files (`Linked` finds a file on a
     page by its link's title, never a guess, with `years` for a title holding its year; `Yearly` saves a file a year as `<key>_<year>` (`split`, `after`: words after the year, `since`); `Collected` follows a gov.scot collection to the newest year's page; `Nomis` joins an API's pages, only when the
     dataset's date changes; `Newest` takes the newest year's page that links the file; `GovUk` finds a GOV.UK page's file by title through its content API; `EachYear` saves `<key>_<year>` from each year's own page, with `earlier` years elsewhere (`split`: "2024-25" pages, saved by the first year); `GovUkLatest` follows a GOV.UK collection's latest release; `Quarterly` saves each release linked from a collection as `<key>_<YYYYMM>`, the month it ends; `Downloads` saves each year's file from a page of labelled downloads, by the label's year), `tidy.py` reads any table by `packs/<source>/` (no
     Django), `areas.py` names councils by any code or spelling, `datasets.py` builds `SourceValue`, one generic table (a pack's `each_row` keeps a list, such as a log,
@@ -78,6 +78,11 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     gives the LGBF's, where the LGBF hasn't taken in the newest; `spread` gives the range rounded counts allow. Raise `datasets.VERSION` when reading changes. **Keep each source's own period**; the LGBF year is a separate
     field by a proved rule, as LGBF years label calendar years as split years. A new source: its files, its pack, its
     family in `packs.TABLES`, its rebuilds, then `manage.py ingest_public <source>` and `check_packs`.
+  - **The Care Inspectorate's Datastore holds personal details** (managers, contacts; childminders are people at home).
+    `bronze/removal.py` blanks a service's details in every saved file and in each new one before it's saved
+    (Data → Removing someone's details; the scheduler does it, and tells the collector). It's the only change to bronze the
+    database allows, only for `ci_` files (bronze 0006). Its pack reads registration numbers, never names or contacts;
+    keep it so. It's never shared (`share.NEVER`). `Monthly` finds its files: each March since 2015, every month since.
   - `periods.py`: the period each LGBF figure really covers (`period`, beside the LGBF's `year`), set in enrichment from
     the LGBF pack's `periods`. The LGBF labels calendar years, months and pooled surveys as split years. Only proved or
     stated rules; otherwise the label stays, marked not confirmed. Show `row|period` on pages, not `row.year`.

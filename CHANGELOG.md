@@ -8,6 +8,13 @@
   everything an ordinary user can, with their own copy, but not account settings, API tokens, picture uploads or data
   checks. At most 20 at once. Turning it off ends every visit.
 
+- **Care Inspectorate: every registered care service.** Its Datastore is checked daily: each March since 2015 and
+  every month since November 2025. The clean tables keep each service's kind, provider type, places, staff and grades
+  by registration number, never names or contacts. Find them under Data map, or build datasets from them.
+- **Removing someone's details.** The Datastore names managers and gives contacts, and childminders are people
+  working at home. Under Sources and data → Removing someone's details, an administrator finds a service, sees what's
+  held, and removes it from every saved file and from each new one before it's saved. The collector is told too.
+
 ## 0.9.7 (2026-12-22)
 
 - **Sharing history is on for every source by default.** The collector's `SHARE_HISTORY` now takes `all`, which is

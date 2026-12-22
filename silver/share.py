@@ -42,6 +42,10 @@ OWN_TERMS = {
     "published by the Sustainable Scotland Network. Re-use is on the publisher's terms.",
 }
 
+# Never shared, even when named: their files hold personal details that may have to be removed
+# (bronze/removal.py), and a published copy couldn't be.
+NEVER = {"ci": "The Care Inspectorate's files name services' managers and give their contacts."}
+
 
 def about(family: str) -> dict:
     """What a family's release says about its files: whose they are and the terms."""
@@ -98,6 +102,8 @@ def upload(github, release: dict, name: str, content: bytes) -> None:
 
 def publish(github, family: str) -> int:
     """Upload what isn't shared yet. Returns how many versions were added."""
+    if family in NEVER:
+        raise ValueError(f"{family} is never shared: {NEVER[family]}")
     said = about(family)
     release = github.history(family) or github.start_history(
         family, said["title"], f"{said['credit']}\n\n{said['licence']}"

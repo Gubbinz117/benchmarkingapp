@@ -1515,3 +1515,33 @@ class PageTests(SignedIn, TestCase):
 
 def save_text(snapshot) -> str:
     return gzip.decompress(snapshot.original.content).decode()
+
+
+class CareInspectorateTests(SimpleTestCase):
+    """Engine 12, as the Care Inspectorate's pack uses it."""
+
+    def test_columns_renamed_each_year_months_and_the_newest_files_month(self):
+        pack = json.loads(Path(settings.BASE_DIR, "packs/ci/1.json").read_text())
+        tidy.validate(pack["tables"])
+        services = pack["tables"]["services"]
+        header = (
+            "CSNumber,CareService,ServiceName,Manager_Name,Council_Area_Name,MinGrade,"
+            "Complaints_upheld_2627,Dec25_Annual_Return_Submitted,first_date_2627"
+        )
+        content = (
+            f"{header}\r\nCS2010000001,Child Minding,Jo Bloggs,Jo Bloggs,Fife,5,0,Yes,\r\n"
+            "CS2003000002,Care Home Service,Hill,A Manager,outside Scotland,,1,No,\r\n"
+        )
+        reading = tidy.read(content.encode(), "csv", services, pack["councils"],
+                            "ci_datastore_202611")  # fmt: skip
+        self.assertEqual(reading.unknown_columns, [])  # Complaints_upheld_{year} and so on
+        lowest = [v for v in reading.values if v.measure == "lowest"]
+        self.assertEqual([(v.area, v.period, v.value) for v in lowest], [("Fife", "2026-11", 5.0)])
+        self.assertEqual(lowest[0].dims["service"], "CS2010000001")
+        texts = " ".join(str(v.dims) + v.text for v in reading.values)
+        self.assertNotIn("Bloggs", texts)  # names are never read
+        self.assertNotIn("Complaints_upheld_2627", json.dumps(pack))
+        march = pack["tables"]["march"]["family"]
+        self.assertTrue(tidy.in_range("202603", march))
+        self.assertFalse(tidy.in_range("202611", march))
+        self.assertFalse(tidy.in_range("201903", march))  # before its `from`

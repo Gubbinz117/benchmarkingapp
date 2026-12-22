@@ -1,4 +1,5 @@
 import gzip
+import os
 from pathlib import PurePosixPath
 
 from django.conf import settings
@@ -9,9 +10,13 @@ from django.utils.csp import CSP
 from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_deny
 from django.views.decorators.csp import csp_override
+from django.views.decorators.http import require_http_methods
 
+from accounts.access import admin_required
+
+from . import removal
 from .lfr import file_name
-from .models import Snapshot
+from .models import RemovedService, Snapshot
 from .sources import SOURCES
 
 
@@ -55,4 +60,33 @@ def original(request, pk):
         gzip.decompress(item.original.content),
         content_type="application/octet-stream",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@never_cache
+@admin_required
+@require_http_methods(["GET", "POST"])
+def removals(request):
+    """Removing a care service's personal details (removal.py). Shows what's held, then puts
+    the service on the removal list; the scheduler blanks the saved files within a minute."""
+    problem, query = "", request.GET.get("q", "").strip()
+    if request.method == "POST":
+        try:
+            removal.ask(
+                request.POST.get("number", ""), request.POST.get("name_too") == "on", request.user
+            )
+        except removal.RemovalError as error:
+            problem = str(error)
+        else:
+            return redirect("removals")
+    return render(
+        request,
+        "bronze/removals.html",
+        {
+            "query": query,
+            "found": removal.find(query) if query else [],
+            "problem": problem,
+            "removed": RemovedService.objects.select_related("removed_by")[:200],
+            "nightly": int(os.environ.get("BACKUP_DAILY_KEEP") or 14),
+        },
     )

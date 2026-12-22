@@ -8,7 +8,7 @@ from django.utils import timezone
 from accounts import demo
 from accounts.outbox import notify
 from accounts.views import clean_up_requests
-from bronze import history, lfr, public
+from bronze import history, lfr, public, removal
 from bronze.ingest import ingest
 from bronze.schedule import due_sources
 from bronze.sources import SOURCES
@@ -34,6 +34,8 @@ class Command(BaseCommand):
             history_only = bool(asked and asked.kind == asked.Kind.HISTORY)
             try:
                 demo.remove_expired()  # visitors whose time is up (accounts/demo.py)
+                removal.run_waiting()  # people's details asked to be removed (bronze/removal.py)
+                removal.tell_collector()
                 if asked:
                     updates.start(asked)
                 due = due_sources(timezone.now(), settings.INGEST_TIME)

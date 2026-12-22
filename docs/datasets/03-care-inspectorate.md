@@ -87,3 +87,26 @@ Asked for by the user on 2026-12-18. **Build it with this source, before the fir
 ## Decided by the user
 - Keep names and contact details, as they're already public.
 - Reuse terms aren't a concern, as a regulator publishes this through its data portal.
+
+## As built (2026-12-22, not released)
+- **Files:** `ci_datastore_<YYYYMM>`, found by `public.Monthly` from the Datastore page: every release whose link says
+  "Datastore as at 30 November 2026" or "As at March 2018". 24 files: each March from 2015 (22 March in 2021), and every
+  month since November 2025. Each CSV comes from the Care Inspectorate's own file store (`public.CI_FILES`).
+- **Pack 1 (engine 12)**, registration numbers only, never names, managers or contacts:
+  - `ci.services`: the newest month, a line per service: kind, subtype, provided by, client group, status; places,
+    staff (whole-time equivalent), beds, lowest and highest grade, the six key questions' grades, SIMD decile and the
+    last inspection. 96,745 values.
+  - `ci.march_early` (2015 to 2020) and `ci.march` (since 2021): each service's places and lowest grade each March,
+    split in two to stay small. 152,415 and 125,642 values. The old `Quality_of_...` grades aren't read yet.
+  - 54 services `outside Scotland` stay apart (area type other). Columns renamed each year are ignored by `{year}`
+    patterns; the complaints, enforcement and inspection columns aren't read yet.
+- They're lists, so they sit in the data map, people's datasets and the API, not as charts on the council page.
+  **Still to do:** a council summary (share graded good or better, by kind, as calculated medians), the complaints and
+  requirements by year, and the old themes' grades.
+- **Removing someone's details: built** (`bronze/removal.py`, Data → Removing someone's details), as designed above.
+  The page shows what the newest file holds and asks whether the name and provider go too. The scheduler blanks every
+  saved version within a minute (one line changes; the checksum stays the download's) and tells a linked collector.
+  The database lets an original change only while `Blanking` holds a permit, only for `ci_` files, and only its
+  content (bronze 0006). The clean tables never hold the details, so people's datasets, reports and PDFs don't either.
+  If an older backup is restored, the page says to remove the service again.
+- Never shared on GitHub (`share.NEVER`), even if `SHARE_HISTORY` names it.

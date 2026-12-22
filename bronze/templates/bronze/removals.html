@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block title %}Removing someone's details{% endblock %}
+{% block content %}
+<h1>Removing someone's details</h1>
+<p>The Care Inspectorate's Datastore names each care service's manager and gives its address, phone and email. For a
+  childminder that's a person working from home. Here you can remove those details for a service: from every saved copy
+  of the file, and from each new one before it's saved, so next month's file doesn't bring them back. Its grades, type,
+  places and council stay, so no figure changes.</p>
+<form method="get" class="card">
+  <label for="q">Service name or registration number</label>
+  <p class="actions"><input id="q" name="q" value="{{ query }}" minlength="3" required> <button type="submit">Find</button></p>
+</form>
+{% if problem %}<div class="message warning" role="alert">{{ problem }}</div>{% endif %}
+{% if query %}
+  {% for service in found %}
+  <form method="post" class="card">{% csrf_token %}
+    <h2>{{ service.name|default:"(no name)" }} <small>{{ service.number }}</small></h2>
+    {% if service.held %}
+    <table><caption class="hidden">What the newest file holds for {{ service.number }}</caption>
+      <thead><tr><th scope="col">Column</th><th scope="col">What's held</th></tr></thead>
+      <tbody>{% for column, value in service.held %}<tr><td>{{ column }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p>The newest file holds no details for this service.</p>{% endif %}
+    <input type="hidden" name="number" value="{{ service.number }}">
+    <p><label><input type="checkbox" name="name_too"> Its name and provider as well <small>(a childminder's are their own name)</small></label></p>
+    <p class="actions"><button type="submit" class="primary">Remove these details</button></p>
+  </form>
+  {% empty %}
+  <p>No service in the newest file matches "{{ query }}". You can still remove one by its registration number:</p>
+  <form method="post" class="card">{% csrf_token %}
+    <p class="actions"><input name="number" value="{{ query }}" aria-label="Registration number" required>
+      <label><input type="checkbox" name="name_too"> Its name and provider as well</label>
+      <button type="submit">Remove its details</button></p>
+  </form>
+  {% endfor %}
+{% endif %}
+
+<h2>The removal list</h2>
+{% if removed %}
+<table><caption class="hidden">Services whose details are removed</caption>
+  <thead><tr><th scope="col">Registration number</th><th scope="col">Name too</th><th scope="col">Asked</th><th scope="col">By</th><th scope="col">Saved copies</th><th scope="col">Collector</th></tr></thead>
+  <tbody>{% for entry in removed %}<tr><td>{{ entry.number }}</td><td>{{ entry.name_too|yesno:"Yes,No" }}</td>
+    <td>{{ entry.removed_at|date:"j M Y, H:i" }}</td><td>{{ entry.removed_by.username|default:"(gone)" }}</td>
+    <td>{% if entry.done_at %}Blanked {{ entry.done_at|date:"j M Y, H:i" }}{% else %}<span class="badge warning">Waiting</span> within a minute{% endif %}</td>
+    <td>{% if entry.sent %}Told{% else %}Not yet{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>Nobody's details have been removed.</p>{% endif %}
+
+<h2>Where else the details are</h2>
+<ul>
+  <li><strong>The clean tables, people's datasets, reports and PDFs</strong> never hold them: they keep only the
+    registration number.</li>
+  <li><strong>The collector</strong>, if it's linked, is told the list and blanks its own copies. They're never shared
+    on GitHub.</li>
+  <li><strong>Backups</strong> made before a removal keep the details until they're replaced: about {{ nightly }} days
+    for nightly copies. If you restore one, remove the service here again.</li>
+  <li><strong>The Care Inspectorate</strong> still publishes them: ask the person to contact it as well.</li>
+</ul>
+<p><small>The list holds the registration number, when and by whom, never the details removed.</small></p>
+{% endblock %}

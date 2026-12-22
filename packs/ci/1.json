@@ -1,0 +1,706 @@
+{
+ "source": "ci",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 12,
+ "why": "The Care Inspectorate's Datastore: every registered care service and its grades, without names or contacts.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "services": {
+   "title": "Care services and their grades, newest month",
+   "about": "Every care service registered with the Care Inspectorate, from its Datastore: what kind it is, who provides it, its registered places and staff, and its grades (1 unsatisfactory to 6 excellent), the lowest and highest and by key question. A blank grade means not graded yet. Services are shown by registration number only: the file's names, managers and contact details aren't read. The LGBF's SW07 and CHN18 come from the Care Inspectorate too, but count in their own way (CHN18 only funded providers), so these aren't the LGBF's figures.",
+   "files": [
+    "ci_datastore"
+   ],
+   "area": {
+    "names": [
+     "Council_Area_Name"
+    ]
+   },
+   "family": {
+    "read": "newest"
+   },
+   "period_of_file": {
+    "kind": "month"
+   },
+   "lgbf_year": "none",
+   "each_row": true,
+   "dims": {
+    "service": {
+     "title": "Service (registration number)",
+     "names": [
+      "CSNumber",
+      "CaseNumber"
+     ],
+     "needed": true
+    },
+    "kind": {
+     "title": "Kind of service",
+     "names": [
+      "CareService"
+     ]
+    },
+    "subtype": {
+     "title": "Subtype",
+     "names": [
+      "Subtype"
+     ]
+    },
+    "sector": {
+     "title": "Provided by",
+     "names": [
+      "ServiceType",
+      "Service Type"
+     ]
+    },
+    "client": {
+     "title": "Client group",
+     "names": [
+      "Client_group"
+     ]
+    },
+    "status": {
+     "title": "Status",
+     "names": [
+      "ServiceStatus"
+     ]
+    }
+   },
+   "measures": {
+    "places": {
+     "title": "Registered places",
+     "names": [
+      "Registered_Places"
+     ],
+     "unit": "count"
+    },
+    "staff": {
+     "title": "Staff, whole-time equivalent",
+     "names": [
+      "NumberStaff"
+     ],
+     "unit": "number"
+    },
+    "beds": {
+     "title": "Beds (care homes)",
+     "names": [
+      "TotalBeds"
+     ],
+     "unit": "count"
+    },
+    "lowest": {
+     "title": "Lowest grade, 1 to 6",
+     "names": [
+      "MinGrade"
+     ],
+     "unit": "number"
+    },
+    "highest": {
+     "title": "Highest grade, 1 to 6",
+     "names": [
+      "MaxGrade"
+     ],
+     "unit": "number"
+    },
+    "wellbeing": {
+     "title": "Grade: how well do we support people's wellbeing?",
+     "names": [
+      "KQ_Support_Wellbeing"
+     ],
+     "unit": "number"
+    },
+    "planning": {
+     "title": "Grade: how well is care and support planned?",
+     "names": [
+      "KQ_Care_and_Support_Planning"
+     ],
+     "unit": "number"
+    },
+    "setting": {
+     "title": "Grade: how good is our setting?",
+     "names": [
+      "KQ_Setting"
+     ],
+     "unit": "number"
+    },
+    "staff_team": {
+     "title": "Grade: how good is our staff team?",
+     "names": [
+      "KQ_Staff_Team"
+     ],
+     "unit": "number"
+    },
+    "leadership": {
+     "title": "Grade: how good is our leadership?",
+     "names": [
+      "KQ_Leadership"
+     ],
+     "unit": "number"
+    },
+    "play": {
+     "title": "Grade: how good is our care, play and learning?",
+     "names": [
+      "KQ_Care_Play_and_Learning"
+     ],
+     "unit": "number"
+    },
+    "simd_decile": {
+     "title": "Deprivation of its data zone (SIMD decile, 1 most deprived)",
+     "names": [
+      "SIMD2020_Decile"
+     ],
+     "unit": "number"
+    },
+    "last_inspection": {
+     "title": "Last inspected",
+     "names": [
+      "Last_inspection_Date"
+     ],
+     "unit": "date"
+    }
+   },
+   "ignore": [
+    "AdditionalSubtypes",
+    "Address_line_1",
+    "Address_line_2",
+    "Address_line_3",
+    "Address_line_4",
+    "Area",
+    "Area_Team",
+    "BedsInBedroomsFor3OrMore",
+    "BedsInDoubleRooms",
+    "CHP_Name",
+    "CS_Planning_change",
+    "CS_Wellbeing_change",
+    "CS_change",
+    "CancelReqDate",
+    "CareHome_Main_Area_of_Care",
+    "Care_Home_All_Areas_of_Provision",
+    "CaseNumber_Combined",
+    "ChopUPRN",
+    "Comb_Eval_CareSupport_Planning",
+    "Comb_Eval_CareSupport_Wellbeing",
+    "Comb_Eval_Leadership_ML",
+    "Comb_Eval_Setting_Env",
+    "Comb_Eval_Staff_StaffTeam",
+    "Combined_Service_",
+    "Complaints_upheld_{year}",
+    "Complnt_upheld_or_partially_{year}",
+    "Count any reqs {year}",
+    "Datazone",
+    "DateReg",
+    "Date_Reg",
+    "Dec{year}_Annual_Return_Submitted",
+    "EN_change",
+    "Eforms_email_address",
+    "Enforcements_issued_{year}",
+    "Expanded_RAD",
+    "GradeSpread",
+    "Health_Board_Name",
+    "Integration_Authority_Name",
+    "KQ_COVID19",
+    "KQ_CPL_change",
+    "KQ_Leadership_change",
+    "KQ_Planning_change",
+    "KQ_Setting_change",
+    "KQ_Staff_change",
+    "KQ_Wellbeing_change",
+    "Leadership_change",
+    "ML_change",
+    "ManagerName",
+    "Manager_Name",
+    "MinGrade_change",
+    "Month_latest_grading",
+    "Provided_by_Local_Authority",
+    "PublicList",
+    "Publication_of_Latest_Grading",
+    "Quality_of_Care_and_Support",
+    "Quality_of_Environment",
+    "Quality_of_Information",
+    "Quality_of_Mgmt_and_Lship",
+    "Quality_of_Staffing",
+    "RAD",
+    "RADScore",
+    "RAD_SAT_Score",
+    "SIMD16_Decile",
+    "SIMD2020_Rank",
+    "SIMD_rank",
+    "SP_number",
+    "ST_change",
+    "ServiceName",
+    "ServiceProvider",
+    "Service_Email",
+    "Service_Phone_Number",
+    "Service_Postcode",
+    "Service_Provider",
+    "Service_town",
+    "Setting_change",
+    "SingleBedrooms",
+    "Staff_change",
+    "Year_Month_latest_grade",
+    "any_requirements_{year}",
+    "fifth_case_{year}",
+    "fifth_date_{year}",
+    "fifth_recs_{year}",
+    "fifth_reqs_{year}",
+    "first_case_{year}",
+    "first_date_{year}",
+    "first_recs_{year}",
+    "first_reqs_{year}",
+    "fourth_case_{year}",
+    "fourth_date_{year}",
+    "fourth_recs_{year}",
+    "fourth_reqs_{year}",
+    "second_case_{year}",
+    "second_date_{year}",
+    "second_recs_{year}",
+    "second_reqs_{year}",
+    "sixth_case_{year}",
+    "sixth_date_{year}",
+    "sixth_recs_{year}",
+    "sixth_reqs_{year}",
+    "third_case_{year}",
+    "third_date_{year}",
+    "third_recs_{year}",
+    "third_reqs_{year}"
+   ]
+  },
+  "march_early": {
+   "title": "Care services each March, 2015 to 2020",
+   "about": "Each care service's registered places and lowest grade as at each March (22 March in 2021), by registration number, from the Care Inspectorate's yearly Datastore. A blank grade means not graded yet.",
+   "files": [
+    "ci_datastore"
+   ],
+   "area": {
+    "names": [
+     "Council_Area_Name"
+    ]
+   },
+   "family": {
+    "read": "each",
+    "months": [
+     3
+    ],
+    "to": "202003"
+   },
+   "period_of_file": {
+    "kind": "month"
+   },
+   "lgbf_year": "none",
+   "each_row": true,
+   "dims": {
+    "service": {
+     "title": "Service (registration number)",
+     "names": [
+      "CSNumber",
+      "CaseNumber"
+     ],
+     "needed": true
+    },
+    "kind": {
+     "title": "Kind of service",
+     "names": [
+      "CareService"
+     ]
+    },
+    "sector": {
+     "title": "Provided by",
+     "names": [
+      "ServiceType",
+      "Service Type"
+     ]
+    },
+    "client": {
+     "title": "Client group",
+     "names": [
+      "Client_group"
+     ]
+    }
+   },
+   "measures": {
+    "places": {
+     "title": "Registered places",
+     "names": [
+      "Registered_Places"
+     ],
+     "unit": "count"
+    },
+    "lowest": {
+     "title": "Lowest grade, 1 to 6",
+     "names": [
+      "MinGrade"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "AdditionalSubtypes",
+    "Address_line_1",
+    "Address_line_2",
+    "Address_line_3",
+    "Address_line_4",
+    "Area",
+    "Area_Team",
+    "BedsInBedroomsFor3OrMore",
+    "BedsInDoubleRooms",
+    "CHP_Name",
+    "CS_Planning_change",
+    "CS_Wellbeing_change",
+    "CS_change",
+    "CancelReqDate",
+    "CareHome_Main_Area_of_Care",
+    "Care_Home_All_Areas_of_Provision",
+    "CaseNumber_Combined",
+    "ChopUPRN",
+    "Comb_Eval_CareSupport_Planning",
+    "Comb_Eval_CareSupport_Wellbeing",
+    "Comb_Eval_Leadership_ML",
+    "Comb_Eval_Setting_Env",
+    "Comb_Eval_Staff_StaffTeam",
+    "Combined_Service_",
+    "Complaints_upheld_{year}",
+    "Complnt_upheld_or_partially_{year}",
+    "Count any reqs {year}",
+    "Datazone",
+    "DateReg",
+    "Date_Reg",
+    "Dec{year}_Annual_Return_Submitted",
+    "EN_change",
+    "Eforms_email_address",
+    "Enforcements_issued_{year}",
+    "Expanded_RAD",
+    "GradeSpread",
+    "Health_Board_Name",
+    "Integration_Authority_Name",
+    "KQ_COVID19",
+    "KQ_CPL_change",
+    "KQ_Care_Play_and_Learning",
+    "KQ_Care_and_Support_Planning",
+    "KQ_Leadership",
+    "KQ_Leadership_change",
+    "KQ_Planning_change",
+    "KQ_Setting",
+    "KQ_Setting_change",
+    "KQ_Staff_Team",
+    "KQ_Staff_change",
+    "KQ_Support_Wellbeing",
+    "KQ_Wellbeing_change",
+    "Last_inspection_Date",
+    "Leadership_change",
+    "ML_change",
+    "ManagerName",
+    "Manager_Name",
+    "MaxGrade",
+    "MinGrade_change",
+    "Month_latest_grading",
+    "NumberStaff",
+    "Provided_by_Local_Authority",
+    "PublicList",
+    "Publication_of_Latest_Grading",
+    "Quality_of_Care_and_Support",
+    "Quality_of_Environment",
+    "Quality_of_Information",
+    "Quality_of_Mgmt_and_Lship",
+    "Quality_of_Staffing",
+    "RAD",
+    "RADScore",
+    "RAD_SAT_Score",
+    "SIMD16_Decile",
+    "SIMD2020_Decile",
+    "SIMD2020_Rank",
+    "SIMD_rank",
+    "SP_number",
+    "ST_change",
+    "ServiceName",
+    "ServiceProvider",
+    "ServiceStatus",
+    "Service_Email",
+    "Service_Phone_Number",
+    "Service_Postcode",
+    "Service_Provider",
+    "Service_town",
+    "Setting_change",
+    "SingleBedrooms",
+    "Staff_change",
+    "Subtype",
+    "TotalBeds",
+    "Year_Month_latest_grade",
+    "any_requirements_{year}",
+    "fifth_case_{year}",
+    "fifth_date_{year}",
+    "fifth_recs_{year}",
+    "fifth_reqs_{year}",
+    "first_case_{year}",
+    "first_date_{year}",
+    "first_recs_{year}",
+    "first_reqs_{year}",
+    "fourth_case_{year}",
+    "fourth_date_{year}",
+    "fourth_recs_{year}",
+    "fourth_reqs_{year}",
+    "second_case_{year}",
+    "second_date_{year}",
+    "second_recs_{year}",
+    "second_reqs_{year}",
+    "sixth_case_{year}",
+    "sixth_date_{year}",
+    "sixth_recs_{year}",
+    "sixth_reqs_{year}",
+    "third_case_{year}",
+    "third_date_{year}",
+    "third_recs_{year}",
+    "third_reqs_{year}"
+   ]
+  },
+  "march": {
+   "title": "Care services each March, since 2021",
+   "about": "Each care service's registered places and lowest grade as at each March (22 March in 2021), by registration number, from the Care Inspectorate's yearly Datastore. A blank grade means not graded yet.",
+   "files": [
+    "ci_datastore"
+   ],
+   "area": {
+    "names": [
+     "Council_Area_Name"
+    ]
+   },
+   "family": {
+    "read": "each",
+    "months": [
+     3
+    ],
+    "from": "202103"
+   },
+   "period_of_file": {
+    "kind": "month"
+   },
+   "lgbf_year": "none",
+   "each_row": true,
+   "dims": {
+    "service": {
+     "title": "Service (registration number)",
+     "names": [
+      "CSNumber",
+      "CaseNumber"
+     ],
+     "needed": true
+    },
+    "kind": {
+     "title": "Kind of service",
+     "names": [
+      "CareService"
+     ]
+    },
+    "sector": {
+     "title": "Provided by",
+     "names": [
+      "ServiceType",
+      "Service Type"
+     ]
+    },
+    "client": {
+     "title": "Client group",
+     "names": [
+      "Client_group"
+     ]
+    }
+   },
+   "measures": {
+    "places": {
+     "title": "Registered places",
+     "names": [
+      "Registered_Places"
+     ],
+     "unit": "count"
+    },
+    "lowest": {
+     "title": "Lowest grade, 1 to 6",
+     "names": [
+      "MinGrade"
+     ],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "AdditionalSubtypes",
+    "Address_line_1",
+    "Address_line_2",
+    "Address_line_3",
+    "Address_line_4",
+    "Area",
+    "Area_Team",
+    "BedsInBedroomsFor3OrMore",
+    "BedsInDoubleRooms",
+    "CHP_Name",
+    "CS_Planning_change",
+    "CS_Wellbeing_change",
+    "CS_change",
+    "CancelReqDate",
+    "CareHome_Main_Area_of_Care",
+    "Care_Home_All_Areas_of_Provision",
+    "CaseNumber_Combined",
+    "ChopUPRN",
+    "Comb_Eval_CareSupport_Planning",
+    "Comb_Eval_CareSupport_Wellbeing",
+    "Comb_Eval_Leadership_ML",
+    "Comb_Eval_Setting_Env",
+    "Comb_Eval_Staff_StaffTeam",
+    "Combined_Service_",
+    "Complaints_upheld_{year}",
+    "Complnt_upheld_or_partially_{year}",
+    "Count any reqs {year}",
+    "Datazone",
+    "DateReg",
+    "Date_Reg",
+    "Dec{year}_Annual_Return_Submitted",
+    "EN_change",
+    "Eforms_email_address",
+    "Enforcements_issued_{year}",
+    "Expanded_RAD",
+    "GradeSpread",
+    "Health_Board_Name",
+    "Integration_Authority_Name",
+    "KQ_COVID19",
+    "KQ_CPL_change",
+    "KQ_Care_Play_and_Learning",
+    "KQ_Care_and_Support_Planning",
+    "KQ_Leadership",
+    "KQ_Leadership_change",
+    "KQ_Planning_change",
+    "KQ_Setting",
+    "KQ_Setting_change",
+    "KQ_Staff_Team",
+    "KQ_Staff_change",
+    "KQ_Support_Wellbeing",
+    "KQ_Wellbeing_change",
+    "Last_inspection_Date",
+    "Leadership_change",
+    "ML_change",
+    "ManagerName",
+    "Manager_Name",
+    "MaxGrade",
+    "MinGrade_change",
+    "Month_latest_grading",
+    "NumberStaff",
+    "Provided_by_Local_Authority",
+    "PublicList",
+    "Publication_of_Latest_Grading",
+    "Quality_of_Care_and_Support",
+    "Quality_of_Environment",
+    "Quality_of_Information",
+    "Quality_of_Mgmt_and_Lship",
+    "Quality_of_Staffing",
+    "RAD",
+    "RADScore",
+    "RAD_SAT_Score",
+    "SIMD16_Decile",
+    "SIMD2020_Decile",
+    "SIMD2020_Rank",
+    "SIMD_rank",
+    "SP_number",
+    "ST_change",
+    "ServiceName",
+    "ServiceProvider",
+    "ServiceStatus",
+    "Service_Email",
+    "Service_Phone_Number",
+    "Service_Postcode",
+    "Service_Provider",
+    "Service_town",
+    "Setting_change",
+    "SingleBedrooms",
+    "Staff_change",
+    "Subtype",
+    "TotalBeds",
+    "Year_Month_latest_grade",
+    "any_requirements_{year}",
+    "fifth_case_{year}",
+    "fifth_date_{year}",
+    "fifth_recs_{year}",
+    "fifth_reqs_{year}",
+    "first_case_{year}",
+    "first_date_{year}",
+    "first_recs_{year}",
+    "first_reqs_{year}",
+    "fourth_case_{year}",
+    "fourth_date_{year}",
+    "fourth_recs_{year}",
+    "fourth_reqs_{year}",
+    "second_case_{year}",
+    "second_date_{year}",
+    "second_recs_{year}",
+    "second_reqs_{year}",
+    "sixth_case_{year}",
+    "sixth_date_{year}",
+    "sixth_recs_{year}",
+    "sixth_reqs_{year}",
+    "third_case_{year}",
+    "third_date_{year}",
+    "third_recs_{year}",
+    "third_reqs_{year}"
+   ]
+  }
+ }
+}

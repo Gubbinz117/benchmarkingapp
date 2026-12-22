@@ -244,11 +244,30 @@ def names_of(spec: dict) -> dict[str, str]:
         for name in item.get("flag", []):
             found[plain(name)] = f"measure:{key}:flag"
     for name in spec.get("ignore", []):
+        if YEAR_MARK in name:
+            continue  # engine 12: a pattern (`year_patterns`)
         # Engine 11: "name#2" ignores only the second column of that name (a repeated total).
         if match := re.match(r"^(.*)#(\d)$", name):
             found[f"{plain(match[1])}#{match[2]}"] = "ignore"
         else:
             found[plain(name)] = "ignore"
+    return found
+
+
+YEAR_MARK = "{year}"
+
+
+def year_patterns(spec: dict) -> list[re.Pattern]:
+    """Engine 12: ignored names with `{year}` in them, for columns renamed as years roll on:
+    "Complaints_upheld_{year}" is Complaints_upheld_2627, _2526 and so on (four digits, or a
+    split year such as 2026-27)."""
+    found = []
+    for name in spec.get("ignore", []):
+        if YEAR_MARK in name:
+            words = re.escape(plain(name.replace(YEAR_MARK, "1111yr")))
+            found.append(
+                re.compile(words.replace("1111yr", r"(?:19|20)?\d\d(?: ?(?:19|20)?\d\d)?"))
+            )
     return found
 
 
@@ -358,7 +377,7 @@ def read_part(
         content, kind = member(content, spec["member"])
     if "period_of_file" in spec:
         item = spec["period_of_file"]
-        if spec.get("family", {}).get("read") == "each":
+        if "family" in spec:  # engine 12: "newest" as well as "each"
             found = period_of_key(file, item["kind"])
         elif file not in item["files"]:
             raise ReadError(f"The rules give no period for {file or 'this file'}")
@@ -575,14 +594,17 @@ def area_of_file(header: list, rows: list, spec: dict, file: str) -> tuple[list,
 
 
 def in_range(stamp: str, family: dict) -> bool:
-    """A saved file's period (`202603`) within a family's `from` and `to`, both kept."""
+    """A saved file's period (`202603`) within a family's `from` and `to`, both kept, and in
+    its `months` if it names some (engine 12: each March's file of a monthly family)."""
+    if family.get("months") and (len(stamp) != 6 or int(stamp[4:]) not in family["months"]):
+        return False
     return family.get("from", "") <= stamp and (not family.get("to") or stamp <= family["to"])
 
 
 def period_of_key(file: str, kind: str) -> str:
     """Engine 11: a file's period from its own key, as its finder saved it: `swf_202603` is the
     quarter ending March 2026; `dhp_202603` (financial) the year ending then, 2025-26; `csw_2024`
-    the year 2024 (2024-25 for split years)."""
+    the year 2024 (2024-25 for split years); `ci_202611` (month) November 2026."""
     match = re.search(r"_((?:19|20)\d\d)(0[1-9]|1[0-2])?$", file)
     if not match or (kind == "quarter" and not match[2]):
         raise ReadError(f"No {kind} period in the file's name {file or '(none)'}")
@@ -592,6 +614,8 @@ def period_of_key(file: str, kind: str) -> str:
     if kind in ("financial", "academic") and match[2]:
         year = year - 1 if int(match[2]) <= (3 if kind == "financial" else 8) else year
         return f"{year}-{(year + 1) % 100:02d}"
+    if kind == "month" and match[2]:
+        return period(f"{year}-{match[2]}", kind)  # engine 12: a monthly file, `ci_202611`
     if match[2]:
         raise ReadError(f"A {kind} period can't be read from {file}")
     if kind in ("financial", "academic"):
@@ -773,6 +797,7 @@ def read_rows(
     header: list[str], rows: Iterable[list[str]], spec: dict, spellings=None, place=None
 ) -> Reading:
     reading, known = Reading(place=place or {}), names_of(spec)
+    patterns = year_patterns(spec)
     columns: dict[str, int] = {}
     across = spec.get("periods_across", {}).get("kind")
     times: dict[str, int] = {}
@@ -802,6 +827,8 @@ def read_rows(
                 notes[what] = note
             except ValueError:
                 pass
+        if what is None and any(pattern.fullmatch(plain(name)) for pattern in patterns):
+            what = "ignore"
         if what is None:
             if plain(name):
                 reading.unknown_columns.append(name)
@@ -1103,7 +1130,13 @@ def validate(tables) -> None:
                      and not spec["dims"][item["across"]]["names"],
                      f"{here}.answers.across: a breakdown with no names, or period")  # fmt: skip
         if "family" in spec:
-            item = obj(spec["family"], f"{here}.family", {"read", "from", "to"}, {"read"})
+            item = obj(spec["family"], f"{here}.family", {"read", "from", "to", "months"},
+                       {"read"})  # fmt: skip
+            months = item.get("months", [])
+            need(isinstance(months, list) and len(months) <= 12
+                 and all(m in range(1, 13) for m in months if isinstance(m, int))
+                 and all(isinstance(m, int) and not isinstance(m, bool) for m in months),
+                 f"{here}.family.months: month numbers, 1 to 12")  # fmt: skip
             need(item["read"] in ("each", "newest"), f"{here}.family.read: each or newest")
             for end in ("from", "to"):
                 if end in item:
@@ -1157,9 +1190,10 @@ def validate(tables) -> None:
             item = obj(spec["period_of_file"], f"{here}.period_of_file", {"kind", "files"},
                        {"kind"})  # fmt: skip
             need(item["kind"] in PERIODS, f"{here}.period_of_file.kind is unknown")
-            each = spec.get("family", {}).get("read") == "each"
-            # Engine 11: a family read "each" takes every file's period from its own key.
-            need(each != ("files" in item), f"{here}.period_of_file: files, or a family's each")
+            each = "family" in spec
+            # Engine 11: a family read "each" takes every file's period from its own key, and
+            # engine 12 the newest file's too.
+            need(each != ("files" in item), f"{here}.period_of_file: files, or a family")
             if "files" in item:
                 files = obj(item["files"], f"{here}.period_of_file.files", set(spec["files"]))
                 need(set(files) == set(spec["files"]),

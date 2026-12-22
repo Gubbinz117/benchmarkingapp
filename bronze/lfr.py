@@ -199,9 +199,17 @@ def save(document: Document, now: datetime) -> bool:
 
 
 def save_version(
-    key: str, content: bytes, name: str, *, url: str, modified: str, now: datetime
+    key: str,
+    content: bytes,
+    name: str,
+    *,
+    url: str,
+    modified: str,
+    now: datetime,
+    stored: bytes | None = None,
 ) -> Snapshot:
-    """Save a file as the version found at `now`. Raise ValueError if it isn't whole."""
+    """Save a file as the version found at `now`. Raise ValueError if it isn't whole. `stored`
+    is what to keep instead, with details removed (removal.py); the checksum is the download's."""
     kind = check_whole(content, name)
     with transaction.atomic():
         snapshot = Snapshot.objects.create(
@@ -215,7 +223,8 @@ def save_version(
             columns=[],
             row_count=0,
         )
-        OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(content, mtime=0))
+        kept = content if stored is None else stored
+        OriginalFile.objects.create(snapshot=snapshot, content=gzip.compress(kept, mtime=0))
     return snapshot
 
 

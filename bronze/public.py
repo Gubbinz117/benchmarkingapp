@@ -19,6 +19,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from django.db import transaction
 from django.utils import timezone
 
+from . import removal
 from .ingest import download
 from .lfr import FILE, save_version
 from .models import Check, Snapshot
@@ -540,6 +541,61 @@ SPREADSHEET = re.compile(r"\.(xlsx|xlsm|xls|ods)$", re.I)
 
 
 @dataclass(frozen=True)
+class Monthly:
+    """A file a month, each on its own release page that a listing page on `site` links. The
+    link's title is one of `page`'s words and the day it's as at: "Datastore as at 30 November
+    2026", "As at March 2015" (the day may be left out). Each
+    release page links one CSV file, on `host` (the files' own site). Each is saved as
+    `<key>_<YYYYMM>`. A month given twice, a page with two CSV files or none, and nothing is
+    fetched. Pages of months already `saved` are opened again only for the newest two."""
+
+    site: str
+    listing: str
+    page: tuple
+    host: str
+
+    def month(self, title: str) -> str:
+        words = f" {plain_words(title)} "
+        start = next((s for s in self.page if words.startswith(f" {plain_words(s)} ")), None)
+        if start is None:
+            return ""
+        rest = plain_words(title)[len(plain_words(start)) :].strip()
+        match = re.fullmatch(r"(?:\d\d? )?([a-z]+) ((?:19|20)\d\d)", rest)
+        if not match or match[1] not in MONTH_NAMES:
+            return ""
+        return f"{match[2]}{MONTH_NAMES.index(match[1]) + 1:02d}"
+
+    def addresses(self, saved: frozenset = frozenset()) -> dict[str, str]:
+        listing_url = f"https://{self.site}{self.listing}"
+        listing, _ = download(listing_url, self.site)
+        pages: dict[str, set[str]] = {}
+        for href, text in links(listing.decode("utf-8", "replace")):
+            if when := self.month(link_title(text)):
+                pages.setdefault(when, set()).add(urljoin(listing_url, href).rstrip("/"))
+        if not pages:
+            raise ValueError(f"No links on the page are titled {self.page!r} and a day")
+        if twice := sorted(when for when, urls in pages.items() if len(urls) > 1):
+            raise ValueError(f"Two pages give {self.page!r} for {twice[0]}")
+        found, recent = {}, sorted(pages)[-2:]
+        for when, urls in sorted(pages.items()):
+            if when in saved and when not in recent:
+                continue
+            page = urls.pop()
+            if urlsplit(page).hostname != self.site:
+                raise ValueError(f"The page is on another site: {page[:80]}")
+            content, _ = download(page, self.site)
+            files = {urljoin(page, href) for href, _ in links(content.decode("utf-8", "replace"))
+                     if urlsplit(href).path.lower().endswith(".csv")}  # fmt: skip
+            if len(files) != 1:
+                raise ValueError(f"{len(files)} CSV files on the page for {when}")
+            url = files.pop()
+            if urlsplit(url).hostname != self.host:
+                raise ValueError(f"The link leads to another site: {url[:80]}")
+            found[when] = url
+        return found
+
+
+@dataclass(frozen=True)
 class Found:
     """One year of a `Yearly` file, at the address its page gave just now."""
 
@@ -609,6 +665,7 @@ SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
 SCHOOLS = "/collections/school-education-statistics/"
 SHS = "/publications/{part}/documents/"
 SSN = "sustainablescotlandnetwork.org"
+CI_FILES = "ci-web-media-production-bucket.s3.eu-west-2.amazonaws.com"  # the Datastore's files
 # Each council's page of climate change duties reports: (page, council).
 CLIMATE_REPORTS = {
     slug.removeprefix("the-").removeprefix("city-of-").removesuffix("-council").replace("-", "_"): (
@@ -834,6 +891,10 @@ FILES = (
     *(PublicFile(f"ccr_{key}", "ccr", f"Climate change duties report: {name}",
                  Downloads(SSN, f"/organisation-report/{slug}/"))
       for key, (slug, name) in CLIMATE_REPORTS.items()),
+    # Holds personal details: saved only through removal.py, never shared (docs/datasets/03).
+    PublicFile("ci_datastore", "ci", "Care Inspectorate Datastore: every registered care service",
+               Monthly("www.careinspectorate.scot", "/resources-data/data-and-statistics/datastore",
+                       ("Datastore as at", "As at"), CI_FILES)),
     PublicFile("swf", "swf", "Scottish Welfare Fund statistics",
                Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Scottish Welfare Fund statistics", "tables",
                          since="201803")),
@@ -856,6 +917,7 @@ SOURCES = {
     "ctx": "Council Tax Collection Statistics (Scottish Government)",
     "shs": "Scottish Household Survey (Scottish Government)",
     "ccr": "Councils' climate change duties reports (Sustainable Scotland Network)",
+    "ci": "Care Inspectorate Datastore",
 }  # fmt: skip
 
 
@@ -865,9 +927,9 @@ def files_of(source: str) -> list[PublicFile]:
 
 def years_of(item: PublicFile) -> list[PublicFile]:
     """A `Yearly` file as one file a year, as its page links them now. Others as they are."""
-    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads | Monthly):
         return [item]
-    if isinstance(item.find, Quarterly):
+    if isinstance(item.find, Quarterly | Monthly):
         saved = frozenset(key[len(item.key) + 1 :] for key in saved_keys(item))
         found = item.find.addresses(saved)
     else:
@@ -881,7 +943,7 @@ def years_of(item: PublicFile) -> list[PublicFile]:
 
 def saved_keys(item: PublicFile) -> list[str]:
     """The keys a file is saved under: a `Yearly` file's years, newest first."""
-    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads):
+    if not isinstance(item.find, Yearly | EachYear | Quarterly | Downloads | Monthly):
         return [item.key]
     keys = Snapshot.objects.filter(source__regex=rf"^{item.key}_\d{{4}}(\d\d)?$").values_list(
         "source", flat=True
@@ -909,8 +971,13 @@ def save(item: PublicFile, now: datetime) -> bool:
         return False
     if latest and latest.sha256 == hashlib.sha256(content).hexdigest():
         return False
+    stored = None
+    if removal.holds_details(item.key):  # before it's saved, so removed details never return
+        stored, _ = removal.blank(content, removal.removal_list())
     with transaction.atomic():
-        snapshot = save_version(item.key, content, name, url=url, modified=modified, now=now)
+        snapshot = save_version(
+            item.key, content, name, url=url, modified=modified, now=now, stored=stored
+        )
         Check.objects.create(
             source=item.key, checked_at=now, outcome=Check.Outcome.SAVED, snapshot=snapshot
         )

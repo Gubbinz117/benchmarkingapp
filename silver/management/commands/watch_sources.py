@@ -64,11 +64,11 @@ class Memory(dict):
 
 def shared() -> list[str]:
     """The families SHARE_HISTORY names. "all" leaves out sources whose terms are unclear
-    (`share.OWN_TERMS`): those are shared only when named."""
+    (`share.OWN_TERMS`): those are shared only when named. Some never are (`share.NEVER`)."""
     chosen = set(settings.SHARE_HISTORY)
     every = [name for name in FAMILIES if name not in share.OWN_TERMS]
-    return [name for name in FAMILIES
-            if name in chosen or ("all" in chosen and name in every)]  # fmt: skip
+    return [name for name in FAMILIES if name not in share.NEVER
+            and (name in chosen or ("all" in chosen and name in every))]  # fmt: skip
 
 
 def watched() -> list[str]:
