@@ -402,6 +402,36 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaisesRegex(tidy.ReadError, "Two figures"):
             tidy.read_rows(header, [same[0], ["2019-20", "Fife", "Q2", "50"]], spec, COUNCILS)
 
+    def test_a_breakdown_may_be_given_by_where_each_table_lies(self):
+        spec = {
+            "title": "Attendance", "about": "Test.", "files": ["test_file"],
+            "period_is": "2025-26",
+            "area": {"names": ["Local Authority"], "by": "name"},
+            "dims": {"sector": {"title": "Sector", "names": [],
+                                "values": {"Primary": ["Primary"], "Secondary": ["Secondary"]},
+                                "parts": {"Primary": {"from": "Table 2.10a", "to": "Table 2.10b"},
+                                          "Secondary": {"from": "Table 2.10b"}}}},
+            "measures": {"share": {"title": "%", "names": ["Female"], "unit": "percent"}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        rows = [
+            ["Table 2.10a: primary"],
+            ["Local Authority", "Female"],
+            ["Fife", "93.1"],
+            ["Table 2.10b: secondary"],
+            ["Local Authority", "Female"],
+            ["Fife", "89.5"],
+        ]
+        content = "\n".join(",".join(r) for r in rows).encode()
+        found = tidy.read(content, "csv", spec, COUNCILS, "test_file").values
+        self.assertEqual(
+            sorted((v.dims["sector"], v.value) for v in found),
+            [("Primary", 93.1), ("Secondary", 89.5)],
+        )
+        spec["dims"]["sector"]["names"] = ["Sector"]
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": spec})
+
     def test_a_repeat_of_a_column_may_be_ignored_by_its_number(self):
         spec = {
             "title": "Participation", "about": "Test.", "files": ["test_file"],
@@ -596,6 +626,21 @@ class RebuildTests(TestCase):
         check = rebuilds.run("fpnc")
         self.assertEqual(check.compared, {"SW03a": {"2024-25": 2}})
         self.assertEqual([d["council"] for d in check.differences], ["Angus"])
+
+    def test_a_year_published_in_whole_numbers_allows_their_rounding(self):
+        table = SourceTable.objects.create(source="sch", key="sch.exclusions_rate_years", title="x")
+        councils = ("Fife", "Angus", "Moray", "Falkirk", "Highland", "Stirling")
+        for council in councils:
+            SourceValue.objects.create(table=table, area=council, area_type="council",
+                                       period="2012-13", lgbf_year="2012-13", measure="value",
+                                       value=53.7, dims={})  # fmt: skip
+            IndicatorValue.objects.create(source_row=1, price_basis="cash", code="CHN20a",
+                                          local_authority=council, year="2012-13",
+                                          family_group="", value=54.0)  # fmt: skip
+        self.assertEqual(rebuilds.run("sch").differences, [])
+        # One figure with a decimal place: the year wasn't published in whole numbers.
+        IndicatorValue.objects.filter(local_authority="Fife").update(value=54.1)
+        self.assertEqual(len(rebuilds.run("sch").differences), 6)
 
     def test_housing_is_rebuilt_from_each_councils_own_return(self):
         table = SourceTable.objects.create(source="shr", key="shr.charter", title="x")
@@ -954,6 +999,21 @@ class FetchTests(TestCase):
         with patch.object(public, "download", side_effect=download):
             with self.assertRaisesRegex(ValueError, "2 pages"):
                 item.find.address()
+
+    def test_each_split_year_linked_from_one_page_is_saved_on_its_own(self):
+        item = next(f for f in public.files_of("sch") if f.key == "sch_exclusions")
+        page = (
+            '<a href="/x/26.xlsx">School exclusions 2025-26</a>'
+            '<a href="/x/25.xlsx">School exclusions 2024-25 - Corrected 19th December 2025</a>'
+            '<a href="/x/old.xls">School exclusions 2009-10</a>'
+            '<a href="/x/report.pdf">School exclusions report</a>'
+        )
+        with patch.object(public, "download", return_value=(page.encode(), "")):
+            found = public.years_of(item)
+        self.assertEqual(
+            {f.key: f.find.address()[0].rsplit("/", 1)[1] for f in found},
+            {"sch_exclusions_2024": "25.xlsx", "sch_exclusions_2025": "26.xlsx"},
+        )
 
     def test_split_years_each_on_their_own_page(self):
         item = next(f for f in public.files_of("csw") if f.key == "csw_protection")

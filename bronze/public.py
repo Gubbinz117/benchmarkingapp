@@ -178,23 +178,36 @@ class Yearly:
     """A file a year, each linked from a page as `title` and its year ("Household Waste data
     tables 2025"). Each year is saved as its own file, `<key>_<year>`, so a new year is saved
     when it appears; the source's rules say how to read it. A year linked twice to different
-    files, or no year at all, and nothing is fetched."""
+    files, or no year at all, and nothing is fetched. With `split`, years like "2025-26", saved
+    by the year they start; with `after`, words may follow the year ("2024-25 - Corrected 2nd
+    March 2026"); with `since`, earlier years (in another layout) are left alone."""
 
     host: str
     page: str
     title: str
+    split: bool = False
+    since: int = 0
+    after: bool = False
 
     def addresses(self) -> dict[str, str]:
         page = f"https://{self.host}{self.page}"
         content, _ = download(page, self.host)
         wanted = plain_words(self.title)
+        year = (
+            r"(?:19|20)\d\d"
+            + (r" \d\d" if self.split else "")
+            + (r"(?: .*)?" if self.after else "")
+        )
         found: dict[str, set[str]] = {}
         for href, text in links(content.decode("utf-8", "replace")):
             name = plain_words(link_title(text))
-            if name.startswith(wanted) and re.fullmatch(
-                r"(?:19|20)\d\d", name[len(wanted) :].strip()
+            rest = name[len(wanted) :].strip()
+            if (
+                name.startswith(f"{wanted} ")
+                and re.fullmatch(year, rest)
+                and int(rest[:4]) >= self.since
             ):
-                found.setdefault(name[-4:], set()).add(urljoin(page, href))
+                found.setdefault(rest[:4], set()).add(urljoin(page, href))
         if not found:
             raise ValueError(f"No links on the page are titled {self.title!r} and a year")
         if twice := sorted(year for year, urls in found.items() if len(urls) > 1):
@@ -550,11 +563,11 @@ FILES = (
                Collected(GOV_SCOT, SCHOOLS, "Achievement of Curriculum for Excellence", "{year}",
                          "ACEL", "Supplementary Tables", split=True)),
     PublicFile("sch_attendance", "sch", "Attendance and absence",
-               Linked(GOV_SCOT, SCHOOL_PAGE.format(part="attendance-and-absence"),
-                      "Attendance and absence {year}", starts=True, years=2, split=True)),
+               Yearly(GOV_SCOT, SCHOOL_PAGE.format(part="attendance-and-absence"),
+                      "Attendance and absence", split=True, since=2022, after=True)),
     PublicFile("sch_exclusions", "sch", "School exclusions",
-               Linked(GOV_SCOT, SCHOOL_PAGE.format(part="exclusion"), "School exclusions {year}",
-                      starts=True, years=2, split=True)),
+               Yearly(GOV_SCOT, SCHOOL_PAGE.format(part="exclusion"), "School exclusions",
+                      split=True, since=2022, after=True)),
     PublicFile("sch_looked_after", "sch", "Education outcomes for looked after children",
                EachYear(GOV_SCOT, "/publications/education-outcomes-for-looked-after-children-"
                         "{year}/documents/",

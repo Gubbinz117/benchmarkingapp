@@ -103,6 +103,14 @@ council matches from 2017-18 to 2020-21. From 2021-22, 118 of 160 differ by more
 Aberdeen City 2023-24: 54.1% against 52.8%; Orkney 2021-22: 56.5% against 63.2%). Likely reason: the LGBF uses another
 return or date for these counts from 2021-22 (perhaps the quarterly tables, not read yet); not confirmed.
 
+## School exclusions, CHN20a (added 2026-12-22)
+Cases per 1,000 pupils from the newest exclusions workbook's Table 2.1b, which rounds to one decimal place (allowed
+for), and 2012-13's LGBF figures are whole numbers (allowed for). 237 of 249 match. 12 differ by more: seven in 2010-11
+(e.g. Aberdeen City 61.9 against 62.09), Clackmannanshire 2014-15 (48.0 against 48.3), Argyll and Bute and Shetland in
+2020-21 (14.06 against 14.25; 4.25 against 4.55), Orkney and the Borders in 2022-23 (15.02 against 15.38; 8.78 against
+8.92). Likely reason: the LGBF took the figures before a later revision (2022-23 was corrected in April 2025); not
+confirmed. CHN04 to CHN07, CHN11, CHN13a/b, CHN14a/b and CHN19a all match exactly.
+
 ## LGBF year labels not confirmed (added 2026-12-21)
 These keep the LGBF's own label, marked "period not confirmed", until a source proves which period they cover.
 | Indicator | Years | Why |

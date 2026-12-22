@@ -277,6 +277,39 @@ def read(
 ) -> Reading:
     """Read one file by one table's rules. Raises ReadError if it can't be read at all.
     `file` is the file's key, for rules that give each file's period (`period_of_file`)."""
+    found = [(key, item) for key, item in spec.get("dims", {}).items() if "parts" in item]
+    if not found:
+        return read_part(content, kind, spec, spellings, file)
+    # Engine 11: a breakdown given by where each table lies, such as one table per school sector
+    # on its own sheet, or one under another between their headings. Each is read on its own.
+    key, item = found[0]
+    whole, seen = Reading(), set()
+    for value, where in item["parts"].items():
+        part = {**spec, "dims": {**spec["dims"], key: {**item, "is": value}}}
+        if "sheet" in where:
+            part["sheet"] = [where["sheet"]]
+        if "from" in where or "to" in where:
+            part["section"] = {k: where[k] for k in ("from", "to") if k in where}
+        reading = read_part(content, kind, part, spellings, file)
+        for got in reading.values:
+            if got.key in seen:
+                raise ReadError(f"Two figures for {got.area}, {got.period}, {got.measure}")
+            seen.add(got.key)
+        whole.values += reading.values
+        whole.unknown_columns += [
+            c for c in reading.unknown_columns if c not in whole.unknown_columns
+        ]
+        for dim, values in reading.unknown_values.items():
+            whole.unknown_values[dim] = sorted(set(whole.unknown_values.get(dim, [])) | set(values))
+        whole.problems += reading.problems
+        whole.place.setdefault("parts", {})[value] = reading.place
+    return whole
+
+
+def read_part(
+    content: bytes, kind: str, spec: dict, spellings: dict | None = None, file: str = ""
+) -> Reading:
+    """One table of a file, where the rules say it is."""
     if kind == "zip":
         content, kind = member(content, spec["member"])
     if "period_of_file" in spec:
@@ -638,8 +671,22 @@ def validate(tables) -> None:
             where = f"{here}.dims.{dim}"
             need(KEY.match(dim), f"{where}: bad id")
             # Engine 11: `first`, the value shown first where there's no total (4G, not 2G).
-            obj(item, where, {"title", "names", "flag", "values", "totals", "first", "files"},
+            obj(item, where,
+                {"title", "names", "flag", "values", "totals", "first", "files", "parts"},
                 {"title", "names"})  # fmt: skip
+            if "parts" in item:
+                given = obj(item["parts"], f"{where}.parts", set(item.get("values", {})))
+                need(0 < len(given) <= 20 and not item["names"],
+                     f"{where}.parts: 1 to 20 values, and no names")  # fmt: skip
+                need(sum("parts" in other for other in dims.values()) == 1,
+                     f"{here}: only one breakdown may be given by parts")  # fmt: skip
+                for value, part in given.items():
+                    obj(part, f"{where}.parts.{value}", {"sheet", "from", "to"}, set())
+                    need(part, f"{where}.parts.{value}: a sheet, or from or to")
+                    for word in ("sheet", "from", "to"):
+                        if word in part:
+                            text(part[word], f"{where}.parts.{value}.{word}", NAME)
+                            need(plain(part[word]), f"{where}.parts.{value}.{word} has no words")
             if "files" in item:
                 given = obj(item["files"], f"{where}.files", set(spec["files"]))
                 need(set(given) == set(spec["files"]) and not item["names"],

@@ -152,6 +152,11 @@ def as_fraction(table: str, measure: str, **dims) -> Callable[[], dict]:
     return lambda: {key: value / 100 for key, value in by_year(table, measure, **dims).items()}
 
 
+def rounded(figures: dict, half: float) -> dict:
+    """The range each published figure covers, rounded to the nearest 2 × `half`."""
+    return {key: (value - half, value + half) for key, value in figures.items()}
+
+
 def curriculum_gap(organiser: str) -> Callable[[], dict]:
     """CHN14: the least deprived fifth's percentage achieving the expected level, less the most
     deprived fifth's, in percentage points, P1, P4 and P7 combined."""
@@ -500,6 +505,22 @@ CHECKS = {
         Rebuild(
             "CHN14b", "value", None, curriculum_gap("Numeracy"), "sch.curriculum_levels_deprivation"
         ),
+        Rebuild(
+            "CHN19a",
+            "value",
+            None,
+            as_fraction("sch.attendance_years", "value", attendance="Attendance"),
+            "sch.attendance_years",
+        ),
+        Rebuild(
+            "CHN20a",
+            "value",
+            None,
+            lambda: by_year("sch.exclusions_rate_years", "value"),
+            "sch.exclusions_rate_years",
+            # Published to one decimal place: the LGBF's two are from the unrounded rate.
+            spread=lambda: rounded(by_year("sch.exclusions_rate_years", "value"), 0.05),
+        ),
     ),  # fmt: skip
     "fpnc": (
         Rebuild(
@@ -583,11 +604,22 @@ def compare(rebuild: Rebuild) -> tuple[dict[str, int], list[dict]]:
     if rebuild.parts:
         logged = corrections()
         parts = (figures(rebuild.table, rebuild.parts[0]), figures(rebuild.table, rebuild.parts[1]))
+    published = list(published)
+    # A year whose figures are all whole numbers was published to whole numbers (CHN20a in
+    # 2012-13), though 54.0 alone can't show it. Counts are whole anyway, so this changes nothing.
+    by_year_: dict[str, list[float]] = defaultdict(list)
+    for _, year, theirs in published:
+        by_year_[year].append(theirs)
+    whole = {
+        y for y, found in by_year_.items() if len(found) >= 5 and all(v == int(v) for v in found)
+    }
     for council, year, theirs in published:
         if (council, year) not in ours:
             continue
         compared[year] += 1
         allowed = rounding(theirs) if rebuild.tolerance is None else rebuild.tolerance
+        if rebuild.tolerance is None and year in whole:
+            allowed = 0.5 * 1.0001
         low, high = spread.get((council, year), (ours[council, year],) * 2)
         if theirs < low - allowed or theirs > high + allowed:
             differences.append({

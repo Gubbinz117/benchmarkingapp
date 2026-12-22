@@ -34,7 +34,8 @@
    "Comhairle nan Eilean Siar",
    "Western Isles",
    "Na h-Eileanan an Iar",
-   "Comhairle nan Eilean Siar - Western Isles Council"
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan"
   ],
   "Falkirk": [],
   "Fife": [],
@@ -1941,6 +1942,6602 @@
     "percent",
     "la_order"
    ]
+  },
+  "attendance_by_sector": {
+   "title": "School attendance and absence by sector",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, or absent with or without authority, or lost to temporary exclusion.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "Primary": {
+       "sheet": "Table 2.1",
+       "to": "Note number"
+      },
+      "Secondary": {
+       "sheet": "Table 2.2",
+       "to": "Note number"
+      },
+      "Special": {
+       "sheet": "Table 2.3",
+       "to": "Note number"
+      }
+     },
+     "first": "Primary"
+    },
+    "attendance": {
+     "title": "Attendance or absence",
+     "names": [],
+     "values": {
+      "Attendance": [
+       "Attendance"
+      ],
+      "Authorised absence": [
+       "Authorised absence"
+      ],
+      "Unauthorised absence": [
+       "Unauthorised absence"
+      ],
+      "Temporary exclusion": [
+       "Temporary exclusion"
+      ]
+     },
+     "first": "Attendance"
+    }
+   },
+   "measures": {
+    "attendance_1": {
+     "title": "Half days, %",
+     "names": [
+      "Attendance"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "attendance": "Attendance"
+     }
+    },
+    "attendance_2": {
+     "title": "Half days, %",
+     "names": [
+      "Authorised absence"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "attendance": "Authorised absence"
+     }
+    },
+    "attendance_3": {
+     "title": "Half days, %",
+     "names": [
+      "Unauthorised absence",
+      "Unauthorised absence [Note 1]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "attendance": "Unauthorised absence"
+     }
+    },
+    "attendance_4": {
+     "title": "Half days, %",
+     "names": [
+      "Temporary exclusion"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "attendance": "Temporary exclusion"
+     }
+    }
+   }
+  },
+  "attendance_years": {
+   "title": "School attendance and absence, every other year",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. All schools, each year the statistics were collected since 2010-11 (every other year until 2022-23). The LGBF's CHN19a is attendance.",
+   "files": [
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "attendance": {
+     "title": "Attendance or absence",
+     "names": [],
+     "values": {
+      "Attendance": [
+       "Attendance"
+      ],
+      "Absence": [
+       "Absence"
+      ],
+      "Temporary exclusion": [
+       "Temporary exclusion"
+      ]
+     },
+     "parts": {
+      "Attendance": {
+       "sheet": "Table 2.4",
+       "from": "Table 2.4a",
+       "to": "Table 2.4b"
+      },
+      "Absence": {
+       "sheet": "Table 2.4",
+       "from": "Table 2.4b",
+       "to": "Table 2.4c"
+      },
+      "Temporary exclusion": {
+       "sheet": "Table 2.4",
+       "from": "Table 2.4c",
+       "to": "Table 2.4d"
+      }
+     },
+     "first": "Attendance"
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "Half days, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "half_days": {
+   "title": "Half days of attendance and absence by reason",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. Half days by reason: attendance (in school, late, work experience, sickness with education provided), authorised absence, unauthorised absence and temporary exclusion. 'Other unauthorised' included parents isolating their child against COVID-19 advice until 2024-25.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.5",
+       "to": "Table 2.5b"
+      },
+      "Primary": {
+       "sheet": "Table 2.6",
+       "to": "Table 2.6b"
+      },
+      "Secondary": {
+       "sheet": "Table 2.7",
+       "to": "Table 2.7b"
+      },
+      "Special": {
+       "sheet": "Table 2.8",
+       "to": "Table 2.8b"
+      }
+     },
+     "first": "All schools"
+    },
+    "reason": {
+     "title": "Reason",
+     "names": [],
+     "values": {
+      "Possible Attendance": [
+       "Possible Attendance"
+      ],
+      "Attendance - In school": [
+       "Attendance - In school"
+      ],
+      "Attendance - Late": [
+       "Attendance - Late"
+      ],
+      "Attendance - Work experience": [
+       "Attendance - Work experience"
+      ],
+      "Attendance - Sickness with education provision": [
+       "Attendance - Sickness with education provision"
+      ],
+      "Authorised absence - Sickness without education provision": [
+       "Authorised absence - Sickness without education provision"
+      ],
+      "Authorised absence - Very late": [
+       "Authorised absence - Very late"
+      ],
+      "Authorised absence - Authorised holidays": [
+       "Authorised absence - Authorised holidays"
+      ],
+      "Authorised absence - Exceptional domestic circumstances": [
+       "Authorised absence - Exceptional domestic circumstances"
+      ],
+      "Authorised absence) - Other authorised": [
+       "Authorised absence) - Other authorised"
+      ],
+      "Unauthorised absence - Unauthorised holidays": [
+       "Unauthorised absence - Unauthorised holidays"
+      ],
+      "Unauthorised absence - Unexplained absence, including truancy": [
+       "Unauthorised absence - Unexplained absence, including truancy"
+      ],
+      "Unauthorised absence - Exceptional domestic circumstances (unauthorised)": [
+       "Unauthorised absence - Exceptional domestic circumstances (unauthorised)"
+      ],
+      "Unauthorised absence - Other unauthorised": [
+       "Unauthorised absence - Other unauthorised"
+      ],
+      "Temporary exclusion": [
+       "Temporary exclusion"
+      ]
+     },
+     "totals": [
+      "Possible Attendance"
+     ]
+    }
+   },
+   "measures": {
+    "reason_1": {
+     "title": "Half days",
+     "names": [
+      "Possible Attendance"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Possible Attendance"
+     },
+     "optional": true
+    },
+    "reason_2": {
+     "title": "Half days",
+     "names": [
+      "Attendance - In school",
+      "Attendance (schools open) - In school"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Attendance - In school"
+     }
+    },
+    "reason_3": {
+     "title": "Half days",
+     "names": [
+      "Attendance - Late",
+      "Attendance (schools open) - Late"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Attendance - Late"
+     }
+    },
+    "reason_4": {
+     "title": "Half days",
+     "names": [
+      "Attendance - Work experience",
+      "Attendance - Work experience [note 2]",
+      "Attendance (schools open) - Work experience"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Attendance - Work experience"
+     }
+    },
+    "reason_5": {
+     "title": "Half days",
+     "names": [
+      "Attendance - Sickness with education provision",
+      "Attendance (schools open) - Sickness with education provision"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Attendance - Sickness with education provision"
+     }
+    },
+    "reason_6": {
+     "title": "Half days",
+     "names": [
+      "Authorised absence - Sickness without education provision",
+      "Authorised absence (schools open) - Sickness without education provision"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Authorised absence - Sickness without education provision"
+     }
+    },
+    "reason_7": {
+     "title": "Half days",
+     "names": [
+      "Authorised absence - Very late",
+      "Authorised absence (schools open) - Very late"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Authorised absence - Very late"
+     }
+    },
+    "reason_8": {
+     "title": "Half days",
+     "names": [
+      "Authorised absence - Authorised holidays",
+      "Authorised absence (schools open) - Authorised holidays"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Authorised absence - Authorised holidays"
+     }
+    },
+    "reason_9": {
+     "title": "Half days",
+     "names": [
+      "Authorised absence - Exceptional domestic circumstances",
+      "Authorised absence (schools open) - Exceptional domestic circumstances"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Authorised absence - Exceptional domestic circumstances"
+     }
+    },
+    "reason_10": {
+     "title": "Half days",
+     "names": [
+      "Authorised absence) - Other authorised [note 2]",
+      "Authorised absence) - Other authorised [note 3]",
+      "Authorised absence - Other authorised [note 2]",
+      "Authorised absence (schools open) - Other authorised [note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Authorised absence) - Other authorised"
+     }
+    },
+    "reason_11": {
+     "title": "Half days",
+     "names": [
+      "Unauthorised absence - Unauthorised holidays",
+      "Unauthorised absence (schools open) - Unauthorised holidays"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Unauthorised absence - Unauthorised holidays"
+     }
+    },
+    "reason_12": {
+     "title": "Half days",
+     "names": [
+      "Unauthorised absence - Unexplained absence, including truancy",
+      "Unauthorised absence (schools open) - Unexplained absence, including truancy"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Unauthorised absence - Unexplained absence, including truancy"
+     }
+    },
+    "reason_13": {
+     "title": "Half days",
+     "names": [
+      "Unauthorised absence - Exceptional domestic circumstances (unauthorised)",
+      "Unauthorised absence (schools open) - Exceptional domestic circumstances (unauthorised)"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Unauthorised absence - Exceptional domestic circumstances (unauthorised)"
+     }
+    },
+    "reason_14": {
+     "title": "Half days",
+     "names": [
+      "Unauthorised absence - Other unauthorised",
+      "Unauthorised absence - Other unauthorised (including 'parents isolating their child against public health advice relating to COVID-19')",
+      "Unauthorised absence (schools open) - Other unauthorised (including 'parents isolating their child against public health advice relating to COVID-19')"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Unauthorised absence - Other unauthorised"
+     }
+    },
+    "reason_15": {
+     "title": "Half days",
+     "names": [
+      "Temporary exclusion"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Temporary exclusion"
+     }
+    }
+   }
+  },
+  "attendance_by_stage": {
+   "title": "School attendance by stage",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by stage (P1 to S6, and special schools).",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.9"
+   ],
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "stage": {
+     "title": "Stage",
+     "names": [],
+     "values": {
+      "P1": [
+       "P1"
+      ],
+      "P2": [
+       "P2"
+      ],
+      "P3": [
+       "P3"
+      ],
+      "P4": [
+       "P4"
+      ],
+      "P5": [
+       "P5"
+      ],
+      "P6": [
+       "P6"
+      ],
+      "P7": [
+       "P7"
+      ],
+      "S1": [
+       "S1"
+      ],
+      "S2": [
+       "S2"
+      ],
+      "S3": [
+       "S3"
+      ],
+      "S4": [
+       "S4"
+      ],
+      "S5": [
+       "S5"
+      ],
+      "S6": [
+       "S6"
+      ],
+      "Special": [
+       "Special"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "stage_1": {
+     "title": "Attendance, %",
+     "names": [
+      "P1"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P1"
+     }
+    },
+    "stage_2": {
+     "title": "Attendance, %",
+     "names": [
+      "P2"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P2"
+     }
+    },
+    "stage_3": {
+     "title": "Attendance, %",
+     "names": [
+      "P3"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P3"
+     }
+    },
+    "stage_4": {
+     "title": "Attendance, %",
+     "names": [
+      "P4"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P4"
+     }
+    },
+    "stage_5": {
+     "title": "Attendance, %",
+     "names": [
+      "P5"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P5"
+     }
+    },
+    "stage_6": {
+     "title": "Attendance, %",
+     "names": [
+      "P6"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P6"
+     }
+    },
+    "stage_7": {
+     "title": "Attendance, %",
+     "names": [
+      "P7"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "P7"
+     }
+    },
+    "stage_8": {
+     "title": "Attendance, %",
+     "names": [
+      "S1"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S1"
+     }
+    },
+    "stage_9": {
+     "title": "Attendance, %",
+     "names": [
+      "S2"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S2"
+     }
+    },
+    "stage_10": {
+     "title": "Attendance, %",
+     "names": [
+      "S3"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S3"
+     }
+    },
+    "stage_11": {
+     "title": "Attendance, %",
+     "names": [
+      "S4"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S4"
+     }
+    },
+    "stage_12": {
+     "title": "Attendance, %",
+     "names": [
+      "S5"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S5"
+     }
+    },
+    "stage_13": {
+     "title": "Attendance, %",
+     "names": [
+      "S6"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "S6"
+     }
+    },
+    "stage_14": {
+     "title": "Attendance, %",
+     "names": [
+      "Special"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "stage": "Special"
+     }
+    }
+   }
+  },
+  "attendance_by_sex": {
+   "title": "School attendance by sex",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by sex and sector.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.10",
+       "from": "Table 2.10a",
+       "to": "Table 2.10b"
+      },
+      "Primary": {
+       "sheet": "Table 2.10",
+       "from": "Table 2.10b",
+       "to": "Table 2.10c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.10",
+       "from": "Table 2.10c",
+       "to": "Table 2.10d"
+      },
+      "Special": {
+       "sheet": "Table 2.10",
+       "from": "Table 2.10d"
+      }
+     },
+     "first": "All schools"
+    },
+    "sex": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Female": [
+       "Female"
+      ],
+      "Male": [
+       "Male"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "sex_1": {
+     "title": "Attendance, %",
+     "names": [
+      "Female"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sex": "Female"
+     }
+    },
+    "sex_2": {
+     "title": "Attendance, %",
+     "names": [
+      "Male"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sex": "Male"
+     }
+    }
+   }
+  },
+  "attendance_by_asn": {
+   "title": "School attendance by additional support needs",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by additional support needs and sector.",
+   "files": [
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11a",
+       "to": "Table 2.11b"
+      },
+      "Primary": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11b",
+       "to": "Table 2.11c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11c",
+       "to": "Table 2.11d"
+      },
+      "Special": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11d",
+       "to": "Table 2.11e"
+      }
+     },
+     "first": "All schools"
+    },
+    "asn": {
+     "title": "Additional support needs",
+     "names": [],
+     "values": {
+      "With ASN": [
+       "With ASN"
+      ],
+      "With no ASN": [
+       "With no ASN"
+      ],
+      "No match to pupil census/ASN": [
+       "No match to pupil census/ASN"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "asn_1": {
+     "title": "Attendance, %",
+     "names": [
+      "With ASN"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "asn": "With ASN"
+     }
+    },
+    "asn_2": {
+     "title": "Attendance, %",
+     "names": [
+      "With no ASN"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "asn": "With no ASN"
+     }
+    },
+    "asn_3": {
+     "title": "Attendance, %",
+     "names": [
+      "No match to pupil census/ASN"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "asn": "No match to pupil census/ASN"
+     },
+     "optional": true
+    }
+   }
+  },
+  "attendance_by_ethnicity": {
+   "title": "School attendance by ethnicity",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by ethnicity and sector.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12a",
+       "to": "Table 2.12b"
+      },
+      "Primary": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12b",
+       "to": "Table 2.12c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12c",
+       "to": "Table 2.12d"
+      },
+      "Special": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12d",
+       "to": "Table 2.12e"
+      }
+     },
+     "first": "All schools"
+    },
+    "ethnicity": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "White - Scottish": [
+       "White - Scottish"
+      ],
+      "White - Other British": [
+       "White - Other British"
+      ],
+      "White - Irish": [
+       "White - Irish"
+      ],
+      "White - Polish": [
+       "White - Polish"
+      ],
+      "White - Gypsy/Traveller": [
+       "White - Gypsy/Traveller"
+      ],
+      "White - Other": [
+       "White - Other"
+      ],
+      "Mixed": [
+       "Mixed"
+      ],
+      "Asian - Indian": [
+       "Asian - Indian"
+      ],
+      "Asian - Pakistani": [
+       "Asian - Pakistani"
+      ],
+      "Asian - Bangladeshi": [
+       "Asian - Bangladeshi"
+      ],
+      "Asian - Chinese": [
+       "Asian - Chinese"
+      ],
+      "Asian - Other": [
+       "Asian - Other"
+      ],
+      "Caribbean/Black": [
+       "Caribbean/Black"
+      ],
+      "African": [
+       "African"
+      ],
+      "Arab": [
+       "Arab"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "Not disclosed": [
+       "Not disclosed"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "ethnicity_1": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Scottish"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Scottish"
+     }
+    },
+    "ethnicity_2": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Other British"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other British"
+     }
+    },
+    "ethnicity_3": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Irish"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Irish"
+     }
+    },
+    "ethnicity_4": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Polish"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Polish"
+     }
+    },
+    "ethnicity_5": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Gypsy/Traveller"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Gypsy/Traveller"
+     }
+    },
+    "ethnicity_6": {
+     "title": "Attendance, %",
+     "names": [
+      "White - Other"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other"
+     }
+    },
+    "ethnicity_7": {
+     "title": "Attendance, %",
+     "names": [
+      "Mixed"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Mixed"
+     }
+    },
+    "ethnicity_8": {
+     "title": "Attendance, %",
+     "names": [
+      "Asian - Indian"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Indian"
+     }
+    },
+    "ethnicity_9": {
+     "title": "Attendance, %",
+     "names": [
+      "Asian - Pakistani"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Pakistani"
+     }
+    },
+    "ethnicity_10": {
+     "title": "Attendance, %",
+     "names": [
+      "Asian - Bangladeshi"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Bangladeshi"
+     }
+    },
+    "ethnicity_11": {
+     "title": "Attendance, %",
+     "names": [
+      "Asian - Chinese"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Chinese"
+     }
+    },
+    "ethnicity_12": {
+     "title": "Attendance, %",
+     "names": [
+      "Asian - Other"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Other"
+     }
+    },
+    "ethnicity_13": {
+     "title": "Attendance, %",
+     "names": [
+      "Caribbean/Black [Note 2]",
+      "Caribbean/Black [Note 1]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Caribbean/Black"
+     }
+    },
+    "ethnicity_14": {
+     "title": "Attendance, %",
+     "names": [
+      "African [Note 2]",
+      "African [Note 1]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "African"
+     }
+    },
+    "ethnicity_15": {
+     "title": "Attendance, %",
+     "names": [
+      "Arab"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Arab"
+     }
+    },
+    "ethnicity_16": {
+     "title": "Attendance, %",
+     "names": [
+      "Other"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Other"
+     }
+    },
+    "ethnicity_17": {
+     "title": "Attendance, %",
+     "names": [
+      "Not known"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not known"
+     },
+     "optional": true
+    },
+    "ethnicity_18": {
+     "title": "Attendance, %",
+     "names": [
+      "Not disclosed"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not disclosed"
+     },
+     "optional": true
+    }
+   }
+  },
+  "attendance_by_english": {
+   "title": "School attendance by level of English",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by level of English and sector.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13a",
+       "to": "Table 2.13b"
+      },
+      "Primary": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13b",
+       "to": "Table 2.13c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13c",
+       "to": "Table 2.13d"
+      },
+      "Special": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13d",
+       "to": "Table 2.13e"
+      }
+     },
+     "first": "All schools"
+    },
+    "english": {
+     "title": "Level of English",
+     "names": [],
+     "values": {
+      "New to English": [
+       "New to English"
+      ],
+      "Early Acquisition": [
+       "Early Acquisition"
+      ],
+      "Developing competence": [
+       "Developing competence"
+      ],
+      "Competent": [
+       "Competent"
+      ],
+      "Fluent": [
+       "Fluent"
+      ],
+      "English as \"first language\"": [
+       "English as \"first language\""
+      ],
+      "Other or not known": [
+       "Other or not known"
+      ],
+      "Not known": [
+       "Not known"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "english_1": {
+     "title": "Attendance, %",
+     "names": [
+      "New to English"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "New to English"
+     }
+    },
+    "english_2": {
+     "title": "Attendance, %",
+     "names": [
+      "Early Acquisition"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Early Acquisition"
+     }
+    },
+    "english_3": {
+     "title": "Attendance, %",
+     "names": [
+      "Developing competence"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Developing competence"
+     }
+    },
+    "english_4": {
+     "title": "Attendance, %",
+     "names": [
+      "Competent"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Competent"
+     }
+    },
+    "english_5": {
+     "title": "Attendance, %",
+     "names": [
+      "Fluent"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Fluent"
+     }
+    },
+    "english_6": {
+     "title": "Attendance, %",
+     "names": [
+      "English as \"first language\""
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "English as \"first language\""
+     }
+    },
+    "english_7": {
+     "title": "Attendance, %",
+     "names": [
+      "Other or not known [note 2]",
+      "Other or not known [note 1]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Other or not known"
+     },
+     "optional": true
+    },
+    "english_8": {
+     "title": "Attendance, %",
+     "names": [
+      "Not known [note 1]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "english": "Not known"
+     },
+     "optional": true
+    }
+   }
+  },
+  "attendance_by_deprivation": {
+   "title": "School attendance by deprivation",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by deprivation (SIMD 2020 quintile of home) and sector.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.14",
+       "from": "Table 2.14a",
+       "to": "Table 2.14b"
+      },
+      "Primary": {
+       "sheet": "Table 2.14",
+       "from": "Table 2.14b",
+       "to": "Table 2.14c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.14",
+       "from": "Table 2.14c",
+       "to": "Table 2.14d"
+      },
+      "Special": {
+       "sheet": "Table 2.14",
+       "from": "Table 2.14d",
+       "to": "Table 2.14e"
+      }
+     },
+     "first": "All schools"
+    },
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Attendance, %",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     }
+    }
+   }
+  },
+  "attendance_by_free_meals": {
+   "title": "School attendance by free school meals",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days attended, by free school meals and sector.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.15",
+       "from": "Table 2.15a",
+       "to": "Table 2.15b"
+      },
+      "Primary": {
+       "sheet": "Table 2.15",
+       "from": "Table 2.15b",
+       "to": "Table 2.15c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.15",
+       "from": "Table 2.15c",
+       "to": "Table 2.15d"
+      }
+     },
+     "first": "All schools"
+    },
+    "meals": {
+     "title": "Free school meals",
+     "names": [],
+     "values": {
+      "Not registered for free school meals": [
+       "Not registered for free school meals"
+      ],
+      "Registered for free school meals": [
+       "Registered for free school meals"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "meals_1": {
+     "title": "Attendance, %",
+     "names": [
+      "Not registered for free school meals"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "meals": "Not registered for free school meals"
+     }
+    },
+    "meals_2": {
+     "title": "Attendance, %",
+     "names": [
+      "Registered for free school meals [note 2]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "meals": "Registered for free school meals"
+     }
+    }
+   }
+  },
+  "absence_by_deprivation": {
+   "title": "School absence by deprivation",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of possible half days absent, by deprivation (SIMD 2020 quintile of home) and sector.",
+   "files": [
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 2.16",
+       "from": "Table 2.16a",
+       "to": "Table 2.16b"
+      },
+      "Primary": {
+       "sheet": "Table 2.16",
+       "from": "Table 2.16b",
+       "to": "Table 2.16c"
+      },
+      "Secondary": {
+       "sheet": "Table 2.16",
+       "from": "Table 2.16c",
+       "to": "Table 2.16d"
+      },
+      "Special": {
+       "sheet": "Table 2.16",
+       "from": "Table 2.16d",
+       "to": "Table 2.16e"
+      }
+     },
+     "first": "All schools"
+    },
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Absence, %",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     }
+    }
+   }
+  },
+  "persistent_absence": {
+   "title": "Persistent absence by sector",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils missing 10% or more of their half days.",
+   "files": [
+    "sch_attendance_2022",
+    "sch_attendance_2023",
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 4.1"
+   ],
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2022": "2022-23",
+     "sch_attendance_2023": "2023-24",
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ],
+      "All sectors": [
+       "All sectors"
+      ]
+     },
+     "first": "All sectors",
+     "totals": [
+      "All sectors"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Pupils, %",
+     "names": [
+      "Primary"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Pupils, %",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Pupils, %",
+     "names": [
+      "Special"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "Special"
+     }
+    },
+    "sector_4": {
+     "title": "Pupils, %",
+     "names": [
+      "All sectors"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "All sectors"
+     }
+    }
+   }
+  },
+  "persistent_absence_years": {
+   "title": "Persistent absence, every other year",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils missing 10% or more of their half days, each year since 2010-11.",
+   "files": [
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All sectors": [
+       "All sectors"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All sectors": {
+       "sheet": "Table 4.2"
+      },
+      "Primary": {
+       "sheet": "Table 4.3"
+      },
+      "Secondary": {
+       "sheet": "Table 4.4"
+      },
+      "Special": {
+       "sheet": "Table 4.5"
+      }
+     },
+     "first": "All sectors"
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "Pupils, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "half_absent_years": {
+   "title": "Pupils missing half their schooling, every other year",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils with any absence who missed 50% or more of their half days, all schools, each year since 2010-11.",
+   "files": [
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 4.6"
+   ],
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Absentees, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "persistent_absence_by_deprivation": {
+   "title": "Persistent absence by deprivation",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils missing 10% or more of their half days, by deprivation (SIMD 2020 quintile of home) and sector.",
+   "files": [
+    "sch_attendance_2024",
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority",
+     "Sector"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2024": "2024-25",
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 4.11",
+       "from": "Table 4.11a",
+       "to": "Table 4.11b"
+      },
+      "Primary": {
+       "sheet": "Table 4.11",
+       "from": "Table 4.11b",
+       "to": "Table 4.11c"
+      },
+      "Secondary": {
+       "sheet": "Table 4.11",
+       "from": "Table 4.11c",
+       "to": "Table 4.11d"
+      },
+      "Special": {
+       "sheet": "Table 4.11",
+       "from": "Table 4.11d",
+       "to": "Table 4.11e"
+      }
+     },
+     "first": "All schools"
+    },
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Pupils, %",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Pupils, %",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Pupils, %",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Pupils, %",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Pupils, %",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    }
+   }
+  },
+  "persistent_absence_by_free_meals": {
+   "title": "Persistent absence by free school meals",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils missing 10% or more of their half days, by registration for free school meals and sector.",
+   "files": [
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_attendance_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "meals": {
+     "title": "Free school meals",
+     "names": [],
+     "values": {
+      "Registered": [
+       "Registered"
+      ],
+      "Not registered": [
+       "Not registered"
+      ]
+     },
+     "parts": {
+      "Registered": {
+       "sheet": "Table 4.12",
+       "from": "Table 4.12a",
+       "to": "Table 4.12b"
+      },
+      "Not registered": {
+       "sheet": "Table 4.12",
+       "from": "Table 4.12b",
+       "to": "Table 4.12c"
+      }
+     },
+     "first": "Registered"
+    },
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "All schools": [
+       "All schools"
+      ]
+     },
+     "first": "All schools",
+     "totals": [
+      "All schools"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Pupils, %",
+     "names": [
+      "Primary"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Pupils, %",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Pupils, %",
+     "names": [
+      "All schools"
+     ],
+     "unit": "percent",
+     "measure": "value",
+     "dims": {
+      "sector": "All schools"
+     }
+    }
+   }
+  },
+  "half_absent": {
+   "title": "Pupils missing half their schooling by sector",
+   "about": "The Scottish Government's school attendance and absence statistics: half days of possible attendance in publicly funded schools, from SEEMIS, by council. The share of pupils with any absence who missed 50% or more of their half days.",
+   "files": [
+    "sch_attendance_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "All schools": [
+       "All schools"
+      ],
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "All schools": {
+       "sheet": "Table 4.13",
+       "from": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, All Schools",
+       "to": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Primary Schools"
+      },
+      "Primary": {
+       "sheet": "Table 4.13",
+       "from": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Primary Schools",
+       "to": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Secondary Schools"
+      },
+      "Secondary": {
+       "sheet": "Table 4.13",
+       "from": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Secondary Schools",
+       "to": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Special Schools"
+      },
+      "Special": {
+       "sheet": "Table 4.13",
+       "from": "Table 4.13a: Percentage absentees with 50% or more sessions missed by local authority and sector, Special Schools"
+      }
+     },
+     "first": "All schools"
+    }
+   },
+   "measures": {
+    "value": {
+     "title": "Absentees, %",
+     "names": [],
+     "unit": "percent"
+    }
+   }
+  },
+  "exclusions_years": {
+   "title": "Cases of exclusion, every other year",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Each year since 2007-08 (every other year from 2010-11 to 2024-25). The LGBF's CHN20a is the rate per 1,000 pupils.",
+   "files": [
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.1"
+   ],
+   "section": {
+    "from": "Table 2.1a",
+    "to": "Table 2.1b"
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Cases",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "exclusions_rate_years": {
+   "title": "Exclusions, per 1,000 pupils, every other year",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Each year since 2007-08 (every other year from 2010-11 to 2024-25). The LGBF's CHN20a is cases per 1,000 pupils.",
+   "files": [
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.1"
+   ],
+   "section": {
+    "from": "Table 2.1b",
+    "to": "Table 2.1c"
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Cases per 1,000 pupils",
+     "names": [],
+     "unit": "rate"
+    }
+   }
+  },
+  "pupils_excluded_years": {
+   "title": "Pupils excluded, every other year",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Each year since 2007-08 (every other year from 2010-11 to 2024-25). The LGBF's CHN20a is the rate per 1,000 pupils.",
+   "files": [
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.3"
+   ],
+   "section": {
+    "from": "Table 2.3a",
+    "to": "Table 2.3b"
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Pupils",
+     "names": [],
+     "unit": "count"
+    }
+   }
+  },
+  "pupils_excluded_rate_years": {
+   "title": "Pupils excluded, per 1,000 pupils, every other year",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Each year since 2007-08 (every other year from 2010-11 to 2024-25). The LGBF's CHN20a is cases per 1,000 pupils.",
+   "files": [
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.3"
+   ],
+   "section": {
+    "from": "Table 2.3b",
+    "to": "Table 2.3c"
+   },
+   "periods_across": {
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Pupils per 1,000 pupils",
+     "names": [],
+     "unit": "rate"
+    }
+   }
+  },
+  "exclusions_by_sector": {
+   "title": "Cases of exclusion by sector",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By school sector.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.2"
+   ],
+   "section": {
+    "from": "Table 2.2a",
+    "to": "Table 2.2b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ],
+      "All Sectors": [
+       "All Sectors"
+      ]
+     },
+     "first": "All Sectors",
+     "totals": [
+      "All Sectors"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Cases",
+     "names": [
+      "Primary"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Cases",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Cases",
+     "names": [
+      "Special [Note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Special"
+     }
+    },
+    "sector_4": {
+     "title": "Cases",
+     "names": [
+      "All Sectors"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "All Sectors"
+     }
+    }
+   }
+  },
+  "exclusions_rate_by_sector": {
+   "title": "Exclusions per 1,000 pupils by sector",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By school sector.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.2"
+   ],
+   "section": {
+    "from": "Table 2.2b",
+    "to": "Table 2.2c"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ],
+      "All Sectors": [
+       "All Sectors"
+      ]
+     },
+     "first": "All Sectors",
+     "totals": [
+      "All Sectors"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Primary"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Special [Note 2]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Special"
+     }
+    },
+    "sector_4": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "All Sectors"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "All Sectors"
+     }
+    }
+   }
+  },
+  "pupils_excluded_by_sector": {
+   "title": "Pupils excluded by sector",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By school sector.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority [note 1]"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.4"
+   ],
+   "section": {
+    "from": "Table 2.4a",
+    "to": "Table 2.4b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ],
+      "All Sectors": [
+       "All Sectors"
+      ]
+     },
+     "first": "All Sectors",
+     "totals": [
+      "All Sectors"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Pupils",
+     "names": [
+      "Primary"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Pupils",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Pupils",
+     "names": [
+      "Special [note 3]",
+      "Special"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "Special"
+     }
+    },
+    "sector_4": {
+     "title": "Pupils",
+     "names": [
+      "All Sectors"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "sector": "All Sectors"
+     }
+    }
+   }
+  },
+  "pupils_excluded_rate_by_sector": {
+   "title": "Pupils excluded per 1,000 pupils by sector",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By school sector.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.4"
+   ],
+   "section": {
+    "from": "Table 2.4b",
+    "to": "Table 2.4c"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ],
+      "All Sectors": [
+       "All Sectors"
+      ]
+     },
+     "first": "All Sectors",
+     "totals": [
+      "All Sectors"
+     ]
+    }
+   },
+   "measures": {
+    "sector_1": {
+     "title": "Pupils per 1,000 pupils",
+     "names": [
+      "Primary"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Primary"
+     }
+    },
+    "sector_2": {
+     "title": "Pupils per 1,000 pupils",
+     "names": [
+      "Secondary"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Secondary"
+     }
+    },
+    "sector_3": {
+     "title": "Pupils per 1,000 pupils",
+     "names": [
+      "Special [note 3]",
+      "Special"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "Special"
+     }
+    },
+    "sector_4": {
+     "title": "Pupils per 1,000 pupils",
+     "names": [
+      "All Sectors"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "sector": "All Sectors"
+     }
+    }
+   }
+  },
+  "exclusion_reasons": {
+   "title": "Cases of exclusion by reason",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By the reason recorded, pupil and staff victims together.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.5"
+   ],
+   "section": {
+    "from": "Table 2.5a",
+    "to": "Table 2.5b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "reason": {
+     "title": "Reason",
+     "names": [],
+     "values": {
+      "Damage to personal property": [
+       "Damage to personal property"
+      ],
+      "Damage to school property": [
+       "Damage to school property"
+      ],
+      "Extortion": [
+       "Extortion"
+      ],
+      "Fighting": [
+       "Fighting"
+      ],
+      "Fire raising": [
+       "Fire raising"
+      ],
+      "General or persistent disobedience": [
+       "General or persistent disobedience"
+      ],
+      "Indecent exposure": [
+       "Indecent exposure"
+      ],
+      "Insolent or offensive behaviour": [
+       "Insolent or offensive behaviour"
+      ],
+      "Malicious communications": [
+       "Malicious communications"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Parental non-cooperation": [
+       "Parental non-cooperation"
+      ],
+      "Physical assault using improvised weapon": [
+       "Physical assault using improvised weapon"
+      ],
+      "Physical assault using weapon": [
+       "Physical assault using weapon"
+      ],
+      "Physical assault with no weapon": [
+       "Physical assault with no weapon"
+      ],
+      "Refusal to attend class": [
+       "Refusal to attend class"
+      ],
+      "Slander and libel (incl. website)": [
+       "Slander and libel (incl. website)"
+      ],
+      "Spitting": [
+       "Spitting"
+      ],
+      "Stalking": [
+       "Stalking"
+      ],
+      "Substance misuse - alcohol": [
+       "Substance misuse - alcohol"
+      ],
+      "Substance misuse - not alcohol": [
+       "Substance misuse - not alcohol"
+      ],
+      "Sustained peer exclusion for the purpose of causing significant distress": [
+       "Sustained peer exclusion for the purpose of causing significant distress"
+      ],
+      "Theft": [
+       "Theft"
+      ],
+      "Threat of physical violence using weapon or improvised weapon": [
+       "Threat of physical violence using weapon or improvised weapon"
+      ],
+      "Threat of physical violence, no weapon": [
+       "Threat of physical violence, no weapon"
+      ],
+      "Threat of sexual violence": [
+       "Threat of sexual violence"
+      ],
+      "Threat to personal property": [
+       "Threat to personal property"
+      ],
+      "Threat to school property": [
+       "Threat to school property"
+      ],
+      "Verbal abuse of pupil": [
+       "Verbal abuse of pupil"
+      ],
+      "Verbal abuse of staff": [
+       "Verbal abuse of staff"
+      ],
+      "Threat of physical violence": [
+       "Threat of physical violence"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "reason_1": {
+     "title": "Cases",
+     "names": [
+      "Damage to personal property"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Damage to personal property"
+     }
+    },
+    "reason_2": {
+     "title": "Cases",
+     "names": [
+      "Damage to school property"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Damage to school property"
+     }
+    },
+    "reason_3": {
+     "title": "Cases",
+     "names": [
+      "Extortion"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Extortion"
+     }
+    },
+    "reason_4": {
+     "title": "Cases",
+     "names": [
+      "Fighting"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Fighting"
+     }
+    },
+    "reason_5": {
+     "title": "Cases",
+     "names": [
+      "Fire raising"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Fire raising"
+     }
+    },
+    "reason_6": {
+     "title": "Cases",
+     "names": [
+      "General or persistent disobedience"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "General or persistent disobedience"
+     }
+    },
+    "reason_7": {
+     "title": "Cases",
+     "names": [
+      "Indecent exposure"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Indecent exposure"
+     }
+    },
+    "reason_8": {
+     "title": "Cases",
+     "names": [
+      "Insolent or offensive behaviour"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Insolent or offensive behaviour"
+     }
+    },
+    "reason_9": {
+     "title": "Cases",
+     "names": [
+      "Malicious communications"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Malicious communications"
+     }
+    },
+    "reason_10": {
+     "title": "Cases",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Other"
+     }
+    },
+    "reason_11": {
+     "title": "Cases",
+     "names": [
+      "Parental non-cooperation"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Parental non-cooperation"
+     }
+    },
+    "reason_12": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using improvised weapon"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using improvised weapon"
+     }
+    },
+    "reason_13": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using weapon"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using weapon"
+     }
+    },
+    "reason_14": {
+     "title": "Cases",
+     "names": [
+      "Physical assault with no weapon"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault with no weapon"
+     }
+    },
+    "reason_15": {
+     "title": "Cases",
+     "names": [
+      "Refusal to attend class"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Refusal to attend class"
+     }
+    },
+    "reason_16": {
+     "title": "Cases",
+     "names": [
+      "Slander and libel (incl. website)"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Slander and libel (incl. website)"
+     }
+    },
+    "reason_17": {
+     "title": "Cases",
+     "names": [
+      "Spitting"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Spitting"
+     }
+    },
+    "reason_18": {
+     "title": "Cases",
+     "names": [
+      "Stalking"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Stalking"
+     }
+    },
+    "reason_19": {
+     "title": "Cases",
+     "names": [
+      "Substance misuse - alcohol"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Substance misuse - alcohol"
+     }
+    },
+    "reason_20": {
+     "title": "Cases",
+     "names": [
+      "Substance misuse - not alcohol"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Substance misuse - not alcohol"
+     }
+    },
+    "reason_21": {
+     "title": "Cases",
+     "names": [
+      "Sustained peer exclusion for the purpose of causing significant distress"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Sustained peer exclusion for the purpose of causing significant distress"
+     }
+    },
+    "reason_22": {
+     "title": "Cases",
+     "names": [
+      "Theft"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Theft"
+     }
+    },
+    "reason_23": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence using weapon or improvised weapon",
+      "Threat of physical violence using weapon or improvised weapon [note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence using weapon or improvised weapon"
+     }
+    },
+    "reason_24": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence, no weapon",
+      "Threat of physical violence, no weapon [note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence, no weapon"
+     },
+     "optional": true
+    },
+    "reason_25": {
+     "title": "Cases",
+     "names": [
+      "Threat of sexual violence"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of sexual violence"
+     }
+    },
+    "reason_26": {
+     "title": "Cases",
+     "names": [
+      "Threat to personal property"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat to personal property"
+     }
+    },
+    "reason_27": {
+     "title": "Cases",
+     "names": [
+      "Threat to school property"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat to school property"
+     }
+    },
+    "reason_28": {
+     "title": "Cases",
+     "names": [
+      "Verbal abuse of pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Verbal abuse of pupil"
+     }
+    },
+    "reason_29": {
+     "title": "Cases",
+     "names": [
+      "Verbal abuse of staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Verbal abuse of staff"
+     }
+    },
+    "reason_30": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence"
+     },
+     "optional": true
+    }
+   }
+  },
+  "exclusion_reasons_by_victim": {
+   "title": "Cases of exclusion by reason and victim",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By the reason recorded, against a pupil or a member of staff.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.6"
+   ],
+   "section": {
+    "from": "Table 2.6a",
+    "to": "Table 2.6b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "reason": {
+     "title": "Reason and victim",
+     "names": [],
+     "values": {
+      "Damage to personal property of pupil": [
+       "Damage to personal property of pupil"
+      ],
+      "Damage to personal property of staff": [
+       "Damage to personal property of staff"
+      ],
+      "Extortion from pupil": [
+       "Extortion from pupil"
+      ],
+      "Extortion from staff": [
+       "Extortion from staff"
+      ],
+      "Malicious communications against pupil": [
+       "Malicious communications against pupil"
+      ],
+      "Malicious communications against staff": [
+       "Malicious communications against staff"
+      ],
+      "Physical assault using improvised weapon against pupil": [
+       "Physical assault using improvised weapon against pupil"
+      ],
+      "Physical assault using improvised weapon against staff": [
+       "Physical assault using improvised weapon against staff"
+      ],
+      "Physical assault using weapon against pupil": [
+       "Physical assault using weapon against pupil"
+      ],
+      "Physical assault using weapon against staff": [
+       "Physical assault using weapon against staff"
+      ],
+      "Physical assault with no weapon against pupil": [
+       "Physical assault with no weapon against pupil"
+      ],
+      "Physical assault with no weapon against staff": [
+       "Physical assault with no weapon against staff"
+      ],
+      "Slander and libel (incl. website) against pupil": [
+       "Slander and libel (incl. website) against pupil"
+      ],
+      "Slander and libel (incl. website) against staff": [
+       "Slander and libel (incl. website) against staff"
+      ],
+      "Stalking of pupil": [
+       "Stalking of pupil"
+      ],
+      "Stalking of staff": [
+       "Stalking of staff"
+      ],
+      "Theft from pupil": [
+       "Theft from pupil"
+      ],
+      "Theft from staff": [
+       "Theft from staff"
+      ],
+      "Threat of physical violence using weapon or improvised weapon, against pupil": [
+       "Threat of physical violence using weapon or improvised weapon, against pupil"
+      ],
+      "Threat of physical violence using weapon or improvised weapon, against staff": [
+       "Threat of physical violence using weapon or improvised weapon, against staff"
+      ],
+      "Threat of physical violence, no weapon, against pupil": [
+       "Threat of physical violence, no weapon, against pupil"
+      ],
+      "Threat of physical violence, no weapon, against staff": [
+       "Threat of physical violence, no weapon, against staff"
+      ],
+      "Threat of sexual violence against pupil": [
+       "Threat of sexual violence against pupil"
+      ],
+      "Threat of sexual violence against staff": [
+       "Threat of sexual violence against staff"
+      ],
+      "Threat to personal property against pupil": [
+       "Threat to personal property against pupil"
+      ],
+      "Threat to personal property against staff": [
+       "Threat to personal property against staff"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "reason_1": {
+     "title": "Cases",
+     "names": [
+      "Damage to personal property of pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Damage to personal property of pupil"
+     }
+    },
+    "reason_2": {
+     "title": "Cases",
+     "names": [
+      "Damage to personal property of staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Damage to personal property of staff"
+     }
+    },
+    "reason_3": {
+     "title": "Cases",
+     "names": [
+      "Extortion from pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Extortion from pupil"
+     }
+    },
+    "reason_4": {
+     "title": "Cases",
+     "names": [
+      "Extortion from staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Extortion from staff"
+     }
+    },
+    "reason_5": {
+     "title": "Cases",
+     "names": [
+      "Malicious communications against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Malicious communications against pupil"
+     }
+    },
+    "reason_6": {
+     "title": "Cases",
+     "names": [
+      "Malicious communications against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Malicious communications against staff"
+     }
+    },
+    "reason_7": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using improvised weapon against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using improvised weapon against pupil"
+     }
+    },
+    "reason_8": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using improvised weapon against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using improvised weapon against staff"
+     }
+    },
+    "reason_9": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using weapon against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using weapon against pupil"
+     }
+    },
+    "reason_10": {
+     "title": "Cases",
+     "names": [
+      "Physical assault using weapon against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault using weapon against staff"
+     }
+    },
+    "reason_11": {
+     "title": "Cases",
+     "names": [
+      "Physical assault with no weapon against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault with no weapon against pupil"
+     }
+    },
+    "reason_12": {
+     "title": "Cases",
+     "names": [
+      "Physical assault with no weapon against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Physical assault with no weapon against staff"
+     }
+    },
+    "reason_13": {
+     "title": "Cases",
+     "names": [
+      "Slander and libel (incl. website) against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Slander and libel (incl. website) against pupil"
+     }
+    },
+    "reason_14": {
+     "title": "Cases",
+     "names": [
+      "Slander and libel (incl. website) against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Slander and libel (incl. website) against staff"
+     }
+    },
+    "reason_15": {
+     "title": "Cases",
+     "names": [
+      "Stalking of pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Stalking of pupil"
+     }
+    },
+    "reason_16": {
+     "title": "Cases",
+     "names": [
+      "Stalking of staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Stalking of staff"
+     }
+    },
+    "reason_17": {
+     "title": "Cases",
+     "names": [
+      "Theft from pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Theft from pupil"
+     }
+    },
+    "reason_18": {
+     "title": "Cases",
+     "names": [
+      "Theft from staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Theft from staff"
+     }
+    },
+    "reason_19": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence using weapon or improvised weapon, against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence using weapon or improvised weapon, against pupil"
+     }
+    },
+    "reason_20": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence using weapon or improvised weapon, against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence using weapon or improvised weapon, against staff"
+     }
+    },
+    "reason_21": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence, no weapon, against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence, no weapon, against pupil"
+     }
+    },
+    "reason_22": {
+     "title": "Cases",
+     "names": [
+      "Threat of physical violence, no weapon, against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of physical violence, no weapon, against staff"
+     }
+    },
+    "reason_23": {
+     "title": "Cases",
+     "names": [
+      "Threat of sexual violence against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of sexual violence against pupil"
+     }
+    },
+    "reason_24": {
+     "title": "Cases",
+     "names": [
+      "Threat of sexual violence against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat of sexual violence against staff"
+     }
+    },
+    "reason_25": {
+     "title": "Cases",
+     "names": [
+      "Threat to personal property against pupil"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat to personal property against pupil"
+     }
+    },
+    "reason_26": {
+     "title": "Cases",
+     "names": [
+      "Threat to personal property against staff"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "reason": "Threat to personal property against staff"
+     }
+    }
+   }
+  },
+  "exclusions_by_sex": {
+   "title": "Exclusions by sex",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, pupils excluded and their rates per 1,000 pupils, by sex.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Female": [
+       "Female"
+      ],
+      "Male": [
+       "Male"
+      ]
+     },
+     "parts": {
+      "Female": {
+       "sheet": "Table 2.7",
+       "from": "Table 2.7a",
+       "to": "Table 2.7b"
+      },
+      "Male": {
+       "sheet": "Table 2.7",
+       "from": "Table 2.7b",
+       "to": "Table 2.7c"
+      }
+     },
+     "first": "Female"
+    }
+   },
+   "measures": {
+    "cases": {
+     "title": "Cases",
+     "names": [
+      "Cases of exclusion"
+     ],
+     "unit": "count"
+    },
+    "pupils": {
+     "title": "Pupils excluded",
+     "names": [
+      "Number of pupils excluded [note 1]"
+     ],
+     "unit": "count"
+    },
+    "case_rate": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Cases of exclusion per 1,000 pupils [note 2]"
+     ],
+     "unit": "rate"
+    },
+    "pupil_rate": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Number of pupils excluded per 1,000 pupils [note 2]"
+     ],
+     "unit": "rate"
+    }
+   }
+  },
+  "exclusions_by_free_meals": {
+   "title": "Exclusions by free school meals",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, pupils excluded and their rates per 1,000 pupils, by free school meals.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "meals": {
+     "title": "Free school meals",
+     "names": [],
+     "values": {
+      "Registered": [
+       "Registered"
+      ],
+      "Not registered": [
+       "Not registered"
+      ]
+     },
+     "parts": {
+      "Registered": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11a",
+       "to": "Table 2.11b"
+      },
+      "Not registered": {
+       "sheet": "Table 2.11",
+       "from": "Table 2.11b",
+       "to": "Table 2.11c"
+      }
+     },
+     "first": "Registered"
+    }
+   },
+   "measures": {
+    "cases": {
+     "title": "Cases",
+     "names": [
+      "Cases of exclusion"
+     ],
+     "unit": "count"
+    },
+    "pupils": {
+     "title": "Pupils excluded",
+     "names": [
+      "Number of pupils excluded [note 3]"
+     ],
+     "unit": "count"
+    },
+    "case_rate": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Cases of exclusion per 1,000 pupils [note 4]"
+     ],
+     "unit": "rate"
+    },
+    "pupil_rate": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Number of pupils excluded per 1,000 pupils [note 4]"
+     ],
+     "unit": "rate"
+    }
+   }
+  },
+  "exclusions_by_asn": {
+   "title": "Exclusions by additional support needs",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, pupils excluded and their rates per 1,000 pupils, by additional support needs.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "asn": {
+     "title": "Additional support needs",
+     "names": [],
+     "values": {
+      "With ASN": [
+       "With ASN"
+      ],
+      "Without ASN": [
+       "Without ASN"
+      ]
+     },
+     "parts": {
+      "With ASN": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12a",
+       "to": "Table 2.12b"
+      },
+      "Without ASN": {
+       "sheet": "Table 2.12",
+       "from": "Table 2.12b",
+       "to": "Table 2.12c"
+      }
+     },
+     "first": "With ASN"
+    }
+   },
+   "measures": {
+    "cases": {
+     "title": "Cases",
+     "names": [
+      "Cases of exclusion"
+     ],
+     "unit": "count"
+    },
+    "pupils": {
+     "title": "Pupils excluded",
+     "names": [
+      "Number of pupils excluded [note 1]"
+     ],
+     "unit": "count"
+    },
+    "case_rate": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Cases of exclusion per 1,000 pupils [note 2]"
+     ],
+     "unit": "rate"
+    },
+    "pupil_rate": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Number of pupils excluded per 1,000 pupils [note 2]"
+     ],
+     "unit": "rate"
+    }
+   }
+  },
+  "exclusions_by_ethnicity_cases": {
+   "title": "Cases of exclusion by ethnicity",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by ethnicity.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.8"
+   ],
+   "section": {
+    "from": "Table 2.8a",
+    "to": "Table 2.8b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "ethnicity": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "White - Scottish": [
+       "White - Scottish"
+      ],
+      "White - Other British": [
+       "White - Other British"
+      ],
+      "White - Irish": [
+       "White - Irish"
+      ],
+      "White - Polish": [
+       "White - Polish"
+      ],
+      "White - Gypsy/Traveller": [
+       "White - Gypsy/Traveller"
+      ],
+      "White - Other": [
+       "White - Other"
+      ],
+      "Mixed": [
+       "Mixed"
+      ],
+      "Asian - Indian": [
+       "Asian - Indian"
+      ],
+      "Asian - Pakistani": [
+       "Asian - Pakistani"
+      ],
+      "Asian - Bangladeshi": [
+       "Asian - Bangladeshi"
+      ],
+      "Asian - Chinese": [
+       "Asian - Chinese"
+      ],
+      "Asian - Other": [
+       "Asian - Other"
+      ],
+      "Caribbean/Black": [
+       "Caribbean/Black"
+      ],
+      "African": [
+       "African"
+      ],
+      "Arab": [
+       "Arab"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "Not disclosed": [
+       "Not disclosed"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "ethnicity_1": {
+     "title": "Cases",
+     "names": [
+      "White - Scottish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Scottish"
+     }
+    },
+    "ethnicity_2": {
+     "title": "Cases",
+     "names": [
+      "White - Other British"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other British"
+     }
+    },
+    "ethnicity_3": {
+     "title": "Cases",
+     "names": [
+      "White - Irish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Irish"
+     }
+    },
+    "ethnicity_4": {
+     "title": "Cases",
+     "names": [
+      "White - Polish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Polish"
+     }
+    },
+    "ethnicity_5": {
+     "title": "Cases",
+     "names": [
+      "White - Gypsy/Traveller"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Gypsy/Traveller"
+     }
+    },
+    "ethnicity_6": {
+     "title": "Cases",
+     "names": [
+      "White - Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other"
+     }
+    },
+    "ethnicity_7": {
+     "title": "Cases",
+     "names": [
+      "Mixed"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Mixed"
+     }
+    },
+    "ethnicity_8": {
+     "title": "Cases",
+     "names": [
+      "Asian - Indian"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Indian"
+     }
+    },
+    "ethnicity_9": {
+     "title": "Cases",
+     "names": [
+      "Asian - Pakistani"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Pakistani"
+     }
+    },
+    "ethnicity_10": {
+     "title": "Cases",
+     "names": [
+      "Asian - Bangladeshi"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Bangladeshi"
+     }
+    },
+    "ethnicity_11": {
+     "title": "Cases",
+     "names": [
+      "Asian - Chinese"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Chinese"
+     }
+    },
+    "ethnicity_12": {
+     "title": "Cases",
+     "names": [
+      "Asian - Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Other"
+     }
+    },
+    "ethnicity_13": {
+     "title": "Cases",
+     "names": [
+      "Caribbean/Black",
+      "Caribbean/Black [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Caribbean/Black"
+     }
+    },
+    "ethnicity_14": {
+     "title": "Cases",
+     "names": [
+      "African",
+      "African [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "African"
+     }
+    },
+    "ethnicity_15": {
+     "title": "Cases",
+     "names": [
+      "Arab"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Arab"
+     }
+    },
+    "ethnicity_16": {
+     "title": "Cases",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Other"
+     }
+    },
+    "ethnicity_17": {
+     "title": "Cases",
+     "names": [
+      "Not known"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not known"
+     }
+    },
+    "ethnicity_18": {
+     "title": "Cases",
+     "names": [
+      "Not disclosed"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not disclosed"
+     }
+    }
+   }
+  },
+  "exclusions_by_ethnicity_pupils": {
+   "title": "Pupils excluded by ethnicity",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by ethnicity.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.8"
+   ],
+   "section": {
+    "from": "Table 2.8b",
+    "to": "Table 2.8c"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "ethnicity": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "White - Scottish": [
+       "White - Scottish"
+      ],
+      "White - Other British": [
+       "White - Other British"
+      ],
+      "White - Irish": [
+       "White - Irish"
+      ],
+      "White - Polish": [
+       "White - Polish"
+      ],
+      "White - Gypsy/Traveller": [
+       "White - Gypsy/Traveller"
+      ],
+      "White - Other": [
+       "White - Other"
+      ],
+      "Mixed": [
+       "Mixed"
+      ],
+      "Asian - Indian": [
+       "Asian - Indian"
+      ],
+      "Asian - Pakistani": [
+       "Asian - Pakistani"
+      ],
+      "Asian - Bangladeshi": [
+       "Asian - Bangladeshi"
+      ],
+      "Asian - Chinese": [
+       "Asian - Chinese"
+      ],
+      "Asian - Other": [
+       "Asian - Other"
+      ],
+      "Caribbean/Black": [
+       "Caribbean/Black"
+      ],
+      "African": [
+       "African"
+      ],
+      "Arab": [
+       "Arab"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "Not disclosed": [
+       "Not disclosed"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "ethnicity_1": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Scottish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Scottish"
+     }
+    },
+    "ethnicity_2": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Other British"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other British"
+     }
+    },
+    "ethnicity_3": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Irish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Irish"
+     }
+    },
+    "ethnicity_4": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Polish"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Polish"
+     }
+    },
+    "ethnicity_5": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Gypsy/Traveller"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Gypsy/Traveller"
+     }
+    },
+    "ethnicity_6": {
+     "title": "Pupils excluded",
+     "names": [
+      "White - Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other"
+     }
+    },
+    "ethnicity_7": {
+     "title": "Pupils excluded",
+     "names": [
+      "Mixed"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Mixed"
+     }
+    },
+    "ethnicity_8": {
+     "title": "Pupils excluded",
+     "names": [
+      "Asian - Indian"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Indian"
+     }
+    },
+    "ethnicity_9": {
+     "title": "Pupils excluded",
+     "names": [
+      "Asian - Pakistani"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Pakistani"
+     }
+    },
+    "ethnicity_10": {
+     "title": "Pupils excluded",
+     "names": [
+      "Asian - Bangladeshi"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Bangladeshi"
+     }
+    },
+    "ethnicity_11": {
+     "title": "Pupils excluded",
+     "names": [
+      "Asian - Chinese"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Chinese"
+     }
+    },
+    "ethnicity_12": {
+     "title": "Pupils excluded",
+     "names": [
+      "Asian - Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Other"
+     }
+    },
+    "ethnicity_13": {
+     "title": "Pupils excluded",
+     "names": [
+      "Caribbean/Black",
+      "Caribbean/Black [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Caribbean/Black"
+     }
+    },
+    "ethnicity_14": {
+     "title": "Pupils excluded",
+     "names": [
+      "African",
+      "African [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "African"
+     }
+    },
+    "ethnicity_15": {
+     "title": "Pupils excluded",
+     "names": [
+      "Arab"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Arab"
+     }
+    },
+    "ethnicity_16": {
+     "title": "Pupils excluded",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Other"
+     }
+    },
+    "ethnicity_17": {
+     "title": "Pupils excluded",
+     "names": [
+      "Not known"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not known"
+     }
+    },
+    "ethnicity_18": {
+     "title": "Pupils excluded",
+     "names": [
+      "Not disclosed"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not disclosed"
+     }
+    }
+   }
+  },
+  "exclusions_by_ethnicity_case_rate": {
+   "title": "Exclusions per 1,000 pupils by ethnicity",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by ethnicity.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.8"
+   ],
+   "section": {
+    "from": "Table 2.8c",
+    "to": "Table 2.8d"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "ethnicity": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "White - Scottish": [
+       "White - Scottish"
+      ],
+      "White - Other British": [
+       "White - Other British"
+      ],
+      "White - Irish": [
+       "White - Irish"
+      ],
+      "White - Polish": [
+       "White - Polish"
+      ],
+      "White - Gypsy/Traveller": [
+       "White - Gypsy/Traveller"
+      ],
+      "White - Other": [
+       "White - Other"
+      ],
+      "Mixed": [
+       "Mixed"
+      ],
+      "Asian - Indian": [
+       "Asian - Indian"
+      ],
+      "Asian - Pakistani": [
+       "Asian - Pakistani"
+      ],
+      "Asian - Bangladeshi": [
+       "Asian - Bangladeshi"
+      ],
+      "Asian - Chinese": [
+       "Asian - Chinese"
+      ],
+      "Asian - Other": [
+       "Asian - Other"
+      ],
+      "Caribbean/Black": [
+       "Caribbean/Black"
+      ],
+      "African": [
+       "African"
+      ],
+      "Arab": [
+       "Arab"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "Not disclosed": [
+       "Not disclosed"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "ethnicity_1": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Scottish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Scottish"
+     }
+    },
+    "ethnicity_2": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Other British"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other British"
+     }
+    },
+    "ethnicity_3": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Irish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Irish"
+     }
+    },
+    "ethnicity_4": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Polish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Polish"
+     }
+    },
+    "ethnicity_5": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Gypsy/Traveller"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Gypsy/Traveller"
+     }
+    },
+    "ethnicity_6": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "White - Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other"
+     }
+    },
+    "ethnicity_7": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Mixed"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Mixed"
+     }
+    },
+    "ethnicity_8": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Asian - Indian"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Indian"
+     }
+    },
+    "ethnicity_9": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Asian - Pakistani"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Pakistani"
+     }
+    },
+    "ethnicity_10": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Asian - Bangladeshi"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Bangladeshi"
+     }
+    },
+    "ethnicity_11": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Asian - Chinese"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Chinese"
+     }
+    },
+    "ethnicity_12": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Asian - Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Other"
+     }
+    },
+    "ethnicity_13": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Caribbean/Black",
+      "Caribbean/Black [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Caribbean/Black"
+     }
+    },
+    "ethnicity_14": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "African",
+      "African [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "African"
+     }
+    },
+    "ethnicity_15": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Arab"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Arab"
+     }
+    },
+    "ethnicity_16": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Other"
+     }
+    },
+    "ethnicity_17": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Not known"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not known"
+     }
+    },
+    "ethnicity_18": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Not disclosed"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not disclosed"
+     }
+    }
+   }
+  },
+  "exclusions_by_ethnicity_pupil_rate": {
+   "title": "Pupils excluded per 1,000 pupils by ethnicity",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by ethnicity.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.8"
+   ],
+   "section": {
+    "from": "Table 2.8d",
+    "to": "Table 2.8e"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "ethnicity": {
+     "title": "Ethnicity",
+     "names": [],
+     "values": {
+      "White - Scottish": [
+       "White - Scottish"
+      ],
+      "White - Other British": [
+       "White - Other British"
+      ],
+      "White - Irish": [
+       "White - Irish"
+      ],
+      "White - Polish": [
+       "White - Polish"
+      ],
+      "White - Gypsy/Traveller": [
+       "White - Gypsy/Traveller"
+      ],
+      "White - Other": [
+       "White - Other"
+      ],
+      "Mixed": [
+       "Mixed"
+      ],
+      "Asian - Indian": [
+       "Asian - Indian"
+      ],
+      "Asian - Pakistani": [
+       "Asian - Pakistani"
+      ],
+      "Asian - Bangladeshi": [
+       "Asian - Bangladeshi"
+      ],
+      "Asian - Chinese": [
+       "Asian - Chinese"
+      ],
+      "Asian - Other": [
+       "Asian - Other"
+      ],
+      "Caribbean/Black": [
+       "Caribbean/Black"
+      ],
+      "African": [
+       "African"
+      ],
+      "Arab": [
+       "Arab"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Not known": [
+       "Not known"
+      ],
+      "Not disclosed": [
+       "Not disclosed"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "ethnicity_1": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Scottish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Scottish"
+     }
+    },
+    "ethnicity_2": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Other British"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other British"
+     }
+    },
+    "ethnicity_3": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Irish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Irish"
+     }
+    },
+    "ethnicity_4": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Polish"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Polish"
+     }
+    },
+    "ethnicity_5": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Gypsy/Traveller"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Gypsy/Traveller"
+     }
+    },
+    "ethnicity_6": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "White - Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "White - Other"
+     }
+    },
+    "ethnicity_7": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Mixed"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Mixed"
+     }
+    },
+    "ethnicity_8": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Asian - Indian"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Indian"
+     }
+    },
+    "ethnicity_9": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Asian - Pakistani"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Pakistani"
+     }
+    },
+    "ethnicity_10": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Asian - Bangladeshi"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Bangladeshi"
+     }
+    },
+    "ethnicity_11": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Asian - Chinese"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Chinese"
+     }
+    },
+    "ethnicity_12": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Asian - Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Asian - Other"
+     }
+    },
+    "ethnicity_13": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Caribbean/Black",
+      "Caribbean/Black [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Caribbean/Black"
+     }
+    },
+    "ethnicity_14": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "African",
+      "African [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "African"
+     }
+    },
+    "ethnicity_15": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Arab"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Arab"
+     }
+    },
+    "ethnicity_16": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Other"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Other"
+     }
+    },
+    "ethnicity_17": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Not known"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not known"
+     }
+    },
+    "ethnicity_18": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Not disclosed"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "ethnicity": "Not disclosed"
+     }
+    }
+   }
+  },
+  "exclusions_by_english_cases": {
+   "title": "Cases of exclusion by level of english",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by level of english.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.9"
+   ],
+   "section": {
+    "from": "Table 2.9a",
+    "to": "Table 2.9b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "english": {
+     "title": "Level of English",
+     "names": [],
+     "values": {
+      "New to English": [
+       "New to English"
+      ],
+      "Early acquisition": [
+       "Early acquisition"
+      ],
+      "Developing competence": [
+       "Developing competence"
+      ],
+      "Competent": [
+       "Competent"
+      ],
+      "Fluent": [
+       "Fluent"
+      ],
+      "English as a \"first language\"": [
+       "English as a \"first language\""
+      ],
+      "Not known": [
+       "Not known"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "english_1": {
+     "title": "Cases",
+     "names": [
+      "New to English"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "New to English"
+     }
+    },
+    "english_2": {
+     "title": "Cases",
+     "names": [
+      "Early acquisition",
+      "Early Acquisition"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Early acquisition"
+     }
+    },
+    "english_3": {
+     "title": "Cases",
+     "names": [
+      "Developing competence"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Developing competence"
+     }
+    },
+    "english_4": {
+     "title": "Cases",
+     "names": [
+      "Competent"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Competent"
+     }
+    },
+    "english_5": {
+     "title": "Cases",
+     "names": [
+      "Fluent"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Fluent"
+     }
+    },
+    "english_6": {
+     "title": "Cases",
+     "names": [
+      "English as a \"first language\"",
+      "English as \"first language\""
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "English as a \"first language\""
+     }
+    },
+    "english_7": {
+     "title": "Cases",
+     "names": [
+      "Not known [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Not known"
+     }
+    }
+   }
+  },
+  "exclusions_by_english_pupils": {
+   "title": "Pupils excluded by level of english",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by level of english.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.9"
+   ],
+   "section": {
+    "from": "Table 2.9b",
+    "to": "Table 2.9c"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "english": {
+     "title": "Level of English",
+     "names": [],
+     "values": {
+      "New to English": [
+       "New to English"
+      ],
+      "Early acquisition": [
+       "Early acquisition"
+      ],
+      "Developing competence": [
+       "Developing competence"
+      ],
+      "Competent": [
+       "Competent"
+      ],
+      "Fluent": [
+       "Fluent"
+      ],
+      "English as a \"first language\"": [
+       "English as a \"first language\""
+      ],
+      "Not known": [
+       "Not known"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "english_1": {
+     "title": "Pupils excluded",
+     "names": [
+      "New to English"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "New to English"
+     }
+    },
+    "english_2": {
+     "title": "Pupils excluded",
+     "names": [
+      "Early acquisition",
+      "Early Acquisition"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Early acquisition"
+     }
+    },
+    "english_3": {
+     "title": "Pupils excluded",
+     "names": [
+      "Developing competence"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Developing competence"
+     }
+    },
+    "english_4": {
+     "title": "Pupils excluded",
+     "names": [
+      "Competent"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Competent"
+     }
+    },
+    "english_5": {
+     "title": "Pupils excluded",
+     "names": [
+      "Fluent"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Fluent"
+     }
+    },
+    "english_6": {
+     "title": "Pupils excluded",
+     "names": [
+      "English as a \"first language\"",
+      "English as \"first language\""
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "English as a \"first language\""
+     }
+    },
+    "english_7": {
+     "title": "Pupils excluded",
+     "names": [
+      "Not known [note 1]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "english": "Not known"
+     }
+    }
+   }
+  },
+  "exclusions_by_english_case_rate": {
+   "title": "Exclusions per 1,000 pupils by level of english",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by level of english.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.9"
+   ],
+   "section": {
+    "from": "Table 2.9c",
+    "to": "Table 2.9d"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "english": {
+     "title": "Level of English",
+     "names": [],
+     "values": {
+      "New to English": [
+       "New to English"
+      ],
+      "Early acquisition": [
+       "Early acquisition"
+      ],
+      "Developing competence": [
+       "Developing competence"
+      ],
+      "Competent": [
+       "Competent"
+      ],
+      "Fluent": [
+       "Fluent"
+      ],
+      "English as a \"first language\"": [
+       "English as a \"first language\""
+      ],
+      "Not known": [
+       "Not known"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "english_1": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "New to English"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "New to English"
+     }
+    },
+    "english_2": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Early acquisition",
+      "Early Acquisition"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Early acquisition"
+     }
+    },
+    "english_3": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Developing competence"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Developing competence"
+     }
+    },
+    "english_4": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Competent"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Competent"
+     }
+    },
+    "english_5": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Fluent"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Fluent"
+     }
+    },
+    "english_6": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "English as a \"first language\"",
+      "English as \"first language\""
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "English as a \"first language\""
+     }
+    },
+    "english_7": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Not known [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Not known"
+     }
+    }
+   }
+  },
+  "exclusions_by_english_pupil_rate": {
+   "title": "Pupils excluded per 1,000 pupils by level of english",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by level of english.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.9"
+   ],
+   "section": {
+    "from": "Table 2.9d",
+    "to": "Table 2.9e"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "english": {
+     "title": "Level of English",
+     "names": [],
+     "values": {
+      "New to English": [
+       "New to English"
+      ],
+      "Early acquisition": [
+       "Early acquisition"
+      ],
+      "Developing competence": [
+       "Developing competence"
+      ],
+      "Competent": [
+       "Competent"
+      ],
+      "Fluent": [
+       "Fluent"
+      ],
+      "English as a \"first language\"": [
+       "English as a \"first language\""
+      ],
+      "Not known": [
+       "Not known"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "english_1": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "New to English"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "New to English"
+     }
+    },
+    "english_2": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Early acquisition",
+      "Early Acquisition"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Early acquisition"
+     }
+    },
+    "english_3": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Developing competence"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Developing competence"
+     }
+    },
+    "english_4": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Competent"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Competent"
+     }
+    },
+    "english_5": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Fluent"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Fluent"
+     }
+    },
+    "english_6": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "English as a \"first language\"",
+      "English as \"first language\""
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "English as a \"first language\""
+     }
+    },
+    "english_7": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "Not known [note 1]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "english": "Not known"
+     }
+    }
+   }
+  },
+  "exclusions_by_deprivation_cases": {
+   "title": "Cases of exclusion by deprivation",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by deprivation (simd quintile of home).",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.10"
+   ],
+   "section": {
+    "from": "Table 2.10a",
+    "to": "Table 2.10b"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Cases",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Cases",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Cases",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Cases",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Cases",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Cases",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     },
+     "optional": true
+    }
+   }
+  },
+  "exclusions_by_deprivation_pupils": {
+   "title": "Pupils excluded by deprivation",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by deprivation (simd quintile of home).",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.10"
+   ],
+   "section": {
+    "from": "Table 2.10b",
+    "to": "Table 2.10c"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Pupils excluded",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     },
+     "optional": true
+    }
+   }
+  },
+  "exclusions_by_deprivation_case_rate": {
+   "title": "Exclusions per 1,000 pupils by deprivation",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by deprivation (simd quintile of home).",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.10"
+   ],
+   "section": {
+    "from": "Table 2.10c",
+    "to": "Table 2.10d"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     },
+     "optional": true
+    }
+   }
+  },
+  "exclusions_by_deprivation_pupil_rate": {
+   "title": "Pupils excluded per 1,000 pupils by deprivation",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by deprivation (simd quintile of home).",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "sheet": [
+    "Table 2.10"
+   ],
+   "section": {
+    "from": "Table 2.10d",
+    "to": "Table 2.10e"
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Pupils excluded per 1,000 pupils",
+     "names": [
+      "SIMD not available [note 2]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     },
+     "optional": true
+    }
+   }
+  },
+  "exclusion_rate_by_deprivation_sector": {
+   "title": "Exclusions per 1,000 pupils by deprivation and sector",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by deprivation (SIMD 2020 quintile of home) and sector.",
+   "files": [
+    "sch_exclusions_2022",
+    "sch_exclusions_2024",
+    "sch_exclusions_2025"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "All local authorities",
+     "Scotland"
+    ]
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_exclusions_2022": "2022-23",
+     "sch_exclusions_2024": "2024-25",
+     "sch_exclusions_2025": "2025-26"
+    }
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "sector": {
+     "title": "School sector",
+     "names": [],
+     "values": {
+      "Primary": [
+       "Primary"
+      ],
+      "Secondary": [
+       "Secondary"
+      ],
+      "Special": [
+       "Special"
+      ]
+     },
+     "parts": {
+      "Primary": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13a",
+       "to": "Table 2.13b"
+      },
+      "Secondary": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13b",
+       "to": "Table 2.13c"
+      },
+      "Special": {
+       "sheet": "Table 2.13",
+       "from": "Table 2.13c",
+       "to": "Table 2.13d"
+      }
+     },
+     "first": "Primary"
+    },
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [],
+     "values": {
+      "SIMD Quintile 1": [
+       "SIMD Quintile 1"
+      ],
+      "SIMD Quintile 2": [
+       "SIMD Quintile 2"
+      ],
+      "SIMD Quintile 3": [
+       "SIMD Quintile 3"
+      ],
+      "SIMD Quintile 4": [
+       "SIMD Quintile 4"
+      ],
+      "SIMD Quintile 5": [
+       "SIMD Quintile 5"
+      ],
+      "SIMD not available": [
+       "SIMD not available"
+      ],
+      "Total": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "Total"
+     ]
+    }
+   },
+   "measures": {
+    "deprivation_1": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 1"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 1"
+     }
+    },
+    "deprivation_2": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 2"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 2"
+     }
+    },
+    "deprivation_3": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 3"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 3"
+     }
+    },
+    "deprivation_4": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 4"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 4"
+     }
+    },
+    "deprivation_5": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD Quintile 5"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD Quintile 5"
+     }
+    },
+    "deprivation_6": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "SIMD not available [note 3]"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "SIMD not available"
+     },
+     "optional": true
+    },
+    "deprivation_7": {
+     "title": "Cases per 1,000 pupils",
+     "names": [
+      "Total"
+     ],
+     "unit": "rate",
+     "measure": "value",
+     "dims": {
+      "deprivation": "Total"
+     },
+     "optional": true
+    }
+   }
   }
  }
 }
