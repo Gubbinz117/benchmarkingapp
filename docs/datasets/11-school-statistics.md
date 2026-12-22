@@ -58,3 +58,32 @@ About 11 MB a year. Effort: medium: five publications and messy layouts, but eve
 
 ## Open questions
 - None for the user.
+
+## As built (2026-12-22, pack `sch` 1, engine 11, not released)
+- **Files.** `sch_leavers` and `sch_curriculum`: `Collected` follows gov.scot's school education collection to the
+  newest year's publication page, then its `/documents/` page, for the workbook titled `SSAILD ... supplementary tables`
+  or `ACEL ... Supplementary Tables`. Each has every year, so each release is kept as a new version. `sch_attendance_<year>`
+  and `sch_exclusions_<year>`: `Yearly(split=True, since=2022, after=True)`, each year's workbook on the one documents page
+  ("Attendance and absence 2024-25 - Corrected 2nd March 2026"), saved from 2022-23. `sch_looked_after_<year>`: `EachYear`
+  from each year's own page, from 2023-24.
+- **60 council tables.** Leavers (9): 5+ awards and 1+ qualifications by level, by deprivation, highest level, other
+  awards, initial destinations as shares and counts, every year in the release (since 2009-10 for most). Curriculum
+  levels (3): by stage and organiser, by deprivation, and the cohorts assessed, since 2016-17. Attendance (17): by
+  sector, reason (half days), stage, sex, additional support needs, ethnicity, level of English, deprivation and free
+  school meals, persistent absence and absence of half or more, single years from 2022-23 and the series since 2010-11.
+  Exclusions (21): cases, pupils excluded and their rates by sector, reason, victim, sex, free school meals, additional
+  support needs, ethnicity, level of English and deprivation from 2022-23, and the series since 2007-08. Looked after
+  children (5): attendance, exclusions, leavers' qualifications and destinations, and how many have a pupil record.
+- **Engine 11 additions for these files:** a breakdown given by where each table lies (`parts`: a sheet each, or between
+  two headings, as the stacked sector tables); a council column with no heading, found by holding councils' names
+  (`area.unnamed`); a line the publisher repeated word for word counts once. Columns not in every year's file are
+  `optional`. Names that only change wording between years share a value ("English as a first language"); real changes
+  ("Threat of physical violence" splitting in two in 2024-25, "Not known" becoming "Other or not known") stay apart.
+- **Checks: 13 indicators, 3,231 of 3,243 match.** CHN04, CHN05 (`Table_8`), CHN06, CHN07 (`S2.2a_S2.2b`, most
+  deprived fifth), CHN11 (`L2.1`), CHN13a/b, CHN14a/b (quintile 5 − quintile 1), CHN19a (`Table 2.4a`) and CHN19b
+  (`Table 22`, or `Table 1.4` in 2023-24) and CHN20b (`Table 23`) match exactly. CHN20a (`Table 2.1b`): the workbook
+  rounds to one decimal place and the LGBF published 2012-13 in whole numbers, both allowed for; 12 still differ
+  (`to-review.md`).
+- **Not read yet:** school-level tables (attendance 3.x and 4.7 to 4.9), the Scotland-only tables, attendance and
+  exclusions workbooks before 2022-23 (older layouts, `.xls`; their yearly series are in the newest workbook), and the
+  looked-after tables before 2023-24. CHN12a to f aren't public.

@@ -347,6 +347,25 @@ class PageTests(SignedIn, TestCase):
         self.assertIn(">300<", page.replace(" ", ""))
         self.assertLess(page.index(">16 to 19<"), page.index(">16<"))
 
+    def test_counts_added_up_with_a_part_suppressed_give_no_figure(self):
+        table = SourceTable.objects.create(
+            source="sch", key="sch.exclusions_by_english_cases", title="Cases by English",
+            about="x", period_kind="academic", measures={"value": {"title": "Cases", "unit": "count"}},
+            dims={"english": {"title": "Level of English", "values": ["Fluent", "Competent"],
+                              "totals": []}},
+        )  # fmt: skip
+        for period, fluent in (("2022-23", None), ("2024-25", 41.0)):
+            for english, value in (("Fluent", fluent), ("Competent", 0.0)):
+                SourceValue.objects.create(table=table, area="Fife", area_type="council",
+                                           period=period, lgbf_year=period, measure="value",
+                                           value=value, flag="" if value is not None else "c",
+                                           dims={"english": english})  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=childrens-services").content.decode()
+        page = page.replace(" ", "")
+        self.assertIn("added up", page.replace("added", "added "))
+        self.assertIn(">41<", page)
+        self.assertIn("--cols:1\"", page)  # 2022-23 left out: Fluent hidden, so no total
+
     def test_the_overview_leads_to_the_councils_topics(self):
         self.user.council = "Fife"
         self.user.save()

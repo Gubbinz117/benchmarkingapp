@@ -432,6 +432,20 @@ class ScotlandOnlyTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": spec})
 
+    def test_a_council_column_without_a_heading_is_found_by_its_names(self):
+        spec = {
+            "title": "Exclusions", "about": "Test.", "files": ["test_file"],
+            "period_is": "2024-25",
+            "area": {"names": ["Local Authority"], "by": "name", "unnamed": True},
+            "measures": {"cases": {"title": "Cases", "names": ["Exclusion Cases"]}},
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        text = b",,Exclusion Cases\nTable 23,Fife,34\n,Angus,5\n"
+        found = tidy.read(text, "csv", spec, COUNCILS, "test_file").values
+        self.assertEqual(sorted((v.area, v.value) for v in found), [("Angus", 5), ("Fife", 34)])
+        with self.assertRaisesRegex(tidy.ReadError, "area"):
+            tidy.read(text, "csv", {**spec, "area": {**spec["area"], "unnamed": False}}, COUNCILS)
+
     def test_a_repeat_of_a_column_may_be_ignored_by_its_number(self):
         spec = {
             "title": "Participation", "about": "Test.", "files": ["test_file"],

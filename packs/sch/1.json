@@ -4938,7 +4938,7 @@
   },
   "exclusion_reasons": {
    "title": "Cases of exclusion by reason",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By the reason recorded, pupil and staff victims together.",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. By the reason recorded, pupil and staff victims together. A case may have more than one reason, so the reasons aren't added up.",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -5065,7 +5065,8 @@
       "Threat of physical violence": [
        "Threat of physical violence"
       ]
-     }
+     },
+     "first": "General or persistent disobedience"
     }
    },
    "measures": {
@@ -5522,7 +5523,8 @@
       "Threat to personal property against staff": [
        "Threat to personal property against staff"
       ]
-     }
+     },
+     "first": "Physical assault with no weapon against staff"
     }
    },
    "measures": {
@@ -6162,7 +6164,8 @@
       "Not disclosed": [
        "Not disclosed"
       ]
-     }
+     },
+     "first": "White - Scottish"
     }
    },
    "measures": {
@@ -6461,7 +6464,8 @@
       "Not disclosed": [
        "Not disclosed"
       ]
-     }
+     },
+     "first": "White - Scottish"
     }
    },
    "measures": {
@@ -6760,7 +6764,8 @@
       "Not disclosed": [
        "Not disclosed"
       ]
-     }
+     },
+     "first": "White - Scottish"
     }
    },
    "measures": {
@@ -7059,7 +7064,8 @@
       "Not disclosed": [
        "Not disclosed"
       ]
-     }
+     },
+     "first": "White - Scottish"
     }
    },
    "measures": {
@@ -7266,8 +7272,8 @@
    }
   },
   "exclusions_by_english_cases": {
-   "title": "Cases of exclusion by level of english",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by level of english.",
+   "title": "Cases of exclusion by level of English",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by level of English.",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -7325,7 +7331,8 @@
       "Not known": [
        "Not known"
       ]
-     }
+     },
+     "first": "English as a \"first language\""
     }
    },
    "measures": {
@@ -7411,8 +7418,8 @@
    }
   },
   "exclusions_by_english_pupils": {
-   "title": "Pupils excluded by level of english",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by level of english.",
+   "title": "Pupils excluded by level of English",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by level of English.",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -7470,7 +7477,8 @@
       "Not known": [
        "Not known"
       ]
-     }
+     },
+     "first": "English as a \"first language\""
     }
    },
    "measures": {
@@ -7556,8 +7564,8 @@
    }
   },
   "exclusions_by_english_case_rate": {
-   "title": "Exclusions per 1,000 pupils by level of english",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by level of english.",
+   "title": "Exclusions per 1,000 pupils by level of English",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by level of English.",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -7615,7 +7623,8 @@
       "Not known": [
        "Not known"
       ]
-     }
+     },
+     "first": "English as a \"first language\""
     }
    },
    "measures": {
@@ -7701,8 +7710,8 @@
    }
   },
   "exclusions_by_english_pupil_rate": {
-   "title": "Pupils excluded per 1,000 pupils by level of english",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by level of english.",
+   "title": "Pupils excluded per 1,000 pupils by level of English",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by level of English.",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -7760,7 +7769,8 @@
       "Not known": [
        "Not known"
       ]
-     }
+     },
+     "first": "English as a \"first language\""
     }
    },
    "measures": {
@@ -7847,7 +7857,7 @@
   },
   "exclusions_by_deprivation_cases": {
    "title": "Cases of exclusion by deprivation",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by deprivation (simd quintile of home).",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases, by deprivation (SIMD quintile of home).",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -7977,7 +7987,7 @@
   },
   "exclusions_by_deprivation_pupils": {
    "title": "Pupils excluded by deprivation",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by deprivation (simd quintile of home).",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded, by deprivation (SIMD quintile of home).",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -8107,7 +8117,7 @@
   },
   "exclusions_by_deprivation_case_rate": {
    "title": "Exclusions per 1,000 pupils by deprivation",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by deprivation (simd quintile of home).",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Cases per 1,000 pupils, by deprivation (SIMD quintile of home).",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -8237,7 +8247,7 @@
   },
   "exclusions_by_deprivation_pupil_rate": {
    "title": "Pupils excluded per 1,000 pupils by deprivation",
-   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by deprivation (simd quintile of home).",
+   "about": "The Scottish Government's school exclusion statistics: cases of temporary exclusion and removal from the register in publicly funded schools, by council. Rates are per 1,000 pupils at the census. Pupils excluded per 1,000 pupils, by deprivation (SIMD quintile of home).",
    "files": [
     "sch_exclusions_2022",
     "sch_exclusions_2024",
@@ -8536,6 +8546,404 @@
       "deprivation": "Total"
      },
      "optional": true
+    }
+   }
+  },
+  "looked_after_attendance": {
+   "title": "Looked after children's school attendance",
+   "about": "The Scottish Government's Education Outcomes for Looked After Children: pupils looked after by their council at any time in the school year, by council. Each year's workbook is read on its own; earlier years are in its Scotland tables. The share of possible half days attended, by sex. The LGBF's CHN19b is the total.",
+   "files": [
+    "sch_looked_after_2023",
+    "sch_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 22",
+    "Table 1.4"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ],
+    "unnamed": true
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_looked_after_2023": "2023-24",
+     "sch_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "section": {
+    "to": "Note number"
+   },
+   "dims": {
+    "sex": {
+     "title": "Sex",
+     "names": [],
+     "values": {
+      "Total": [
+       "Total"
+      ],
+      "Female": [
+       "Female"
+      ],
+      "Male": [
+       "Male"
+      ]
+     },
+     "totals": [
+      "Total"
+     ]
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Attendance, %",
+     "names": [
+      "Female"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "sex": "Female"
+     }
+    },
+    "share_2": {
+     "title": "Attendance, %",
+     "names": [
+      "Male"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "sex": "Male"
+     }
+    },
+    "share_3": {
+     "title": "Attendance, %",
+     "names": [
+      "Total"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "sex": "Total"
+     }
+    }
+   }
+  },
+  "looked_after_exclusions": {
+   "title": "Looked after children's exclusions",
+   "about": "The Scottish Government's Education Outcomes for Looked After Children: pupils looked after by their council at any time in the school year, by council. Each year's workbook is read on its own; earlier years are in its Scotland tables. Cases of exclusion, and cases per 1,000 looked after pupils. The LGBF's CHN20b is the rate.",
+   "files": [
+    "sch_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 23"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ],
+    "unnamed": true
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "section": {
+    "to": "Note number"
+   },
+   "measures": {
+    "cases": {
+     "title": "Cases",
+     "names": [
+      "Exclusion Cases"
+     ],
+     "unit": "count"
+    },
+    "rate": {
+     "title": "Cases per 1,000 looked after pupils",
+     "unit": "rate",
+     "names": [
+      "Exclusions case rate per 1,000 pupils who were looked after"
+     ]
+    }
+   }
+  },
+  "looked_after_leavers": {
+   "title": "Looked after school leavers' qualifications",
+   "about": "The Scottish Government's Education Outcomes for Looked After Children: pupils looked after by their council at any time in the school year, by council. Each year's workbook is read on its own; earlier years are in its Scotland tables. Looked after school leavers, and the share with 1 or more qualifications at each SCQF level.",
+   "files": [
+    "sch_looked_after_2023",
+    "sch_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 26",
+    "Table 3.5"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ],
+    "unnamed": true
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_looked_after_2023": "2023-24",
+     "sch_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "section": {
+    "to": "Note number"
+   },
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "SCQF level 3": [
+       "SCQF level 3"
+      ],
+      "SCQF level 4": [
+       "SCQF level 4"
+      ],
+      "SCQF level 5": [
+       "SCQF level 5"
+      ],
+      "SCQF level 6": [
+       "SCQF level 6"
+      ],
+      "SCQF level 7": [
+       "SCQF level 7"
+      ]
+     }
+    }
+   },
+   "measures": {
+    "leavers": {
+     "title": "School leavers",
+     "names": [
+      "Number of school leavers"
+     ],
+     "unit": "count"
+    },
+    "share_3": {
+     "title": "Leavers with 1 or more, %",
+     "unit": "percent",
+     "names": [
+      "Percentage with 1 or more qualification at SCQF level 3"
+     ],
+     "measure": "share",
+     "dims": {
+      "level": "SCQF level 3"
+     }
+    },
+    "share_4": {
+     "title": "Leavers with 1 or more, %",
+     "unit": "percent",
+     "names": [
+      "Percentage with 1 or more qualification at SCQF level 4"
+     ],
+     "measure": "share",
+     "dims": {
+      "level": "SCQF level 4"
+     }
+    },
+    "share_5": {
+     "title": "Leavers with 1 or more, %",
+     "unit": "percent",
+     "names": [
+      "Percentage with 1 or more qualification at SCQF level 5"
+     ],
+     "measure": "share",
+     "dims": {
+      "level": "SCQF level 5"
+     }
+    },
+    "share_6": {
+     "title": "Leavers with 1 or more, %",
+     "unit": "percent",
+     "names": [
+      "Percentage with 1 or more qualification at SCQF level 6"
+     ],
+     "measure": "share",
+     "dims": {
+      "level": "SCQF level 6"
+     }
+    },
+    "share_7": {
+     "title": "Leavers with 1 or more, %",
+     "unit": "percent",
+     "names": [
+      "Percentage with 1 or more qualification at SCQF level 7"
+     ],
+     "measure": "share",
+     "dims": {
+      "level": "SCQF level 7"
+     }
+    }
+   }
+  },
+  "looked_after_destinations": {
+   "title": "Looked after school leavers in positive destinations",
+   "about": "The Scottish Government's Education Outcomes for Looked After Children: pupils looked after by their council at any time in the school year, by council. Each year's workbook is read on its own; earlier years are in its Scotland tables. Looked after leavers surveyed three months after leaving (initial) and nine months after (follow-up), and the share in a positive destination: work, training or education.",
+   "files": [
+    "sch_looked_after_2023",
+    "sch_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 27",
+    "Table 4.4"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ],
+    "unnamed": true
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_looked_after_2023": "2023-24",
+     "sch_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "section": {
+    "to": "Note number"
+   },
+   "dims": {
+    "survey": {
+     "title": "Survey",
+     "names": [],
+     "values": {
+      "Initial": [
+       "Initial"
+      ],
+      "Follow-up": [
+       "Follow-up"
+      ]
+     },
+     "first": "Initial"
+    }
+   },
+   "measures": {
+    "leavers_initial": {
+     "title": "School leavers",
+     "unit": "count",
+     "measure": "leavers",
+     "names": [
+      "Initial survey Number"
+     ],
+     "dims": {
+      "survey": "Initial"
+     }
+    },
+    "leavers_follow_up": {
+     "title": "School leavers",
+     "unit": "count",
+     "measure": "leavers",
+     "names": [
+      "Follow-up survey Number"
+     ],
+     "dims": {
+      "survey": "Follow-up"
+     }
+    },
+    "share_initial": {
+     "title": "In a positive destination, %",
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "survey": "Initial"
+     },
+     "names": [
+      "Initial survey Percentage in a positive destination"
+     ]
+    },
+    "share_follow_up": {
+     "title": "In a positive destination, %",
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "survey": "Follow-up"
+     },
+     "names": [
+      "Follow-up survey Percentage in a positive destination"
+     ]
+    }
+   }
+  },
+  "looked_after_scn": {
+   "title": "Looked after children with a Scottish Candidate Number",
+   "about": "The Scottish Government's Education Outcomes for Looked After Children: pupils looked after by their council at any time in the school year, by council. Each year's workbook is read on its own; earlier years are in its Scotland tables. The share of looked after children aged 5 to 15 matched to a pupil record (a Scottish Candidate Number), in time and after processing: how complete the outcomes are.",
+   "files": [
+    "sch_looked_after_2023",
+    "sch_looked_after_2024"
+   ],
+   "sheet": [
+    "Table 21",
+    "Table 5.1"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ],
+    "unnamed": true
+   },
+   "period_of_file": {
+    "kind": "academic",
+    "files": {
+     "sch_looked_after_2023": "2023-24",
+     "sch_looked_after_2024": "2024-25"
+    }
+   },
+   "lgbf_year": "same",
+   "section": {
+    "to": "Note number"
+   },
+   "measures": {
+    "provided": {
+     "title": "Provided in the year, %",
+     "unit": "percent",
+     "names": [
+      "SCN provided in 2023/24",
+      "SCN provided in 2024/25"
+     ]
+    },
+    "after_processing": {
+     "title": "After processing, %",
+     "unit": "percent",
+     "names": [
+      "Total SCNs after processing"
+     ]
     }
    }
   }

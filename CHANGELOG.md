@@ -2,6 +2,13 @@
 
 ## Not released yet
 
+- **School statistics (Scottish Government).** Five publications by council: school leavers' qualifications and
+  destinations (since 2009-10), Curriculum for Excellence levels by stage, subject and deprivation (since 2016-17),
+  attendance and absence by sector, reason, stage, sex, support needs, ethnicity, English, deprivation and free school
+  meals, persistent absence, exclusions by sector, reason and pupil group (the series since 2007-08), and looked after
+  children's attendance, exclusions, qualifications and destinations. Councils → Children's Services.
+- Checked against the LGBF: 13 indicators (CHN04 to CHN07, CHN11, CHN13a/b, CHN14a/b, CHN19a/b, CHN20a/b), 3,231 of
+  3,243 figures match. 12 of CHN20a's older figures differ; they're noted for review.
 - **Greenhouse gas emissions (DESNZ).** Every council's emissions each year since 2005, by sector (industry, homes,
   transport, land use, farming, waste and their parts): all greenhouse gases, carbon dioxide, methane, nitrous oxide,
   and carbon dioxide within councils' influence, with per person and per km². Councils → Tackling Climate Change.
@@ -24,6 +31,7 @@
 - **Participation of 16 to 19 year olds (Skills Development Scotland).** Every council's share in education,
   employment or training, by age, sex, ethnicity, disability and deprivation, with counts, every year since 2016.
   Councils → Children's Services. CHN21 matches every council in every year (352 of 352).
+- "All, added up" shows no figure where the publisher hid one of the parts, rather than a total that's too small.
 - Breakdowns whose parts overlap (such as ages beside their total) are no longer offered "All, added up", and choices
   keep the publisher's order.
 - **Children in low income families (DWP).** Every council's children in relative low income after housing costs, and

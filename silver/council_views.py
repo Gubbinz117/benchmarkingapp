@@ -531,15 +531,20 @@ def table_section(request, table, council, choice, years) -> dict | None:
             picked = picked.filter(period__gte=str(years["start"]))
         else:
             picked = picked.filter(period__gte=str((years["end"] or timezone.now().year) - 3))
+    hidden = set()  # added up with a part suppressed: not a total, so no figure
     for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
-        if value is None or set(row_dims) != set(chosen):
+        if set(row_dims) != set(chosen) or any(row_dims.get(k) != v for k, v in wanted.items()):
             continue
-        if any(row_dims.get(k) != v for k, v in wanted.items()):
+        if value is None:
+            if added:
+                hidden.add((area, period))
             continue
         if added:
             figures[area, period] = figures.get((area, period), 0) + value
         else:
             figures[area, period] = value
+    for key in hidden:
+        figures.pop(key, None)
     periods, keys = {period for _, period in figures}, None
     if monthly:
         # March each year, the month the LGBF takes, or every month: the latest two years

@@ -165,6 +165,10 @@ pack or touches `release`.
   a `section` may have only `to` (a table above its notes). Children's social work pack 1 needs them.
   And: a breakdown's `files` gives its value by file, with no column (each age group's own workbook). Free personal
   care pack 1 needs it.
+  And: a breakdown's `parts` gives its value by where each table lies, a `sheet` and/or `from`/`to` headings (one
+  table per school sector, on its own sheet or stacked); `area.unnamed` finds a council column with no heading by its
+  councils' names, never its position; a line repeated word for word counts once (two that differ are still refused).
+  School statistics pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

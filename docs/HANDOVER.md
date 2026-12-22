@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **School statistics built** (2026-12-22, not released): pack `sch` 1, 60 council tables from five publications;
+  13 indicators checked, 3,231 of 3,243 match (12 CHN20a to review). Not read yet: docs/datasets/11 "As built".
 - **Free personal care built** (2026-12-22, not released): pack `fpnc` 1; SW03a exact to 2020-21, later years to review.
 - **Children's social work built** (2026-12-22, not released): pack `csw` 1; CHN09 checked, 2023-24 differs (to-review).
   Older years and dated-column tables not read yet: docs/datasets/13 "As built".

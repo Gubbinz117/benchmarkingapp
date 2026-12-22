@@ -263,9 +263,10 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
     scores.sort(key=lambda s: -s[0])
     best = scores[0]
     needed = {"area", "period"} & set(spec)
-    if needed - {
-        known[plain(v)] for v in header_of(book[best[1]], best[2], spec) if plain(v) in known
-    }:
+    header = header_of(book[best[1]], best[2], spec)
+    if spec.get("area", {}).get("unnamed") and any(not plain(v) for v in header):
+        needed.discard("area")  # engine 11: found by its names in `read_rows`
+    if needed - {known[plain(v)] for v in header if plain(v) in known}:
         raise ReadError("The header lacks the area or the period column")
     if len(scores) > 1 and scores[1][0] == best[0] and scores[1][1] != best[1]:
         raise ReadError(f"Two sheets fit equally: {best[1]!r} and {scores[1][1]!r}")
@@ -384,6 +385,24 @@ def measure_words(name: str, words) -> str:
     return ""
 
 
+def unnamed_area(header: list[str], rows: list[list[str]], spellings) -> int:
+    """Engine 11: the area column when its heading is blank, the one blank-headed column whose
+    lines are councils' names: found by what it holds, never by where it is."""
+    names = {plain(name) for name in (spellings or {})}
+    names |= {plain(s) for found in (spellings or {}).values() for s in found}
+    counts = {
+        position: sum(1 for row in rows if position < len(row) and plain(row[position]) in names)
+        for position, name in enumerate(header)
+        if not plain(name)
+    }
+    best = sorted(counts.items(), key=lambda item: -item[1])
+    if not best or best[0][1] == 0:
+        raise ReadError("No unnamed column holds councils' names")
+    if len(best) > 1 and best[1][1] == best[0][1]:
+        raise ReadError("Two unnamed columns hold councils' names")
+    return best[0][0]
+
+
 def read_rows(
     header: list[str], rows: Iterable[list[str]], spec: dict, spellings=None, place=None
 ) -> Reading:
@@ -419,6 +438,9 @@ def read_rows(
             if what in columns:
                 raise ReadError(f"Two columns are {what}")
             columns[what] = position
+    if "area" in spec and "area" not in columns and spec["area"].get("unnamed"):
+        rows = list(rows)
+        columns["area"] = unnamed_area(header, rows, spellings)
     if across:
         if not any(c.startswith("across:") for c in columns):
             raise ReadError("No column is a period")
@@ -612,8 +634,10 @@ def validate(tables) -> None:
             for item in found:
                 text(item, f"{here}.member", re.compile(r"^[\w .\-]{1,100}$"))
         if "area" in spec:
-            obj(spec["area"], f"{here}.area", {"names", "by", "flag", "scotland", "only"},
-                {"names"})  # fmt: skip
+            obj(spec["area"], f"{here}.area",
+                {"names", "by", "flag", "scotland", "only", "unnamed"}, {"names"})  # fmt: skip
+            need(spec["area"].get("unnamed", False) in (True, False),
+                 f"{here}.area.unnamed must be true or false")  # fmt: skip
             need(spec["area"].get("only", "scotland") == "scotland", f"{here}.area.only: scotland")
             names(spec["area"]["names"], f"{here}.area.names")
             names(spec["area"].get("scotland", []), f"{here}.area.scotland", 5)

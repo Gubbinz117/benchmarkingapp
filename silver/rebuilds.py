@@ -521,6 +521,20 @@ CHECKS = {
             # Published to one decimal place: the LGBF's two are from the unrounded rate.
             spread=lambda: rounded(by_year("sch.exclusions_rate_years", "value"), 0.05),
         ),
+        Rebuild(
+            "CHN19b",
+            "value",
+            None,
+            as_fraction("sch.looked_after_attendance", "share", sex="Total"),
+            "sch.looked_after_attendance",
+        ),
+        Rebuild(
+            "CHN20b",
+            "value",
+            None,
+            lambda: by_year("sch.looked_after_exclusions", "rate"),
+            "sch.looked_after_exclusions",
+        ),
     ),  # fmt: skip
     "fpnc": (
         Rebuild(
