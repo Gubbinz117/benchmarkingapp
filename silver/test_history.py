@@ -40,6 +40,7 @@ class FakeReleases(GitHub):
     def __init__(self):
         super().__init__("owner/repo", "a-token")
         self.release, self.files, self.next_id, self.broken = None, {}, 1, False
+        self.faults = set()  # names whose next upload fails half way, as GitHub's 503 did
 
     def listed(self):
         address = "https://github.com/owner/repo/releases/download/history-lgbf/"
@@ -81,6 +82,11 @@ class FakeReleases(GitHub):
         assert name not in self.files
         if self.broken and name.startswith("index-"):
             raise GitHubError(502, what)
+        if name in self.faults:
+            self.faults.discard(name)
+            self.files[name] = (self.next_id, body[:3])  # a half file, left behind
+            self.next_id += 1
+            raise GitHubError(503, what)
         self.files[name] = (self.next_id, body)
         self.next_id += 1
 
@@ -121,6 +127,7 @@ class HistoryTests(TestCase):
             patch.object(run_scheduler.upkeep, "look_after"),
             patch.object(run_scheduler.packs, "update_all"),
             patch.object(run_scheduler.lfr, "due", return_value=False),
+            patch.object(run_scheduler.public, "due", return_value=[]),  # never the internet
             patch.object(run_scheduler.time, "sleep", side_effect=KeyboardInterrupt),
             self.assertRaises(KeyboardInterrupt),
         ):
@@ -177,7 +184,7 @@ class HistoryTests(TestCase):
     def test_an_interrupted_upload_is_finished_next_time(self):
         self.save(REAL_V1, 1)
         self.github.broken = True
-        with self.assertRaises(GitHubError):
+        with self.assertRaises(GitHubError), patch("silver.github.WAIT", 0):
             share.publish(self.github, "lgbf")
         self.assertEqual(history.newest_index(self.github.files), "")
         self.github.broken = False
@@ -186,6 +193,16 @@ class HistoryTests(TestCase):
         for name, content in first.items():
             self.assertEqual(self.github.files[name], content)  # not sent twice
         self.assertEqual(len(self.github.files), 2)
+
+    def test_a_passing_fault_is_tried_again_without_the_half_file(self):
+        self.save(REAL_V1, 1)
+        name = share.unshared("lgbf", [])[0][1]["file"]
+        self.github.faults = {name, "index-1.json"}
+        with patch("silver.github.WAIT", 0):
+            self.assertEqual(share.publish(self.github, "lgbf"), 1)
+        self.assertEqual(len(self.github.files), 2)
+        self.assertGreater(len(self.github.files[name][1]), 3)  # the whole file
+        self.assertEqual(len(self.github.index()["versions"]), 1)
 
     def test_old_indexes_go_but_never_a_file(self):
         self.save(REAL_V1, 9)

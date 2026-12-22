@@ -8,6 +8,7 @@ follows no redirects, and never puts the token in an error or a log.
 import base64
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -17,6 +18,8 @@ API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
 FAMILY = re.compile(r"^[a-z]+$")
 MAX_BYTES = 5 * 1024 * 1024
+ATTEMPTS, WAIT = 3, 20  # seconds, more each time
+FAULTS = (502, 503, 504)
 
 
 class GitHubError(Exception):
@@ -59,11 +62,17 @@ class GitHub:
         )
         if self.token:
             request.add_unredirected_header("Authorization", f"Bearer {self.token}")
-        try:
-            with urllib.request.build_opener(NoRedirects).open(request, timeout=60) as response:
-                return response.read(MAX_BYTES)
-        except urllib.error.HTTPError as error:
-            raise GitHubError(error.code, f"{method} {what}") from None
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                opener = urllib.request.build_opener(NoRedirects)
+                with opener.open(request, timeout=60) as response:
+                    return response.read(MAX_BYTES)
+            except urllib.error.HTTPError as error:
+                # GitHub's own passing faults (502, 503, 504): reads are tried again soon.
+                # A failed upload may leave a half file, so `share.upload` handles those.
+                if method != "GET" or error.code not in FAULTS or attempt == ATTEMPTS:
+                    raise GitHubError(error.code, f"{method} {what}") from None
+            time.sleep(WAIT * attempt)
 
     # The shared history. Only these make or change a release, and only one tagged
     # `history-<family>`: never the app's own, and never "latest".

@@ -40,7 +40,9 @@
   `HISTORY_REPO` is off under `manage.py test`); the collector published `history-lgbf` and `history-lfr` on 22 December.
   Checked: `history-lfr` is complete (index-1.json, 130 workbooks, the app reads its index). `history-lgbf` stopped after 4 of
   6 files (no metadata, changelog or index), so installs can't use it yet. It resumes on the next run; check again, and ask
-  the user for the collector's log lines about "Shared history" if it's still incomplete. The Care Inspectorate needs a removal process first
+  the user for the collector's log lines about "Shared history" if it's still incomplete.
+  The user's log showed why: GitHub answered 503 to the fifth upload, leaving a half file ("starter"). Uploads now retry
+  GitHub's 502/503/504 at once, removing the half file first (`share.upload`); reads retry too (`github.send`). The Care Inspectorate needs a removal process first
   (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and

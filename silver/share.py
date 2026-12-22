@@ -62,6 +62,22 @@ def unshared(family: str, versions: list[dict]) -> list[tuple[Snapshot, dict]]:
     return found
 
 
+def upload(github, release: dict, name: str, content: bytes) -> None:
+    """Upload, trying again after GitHub's passing faults. A failed upload can leave a half file
+    under the name, which must go before the name can be used again."""
+    from .github import ATTEMPTS, FAULTS, WAIT, GitHubError
+
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return github.upload(release, name, content)
+        except GitHubError as error:
+            if error.status not in FAULTS or attempt == ATTEMPTS:
+                raise
+        time.sleep(WAIT * attempt)
+        if left := github.assets(release).get(name):
+            github.remove_asset(left)
+
+
 def publish(github, family: str) -> int:
     """Upload what isn't shared yet. Returns how many versions were added."""
     about = ABOUT[family]
@@ -80,7 +96,7 @@ def publish(github, family: str) -> int:
             if left.get("digest") == f"sha256:{hashlib.sha256(content).hexdigest()}":
                 continue
             github.remove_asset(left)
-        github.upload(release, item["file"], content)
+        upload(github, release, item["file"], content)
         time.sleep(PAUSE)
     index = {
         "format": FORMAT,
@@ -92,7 +108,7 @@ def publish(github, family: str) -> int:
     content = json.dumps(index, indent=1).encode()
     read_index(content, family)  # never publish one that installs would refuse
     number = int(INDEX.match(current)[1]) + 1 if current else 1
-    github.upload(release, f"index-{number}.json", content)
+    upload(github, release, f"index-{number}.json", content)
     for name, asset in assets.items():
         if (match := INDEX.match(name)) and int(match[1]) <= number - KEEP_INDEXES:
             github.remove_asset(asset)
