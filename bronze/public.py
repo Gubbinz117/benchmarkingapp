@@ -84,12 +84,14 @@ class Linked:
     starts: bool = False
     # With "{year}" in the title: the newest of this year and the `years` before it that's linked.
     years: int = 0
+    split: bool = False  # {year} is "2025-26"
 
     def address(self) -> tuple[str, str]:
         page = f"https://{self.host}{self.page}"
         content, _ = download(page, self.host)
         now = timezone.localdate().year
-        titles = [self.title.format(year=y) for y in range(now, now - self.years - 1, -1)]
+        titles = [self.title.format(year=year_label(y, self.split))
+                  for y in range(now, now - self.years - 1, -1)]  # fmt: skip
         for title in titles:
             found = set()
             wanted = plain_words(title)
@@ -107,6 +109,68 @@ class Linked:
         if urlsplit(url).hostname != self.host:
             raise ValueError(f"The link leads to another site: {url[:80]}")
         return url, ""
+
+
+def year_label(year: int, split: bool) -> str:
+    """2025, or with `split` the year it starts: 2025-26."""
+    return f"{year}-{(year + 1) % 100:02d}" if split else str(year)
+
+
+def titled(text: str, starts: str, has: str) -> bool:
+    """A title that begins with `starts` and holds `has` somewhere, as whole words."""
+    words = f" {plain_words(text)} "
+    return words.startswith(f" {plain_words(starts)} ") and f" {plain_words(has)} " in words
+
+
+@dataclass(frozen=True)
+class Collected:
+    """A file on the newest year's page that a collection page links. For publications whose
+    pages are named in ways that can't be foreseen ("No. 8: 2026 edition"): the page's link
+    title begins `page` and holds `page_year` with the year; its documents page links the file
+    under a title that begins `file` and holds `file_has`. Years from this one back `years`;
+    no page, or a page without the file yet, is passed over; two of either, and nothing."""
+
+    host: str
+    collection: str
+    page: str
+    page_year: str
+    file: str
+    file_has: str
+    years: int = 2
+    split: bool = False
+
+    def address(self) -> tuple[str, str]:
+        listing, _ = download(f"https://{self.host}{self.collection}", self.host)
+        found_links = links(listing.decode("utf-8", "replace"))
+        now = timezone.localdate().year
+        for year in range(now, now - self.years - 1, -1):
+            wanted = self.page_year.format(year=year_label(year, self.split))
+            pages = {
+                urljoin(f"https://{self.host}{self.collection}", href)
+                for href, text in found_links
+                if titled(link_title(text), self.page, wanted)
+            }
+            if len(pages) > 1:
+                raise ValueError(f"{len(pages)} pages are titled {self.page!r}, {wanted!r}")
+            if not pages:
+                continue
+            page = pages.pop().rstrip("/") + "/documents/"
+            if urlsplit(page).hostname != self.host:
+                raise ValueError(f"The page is on another site: {page[:80]}")
+            content, _ = download(page, self.host)
+            files = {
+                urljoin(page, href)
+                for href, text in links(content.decode("utf-8", "replace"))
+                if titled(link_title(text), self.file, self.file_has)
+            }
+            if len(files) > 1:
+                raise ValueError(f"{len(files)} files are titled {self.file!r}, {self.file_has!r}")
+            if files:
+                url = files.pop()
+                if urlsplit(url).hostname != self.host:
+                    raise ValueError(f"The link leads to another site: {url[:80]}")
+                return url, ""
+        raise ValueError(f"No page of the last {self.years + 1} years links {self.file!r}")
 
 
 @dataclass(frozen=True)
@@ -390,6 +454,7 @@ class PublicFile:
         | GovUk
         | GovUkFile
         | GovUkLatest
+        | Collected
     )
 
 
@@ -407,8 +472,9 @@ OLD_DATA = SPEEDS + "/data"
 DATA_2023 = SPEEDS + "/connected-nations-2023/data-downloads"
 DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
-GOV_SCOT = "www.gov.scot"
 SOCIAL_WORK = "/publications/childrens-social-work-statistics-{part}/documents/"
+SCHOOLS = "/collections/school-education-statistics/"
+SCHOOL_PAGE = "/publications/school-{part}-statistics/documents/"
 SOCIAL_WORK_TITLE = "Children's Social Work Statistics {year} - {part} - {tables} Tables"
 CARE = "/publications/free-personal-and-nursing-care-scotland-{year}/documents/"
 CARE_TITLE = "FPNC, Scotland, {year} data tables - Age "
@@ -476,6 +542,24 @@ FILES = (
                GovUkLatest(LOW_INCOME.format(kind="collections"), LOW_INCOME_TITLE)),
     PublicFile("dwp_children_2015_2024", "dwp", "Children in low income families, 2015 to 2024",
                GovUkFile(LOW_INCOME.format(kind="statistics") + "-2014-to-2024", LOW_INCOME_TITLE)),
+    PublicFile("sch_leavers", "sch", "School leavers' attainment and destinations",
+               Collected(GOV_SCOT, SCHOOLS,
+                         "Summary Statistics for Attainment and Initial Leaver Destinations",
+                         "{year} edition", "SSAILD", "supplementary tables")),
+    PublicFile("sch_curriculum", "sch", "Curriculum for Excellence levels",
+               Collected(GOV_SCOT, SCHOOLS, "Achievement of Curriculum for Excellence", "{year}",
+                         "ACEL", "Supplementary Tables", split=True)),
+    PublicFile("sch_attendance", "sch", "Attendance and absence",
+               Linked(GOV_SCOT, SCHOOL_PAGE.format(part="attendance-and-absence"),
+                      "Attendance and absence {year}", starts=True, years=2, split=True)),
+    PublicFile("sch_exclusions", "sch", "School exclusions",
+               Linked(GOV_SCOT, SCHOOL_PAGE.format(part="exclusion"), "School exclusions {year}",
+                      starts=True, years=2, split=True)),
+    PublicFile("sch_looked_after", "sch", "Education outcomes for looked after children",
+               EachYear(GOV_SCOT, "/publications/education-outcomes-for-looked-after-children-"
+                        "{year}/documents/",
+                        "Education Outcomes for Looked After Children Statistics - {year} - Tables",
+                        2023, split=True)),
     PublicFile("csw_looked_after", "csw", "Looked after children, additional tables",
                EachYear(GOV_SCOT, SOCIAL_WORK.format(part="looked-after-children-{year}"),
                         SOCIAL_WORK_TITLE.format(year="{year}", part="Looked After Children",
@@ -539,6 +623,7 @@ SOURCES = {
     "dwp": "Department for Work and Pensions",
     "sds": "Skills Development Scotland",
     "csw": "Children's social work statistics (Scottish Government)",
+    "sch": "School statistics (Scottish Government)",
     "fpnc": "Free personal and nursing care (Scottish Government)",
 }  # fmt: skip
 

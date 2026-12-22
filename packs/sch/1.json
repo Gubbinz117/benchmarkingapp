@@ -1,0 +1,1599 @@
+{
+ "source": "sch",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "School statistics by council: leavers' attainment and destinations so far.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "attainment_5_plus": {
+   "title": "School leavers with 5 or more awards, by level (All SCQF)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Leavers' attainment under the All SCQF measure (every SCQF-credited award): 5 or more awards at each level or better. The LGBF's CHN04 and CHN05 are levels 5 and 6.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "Table_8"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "Not achieving 5+ at SCQF Level 3 or better": [
+       "Not achieving 5+ at SCQF Level 3 or better"
+      ],
+      "5+ at SCQF Level 3 or better": [
+       "5+ at SCQF Level 3 or better"
+      ],
+      "5+ at SCQF Level 4 or better": [
+       "5+ at SCQF Level 4 or better"
+      ],
+      "5+ at SCQF Level 5 or better": [
+       "5+ at SCQF Level 5 or better"
+      ],
+      "5+ at SCQF Level 6 or better": [
+       "5+ at SCQF Level 6 or better"
+      ]
+     },
+     "first": "5+ at SCQF Level 5 or better"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "Not achieving 5+ at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Not achieving 5+ at SCQF Level 3 or better"
+     }
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 3 or better2"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 3 or better"
+     }
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 4 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 4 or better"
+     }
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 5 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 5 or better"
+     }
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 6 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 6 or better"
+     }
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "attainment_1_plus": {
+   "title": "School leavers with 1 or more qualifications, by level (National Qualifications)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Leavers' attainment under the National Qualifications measure: 1 or more qualifications at each level or better.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "Table_13"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "1+ at SCQF Level 3 or better": [
+       "1+ at SCQF Level 3 or better"
+      ],
+      "1+ at SCQF Level 4 or better": [
+       "1+ at SCQF Level 4 or better"
+      ],
+      "1+ at SCQF Level 5 or better": [
+       "1+ at SCQF Level 5 or better"
+      ],
+      "1+ at SCQF Level 6 or better": [
+       "1+ at SCQF Level 6 or better"
+      ],
+      "1+ at SCQF Level 7": [
+       "1+ at SCQF Level 7"
+      ]
+     },
+     "first": "1+ at SCQF Level 5 or better"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 3 or better"
+     }
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 4 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 4 or better"
+     }
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 5 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 5 or better"
+     }
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 6 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 6 or better"
+     }
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 7"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 7"
+     }
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "destinations": {
+   "title": "School leavers' initial destinations",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Each leaver's initial destination, about 3 months after leaving, as a percentage of leavers. The LGBF's CHN11 is Positive Destination.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "L2.1"
+   ],
+   "area": {
+    "names": [
+     "LA Name"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Destination",
+     "names": [],
+     "values": {
+      "Positive Destination": [
+       "Positive Destination"
+      ],
+      "Higher Education": [
+       "Higher Education"
+      ],
+      "Further Education": [
+       "Further Education"
+      ],
+      "Training": [
+       "Training"
+      ],
+      "Employment": [
+       "Employment"
+      ],
+      "Voluntary Work": [
+       "Voluntary Work"
+      ],
+      "Activity Agreement": [
+       "Activity Agreement"
+      ],
+      "Personal Skills Development": [
+       "Personal Skills Development"
+      ],
+      "Unemployed Seeking": [
+       "Unemployed Seeking"
+      ],
+      "Unemployed Not Seeking": [
+       "Unemployed Not Seeking"
+      ],
+      "Unknown": [
+       "Unknown"
+      ]
+     },
+     "first": "Positive Destination"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "Positive Destination"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Positive Destination"
+     }
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "Higher Education"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Higher Education"
+     }
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "Further Education"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Further Education"
+     }
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "Training"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Training"
+     }
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "Employment"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Employment"
+     }
+    },
+    "share_6": {
+     "title": "Leavers, %",
+     "names": [
+      "Voluntary Work"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Voluntary Work"
+     }
+    },
+    "share_7": {
+     "title": "Leavers, %",
+     "names": [
+      "Activity Agreement [note 2] [note 3]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Activity Agreement"
+     }
+    },
+    "share_8": {
+     "title": "Leavers, %",
+     "names": [
+      "Personal Skills Development"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Personal Skills Development"
+     }
+    },
+    "share_9": {
+     "title": "Leavers, %",
+     "names": [
+      "Unemployed Seeking"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Unemployed Seeking"
+     }
+    },
+    "share_10": {
+     "title": "Leavers, %",
+     "names": [
+      "Unemployed Not Seeking"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Unemployed Not Seeking"
+     }
+    },
+    "share_11": {
+     "title": "Leavers, %",
+     "names": [
+      "Unknown [note 4]"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Unknown"
+     }
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "destinations_counts": {
+   "title": "School leavers' initial destinations, counts",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Each leaver's initial destination, as numbers of leavers.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "L2.1a"
+   ],
+   "area": {
+    "names": [
+     "LA Name"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Destination",
+     "names": [],
+     "values": {
+      "Positive Destination": [
+       "Positive Destination"
+      ],
+      "Higher Education": [
+       "Higher Education"
+      ],
+      "Further Education": [
+       "Further Education"
+      ],
+      "Training": [
+       "Training"
+      ],
+      "Employment": [
+       "Employment"
+      ],
+      "Voluntary Work": [
+       "Voluntary Work"
+      ],
+      "Activity Agreement": [
+       "Activity Agreement"
+      ],
+      "Personal Skills Development": [
+       "Personal Skills Development"
+      ],
+      "Unemployed Seeking": [
+       "Unemployed Seeking"
+      ],
+      "Unemployed Not Seeking": [
+       "Unemployed Not Seeking"
+      ],
+      "Unknown": [
+       "Unknown"
+      ]
+     },
+     "first": "Positive Destination"
+    }
+   },
+   "measures": {
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    },
+    "leavers_with_1": {
+     "title": "Leavers",
+     "names": [
+      "Positive Destination"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Positive Destination"
+     }
+    },
+    "leavers_with_2": {
+     "title": "Leavers",
+     "names": [
+      "Higher Education"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Higher Education"
+     }
+    },
+    "leavers_with_3": {
+     "title": "Leavers",
+     "names": [
+      "Further Education"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Further Education"
+     }
+    },
+    "leavers_with_4": {
+     "title": "Leavers",
+     "names": [
+      "Training"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Training"
+     }
+    },
+    "leavers_with_5": {
+     "title": "Leavers",
+     "names": [
+      "Employment"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Employment"
+     }
+    },
+    "leavers_with_6": {
+     "title": "Leavers",
+     "names": [
+      "Voluntary Work"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Voluntary Work"
+     }
+    },
+    "leavers_with_7": {
+     "title": "Leavers",
+     "names": [
+      "Activity Agreement [note 2] [note 3]"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Activity Agreement"
+     }
+    },
+    "leavers_with_8": {
+     "title": "Leavers",
+     "names": [
+      "Personal Skills Development"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Personal Skills Development"
+     }
+    },
+    "leavers_with_9": {
+     "title": "Leavers",
+     "names": [
+      "Unemployed Seeking"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Unemployed Seeking"
+     }
+    },
+    "leavers_with_10": {
+     "title": "Leavers",
+     "names": [
+      "Unemployed Not Seeking"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Unemployed Not Seeking"
+     }
+    },
+    "leavers_with_11": {
+     "title": "Leavers",
+     "names": [
+      "Unknown [note 4]"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Unknown"
+     }
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "highest_level": {
+   "title": "School leavers by highest level achieved (All SCQF)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Leavers by the highest SCQF level they achieved, All SCQF measure.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "S2.1"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "No passes at SCQF Level 3 or better": [
+       "No passes at SCQF Level 3 or better"
+      ],
+      "SCQF Level 3": [
+       "SCQF Level 3"
+      ],
+      "SCQF Level 4": [
+       "SCQF Level 4"
+      ],
+      "SCQF Level 5": [
+       "SCQF Level 5"
+      ],
+      "SCQF Level 6": [
+       "SCQF Level 6"
+      ],
+      "SCQF Level 7": [
+       "SCQF Level 7"
+      ]
+     },
+     "first": "SCQF Level 5"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "No passes at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "No passes at SCQF Level 3 or better"
+     }
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 3"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 3"
+     }
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 4"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 4"
+     }
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 5"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 5"
+     }
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 6"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 6"
+     }
+    },
+    "share_6": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 7"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 7"
+     }
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "highest_level_nq": {
+   "title": "School leavers by highest level achieved (National Qualifications)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Leavers by the highest SCQF level they achieved, National Qualifications measure.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "N2.1"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "No passes at SCQF Level 3 or better": [
+       "No passes at SCQF Level 3 or better"
+      ],
+      "SCQF Level 3": [
+       "SCQF Level 3"
+      ],
+      "SCQF Level 4": [
+       "SCQF Level 4"
+      ],
+      "SCQF Level 5": [
+       "SCQF Level 5"
+      ],
+      "SCQF Level 6": [
+       "SCQF Level 6"
+      ],
+      "SCQF Level 7": [
+       "SCQF Level 7"
+      ]
+     },
+     "first": "SCQF Level 5"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "No passes at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "No passes at SCQF Level 3 or better"
+     }
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 3"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 3"
+     }
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 4"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 4"
+     }
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 5"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 5"
+     }
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 6"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 6"
+     }
+    },
+    "share_6": {
+     "title": "Leavers, %",
+     "names": [
+      "SCQF Level 7"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "SCQF Level 7"
+     }
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "LA code"
+   ]
+  },
+  "attainment_5_plus_deprivation": {
+   "title": "School leavers with 5 or more awards by deprivation (All SCQF)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. 5 or more awards at each level or better by the deprivation (SIMD quintile) of the leaver's home, All SCQF measure. The LGBF's CHN06 and CHN07 are the most deprived 20% at levels 5 and 6.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "S2.2a_S2.2b"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [
+      "SIMD Quintile [note 5]"
+     ],
+     "values": {
+      "0-20% (Most Deprived)": [
+       "0-20% (Most Deprived)"
+      ],
+      "20-40%": [
+       "20-40%"
+      ],
+      "40-60%": [
+       "40-60%"
+      ],
+      "60-80%": [
+       "60-80%"
+      ],
+      "80-100% (Least Deprived)": [
+       "80-100% (Least Deprived)"
+      ],
+      "Total": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "Total"
+     ]
+    },
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "Not achieving 5+ at SCQF Level 3 or better": [
+       "Not achieving 5+ at SCQF Level 3 or better"
+      ],
+      "5+ at SCQF Level 3 or better": [
+       "5+ at SCQF Level 3 or better"
+      ],
+      "5+ at SCQF Level 4 or better": [
+       "5+ at SCQF Level 4 or better"
+      ],
+      "5+ at SCQF Level 5 or better": [
+       "5+ at SCQF Level 5 or better"
+      ],
+      "5+ at SCQF Level 6 or better": [
+       "5+ at SCQF Level 6 or better"
+      ]
+     },
+     "first": "5+ at SCQF Level 5 or better"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "Not achieving 5+ at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "Not achieving 5+ at SCQF Level 3 or better"
+     },
+     "occurrence": 2
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 3 or better2"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 3 or better"
+     },
+     "occurrence": 2
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 4 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 4 or better"
+     },
+     "occurrence": 2
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 5 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 5 or better"
+     },
+     "occurrence": 2
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "5+ at SCQF Level 6 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "5+ at SCQF Level 6 or better"
+     },
+     "occurrence": 2
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    },
+    "leavers_with_1": {
+     "title": "Leavers",
+     "names": [
+      "Not achieving 5+ at SCQF Level 3 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "Not achieving 5+ at SCQF Level 3 or better"
+     }
+    },
+    "leavers_with_2": {
+     "title": "Leavers",
+     "names": [
+      "5+ at SCQF Level 3 or better2"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "5+ at SCQF Level 3 or better"
+     }
+    },
+    "leavers_with_3": {
+     "title": "Leavers",
+     "names": [
+      "5+ at SCQF Level 4 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "5+ at SCQF Level 4 or better"
+     }
+    },
+    "leavers_with_4": {
+     "title": "Leavers",
+     "names": [
+      "5+ at SCQF Level 5 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "5+ at SCQF Level 5 or better"
+     }
+    },
+    "leavers_with_5": {
+     "title": "Leavers",
+     "names": [
+      "5+ at SCQF Level 6 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "5+ at SCQF Level 6 or better"
+     }
+    }
+   },
+   "ignore": [
+    "LA code",
+    "Year#2",
+    "LA code#2",
+    "Local Authority#2",
+    "SIMD Quintile [note 5]#2",
+    "Number of leavers#2"
+   ]
+  },
+  "attainment_1_plus_deprivation": {
+   "title": "School leavers with 1 or more qualifications by deprivation (National Qualifications)",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. 1 or more qualifications at each level or better by the deprivation (SIMD quintile) of the leaver's home, National Qualifications measure.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "N2.2a_N2.2b"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "deprivation": {
+     "title": "Deprivation (SIMD quintile of home)",
+     "names": [
+      "SIMD Quintile [note 5]"
+     ],
+     "values": {
+      "0-20% (Most Deprived)": [
+       "0-20% (Most Deprived)"
+      ],
+      "20-40%": [
+       "20-40%"
+      ],
+      "40-60%": [
+       "40-60%"
+      ],
+      "60-80%": [
+       "60-80%"
+      ],
+      "80-100% (Least Deprived)": [
+       "80-100% (Least Deprived)"
+      ],
+      "Total": [
+       "Total"
+      ]
+     },
+     "totals": [
+      "Total"
+     ]
+    },
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "1+ at SCQF Level 3 or better": [
+       "1+ at SCQF Level 3 or better"
+      ],
+      "1+ at SCQF Level 4 or better": [
+       "1+ at SCQF Level 4 or better"
+      ],
+      "1+ at SCQF Level 5 or better": [
+       "1+ at SCQF Level 5 or better"
+      ],
+      "1+ at SCQF Level 6 or better": [
+       "1+ at SCQF Level 6 or better"
+      ],
+      "1+ at SCQF Level 7": [
+       "1+ at SCQF Level 7"
+      ]
+     },
+     "first": "1+ at SCQF Level 5 or better"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 3 or better"
+     },
+     "occurrence": 2
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 4 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 4 or better"
+     },
+     "occurrence": 2
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 5 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 5 or better"
+     },
+     "occurrence": 2
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 6 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 6 or better"
+     },
+     "occurrence": 2
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 7"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 7"
+     },
+     "occurrence": 2
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    },
+    "leavers_with_1": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 3 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 3 or better"
+     }
+    },
+    "leavers_with_2": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 4 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 4 or better"
+     }
+    },
+    "leavers_with_3": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 5 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 5 or better"
+     }
+    },
+    "leavers_with_4": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 6 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 6 or better"
+     }
+    },
+    "leavers_with_5": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 7"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 7"
+     }
+    }
+   },
+   "ignore": [
+    "LA code",
+    "Year#2",
+    "LA code#2",
+    "Local Authority#2",
+    "SIMD Quintile [note 5]#2",
+    "Number of leavers#2"
+   ]
+  },
+  "other_awards": {
+   "title": "School leavers with skills-based SQA awards, by level",
+   "about": "The Scottish Government's Summary Statistics for Attainment and Initial Leaver Destinations: pupils leaving council secondary schools each school year, by council. Each release repeats every year, revised. Leavers attaining SQA awards outside National Qualifications (such as Skills for Work), by level.",
+   "files": [
+    "sch_leavers"
+   ],
+   "sheet": [
+    "Z2.1a_Z2.1b"
+   ],
+   "area": {
+    "names": [
+     "Local Authority"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland"
+    ]
+   },
+   "period": {
+    "names": [
+     "Year"
+    ],
+    "kind": "academic"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "level": {
+     "title": "Level",
+     "names": [],
+     "values": {
+      "1+ at SCQF Level 2 or better": [
+       "1+ at SCQF Level 2 or better"
+      ],
+      "1+ at SCQF Level 3 or better": [
+       "1+ at SCQF Level 3 or better"
+      ],
+      "1+ at SCQF Level 4 or better": [
+       "1+ at SCQF Level 4 or better"
+      ],
+      "1+ at SCQF Level 5 or better": [
+       "1+ at SCQF Level 5 or better"
+      ],
+      "1+ at SCQF Level 6 or better": [
+       "1+ at SCQF Level 6 or better"
+      ],
+      "1+ at SCQF Level 7": [
+       "1+ at SCQF Level 7"
+      ]
+     },
+     "first": "1+ at SCQF Level 5 or better"
+    }
+   },
+   "measures": {
+    "share_1": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 2 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 2 or better"
+     },
+     "occurrence": 2
+    },
+    "share_2": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 3 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 3 or better"
+     },
+     "occurrence": 2
+    },
+    "share_3": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 4 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 4 or better"
+     },
+     "occurrence": 2
+    },
+    "share_4": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 5 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 5 or better"
+     },
+     "occurrence": 2
+    },
+    "share_5": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 6 or better"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 6 or better"
+     },
+     "occurrence": 2
+    },
+    "share_6": {
+     "title": "Leavers, %",
+     "names": [
+      "1+ at SCQF Level 7"
+     ],
+     "unit": "percent",
+     "measure": "share",
+     "dims": {
+      "level": "1+ at SCQF Level 7"
+     },
+     "occurrence": 2
+    },
+    "leavers": {
+     "title": "Leavers",
+     "names": [
+      "Number of leavers"
+     ],
+     "unit": "count"
+    },
+    "leavers_with_1": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 2 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 2 or better"
+     }
+    },
+    "leavers_with_2": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 3 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 3 or better"
+     }
+    },
+    "leavers_with_3": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 4 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 4 or better"
+     }
+    },
+    "leavers_with_4": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 5 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 5 or better"
+     }
+    },
+    "leavers_with_5": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 6 or better"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 6 or better"
+     }
+    },
+    "leavers_with_6": {
+     "title": "Leavers",
+     "names": [
+      "1+ at SCQF Level 7"
+     ],
+     "unit": "count",
+     "measure": "leavers_with",
+     "dims": {
+      "level": "1+ at SCQF Level 7"
+     }
+    }
+   },
+   "ignore": [
+    "LA code",
+    "Year#2",
+    "LA code#2",
+    "Local Authority#2",
+    "Number of leavers#2"
+   ]
+  }
+ }
+}

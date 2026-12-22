@@ -916,6 +916,31 @@ class FetchTests(TestCase):
             with self.assertRaisesRegex(ValueError, "0 links"):
                 item.find.address()
 
+    def test_a_collection_leads_to_the_newest_years_page_and_its_file(self):
+        item = next(f for f in public.files_of("sch") if f.key == "sch_leavers")
+        year = timezone.localdate().year
+        title = "Summary Statistics for Attainment and Initial Leaver Destinations"
+        pages = {
+            public.SCHOOLS:
+                f'<a href="/publications/no-9/">{title}, No. 9: {year} edition</a>'
+                f'<a href="/publications/no-8/">{title}, No. 8: {year - 1} edition</a>',
+            "/publications/no-9/documents/": '<a href="/x/report.pdf">Report</a>',
+            "/publications/no-8/documents/":
+                f'<a href="/x/s.xlsx">SSAILD {year - 1} supplementary tables</a>'
+                f'<a href="/x/c.xlsx">SSAILD {year - 1} chart data</a>',
+        }  # fmt: skip
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.GOV_SCOT)
+            return pages[url.removeprefix(f"https://{public.GOV_SCOT}")].encode(), ""
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(item.find.address()[0], f"https://{public.GOV_SCOT}/x/s.xlsx")
+        pages[public.SCHOOLS] += f'<a href="/publications/other/">{title}, {year} edition</a>'
+        with patch.object(public, "download", side_effect=download):
+            with self.assertRaisesRegex(ValueError, "2 pages"):
+                item.find.address()
+
     def test_split_years_each_on_their_own_page(self):
         item = next(f for f in public.files_of("csw") if f.key == "csw_protection")
         title = "Children's Social Work Statistics 2024-25 - Child Protection - Additional Tables"

@@ -22,6 +22,7 @@ RULES = (
     ("dwp.", "Children's Services"),
     ("sds.", "Children's Services"),
     ("csw.", "Children's Services"),
+    ("sch.", "Children's Services"),
     ("fpnc.", "Adult Social Care Services"),
 )
 SHORT = {
@@ -38,6 +39,7 @@ SHORT = {
     "dwp": "DWP",
     "sds": "SDS",
     "csw": "Children's social work",
+    "sch": "School statistics",
     "fpnc": "Free personal care",
 }
 

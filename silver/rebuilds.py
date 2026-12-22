@@ -147,6 +147,11 @@ def cared_for_at_home() -> tuple[dict, dict]:
     return share, spread
 
 
+def as_fraction(table: str, measure: str, **dims) -> Callable[[], dict]:
+    """A table's percentages as the LGBF's fractions, by (council, LGBF year)."""
+    return lambda: {key: value / 100 for key, value in by_year(table, measure, **dims).items()}
+
+
 def by_year(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
     """A table's councils' figures for one measure and breakdown, by (council, LGBF year)."""
     rows = SourceValue.objects.filter(
@@ -403,6 +408,53 @@ CHECKS = {
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
+    "sch": (
+        Rebuild(
+            "CHN04",
+            "value",
+            None,
+            as_fraction("sch.attainment_5_plus", "share", level="5+ at SCQF Level 5 or better"),
+            "sch.attainment_5_plus",
+        ),
+        Rebuild(
+            "CHN05",
+            "value",
+            None,
+            as_fraction("sch.attainment_5_plus", "share", level="5+ at SCQF Level 6 or better"),
+            "sch.attainment_5_plus",
+        ),
+        Rebuild(
+            "CHN06",
+            "value",
+            None,
+            as_fraction(
+                "sch.attainment_5_plus_deprivation",
+                "share",
+                deprivation="0-20% (Most Deprived)",
+                level="5+ at SCQF Level 5 or better",
+            ),
+            "sch.attainment_5_plus_deprivation",
+        ),
+        Rebuild(
+            "CHN07",
+            "value",
+            None,
+            as_fraction(
+                "sch.attainment_5_plus_deprivation",
+                "share",
+                deprivation="0-20% (Most Deprived)",
+                level="5+ at SCQF Level 6 or better",
+            ),
+            "sch.attainment_5_plus_deprivation",
+        ),
+        Rebuild(
+            "CHN11",
+            "value",
+            None,
+            as_fraction("sch.destinations", "share", level="Positive Destination"),
+            "sch.destinations",
+        ),
+    ),  # fmt: skip
     "fpnc": (
         Rebuild(
             "SW03a",
