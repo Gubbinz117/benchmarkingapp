@@ -357,6 +357,37 @@ class ScotlandOnlyTests(SimpleTestCase):
                 }
             )
 
+    def test_years_across_after_each_measures_words(self):
+        spec = {
+            "title": "Children", "about": "Test.", "files": ["test_file"],
+            "area": {"names": ["Area Code"], "by": "code", "only": "scotland"},
+            "periods_across": {"kind": "financial", "measures": {
+                "children": "Number of children", "share": "Percentage of children"}},
+            "measures": {"share": {"title": "%", "names": [], "unit": "fraction"},
+                         "children": {"title": "Children", "names": [], "unit": "count"}},
+            "ignore": ["Local Authority"],
+        }  # fmt: skip
+        tidy.validate({"t": spec})
+        header = [
+            "Local Authority [note 2]",
+            "Area Code",
+            "Number of children \nFYE 2024",
+            "Number of children \nFYE 2025",
+            "Percentage of children \nFYE 2025\n(%)\n[note 3]",
+        ]
+        rows = [["United Kingdom", "K02000001", "9", "9", "0.3"],
+                ["Fife", "S12000047", "100", "[x]", "0.17"]]  # fmt: skip
+        values = tidy.read_rows(header, rows, spec, COUNCILS).values
+        found = {(v.measure, v.period, v.year): (v.value, v.flag) for v in values}
+        self.assertEqual(found, {
+            ("children", "2023-24", "2023-24"): (100, ""),
+            ("children", "2024-25", "2024-25"): (None, "[x]"),
+            ("share", "2024-25", "2024-25"): (0.17, ""),
+        })  # fmt: skip
+        self.assertEqual(tidy.period("FYE 2025", "financial"), "2024-25")
+        with self.assertRaises(tidy.ShapeError):
+            tidy.validate({"t": {**spec, "periods_across": {"kind": "financial"}}})
+
     def test_desnz_figures_are_rounded_to_fit(self):
         from .council_views import decimals
 
@@ -750,6 +781,37 @@ class FetchTests(TestCase):
                 patch.object(public.Nomis, "updated", return_value="x"):  # fmt: skip
             with self.assertRaisesRegex(ValueError, "didn't answer with a table"):
                 item.find.fetch("")
+
+    def test_govuk_latest_follows_the_collections_latest_release(self):
+        item = next(f for f in public.files_of("dwp") if f.key == "dwp_children")
+        excel = f"https://{public.GOV_UK_FILES}/media/b/children.ods"
+        collection = {
+            "details": {"collection_groups": [
+                {"title": "Latest release", "documents": ["new"]},
+                {"title": "Previous release", "documents": ["old"]}]},
+            "links": {"documents": [{"content_id": "new", "base_path": "/government/statistics/n"},
+                                    {"content_id": "old",
+                                     "base_path": "/government/statistics/o"}]},
+        }  # fmt: skip
+        page = {"details": {"attachments": [
+            {"title": "Children in low income families: local area statistics, financial year "
+                      "ending 2025", "url": "/government/statistics/n/html"},
+            {"title": "Children in Low Income Families: local area statistics, United Kingdom, "
+                      "financial years ending (FYE) 2022 to 2025", "url": excel}]}}  # fmt: skip
+
+        def download(url, host, since=""):
+            self.assertEqual(host, public.GOV_UK)
+            if url.endswith("/collections/children-in-low-income-families-local-area-statistics"):
+                return json.dumps(collection).encode(), ""
+            self.assertTrue(url.endswith("/api/content/government/statistics/n"), url)
+            return json.dumps(page).encode(), ""
+
+        with patch.object(public, "download", side_effect=download):
+            self.assertEqual(item.find.address()[0], excel)
+        collection["details"]["collection_groups"][0]["documents"].append("old")
+        with patch.object(public, "download", side_effect=download):
+            with self.assertRaisesRegex(ValueError, "one latest release"):
+                item.find.address()
 
     def test_each_year_on_its_own_page_and_earlier_ones_elsewhere(self):
         item = next(f for f in public.files_of("ofcom") if f.key == "ofcom_mobile")

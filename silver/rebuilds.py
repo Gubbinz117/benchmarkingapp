@@ -367,6 +367,16 @@ CHECKS = {
     ),  # fmt: skip
     "ashe": (Rebuild("ECON07", "value", None, low_pay, "ashe.below_living_wage_percent"),),
     "ofcom": (Rebuild("ECON08", "value", None, broadband, "ofcom.coverage"),),
+    # From 2023-24 only: the LGBF used End Child Poverty's estimates before (docs/datasets/10).
+    "dwp": (
+        Rebuild(
+            "CHN24",
+            "value",
+            None,
+            lambda: by_year("dwp.after_housing_costs", "share"),
+            "dwp.after_housing_costs",
+        ),
+    ),
     # DESNZ's per person figures, by its own population (docs/datasets/08).
     "desnz": (
         Rebuild(

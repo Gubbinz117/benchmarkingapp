@@ -27,7 +27,9 @@ from . import areas
 
 SYMBOLS = {"z", ":", "c", "w", "u", "x", "*", "-", "..", "na", "n/a", "#n/a", "low", "[c]", "[w]",
            "[z]", "[u]", "[x]", "[low]", "~", "!"}  # fmt: skip
-UNITS = {"count", "percent", "rate", "pounds", "thousand", "number", "tonnes", "text", "date"}
+# "fraction": a share written 0 to 1, kept as published and shown as a percentage (engine 11).
+UNITS = {"count", "percent", "fraction", "rate", "pounds", "thousand", "number", "tonnes", "text",
+         "date"}  # fmt: skip
 PERIODS = {"financial", "month", "calendar", "academic", "date"}
 YEAR_RULES = {"same", "year_starts", "year_ends", "none"}
 HEADER_ROWS = 50
@@ -114,6 +116,9 @@ def period(value: str, kind: str) -> str:
     """The period as the source means it, written one way: 2024-25, 2024, 2024-10 or a date."""
     text = cell(value)
     if kind in ("financial", "academic"):
+        if kind == "financial" and (match := re.match(r"^FYE\s*((?:19|20)\d\d)$", text, re.I)):
+            end = int(match[1])  # engine 11: the financial year ending
+            return f"{end - 1}-{end % 100:02d}"
         if match := SPLIT.match(text):
             first, second = match[1], match[2][-2:]
             if f"{(int(first) + 1) % 100:02d}" != second:
@@ -336,8 +341,15 @@ def read_rows(
             what = known.get(plain(name))
         if what is None and across and name.strip():
             bare, note = across_name(name)
+            measure = ""
+            # Engine 11: "Number of children FYE 2024": a measure's words, then the period.
+            for key, words in spec["periods_across"].get("measures", {}).items():
+                if plain(bare).startswith(f"{plain(words)} "):
+                    measure = f"{key}:"
+                    bare = " ".join(bare.split()[len(words.split()) :])
+                    bare = " ".join(re.sub(r"\([^)]*\)", " ", bare).split())  # "(%)"
             try:
-                what = f"across:{period(bare, across)}"
+                what = f"across:{measure}{period(bare, across)}"
                 notes[what] = note
             except ValueError:
                 pass
@@ -351,8 +363,11 @@ def read_rows(
     if across:
         if not any(c.startswith("across:") for c in columns):
             raise ReadError("No column is a period")
-        only = next(iter(spec["measures"]))
-        columns |= {f"measure:{only}": -1}  # read per period in `iterate`
+        for only in spec["periods_across"].get("measures") or [next(iter(spec["measures"]))]:
+            if not spec["periods_across"].get("measures") or any(
+                c.startswith(f"across:{only}:") for c in columns
+            ):
+                columns |= {f"measure:{only}": -1}  # read per period in `iterate`
     for item in spec["measures"]:
         if f"measure:{item}" not in columns and not spec["measures"][item].get("optional"):
             reading.problems.append(f"Missing column: {spec['measures'][item]['names'][0]}")
@@ -423,11 +438,14 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
         out = []
         reads = [(k, item, f"measure:{k}", found, year) for k, item in spec["measures"].items()]
         if across:
-            key, item = next(iter(spec["measures"].items()))
-            reads = [
-                (key, item, column, column[7:], lgbf_year(column[7:], across, rule))
-                for column in columns if column.startswith("across:")
-            ]  # fmt: skip
+            reads = []
+            for column in columns:
+                if not column.startswith("across:"):
+                    continue
+                key, _, found_ = column[7:].rpartition(":")
+                key = key or next(iter(spec["measures"]))
+                item = spec["measures"][key]
+                reads.append((key, item, column, found_, lgbf_year(found_, across, rule)))
             noted = {c[5:]: n for c, n in columns.items() if c.startswith("note:")}
         for key, item, column, found, year in reads:
             if column not in columns:
@@ -561,9 +579,19 @@ def validate(tables) -> None:
                 text(value, f"{here}.period_of_file.files", re.compile(r"^[\d-]{4,10}$"))
         elif "periods_across" in spec:
             # Periods as the columns' names, one measure: such as tonnes by category and year.
-            item = obj(spec["periods_across"], f"{here}.periods_across", {"kind"}, {"kind"})
+            # Engine 11: `measures`, each measure's words before the period, for several measures.
+            item = obj(spec["periods_across"], f"{here}.periods_across", {"kind", "measures"},
+                       {"kind"})  # fmt: skip
             need(item["kind"] in PERIODS, f"{here}.periods_across.kind is unknown")
-            need(len(spec["measures"]) == 1, f"{here}.periods_across: exactly one measure")
+            words = obj(item.get("measures", {}), f"{here}.periods_across.measures",
+                        set(spec["measures"]))  # fmt: skip
+            for value in words.values():
+                text(value, f"{here}.periods_across.measures", NAME)
+                need(plain(value), f"{here}.periods_across.measures has no words")
+            need(
+                len(spec["measures"]) == 1 or set(words) == set(spec["measures"]),
+                f"{here}.periods_across: one measure, or the words of each",
+            )
         else:
             text(spec.get("period_is", ""), f"{here}.period_is", re.compile(r"^[\d-]{4,10}$"))
         need(spec.get("header_lines", 1) in (1, 2), f"{here}.header_lines must be 1 or 2")

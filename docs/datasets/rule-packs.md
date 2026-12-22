@@ -156,6 +156,9 @@ pack or touches `release`.
   Workbooks are read only for the sheets a table names. DESNZ pack 1 needs it. Also in engine 11: `member` may be a
   list of up to five plain names (a file renamed between years; still exactly one file must match), and a breakdown's
   `first` is the value a council card shows first where there's no total (Ofcom's 4G). Ofcom pack 1 needs them.
+  And: `periods_across.measures` gives each measure's words before its year columns ("Number of children FYE 2024",
+  "Percentage of children FYE 2024 (%)"); financial years may be written "FYE 2024" (ending 2024: 2023-24); the unit
+  `fraction` is a share written 0 to 1, kept as published and shown as a percentage. DWP pack 1 needs them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

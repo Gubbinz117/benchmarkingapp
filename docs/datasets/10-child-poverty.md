@@ -39,3 +39,17 @@ Relative and absolute low income, before and after housing costs, by council, We
 
 ## Open questions
 - None. The Stat-Xplore key is now optional.
+
+## As built (2026-12-22, DWP pack 1, engine 11, not released)
+- `public.GovUkLatest` reads the GOV.UK collection's "Latest release" group, so the newest release is found whatever its
+  page is named (the March 2026 one is "2022 to 2025", the one before "2014 to 2024"). `dwp_children` keeps each
+  March's file as a new version. `dwp_children_2015_2024` (`GovUkFile`) is the March 2025 release, kept because the
+  newest starts again at FYE 2022.
+- Five tables, Scotland's 32 councils (UK files): `after_housing_costs` (FYE 2024 and 2025), `before_housing_costs`
+  and `before_housing_costs_absolute` (FYE 2022 to 2025), and `relative_2015_2024` and `absolute_2015_2024` (FYE 2015
+  to 2024, the earlier release). Each has the share (published as a fraction: unit `fraction`, shown as %) and the
+  count. 1,920 figures.
+- Engine 11 reads "Number of children FYE 2024" and "Percentage of children FYE 2024 (%)" as two measures' years.
+- **CHN24** matches 32 of 32 in 2023-24 and 2024-25. Earlier years were End Child Poverty's estimates: not checked.
+- Not read yet: wards and Westminster constituencies (no council to show them under yet), regions.
+

@@ -37,13 +37,20 @@ UNITS = {
     "thousand": "£ thousands",
     "pounds": "£",
     "percent": "%",
+    "fraction": "%",
     "rate": "rate",
     "count": "count",
     "number": "",  # the measure's title says what it counts
     "tonnes": "tonnes",
 }
 PER = {"total": "Total", "head": "Per person"}
-FORMATS = {"percent": "#,##0.0", "thousand": "#,##0", "pounds": "#,##0", "count": "#,##0"}
+FORMATS = {
+    "percent": "#,##0.0",
+    "fraction": "#,##0.0%",
+    "thousand": "#,##0",
+    "pounds": "#,##0",
+    "count": "#,##0",
+}
 
 
 def known_councils() -> list[str]:

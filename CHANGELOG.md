@@ -11,6 +11,11 @@
   and mobile coverage by service, place and number of networks (2023's 5G too). Councils → Economic Development.
 - Checked against the LGBF: ECON08 matches every council from 2021-22 to 2025-26 (160 of 160), with the release and
   premises type the LGBF used each year. Earlier years' releases aren't on Ofcom's site.
+- **Children in low income families (DWP).** Every council's children in relative low income after housing costs, and
+  relative and absolute before housing costs, as counts and shares, from the newest release (2021-22 on) and the
+  2015 to 2024 release (2014-15 on). Councils → Children's Services.
+- Checked against the LGBF: CHN24 matches every council in 2023-24 and 2024-25 (64 of 64). Earlier years of CHN24
+  came from End Child Poverty's estimates, not DWP's, so aren't checked.
 - Long time series fit wide screens better: figures are rounded to suit their size, and the LGBF's year labels under
   each column no longer run into each other.
 

@@ -19,6 +19,7 @@ RULES = (
     ("ashe.", "Economic Development"),
     ("desnz.", "Tackling Climate Change"),
     ("ofcom.", "Economic Development"),
+    ("dwp.", "Children's Services"),
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -31,6 +32,7 @@ SHORT = {
     "ashe": "Earnings survey",
     "desnz": "DESNZ",
     "ofcom": "Ofcom",
+    "dwp": "DWP",
 }
 
 

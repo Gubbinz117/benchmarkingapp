@@ -237,19 +237,63 @@ class GovUk:
                 if getattr(error, "code", 0) != 404:
                     raise
                 continue
-            wanted = plain_words(self.title.format(year=year))
-            files = json.loads(content).get("details", {}).get("attachments", [])
-            found = {
-                item.get("url", "") for item in files
-                if plain_words(str(item.get("title", ""))) == wanted
-            }  # fmt: skip
-            if len(found) != 1:
-                raise ValueError(f"{len(found)} files on the {year} page are titled {wanted!r}")
-            url = found.pop()
-            if urlsplit(url).hostname != self.host:
-                raise ValueError(f"The file is on another site: {url[:80]}")
-            return url, ""
+            return attachment(content, self.title.format(year=year)), ""
         raise ValueError(f"No page of the last {self.YEARS} years: {self.page}")
+
+
+def attachment(content: bytes, title: str, starts: bool = False) -> str:
+    """The address of the one file on a GOV.UK page (its content API's answer) titled `title`,
+    or whose title begins so. It must be on GOV.UK's own file host."""
+    wanted = plain_words(title)
+    files = json.loads(content).get("details", {}).get("attachments", [])
+    found = set()
+    for item in files:
+        name = plain_words(str(item.get("title", "")))
+        if name == wanted or (starts and name.startswith(wanted)):
+            found.add(item.get("url", ""))
+    if len(found) != 1:
+        raise ValueError(f"{len(found)} files on the page are titled {wanted!r}")
+    url = found.pop()
+    if urlsplit(url).hostname != GOV_UK_FILES:
+        raise ValueError(f"The file is on another site: {url[:80]}")
+    return url
+
+
+@dataclass(frozen=True)
+class GovUkFile:
+    """A file on one GOV.UK page, by how its title begins."""
+
+    page: str
+    title: str
+    host: str = GOV_UK_FILES
+
+    def address(self) -> tuple[str, str]:
+        content, _ = download(f"https://{GOV_UK}/api/content{self.page}", GOV_UK)
+        return attachment(content, self.title, starts=True), ""
+
+
+@dataclass(frozen=True)
+class GovUkLatest:
+    """A file on the page a GOV.UK collection lists as its latest release, by how its title
+    begins: for pages renamed each year in ways that can't be foreseen ("2022 to 2025")."""
+
+    collection: str
+    title: str
+    host: str = GOV_UK_FILES
+
+    def address(self) -> tuple[str, str]:
+        content, _ = download(f"https://{GOV_UK}/api/content{self.collection}", GOV_UK)
+        data = json.loads(content)
+        paths = {d.get("content_id"): d.get("base_path", "")
+                 for d in data.get("links", {}).get("documents", [])}  # fmt: skip
+        latest = [
+            group.get("documents", [])
+            for group in data.get("details", {}).get("collection_groups", [])
+            if plain_words(str(group.get("title", ""))) == "latest release"
+        ]
+        if len(latest) != 1 or len(latest[0]) != 1 or not paths.get(latest[0][0]):
+            raise ValueError("The collection doesn't list one latest release")
+        return GovUkFile(paths[latest[0][0]], self.title).address()
 
 
 @dataclass(frozen=True)
@@ -320,7 +364,19 @@ class PublicFile:
     key: str
     source: str
     title: str
-    find: Ckan | Fixed | Linked | Yearly | EachYear | Found | Nomis | Newest | GovUk
+    find: (
+        Ckan
+        | Fixed
+        | Linked
+        | Yearly
+        | EachYear
+        | Found
+        | Nomis
+        | Newest
+        | GovUk
+        | GovUkFile
+        | GovUkLatest
+    )
 
 
 STATISTICS = "/landlord-performance/statistical-information/"
@@ -337,6 +393,10 @@ OLD_DATA = SPEEDS + "/data"
 DATA_2023 = SPEEDS + "/connected-nations-2023/data-downloads"
 DATA_2024 = CONNECTED.format(year=2024)
 COUNCIL_DATA = "local and unitary authority data ZIP"
+LOW_INCOME = "/government/{kind}/children-in-low-income-families-local-area-statistics"
+LOW_INCOME_TITLE = (
+    "Children in Low Income Families: local area statistics, United Kingdom, financial years ending"
+)
 EMISSIONS_TITLE = "2005 to {year} UK local and regional greenhouse gas emissions data tables Excel"
 # Scotland's 32 councils (S12 codes), every sex, the counts as people.
 CLAIMANTS = (
@@ -391,6 +451,10 @@ FILES = (
                Newest(GOV_SCOT, ASHE, ASHE_TITLE)),
     PublicFile("desnz_emissions", "desnz", "Local greenhouse gas emissions, newest release",
                GovUk(EMISSIONS, EMISSIONS_TITLE)),
+    PublicFile("dwp_children", "dwp", "Children in low income families, newest release",
+               GovUkLatest(LOW_INCOME.format(kind="collections"), LOW_INCOME_TITLE)),
+    PublicFile("dwp_children_2015_2024", "dwp", "Children in low income families, 2015 to 2024",
+               GovUkFile(LOW_INCOME.format(kind="statistics") + "-2014-to-2024", LOW_INCOME_TITLE)),
     PublicFile("ofcom_coverage", "ofcom", "Broadband coverage by council",
                EachYear(OFCOM, CONNECTED, "Fixed broadband coverage and full fibre take-up", 2025,
                         ((2022, OLD_DATA, f"Fixed coverage {COUNCIL_DATA}"),
@@ -415,6 +479,7 @@ SOURCES = {
     "sepa": "Scottish Environment Protection Agency", "nrs": "National Records of Scotland",
     "nomis": "Nomis (ONS claimant count)", "ashe": "Annual Survey of Hours and Earnings",
     "desnz": "Department for Energy Security and Net Zero", "ofcom": "Ofcom Connected Nations",
+    "dwp": "Department for Work and Pensions",
 }  # fmt: skip
 
 

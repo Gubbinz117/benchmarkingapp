@@ -1,0 +1,272 @@
+{
+ "source": "dwp",
+ "number": 1,
+ "made": "2026-12-22",
+ "engine": 11,
+ "why": "DWP's children in low income families by council: relative after housing costs, relative and absolute before, from the newest release and the 2015 to 2024 release. Wards and constituencies aren't read yet.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "Edinburgh, City of",
+   "Edinburgh"
+  ],
+  "Eilean Siar": [
+   "Na h-Eileanan Siar",
+   "Comhairle nan Eilean Siar",
+   "Western Isles",
+   "Na h-Eileanan an Iar",
+   "Comhairle nan Eilean Siar - Western Isles Council"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "after_housing_costs": {
+   "title": "Children in relative low income after housing costs",
+   "about": "DWP's Children in Low Income Families: children under 16 in families with low income, by council, each financial year. Calibrated to the Households Below Average Income survey's UK total. Shares are of all children under 16, from the latest population estimates, rounded to 0.1%. Figures are provisional and revised in the next release. From the newest release, which starts again at 2021-22: compare it with the 2015 to 2024 release's table only with care. After housing costs: official for councils only from 2023-24. The LGBF's CHN24 is this share from 2023-24; before that it used End Child Poverty's estimates, which run higher: never one trend.",
+   "files": [
+    "dwp_children"
+   ],
+   "sheet": [
+    "AHC Relative LA"
+   ],
+   "area": {
+    "names": [
+     "Area Code"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "periods_across": {
+    "kind": "financial",
+    "measures": {
+     "children": "Number of children",
+     "share": "Percentage of children"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Children, %",
+     "names": [],
+     "unit": "fraction"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "before_housing_costs": {
+   "title": "Children in relative low income before housing costs",
+   "about": "DWP's Children in Low Income Families: children under 16 in families with low income, by council, each financial year. Calibrated to the Households Below Average Income survey's UK total. Shares are of all children under 16, from the latest population estimates, rounded to 0.1%. Figures are provisional and revised in the next release. From the newest release, which starts again at 2021-22: compare it with the 2015 to 2024 release's table only with care. Relative: below 60% of the median income of that year.",
+   "files": [
+    "dwp_children"
+   ],
+   "sheet": [
+    "BHC Relative LA"
+   ],
+   "area": {
+    "names": [
+     "Area Code"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "periods_across": {
+    "kind": "financial",
+    "measures": {
+     "children": "Number of children",
+     "share": "Percentage of children"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Children, %",
+     "names": [],
+     "unit": "fraction"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "before_housing_costs_absolute": {
+   "title": "Children in absolute low income before housing costs",
+   "about": "DWP's Children in Low Income Families: children under 16 in families with low income, by council, each financial year. Calibrated to the Households Below Average Income survey's UK total. Shares are of all children under 16, from the latest population estimates, rounded to 0.1%. Figures are provisional and revised in the next release. From the newest release, which starts again at 2021-22: compare it with the 2015 to 2024 release's table only with care. Absolute: below 60% of 2010-11's median income, in real terms.",
+   "files": [
+    "dwp_children"
+   ],
+   "sheet": [
+    "BHC Absolute LA"
+   ],
+   "area": {
+    "names": [
+     "Area Code"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "periods_across": {
+    "kind": "financial",
+    "measures": {
+     "children": "Number of children",
+     "share": "Percentage of children"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Children, %",
+     "names": [],
+     "unit": "fraction"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "relative_2015_2024": {
+   "title": "Children in relative low income before housing costs, 2015 to 2024 release",
+   "about": "DWP's Children in Low Income Families: children under 16 in families with low income, by council, each financial year. Calibrated to the Households Below Average Income survey's UK total. Shares are of all children under 16, from the latest population estimates, rounded to 0.1%. Figures are provisional and revised in the next release. From the March 2025 release (2014-15 to 2023-24). The next release started again at 2021-22 and revised the years both have, so the newest release's table is the current one. Relative: below 60% of the median income of that year.",
+   "files": [
+    "dwp_children_2015_2024"
+   ],
+   "sheet": [
+    "Relative Local Authority"
+   ],
+   "area": {
+    "names": [
+     "Area Code"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "periods_across": {
+    "kind": "financial",
+    "measures": {
+     "children": "Number of children",
+     "share": "Percentage of children"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Children, %",
+     "names": [],
+     "unit": "fraction"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  },
+  "absolute_2015_2024": {
+   "title": "Children in absolute low income before housing costs, 2015 to 2024 release",
+   "about": "DWP's Children in Low Income Families: children under 16 in families with low income, by council, each financial year. Calibrated to the Households Below Average Income survey's UK total. Shares are of all children under 16, from the latest population estimates, rounded to 0.1%. Figures are provisional and revised in the next release. From the March 2025 release (2014-15 to 2023-24). The next release started again at 2021-22 and revised the years both have, so the newest release's table is the current one. Absolute: below 60% of 2010-11's median income, in real terms.",
+   "files": [
+    "dwp_children_2015_2024"
+   ],
+   "sheet": [
+    "Absolute Local Authority"
+   ],
+   "area": {
+    "names": [
+     "Area Code"
+    ],
+    "by": "code",
+    "only": "scotland"
+   },
+   "periods_across": {
+    "kind": "financial",
+    "measures": {
+     "children": "Number of children",
+     "share": "Percentage of children"
+    }
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "share": {
+     "title": "Children, %",
+     "names": [],
+     "unit": "fraction"
+    },
+    "children": {
+     "title": "Children",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Local Authority"
+   ]
+  }
+ }
+}

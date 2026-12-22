@@ -7,6 +7,8 @@
 - In 0.9.1: evidence from the guidance PDFs, Ask Claude by copy and paste, names settled by an outright
   statement, the cost check in the collector, and one To settle page (`docs/NAMES.md`). Claude's answers haven't been measured yet.
 - **0.9.1 is live** (2026-12-21), straight from 0.8.1. The user confirmed that the app and their collector are linked.
+- **DWP child poverty built** (2026-12-22, not released): pack 1, `public.GovUkLatest`; CHN24 64 of 64.
+  See docs/datasets/10 "As built".
 - **Ofcom built** (2026-12-22, not released): pack 1, engine 11 additions, `public.EachYear`; ECON08 160 of 160.
   See docs/datasets/09 "As built".
 - **DESNZ emissions built** (2026-12-22, not released): pack 1, engine 11, `public.GovUk`; CLIM01 and CLIM02
