@@ -43,11 +43,9 @@
   above ~280,000 rows (building 410,000 took 588 MB). ECON07 matches 372 of 372; ECON12a/b every year to 2024-25,
   2025-26 differs by Nomis's revision (to-review). Engine 10: `section`, `area.scotland`, notes on year columns.
   `check_packs --source <name>` checks one source.
-  Checked: `history-lfr` is complete (index-1.json, 130 workbooks, the app reads its index). `history-lgbf` stopped after 4 of
-  6 files (no metadata, changelog or index), so installs can't use it yet. It resumes on the next run; check again, and ask
-  the user for the collector's log lines about "Shared history" if it's still incomplete.
-  The user's log showed why: GitHub answered 503 to the fifth upload, leaving a half file ("starter"). Uploads now retry
-  GitHub's 502/503/504 at once, removing the half file first (`share.upload`); reads retry too (`github.send`). The Care Inspectorate needs a removal process first
+  Checked 22 December: both are complete and the app reads their indexes (`history-lfr` 130 workbooks; `history-lgbf` all
+  6 files, finished by the collector's retry after GitHub answered 503 once). Uploads now also retry GitHub's 502/503/504
+  at once, removing a half file first (`share.upload`); reads retry too (`github.send`). The Care Inspectorate needs a removal process first
   (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and
