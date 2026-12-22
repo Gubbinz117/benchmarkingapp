@@ -2,6 +2,7 @@
 
 import os
 import re
+import sys
 from datetime import time, timedelta
 from pathlib import Path
 
@@ -170,6 +171,9 @@ elif not re.match(r"^[\w.-]+/[\w.-]+$", PACKS_REPO):
     raise ImproperlyConfigured("PACKS_REPO must look like owner/repo, or be off")
 # A new install starts with the published files' earlier versions from here (bronze/history.py).
 HISTORY_REPO = os.environ.get("HISTORY_REPO", "Gubbinz117/benchmarkingapp").strip()
+if sys.argv[1:2] == ["test"] and "HISTORY_REPO" not in os.environ:
+    HISTORY_REPO = ""  # tests never fetch the real history; those that need one set it
+
 if HISTORY_REPO.lower() in ("", "off", "none"):
     HISTORY_REPO = ""
 elif not re.match(r"^[\w.-]+/[\w.-]+$", HISTORY_REPO):

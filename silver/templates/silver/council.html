@@ -57,6 +57,9 @@
     <label>Service <select name="service" data-submit>{% for code, name, total in spend.services %}<option value="{{ code }}"{% if code == spend.service %} selected{% endif %}>{{ name }}{% if total %} (total){% endif %}</option>{% endfor %}</select></label>
     <label>Line <select name="measure" data-submit>{% for code, name, total, unit in spend.measures %}<option value="{{ code }}"{% if code == spend.measure %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
   </form>
+  <div class="compare" role="group" aria-label="Per person">{% for key, title, href in per_links %}<a class="chip{% if key == per %} on{% endif %}" href="{{ href }}"{% if key == per %} aria-current="true"{% endif %}>{{ title }}</a>{% endfor %}
+    <small>Per person divides by NRS's mid-year population, as the LGBF does: mid-2024 for 2024-25.</small></div>
+  {% if spend.note %}<div class="message warning">{{ spend.note }}</div>{% endif %}
   {% if spend.breaks %}<div class="message">The form changed in {{ spend.breaks|join:", " }}: figures before then aren't directly comparable.</div>{% endif %}
   {% endif %}
   {% if src %}

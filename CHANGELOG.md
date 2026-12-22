@@ -6,6 +6,9 @@
   of age, every year since 1981, as NRS has revised it; Scotland's since 1855. Councils → Other sources → "Population by
   council, sex and age".
 - The LGBF's population figures are checked against it: all 5,096 match exactly (twelve indicators, every year).
+- **Council spending per person.** On a council's Council spending tab, choose **Per person** beside Total: every line is
+  divided by that year's population, as the LGBF does (mid-2024 for 2024-25), and compared with Scotland's median and your
+  chosen councils and groups. Counts such as staff are shown per 1,000 people.
 
 ## 0.9.3 (2026-12-21)
 

@@ -38,6 +38,7 @@ UNITS = {
     "number": "number",
     "tonnes": "tonnes",
 }
+PER = {"total": "Total", "head": "Per person"}
 FORMATS = {"percent": "#,##0.0", "thousand": "#,##0", "pounds": "#,##0", "count": "#,##0"}
 
 
@@ -77,11 +78,15 @@ def council(request, name):
     basis = request.GET.get("basis") or request.session.get("council_basis", "real")
     basis = basis if basis in BASES else "real"
     request.session["council_basis"] = basis
+    per = request.GET.get("per") or request.session.get("council_per", "total")
+    per = per if per in PER else "total"
+    request.session["council_per"] = per
     state = {
         "topic": topic,
         "from": years["start"],
         "to": years["end"],
         "basis": basis,
+        "per": per,
         "with": choice.tokens(),
         "c": 1,
     }
@@ -108,6 +113,8 @@ def council(request, name):
     }
     context["topic_links"] = [(key, title, link(topic=key)) for key, title in topics]
     context["basis_links"] = [(key, title, link(basis=key)) for key, title in BASES.items()]
+    context["per_links"] = [(key, title, link(per=key)) for key, title in PER.items()]
+    context["per"] = per
     context["council_links"] = [(c, reverse("council", args=[c]) + link()) for c in known]
     context["hidden"] = pairs({k: v for k, v in state.items() if k not in ("from", "to")})
     context["hidden_all"] = pairs(state)
@@ -117,7 +124,7 @@ def council(request, name):
 
         context["results"] = council_results(request.user, name)
     elif topic == "spending":
-        context.update(spending(request, name, choice, years, basis))
+        context.update(spending(request, name, choice, years, basis, per))
     elif topic == "sources":
         context.update(sources(request, name, choice, years))
     else:
@@ -327,7 +334,24 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
     return found
 
 
-def spending(request, council, choice, years, basis) -> dict:
+def population() -> dict[tuple[str, str], float]:
+    """Each council's people, all ages, by LGBF year: mid-2024 for 2024-25, as the LGBF divides."""
+    from .rebuilds import by_year
+
+    return by_year("nrs.population", "people", sex="Persons", age="All ages")
+
+
+def per_head(figures: dict, unit: str) -> tuple[dict, str]:
+    """Figures divided by the council's population that year: pounds a person, or for counts,
+    per 1,000 people. Years without a population are left out, never guessed."""
+    people = population()
+    money = {"£000": 1000, "thousand": 1000, "£": 1, "pounds": 1}
+    scale, shown = (money[unit], "£ per person") if unit in money else (1000, "per 1,000 people")
+    found = {key: value * scale / people[key] for key, value in figures.items() if people.get(key)}
+    return found, shown
+
+
+def spending(request, council, choice, years, basis, per="total") -> dict:
     """One spending line of one service, from the councils' spending returns (LFR)."""
     rows = CouncilSpending.objects.order_by()
     service_areas = sorted(set(rows.values_list("service_area", flat=True)))
@@ -357,8 +381,14 @@ def spending(request, council, choice, years, basis) -> dict:
         )
         if value is not None
     }
+    pattern, shown, note = FORMATS.get(unit, "#,##0"), UNITS.get(unit, unit), ""
+    if per == "head":
+        figures, shown = per_head(figures, unit)
+        if not figures:
+            note = "Population isn't loaded yet, so figures per person can't be shown."
+        elif max(abs(v) for v in figures.values()) < 10:
+            pattern = "#,##0.00"
     keys = latest({year for _, year in figures}, years)
-    pattern = FORMATS.get(unit, "#,##0")
 
     def show(value):
         return format_number(value, pattern)
@@ -366,10 +396,10 @@ def spending(request, council, choice, years, basis) -> dict:
     title = f"{dict((c, n) for c, n, _ in services)[service]}: " + next(
         m[1] for m in measures if m[0] == measure
     )
+    if per == "head" and figures:
+        title += ", per 1,000 people" if shown.startswith("per") else ", per person"
     series = compare.series(council, keys, figures, choice)
-    found = section(
-        title, keys, [(k, "") for k in keys], series, show, pattern, unit=UNITS.get(unit, unit)
-    )
+    found = section(title, keys, [(k, "") for k in keys], series, show, pattern, unit=shown)
     breaks = sorted(set(in_service.exclude(break_year="").values_list("break_year", flat=True)))
     return {
         "spend": {
@@ -380,6 +410,7 @@ def spending(request, council, choice, years, basis) -> dict:
             "measures": measures,
             "measure": measure,
             "breaks": breaks,
+            "note": note,
         },
         "sections": [found] if keys else [],
     }

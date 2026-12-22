@@ -34,7 +34,10 @@
   Spotfire dashboard with no file address or interface. The user is looking into it themselves (2026-12-21): build no
   upload for its exports until they say.
   **NRS population is read (2026-12-22, pack 1, engine 9, not released):** the time series workbook; every population
-  denominator matches (5,096). SW08's 75 and over doesn't (`06-statistics-gov-scot.md`). Next: spending per head. The Care Inspectorate needs a removal process first
+  denominator matches (5,096). SW08's 75 and over doesn't (`06-statistics-gov-scot.md`).
+  **Spending per person is built (not released):** the council page's spending tab has Total and Per person
+  (`council_views.per_head`, NRS all ages by LGBF year). Tests now never fetch the real shared history (settings:
+  `HISTORY_REPO` is off under `manage.py test`); the collector published `history-lgbf` and `history-lfr` on 22 December. The Care Inspectorate needs a removal process first
   (`03-care-inspectorate.md`).
   **The "council first" layout is built (2026-12-21, not released; the user asked for it before the other sources):**
   Councils pages (`silver/council_views.py`), My groups, the data map and the new sidebar. Each topic shows charts and

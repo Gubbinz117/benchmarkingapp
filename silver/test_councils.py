@@ -226,6 +226,30 @@ class PageTests(SignedIn, TestCase):
             self.client.get("/councils/Angus/?topic=childrens-services"), "differ from the LGBF"
         )
 
+    def test_spending_per_person_divides_by_that_years_population(self):
+        page = "/councils/Fife/?topic=spending&per=head&basis=cash&c=1&with=scotland"
+        self.assertContains(self.client.get(page), "Population isn&#x27;t loaded yet")
+        people = SourceTable.objects.create(source="nrs", key="nrs.population", title="People")
+        for council, count in (("Fife", 200), ("Angus", 100)):
+            SourceValue.objects.create(
+                table=people,
+                area=council,
+                area_type="council",
+                period="2024",
+                lgbf_year="2024-25",
+                measure="people",
+                value=count,
+                dims={"sex": "Persons", "age": "All ages"},
+            )
+        from .council_views import per_head
+
+        found, unit = per_head({("Fife", "2024-25"): 100.0, ("Fife", "2023-24"): 9.0}, "£000")
+        self.assertEqual((found, unit), ({("Fife", "2024-25"): 500.0}, "£ per person"))
+        self.assertEqual(per_head({("Fife", "2024-25"): 4}, "Number")[1], "per 1,000 people")
+        answer = self.client.get(page)
+        self.assertContains(answer, "per person")
+        self.assertNotContains(answer, "Population isn&#x27;t loaded yet")
+
     def test_counts_of_many_landlords_are_added_up_and_averages_are_not(self):
         stock = SourceTable.objects.create(
             source="shr", key="shr.stock", title="Homes by council area", about="x",
