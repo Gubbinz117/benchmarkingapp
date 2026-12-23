@@ -31,6 +31,9 @@
       <a href="{% url 'data-map' %}"{% if here == "data-map" %} aria-current="page"{% endif %}>{% include "core/icons/navigation.svg" %}Data map</a>
       <a href="{% url 'data' %}"{% if here == "data" %} aria-current="page"{% elif here == "snapshot" or here == "mapping" or here == "names" %} aria-current="true"{% endif %}>{% include "core/icons/database.svg" %}Sources and data{% if nav_held %} <span class="badge danger">{{ nav_held }}<span class="hidden"> held back</span></span>{% endif %}</a>
       <h2 class="nav-heading">Yours</h2>
+      <a href="{% url 'saved-views' %}"{% if here == "saved-views" %} aria-current="page"{% endif %}>{% include "core/icons/star.svg" %}Saved views</a>
+      {% if nav_views %}<ul aria-label="Saved views">{% for item in nav_views %}
+        <li><a href="{{ item.address }}">{{ item.name }}</a></li>{% endfor %}</ul>{% endif %}
       <a href="{% url 'groups' %}"{% if here == "groups" or here == "group" %} aria-current="page"{% endif %}>{% include "core/icons/people.svg" %}My groups</a>
       <a href="{% url 'notebooks' %}"{% if here == "notebooks" %} aria-current="page"{% endif %}>{% include "core/icons/notebook.svg" %}My datasets</a>
       {% if nav_notebooks %}<ul aria-label="Recent flows">{% for item in nav_notebooks %}
@@ -42,6 +45,12 @@
       {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People{% if nav_requests %} <span class="badge brand">{{ nav_requests }}<span class="hidden"> waiting</span></span>{% endif %}</a>{% endif %}
     </nav>
     <button type="button" class="subtle copy-link" data-copy-link>{% include "core/icons/link.svg" %}<span>Copy link to this view</span></button>
+    <details class="save-view"><summary>{% include "core/icons/star.svg" %}Save this view</summary>
+      <form method="post" action="{% url 'save-view' %}">{% csrf_token %}
+        <input type="hidden" name="address" value="{{ request.get_full_path }}" data-address-now>
+        <label for="save-view-name">Name</label>
+        <input id="save-view-name" name="name" maxlength="80" required>
+        <button type="submit" class="primary">Save</button></form></details>
     <div class="account">
       {% if user.demo_until %}<span class="visitor">{% include "core/icons/person.svg" %}Demo visitor</span>{% else %}
       <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>{% endif %}

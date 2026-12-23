@@ -8,6 +8,7 @@ from accounts import views as accounts
 from api import views as api
 from bronze.views import document, original, removals, snapshot
 from core import views
+from core.saved import save_view, saved_views
 from core.search import search
 from gold import views as gold
 from reports import views as reports
@@ -27,6 +28,8 @@ from silver.views import accept, choose_pack, mapping_page
 urlpatterns = [
     path("", views.home, name="home"),
     path("search/", search, name="search"),
+    path("views/", saved_views, name="saved-views"),
+    path("views/save", save_view, name="save-view"),
     path("councils/", council_views.councils, name="councils"),
     path("councils/<str:name>/", council_views.council, name="council"),
     path("groups/", council_views.groups, name="groups"),

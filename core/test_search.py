@@ -88,3 +88,29 @@ class OwnCouncilTests(SignedIn, TestCase):
         self.assertEqual(self.user.council, "Angus")
         response = self.client.post("/council", {"council": "Fife", "back": "//elsewhere.example"})
         self.assertEqual(response.headers["Location"], "/")
+
+
+class SavedViewTests(SignedIn, TestCase):
+    def test_save_a_view_and_find_it_in_the_menu_and_only_your_own(self):
+        from core.models import SavedView
+
+        address = "/councils/Fife/?topic=housing-services&c=1#shrcharter"
+        response = self.client.post("/views/save", {"name": "Fife rents", "address": address})
+        self.assertEqual(response.headers["Location"], address)
+        self.assertContains(self.client.get("/"), f'href="{address.replace("&", "&amp;")}"')
+        for bad in ("https://elsewhere.example/", "//elsewhere.example/x", "/\\elsewhere"):
+            self.client.post("/views/save", {"name": "Bad", "address": bad})
+        self.assertEqual(SavedView.objects.count(), 1)
+        item = SavedView.objects.get()
+        self.client.post("/views/", {"pk": item.pk, "action": "rename", "name": "Rents"})
+        item.refresh_from_db()
+        self.assertEqual(item.name, "Rents")
+        other = User.objects.create(username="other")
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get("/"), "Rents")
+        self.assertEqual(
+            self.client.post("/views/", {"pk": item.pk, "action": "delete"}).status_code, 404
+        )
+        self.client.force_login(self.user)
+        self.client.post("/views/", {"pk": item.pk, "action": "delete"})
+        self.assertFalse(SavedView.objects.exists())

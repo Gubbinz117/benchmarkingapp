@@ -61,3 +61,19 @@ document.addEventListener("click", (event) => {
   }
   copyLink(target, address.href);
 });
+
+// Saving a view saves the address as it is now, with any card or panel opened since.
+for (const field of document.querySelectorAll("[data-address-now]")) {
+  field.form.addEventListener("submit", () => { field.value = location.pathname + location.search + location.hash; });
+}
+// It starts with a name from the page: its title and the topic or tab shown.
+for (const details of document.querySelectorAll(".save-view")) {
+  details.addEventListener("toggle", () => {
+    const name = details.querySelector("input[name=name]");
+    if (!details.open || name.value) return;
+    const title = document.title.replace(/ \| Benchmarking App$/, "");
+    const tab = document.querySelector("main .tabs [aria-current=page]")?.textContent.trim();
+    name.value = (tab && tab !== title ? `${title}, ${tab}` : title).slice(0, 80);
+    name.select();
+  });
+}

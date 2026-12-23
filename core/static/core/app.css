@@ -511,3 +511,12 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 .crumbs > * + *::before { content: "›"; display: inline-block; margin-right: .25rem; color: var(--fg-3); text-decoration: none; }
 .came-from { margin: 0 0 .5rem; font-size: .875rem; }
 .make-mine button { font-size: .8125rem; color: var(--link); padding: 0; text-decoration: underline; }
+
+/* Saved views */
+.save-view summary { display: flex; align-items: center; gap: .625rem; padding: .375rem .75rem; border-radius: 6px; cursor: pointer; list-style: none; color: var(--side-fg); }
+.save-view summary::-webkit-details-marker { display: none; }
+.save-view summary:hover { background: var(--side-hover); color: #fff; }
+.save-view form { display: grid; gap: .375rem; margin: .25rem .75rem .5rem; }
+.save-view label { font-size: .8125rem; }
+.save-view input { min-height: 2rem; border-radius: 6px; border: 1px solid var(--side-hover); background: var(--side-hover); color: #fff; padding: .25rem .5rem; font: inherit; }
+.saved-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; }

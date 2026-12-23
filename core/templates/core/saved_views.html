@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Saved views{% endblock %}
+{% block content %}
+<h1>Saved views</h1>
+<p>Pages saved with their filters. Save one from any page with <strong>Save this view</strong> in the menu. Only you see them.</p>
+{% if items %}<div class="card rows saved-list">{% for item in items %}<div>
+  <span><a href="{{ item.address }}"><strong>{{ item.name }}</strong></a><br><small>Saved {{ item.created_at|date:"j M Y" }}</small></span>
+  <form method="post" class="actions">{% csrf_token %}<input type="hidden" name="pk" value="{{ item.pk }}">
+    <label class="hidden" for="rename-{{ item.pk }}">New name for {{ item.name }}</label>
+    <input id="rename-{{ item.pk }}" name="name" value="{{ item.name }}" maxlength="80" class="short">
+    <button type="submit" name="action" value="rename">Rename</button>
+    <button type="submit" name="action" value="delete">Delete<span class="hidden"> {{ item.name }}</span></button></form>
+</div>{% endfor %}</div>
+{% else %}<div class="message">No saved views yet.</div>{% endif %}
+{% endblock %}

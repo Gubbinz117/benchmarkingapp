@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db.models import Max
 
 from accounts.models import AccountRequest
+from core.models import SavedView
 from gold.models import Notebook
 from reports.models import Report
 from silver.mappings import MAPPINGS
@@ -52,6 +53,7 @@ def layout(request):
         context["nav_notebooks"] = recent(Notebook, user)
         context["nav_reports"] = recent(Report, user)
         context["came_from"] = came_from(request)
+        context["nav_views"] = SavedView.objects.filter(owner=user).only("name", "address")[:8]
         if user.is_staff:
             context["nav_requests"] = AccountRequest.objects.exclude(confirmed_at=None).count()
             context["nav_held"] = held_count()
