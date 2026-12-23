@@ -338,6 +338,23 @@ The user has a private checklist artifact, "Benchmarking app checklist", of ever
 agreed or added, update its tasks too (database collection `items`; change rows, don't republish the page).
 Never clear the user's ticks or their own tasks. These files stay the full record.
 
+**Improvements the user picked (2026-12-23)**, from 50 ideas, in the order planned (batches; check with the user before each):
+- A. Finding your way: search everywhere, your council by default, saved views, breadcrumbs and back links,
+  plain-language names; and a faster first load (precompute topic cards after each build).
+- B. Comparing: council profile summary, biggest changes, gap to median, trend arrows, outlier flags, similar councils
+  by the data, joined views across sources.
+- C. Charts: per head and per household, maps, download any card, a chart picture for slides, units on hover.
+- D. Trust: revisions history for every source, flags in plain words.
+- E. Data: finish the open items (SEPA, the Housing Regulator, the earnings survey's Scotland tables, homelessness tables
+  47 and 48), housing supply and stock, SPSO complaints and FOI statistics, NRS population projections.
+- F. Sharing and building: one-click council report, share a view by link, comments on figures, flow templates.
+- G. Running: admin dashboard, accessibility pass.
+- Last: the to-review walk-through, which still waits until the user says to start.
+Not picked: recently viewed, keyboard shortcuts, side by side, index to a base year, small multiples, scatter plot, pinned
+columns, freshness badge, what changed since your last visit, source health on the data map, justice social work, road
+casualties, recorded crime, vacant and derelict land, scheduled reports, report snippets from cards, your own
+indicators, targets, guided tour.
+
 1. Confirm the first daily check (06:00) ran on the server.
 2. Ask how the new table feels to use, and how connecting Power BI went.
 3. **Done 2026-12-21: an in-depth strategy for every public dataset (all 19).** Results and what the engine must
