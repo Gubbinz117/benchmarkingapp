@@ -16,6 +16,7 @@ from bronze.storage import compact
 from core import updates, upkeep
 from silver import datasets, packs
 from silver.build import build_stale
+from silver.council_views import warm_cards
 from silver.spending import build_spending
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ class Command(BaseCommand):
                     history.start(source)  # a new install: the shared earlier versions first
                     public.ingest(source)
                 datasets.build_all()
+                warm_cards()  # council pages' source cards, read ahead
                 if due or tidy:
                     compact()
                     tidy = False

@@ -428,6 +428,19 @@ class PageTests(SignedIn, TestCase):
         self.assertIn("t1_measure=x", card.context["address"])
         self.assertNotIn("open=", card.context["address"])
 
+    def test_source_cards_are_read_ahead_and_kept_until_the_table_is_built_again(self):
+        from django.core.cache import cache
+
+        from . import council_views
+
+        cache.clear()
+        self.assertEqual(council_views.warm_cards(), SourceTable.objects.count())
+        self.assertEqual(council_views.warm_cards(), 0)  # nothing new since
+        with patch.object(council_views, "read_figures") as read:
+            page = self.client.get("/councils/Fife/?topic=housing-services")
+        read.assert_not_called()  # every council's page uses the figures read ahead
+        self.assertContains(page, "Rent arrears")
+
     def test_groups_are_their_owners_alone(self):
         response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
         self.assertContains(response, "at least two councils", status_code=400)

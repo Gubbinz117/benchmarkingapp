@@ -7,6 +7,7 @@ sources. The LGBF's figures are shown as it published them, beside its own Scotl
 group figures; medians we work out say what they're the median of.
 """
 
+import hashlib
 from urllib.parse import urlencode
 
 from django.core.cache import cache
@@ -428,7 +429,7 @@ def per_head(figures: dict, unit: str) -> tuple[dict, str]:
 def spending(request, council, choice, years, basis, per="total") -> dict:
     """One spending line of one service, from the councils' spending returns (LFR)."""
     rows = CouncilSpending.objects.order_by()
-    service_areas = sorted(set(rows.values_list("service_area", flat=True)))
+    service_areas = sorted(set(rows.values_list("service_area", flat=True).distinct()))
     if not service_areas:
         return {"empty": "No council spending is loaded yet."}
     area = request.GET.get("area")
@@ -517,6 +518,79 @@ def decimals(values) -> str:
     return "#,##0" if top >= 100 else "#,##0.0" if top >= 10 else "#,##0.##"
 
 
+CARDS_VERSION = 1  # raise when table_figures reads differently
+
+
+def table_figures(table, built, measure, chosen, months, years) -> dict:
+    """Every council's figures for one measure and breakdown of a table. The same for every
+    council's page, so kept until the table is built again (`warm_cards` fills them in ahead)."""
+    since = None
+    if months == "all":
+        since = years["start"] or (years["end"] or timezone.now().year) - 3
+    named = f"{CARDS_VERSION}:{table.pk}:{built}:{measure}:{months}:{since}:" + "|".join(
+        f"{k}={v}" for k, v in sorted(chosen.items())
+    )
+    key = "figures:" + hashlib.sha256(named.encode()).hexdigest()  # any value, any length
+    found = cache.get(key)
+    if found is None:
+        found = read_figures(table, measure, chosen, months, since)
+        cache.set(key, found, 60 * 60 * 24 * 7)
+    return found
+
+
+def read_figures(table, measure, chosen, months, since) -> dict:
+    rows = SourceValue.objects.filter(table=table, measure=measure).order_by()
+    wanted = {k: v for k, v in chosen.items() if v != ALL}
+    added = {k for k, v in chosen.items() if v == ALL}
+    figures = {}
+    picked = rows.filter(area_type="council", **{f"dims__{k}": v for k, v in wanted.items()})
+    # Narrowed in the database: every month since 1986 is 15,000 rows for ten points.
+    if months == "march":
+        picked = picked.filter(period__endswith="-03")
+    elif months == "all":
+        picked = picked.filter(period__gte=str(since))
+    hidden = set()  # added up with a part suppressed: not a total, so no figure
+    for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
+        if set(row_dims) != set(chosen) or any(row_dims.get(k) != v for k, v in wanted.items()):
+            continue
+        if value is None:
+            if added:
+                hidden.add((area, period))
+            continue
+        if added:
+            figures[area, period] = figures.get((area, period), 0) + value
+        else:
+            figures[area, period] = value
+    for key in hidden:
+        figures.pop(key, None)
+    return figures
+
+
+def warm_cards() -> int:
+    """Each table's first view read ahead, after a build, so council pages open quickly
+    (user's pick: faster first load). Tables already read are skipped. Returns how many."""
+    from django.test import RequestFactory
+
+    known = known_councils()
+    if not known:
+        return 0
+    stamp = SourceTable.objects.order_by("-built_at").values_list("built_at", flat=True).first()
+    marker = (
+        f"warm:{CARDS_VERSION}:{stamp.timestamp() if stamp else 0}:{SourceTable.objects.count()}"
+    )
+    if cache.get(marker):
+        return 0
+    request = RequestFactory().get("/")
+    choice = compare.Choice.read(["scotland", "family"], {}, set(known), known[0])
+    years = {"start": None, "end": None, "options": []}
+    count = 0
+    for table in SourceTable.objects.order_by("key"):
+        table_section(request, table, known[0], choice, years)
+        count += 1
+    cache.set(marker, True, 60 * 60 * 24 * 7)
+    return count
+
+
 def table_section(request, table, council, choice, years) -> dict | None:
     """One measure of one source table, its breakdowns chosen on its own card. Its choices are
     named `<table>.measure` and `<table>.<breakdown>`, so each card keeps its own."""
@@ -572,35 +646,11 @@ def table_section(request, table, council, choice, years) -> dict | None:
         chosen[dim] = pick
         dims.append({"name": prefix + dim, "title": about["title"], "options": options,
                      "value": pick})  # fmt: skip
-    wanted = {k: v for k, v in chosen.items() if v != ALL}
-    added = {k for k, v in chosen.items() if v == ALL}
-    figures = {}
-    picked = rows.filter(area_type="council", **{f"dims__{k}": v for k, v in wanted.items()})
     months = ""
     if monthly:
-        # Narrowed in the database: every month since 1986 is 15,000 rows for ten points.
         months = request.GET.get(prefix + "months")
         months = months if months in ("march", "all") else "march"
-        if months == "march":
-            picked = picked.filter(period__endswith="-03")
-        elif years["start"]:
-            picked = picked.filter(period__gte=str(years["start"]))
-        else:
-            picked = picked.filter(period__gte=str((years["end"] or timezone.now().year) - 3))
-    hidden = set()  # added up with a part suppressed: not a total, so no figure
-    for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
-        if set(row_dims) != set(chosen) or any(row_dims.get(k) != v for k, v in wanted.items()):
-            continue
-        if value is None:
-            if added:
-                hidden.add((area, period))
-            continue
-        if added:
-            figures[area, period] = figures.get((area, period), 0) + value
-        else:
-            figures[area, period] = value
-    for key in hidden:
-        figures.pop(key, None)
+    figures = table_figures(table, built, measure, chosen, months, years)
     periods, keys = {period for _, period in figures}, None
     if monthly:
         # March each year, the month the LGBF takes, or every month: the latest two years
