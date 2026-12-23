@@ -3,7 +3,7 @@
 {% block title %}{{ report.name }}{% endblock %}
 {% block scripts %}<script src="{% static 'reports/report.js' %}" defer></script>{% endblock %}
 {% block content %}
-<p><a href="{% url 'reports' %}">Reports</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'reports' %}">Reports</a><span aria-current="page">{{ report.name }}</span></nav>
 <h1>{{ report.name }}</h1>
 <div id="status" role="status" data-active="{{ export.active|yesno:'yes,no' }}" data-url="{% url 'report-status' report.pk %}">
   {% if export.active %}<div class="message brand">{{ export.get_state_display }}…</div>

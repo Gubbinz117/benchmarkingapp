@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block title %}{{ someone.username }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'people' %}">People</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'people' %}">People</a><span aria-current="page">{{ someone.username }}</span></nav>
 <h1>{{ someone.username }}</h1>
 <p>{% if someone.is_staff %}Administrator{% else %}User{% endif %}{% if not someone.is_active %}. Turned off, so they can't sign in. Their edits are kept{% endif %}.</p>
 {% if two_step %}<p>Two-step sign-in is on. Reset it if they've lost their phone and recovery codes. Until they set it up again, their password alone gets in, so check it's really them asking.</p>{% endif %}

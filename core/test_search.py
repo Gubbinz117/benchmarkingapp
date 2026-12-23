@@ -50,3 +50,18 @@ class SearchTests(SignedIn, TestCase):
 
     def test_the_box_is_on_every_page(self):
         self.assertContains(self.client.get("/"), 'id="search-q"')
+
+
+class BackLinkTests(SignedIn, TestCase):
+    def test_back_to_the_council_page_that_led_here_and_only_from_this_app(self):
+        Indicator.objects.create(code="X1", title="Cost", sort_code="X 1", service_area="Housing")
+        came = "http://testserver/councils/Fife/?topic=housing-services&c=1"
+        page = self.client.get("/indicators/X1/", HTTP_REFERER=came)
+        self.assertContains(page, 'href="/councils/Fife/?topic=housing-services&amp;c=1"')
+        self.assertContains(page, "Back to Fife, Housing services")
+        self.assertContains(page, 'class="crumbs"')  # Indicators › Housing › X 1
+        self.assertContains(page, "?area=Housing")
+        elsewhere = self.client.get("/indicators/X1/", HTTP_REFERER="https://elsewhere.example/")
+        self.assertNotContains(elsewhere, "Back to")
+        tab = "http://testserver/indicators/X1/properties/"
+        self.assertNotContains(self.client.get("/indicators/X1/", HTTP_REFERER=tab), "Back to")

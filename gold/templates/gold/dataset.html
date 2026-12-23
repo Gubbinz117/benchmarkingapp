@@ -2,7 +2,7 @@
 {% load humanize %}
 {% block title %}{{ dataset.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'notebooks' %}">My datasets</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'notebooks' %}">My datasets</a><a href="{% url 'notebook' dataset.notebook.pk %}">{{ dataset.notebook.name }}</a><span aria-current="page">{{ dataset.name }}</span></nav>
 <h1>{{ dataset.name }}</h1>
 <p>{{ dataset.row_count|intcomma }} rows, made {{ dataset.created_at|date:"j M Y, H:i" }} by
   <a href="{% url 'notebook' dataset.notebook.pk %}">{{ dataset.notebook.name }}</a>.</p>

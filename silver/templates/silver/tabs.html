@@ -1,6 +1,6 @@
 {% with page=request.resolver_match.url_name %}
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'indicators' %}">Indicators</a>{% if indicator.service_area %}<a href="{% url 'indicators' %}?area={{ indicator.service_area|urlencode }}">{{ indicator.service_area }}</a>{% endif %}<span aria-current="page">{{ indicator.sort_code|default:indicator.code }}</span></nav>
 <div class="jump">
-  <a href="{% url 'indicators' %}">Indicators</a>
   <label class="hidden" for="jump">Go to indicator</label>
   <select id="jump" data-go>{% for item in everything %}<option value="{% url page item.code %}{% if basis %}?basis={{ basis }}{% endif %}"{% if item.code == indicator.code %} selected{% endif %}>{{ item.sort_code }} {{ item.title }}</option>{% endfor %}</select>
   {% if before %}<a class="button" href="{% url page before.code %}{% if basis %}?basis={{ basis }}{% endif %}">Previous</a>{% endif %}

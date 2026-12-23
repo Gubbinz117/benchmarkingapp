@@ -52,6 +52,7 @@
   </div>
   <main id="content" tabindex="-1"{% if address %} data-address="{{ address }}"{% endif %}{% block main %}{% endblock %}>
     {% if user.demo_until %}<div class="message" role="status">You're looking around the demo. What you change is yours alone, and it's all removed at {{ user.demo_until|time:"H:i" }}.</div>{% endif %}
+    {% if came_from %}<p class="came-from"><a href="{{ came_from.0 }}"><span aria-hidden="true">← </span>Back to {{ came_from.1 }}</a></p>{% endif %}
     {% block content %}{% endblock %}
     <footer>Data: Local Government Benchmarking Framework, Improvement Service, under the
       <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</footer>

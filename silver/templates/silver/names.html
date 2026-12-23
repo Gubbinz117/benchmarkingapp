@@ -3,7 +3,7 @@
 {% block title %}To settle{% endblock %}
 {% block scripts %}<script src="{% static 'silver/names.js' %}" defer></script>{% endblock %}
 {% block content %}
-<p><a href="{% url 'data' %}">Data</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'data' %}">Sources and data</a><span aria-current="page">To settle</span></nav>
 <h1>To settle</h1>
 <p>Everything about the files that needs a person. When a publisher renames or adds something, say what it is: until you choose, those figures stay out.
   {% if linked %}Your choices load here, and the collector turns them into rules for everyone.{% else %}Your choices apply to this install only. Published rules replace them if they come later.{% endif %}</p>

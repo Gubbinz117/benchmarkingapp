@@ -2,7 +2,7 @@
 {% load humanize %}
 {% block title %}{{ notebook.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'notebooks' %}">My datasets</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'notebooks' %}">My datasets</a><span aria-current="page">{{ notebook.name }}</span></nav>
 <h1>{{ notebook.name }}</h1>
 <div class="message brand">This notebook of Python can't run or be changed any more: flows of building blocks
   have taken its place. Its datasets stay as they were, so reports that use them still work.

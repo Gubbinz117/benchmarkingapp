@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block title %}{{ group.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'groups' %}">My groups</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'groups' %}">My groups</a><span aria-current="page">{{ group.name }}</span></nav>
 <h1>{{ group.name }}</h1>
 {% include "silver/group_form.html" %}
 {% endblock %}

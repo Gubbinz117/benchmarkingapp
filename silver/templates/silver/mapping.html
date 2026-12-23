@@ -2,6 +2,7 @@
 {% load humanize %}
 {% block title %}{{ mapping.title }} mapping{% endblock %}
 {% block content %}
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'data' %}">Sources and data</a><span aria-current="page">Column mapping</span></nav>
 <h1>Column mapping</h1>
 <nav class="tabs" aria-label="Files">{% for item in nav_datasets %}
   <a href="{% url 'mapping' item.source %}"{% if item.source == mapping.source %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}

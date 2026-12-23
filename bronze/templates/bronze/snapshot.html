@@ -2,7 +2,7 @@
 {% load humanize %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'data' %}">Data</a></p>
+<nav class="crumbs" aria-label="Where you are"><a href="{% url 'data' %}">Sources and data</a><span aria-current="page">{{ title }}</span></nav>
 <h1>{{ title }}</h1>
 <dl class="facts">
   <dt>Saved</dt><dd>{{ snapshot.ingested_at|date:"j M Y, H:i" }}</dd>

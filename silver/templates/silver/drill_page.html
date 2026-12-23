@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-{% if back %}<p><a href="{{ back }}">Back</a></p>{% endif %}
+{% if back %}<nav class="crumbs" aria-label="Where you are"><a href="{{ back }}">Back to the table</a><span aria-current="page">{{ title }}</span></nav>{% endif %}
 {% include "silver/drill_panel.html" %}
 {% endblock %}
