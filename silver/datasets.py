@@ -27,12 +27,18 @@ SHOWN = 8
 # Raise when tidy.py or this module reads files differently, so every table is read again.
 # 2: line breaks inside quoted CSV cells, and NULL as no figure.
 VERSION = 3
+BASE_ENGINE = 12  # the engine every table's fingerprint held in 0.9.8: never change it
 SHRINK = 0.8  # a version with fewer values than this share of the last is held back
 
 
 def rules_hash(pack: dict, key: str) -> str:
-    """What a table's build depends on: its own rules, the spellings, the engine and the reading."""
-    parts = {"table": pack["tables"][key], "councils": pack["councils"], "engine": packs.ENGINE,
+    """What a table's build depends on: its own rules, the spellings, the engine and the reading.
+
+    The engine is the one the pack needs, from 12 up: a newer engine rebuilds only the packs that
+    use it (raising packs.ENGINE alone rebuilt every table, millions of rows, in 0.9.8). When the
+    reading of older packs changes, raise VERSION instead."""
+    engine = max(pack.get("engine", 0) if isinstance(pack.get("engine"), int) else 0, BASE_ENGINE)
+    parts = {"table": pack["tables"][key], "councils": pack["councils"], "engine": engine,
              "version": VERSION}  # fmt: skip
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 

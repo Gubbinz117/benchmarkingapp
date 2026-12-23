@@ -1545,3 +1545,10 @@ class CareInspectorateTests(SimpleTestCase):
         self.assertTrue(tidy.in_range("202603", march))
         self.assertFalse(tidy.in_range("202611", march))
         self.assertFalse(tidy.in_range("201903", march))  # before its `from`
+
+    def test_a_newer_engine_alone_rebuilds_nothing(self):
+        pack = json.loads(Path(settings.BASE_DIR, "packs/ccr/1.json").read_text())
+        before = datasets.rules_hash(pack, "footprint")
+        with patch.object(packs, "ENGINE", packs.ENGINE + 1):
+            self.assertEqual(datasets.rules_hash(pack, "footprint"), before)
+        self.assertNotEqual(datasets.rules_hash({**pack, "engine": 13}, "footprint"), before)

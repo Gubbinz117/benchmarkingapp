@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- A newer reading engine no longer rebuilds every table: only the rule packs that use it. 0.9.8's upgrade rebuilt
+  every table after the redeploy, so pages were slow until it finished.
+
 ## 0.9.8 (2026-12-23)
 
 Nothing to change in Portainer.

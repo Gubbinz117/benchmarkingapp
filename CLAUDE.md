@@ -75,7 +75,7 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `rebuilds.py` checks the LGBF figures they're behind
     (`tolerance=None`: only the LGBF's own rounding). `explain` calls a difference a publisher's correction only if
     the old values give the LGBF's figure exactly; `older_match` (SEPA) names the older version of the source's figure that
-    gives the LGBF's, where the LGBF hasn't taken in the newest; `spread` gives the range rounded counts allow. Raise `datasets.VERSION` when reading changes. **Keep each source's own period**; the LGBF year is a separate
+    gives the LGBF's, where the LGBF hasn't taken in the newest; `spread` gives the range rounded counts allow. Raise `datasets.VERSION` when reading changes. Raising `packs.ENGINE` alone rebuilds nothing (`BASE_ENGINE`): only packs declaring a newer engine. **Keep each source's own period**; the LGBF year is a separate
     field by a proved rule, as LGBF years label calendar years as split years. A new source: its files, its pack, its
     family in `packs.TABLES`, its rebuilds, then `manage.py ingest_public <source>` and `check_packs`.
   - **The Care Inspectorate's Datastore holds personal details** (managers, contacts; childminders are people at home).
