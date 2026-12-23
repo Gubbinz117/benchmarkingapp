@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
   <script src="{% static 'core/nav.js' %}" defer></script>
   <script src="{% static 'core/drill.js' %}" defer></script>
+  <script src="{% static 'core/search.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body{% if not user.is_authenticated %} class="out"{% endif %}>
@@ -18,6 +19,11 @@
   <div class="sidebar" id="sidebar">
     <p class="brand">Benchmarking App</p>
     {% if user.is_authenticated %}{% with here=request.resolver_match.url_name %}
+    <form id="search" class="search" role="search" method="get" action="{% url 'search' %}">
+      <label for="search-q" class="hidden">Search everywhere</label>
+      <input id="search-q" type="search" name="q" placeholder="Search" autocomplete="off" aria-controls="search-list" aria-expanded="false">
+      <div class="search-list" id="search-list" hidden></div>
+    </form>
     <nav aria-label="Main">
       <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
       <a href="{% url 'councils' %}"{% if here == "council" or here == "councils" %} aria-current="page"{% endif %}>{% include "core/icons/table.svg" %}Councils</a>

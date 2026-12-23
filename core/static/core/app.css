@@ -487,3 +487,21 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 .sidebar [data-copy-link] { position: relative; }
 .sidebar [data-copy-link][data-done]::after { left: .75rem; right: auto; }
 .series-card:target, tr:target, g.table:target rect:first-child { outline: 3px solid var(--brand-line); outline-offset: 2px; }
+
+/* Search everywhere */
+.search { position: relative; margin: 0 .25rem .75rem; }
+.search input { width: 100%; min-height: 2.25rem; border-radius: 6px; border: 1px solid var(--side-hover); background: var(--side-hover); color: #fff; padding: .375rem .75rem; font: inherit; }
+.search input::placeholder { color: var(--side-fg); opacity: .8; }
+.search-list {
+  position: fixed; z-index: 5; width: min(30rem, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto;
+  background: var(--bg-card); color: var(--fg); border-radius: 8px; box-shadow: 0 8px 24px #0000004d; padding: .5rem; --link: var(--brand);
+}
+.search-list ul { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.sidebar .search-list a { display: flex; flex-direction: column; padding: .375rem .5rem; border-radius: 6px; color: var(--fg); text-decoration: none; min-height: 0; margin: 0; white-space: normal; font-size: .875rem; align-items: flex-start; }
+.sidebar .search-list a:hover, .sidebar .search-list a:focus-visible { background: var(--bg-hover); color: var(--fg); outline: none; }
+.search-list a small, .search-kind small, .search-kind { color: var(--fg-2); }
+.search-kind { margin: .25rem .5rem; font-size: .75rem; font-weight: 600; }
+.search-all, .search-none { margin: .25rem .5rem; font-size: .875rem; }
+.sidebar .search-all a { display: inline; padding: 0; color: var(--link); text-decoration: underline; }
+.search-page input { flex: 1 1 20rem; }
+.search-results > div { display: block; }

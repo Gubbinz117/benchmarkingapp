@@ -1,0 +1,52 @@
+"""Search everywhere: councils, topics, indicators, tables and figures, and your own things."""
+
+from django.test import TestCase
+
+from accounts.models import User
+from accounts.testing import SignedIn
+from core.models import CouncilGroup
+from gold.models import Notebook
+from silver.models import Indicator, SourceTable
+
+
+class SearchTests(SignedIn, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.user.council = "Fife"
+        self.user.save()
+        Indicator.objects.create(
+            code="HSN1b", title="Gross rent arrears as a percentage of rent due",
+            sort_code="HSN 01b", service_area="Housing Services",
+        )  # fmt: skip
+        SourceTable.objects.create(
+            source="shr", key="shr.charter", title="Charter returns", about="", dims={},
+            measures={
+                "arrears": {"title": "Rent arrears at year end", "unit": "pounds"},
+                "kind": {"title": "Rent kind", "unit": "text"},
+            },
+            row_count=1,
+        )  # fmt: skip
+
+    def test_finds_everything_by_any_words_in_any_order(self):
+        page = self.client.get("/search/?q=arrears+rent")
+        self.assertContains(page, "/indicators/HSN1b/")
+        self.assertContains(page, "Rent arrears at year end")
+        self.assertNotContains(page, "Rent kind")  # text columns aren't figures
+        # A table's figures open on their card, in the person's own council's topic.
+        self.assertContains(page, "/councils/Fife/?topic=housing-services#shrcharter")
+        self.assertContains(self.client.get("/search/?q=fif"), 'href="/councils/Fife/"')
+        self.assertContains(self.client.get("/search/?q=housing"), "?topic=housing-services")
+        self.assertContains(self.client.get("/search/?q=nothing+like+this"), "Nothing matches")
+
+    def test_the_list_under_the_box_and_only_your_own_things(self):
+        Notebook.objects.create(owner=self.user, name="Rent model", flow={})
+        other = User.objects.create(username="other")
+        CouncilGroup.objects.create(owner=other, name="Rent neighbours", councils=["Fife", "Angus"])
+        panel = self.client.get("/search/?q=rent&panel=1")
+        self.assertContains(panel, "Your flow")
+        self.assertNotContains(panel, "Rent neighbours")  # someone else's
+        self.assertNotContains(panel, "<html")  # the list alone
+        self.assertContains(panel, "All results for")
+
+    def test_the_box_is_on_every_page(self):
+        self.assertContains(self.client.get("/"), 'id="search-q"')

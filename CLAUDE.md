@@ -173,6 +173,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   remembered choice, the person's own council, a default) passes the whole address as `address`, which `nav.js` puts in
   the address bar; `open=` reopens a drill-through panel; cards, data map tables and To settle items have ids, and
   `data-copy-link` copies a link. A new page or filter keeps to this.
+- `core/search.py`: search everywhere, from the box at the top of the sidebar (`search.js` lists results as you type).
+  It finds only what the person can see; a new kind of thing people look for gets added there.
 - Design: few clicks matter most (user's request). Act on choices straight away (`data-submit` and
   `data-go` in `nav.js`, `filter.js`), and put actions in lists. Colours are variables in `app.css`,
   for light and dark; the purple is the reports' own.

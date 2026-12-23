@@ -1,0 +1,4 @@
+{% if results %}{% for kind, title, items, count in results %}<p class="search-kind">{{ title }}{% if count > items|length %} <small>{{ items|length }} of {{ count }}</small>{% endif %}</p>
+<ul>{% for item in items %}<li><a href="{{ item.href }}"><span>{{ item.title }}</span><small>{{ item.note }}</small></a></li>{% endfor %}</ul>{% endfor %}
+<p class="search-all"><a href="{% url 'search' %}?q={{ q|urlencode }}">All results for “{{ q }}”</a></p>
+{% elif q %}<p class="search-none">Nothing matches “{{ q }}”.</p>{% endif %}
