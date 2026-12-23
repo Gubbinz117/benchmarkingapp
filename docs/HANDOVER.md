@@ -70,7 +70,7 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
-- **0.9.12 prepared** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
+- **0.9.12 promoted** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
   Promote only when asked.
 - **0.9.11 promoted** (2026-12-23): the Detail tab with charts or tables. Tailscale 1.106.7 had no image yet; still 1.106.6. Promote only when asked.
   Its first image run failed the same way as 0.9.10's (gov.scot refused GitHub's runner the ASHE page); a rerun
