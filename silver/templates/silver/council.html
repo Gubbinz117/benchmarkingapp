@@ -66,6 +66,10 @@
   <div class="compare" role="group" aria-label="Money">{% for key, title, href in basis_links %}<a class="chip{% if key == basis %} on{% endif %}" href="{{ href }}"{% if key == basis %} aria-current="true"{% endif %}>{{ title }}</a>{% endfor %}
     <small>Real terms use the LGBF's own price factors, for the LGBF's money figures only.</small></div>
   {% endif %}
+  {% if per_able %}
+  <div class="compare" role="group" aria-label="Per person">{% for key, title, href in per_links %}<a class="chip{% if key == per %} on{% endif %}" href="{{ href }}"{% if key == per %} aria-current="true"{% endif %}>{{ title }}</a>{% endfor %}
+    <small>Per person divides other sources' counts and money by NRS's mid-year population for the year they start in: per 1,000 people for counts. The LGBF's indicators are shown as published.</small></div>
+  {% endif %}
   {% if spend %}
   <form method="get" class="filters">{% for key, value in hidden_all %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     <label>Return <select name="area" data-submit>{% for name in spend.areas %}<option{% if name == spend.area %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>

@@ -156,7 +156,7 @@ def council(request, name):
         for item in found:
             item |= {"source": "lgbf", "source_name": "Local Government Benchmarking Framework"}
         for table in topic_tables(title):
-            if item := table_section(request, table, name, choice, years):
+            if item := table_section(request, table, name, choice, years, per):
                 found.append(item)
         # A filter by source, and each chart says which it's from (user's request).
         here = sorted({item["source"] for item in found}, key=lambda s: (s != "lgbf", s))
@@ -167,6 +167,12 @@ def council(request, name):
         ]
         context["sections"] = [i for i in found if not source or i["source"] == source]
         context["has_lgbf"] = any(i["source"] == "lgbf" for i in context["sections"])
+        context["per_able"] = any(
+            m.get("unit") in PER_HEAD_UNITS
+            for table in topic_tables(title)
+            if table.key != "nrs.population"
+            for m in table.measures.values()
+        )
     context["address"] = address(request, name, state, context.get("spend"))
     for item in context.get("sections", []):  # each card's own id, for a link to it
         item.setdefault("anchor", slugify(item.get("code") or item["title"]))
@@ -546,10 +552,42 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
 
 
 def population() -> dict[tuple[str, str], float]:
-    """Each council's people, all ages, by LGBF year: mid-2024 for 2024-25, as the LGBF divides."""
+    """Each council's people, all ages, by LGBF year: mid-2024 for 2024-25, as the LGBF divides.
+    Kept until NRS's table is built again: it holds every age, so it's long to read."""
     from .rebuilds import by_year
 
-    return by_year("nrs.population", "people", sex="Persons", age="All ages")
+    def read():
+        return by_year("nrs.population", "people", sex="Persons", age="All ages")
+
+    built = SourceTable.objects.filter(key="nrs.population").values_list("built_at", flat=True)
+    if not built or not built[0]:
+        return read()  # not built by datasets.py: nothing to say when it changes
+    return cache.get_or_set(f"population:{built[0].timestamp()}", read, 60 * 60 * 24 * 7)
+
+
+PER_HEAD_UNITS = {"count", "number", "pounds", "thousand", "millions"}
+
+
+def lgbf_year_of(period: str) -> str:
+    """The LGBF year whose population divides a figure: the calendar year a period starts in,
+    so 2024, 2024-25 and March 2024 all use mid-2024 ("2024-25"), as the LGBF does."""
+    year = period[:4]
+    return f"{year}-{(int(year) + 1) % 100:02d}" if year.isdigit() else ""
+
+
+def source_per_head(figures: dict, unit: str) -> tuple[dict, str]:
+    """A source table's figures per person: pounds per person, or counts per 1,000 people.
+    Periods with no population yet are left out, never guessed."""
+    people = population()
+    money = {"pounds": 1, "thousand": 1000, "millions": 1e6}
+    scale, shown_unit = (
+        (money[unit], "£ per person") if unit in money else (1000, "per 1,000 people")
+    )
+    found = {}
+    for (area, period), value in figures.items():
+        if head := people.get((area, lgbf_year_of(period))):
+            found[area, period] = value * scale / head
+    return found, shown_unit
 
 
 def per_head(figures: dict, unit: str) -> tuple[dict, str]:
@@ -731,7 +769,7 @@ def warm_cards() -> int:
     return count
 
 
-def table_section(request, table, council, choice, years) -> dict | None:
+def table_section(request, table, council, choice, years, per="total") -> dict | None:
     """One measure of one source table, its breakdowns chosen on its own card. Its choices are
     named `<table>.measure` and `<table>.<breakdown>`, so each card keeps its own."""
     prefix = f"{table.key}."
@@ -791,6 +829,10 @@ def table_section(request, table, council, choice, years) -> dict | None:
         months = request.GET.get(prefix + "months")
         months = months if months in ("march", "all") else "march"
     figures, flagged = table_figures(table, built, measure, chosen, months, years)
+    per_note = ""
+    if per == "head" and unit in PER_HEAD_UNITS and table.key != "nrs.population":
+        figures, unit = source_per_head(figures, unit)  # user's pick: per person, any count
+        per_note = ", per person" if unit.startswith("£") else ", per 1,000 people"
     periods, keys = {period for _, period in figures}, None
     if monthly:
         # March each year, the month the LGBF takes, or every month: the latest two years
@@ -828,6 +870,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
     title, named = table.title, next(m[1] for m in measures if m[0] == measure)
     if len(measures) > 1:
         title += ": " + named
+    title += per_note
     subtitle = named if len(measures) == 1 and named.lower() not in title.lower() else ""
     here = request.GET.copy()
     here.pop("drill", None)

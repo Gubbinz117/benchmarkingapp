@@ -470,6 +470,22 @@ class PageTests(SignedIn, TestCase):
         missing = "/councils/Fife/?topic=childrens-services&download=nothing"
         self.assertEqual(self.client.get(missing).status_code, 404)
 
+    def test_other_sources_counts_and_money_per_person(self):
+        people = SourceTable.objects.create(
+            source="nrs", key="nrs.population", title="Population", dims={}, row_count=1,
+            measures={"people": {"title": "People", "unit": "count"}},
+        )  # fmt: skip
+        SourceValue.objects.create(
+            table=people, area="Fife", area_type="council", period="2024", lgbf_year="2024-25",
+            measure="people", dims={"sex": "Persons", "age": "All ages"}, value=100,
+        )  # fmt: skip
+        page = self.client.get("/councils/Fife/?topic=housing-services&per=head&source=shr")
+        self.assertContains(page, "Charter returns, per person")
+        self.assertContains(page, "£ per person")
+        card = next(i for i in page.context["sections"] if i["source"] == "shr")
+        self.assertAlmostEqual(card["rows"][0][0].values[-1], 0.05)  # £5 for 100 people
+        self.assertTrue(page.context["per_able"])
+
     def test_groups_are_their_owners_alone(self):
         response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
         self.assertContains(response, "at least two councils", status_code=400)
