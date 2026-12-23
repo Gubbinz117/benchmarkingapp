@@ -31,6 +31,8 @@ def tables_behind(code: str) -> list[SourceTable]:
     found = {
         table.key: table for table in SourceTable.objects.filter(key__in=keys, row_count__gt=0)
     }
+    # Population is only what a figure is divided by: the source's own detail comes first.
+    keys.sort(key=lambda key: key.startswith("nrs."))
     return [found[key] for key in keys if key in found]
 
 
@@ -188,6 +190,20 @@ def measure_title(table: SourceTable, measure: str) -> str:
     return title[:1].upper() + title[1:]
 
 
+SHARE, PERCENT, POUNDS = "share", "percent", "pounds"
+
+
+def unit_of(table: SourceTable, choice: Choice, got: dict) -> str:
+    """How to show the figures: a share (0.18 as 18.0%), a percentage as given, pounds or a number.
+    One measure over another is a share only if every figure is at most one: days per repair isn't.
+    """
+    if choice.per:
+        values = [value for found in got.values() for value in found.values()]
+        return SHARE if values and max(values) <= 1.0001 else ""
+    unit = table.measures.get(choice.measure, {}).get("unit", "")
+    return {"fraction": SHARE, "percent": PERCENT, "pounds": POUNDS}.get(unit, "")
+
+
 def view(user, code: str, choice: Choice, council: str, members: list[str]) -> dict:
     """What the page shows: the council within, councils across, and the council over time."""
     table = choice.table
@@ -251,8 +267,13 @@ def view(user, code: str, choice: Choice, council: str, members: list[str]) -> d
         "footer": footer,
         "times": [shown(period, table.period_kind) for period in lately],
         "over_time": over_time,
-        "share": bool(choice.per),
+        "unit": (unit := unit_of(table, choice, got)),
         "what": measure_title(table, choice.measure)
-        + (f" as a share of {measure_title(table, choice.per).lower()}" if choice.per else ""),
+        + (
+            f" {'as a share of' if unit == SHARE else 'per'} "
+            f"{measure_title(table, choice.per).lower()}"
+            if choice.per
+            else ""
+        ),
         "count": len(everyone),
     }

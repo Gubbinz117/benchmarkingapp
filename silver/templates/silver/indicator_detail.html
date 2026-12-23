@@ -30,7 +30,7 @@
 <table class="years detail-within">
   <thead><tr><th>{{ split_title|default:"" }}</th><th>{{ council }}</th><th>Group median</th><th>Scotland median</th><th><span class="hidden">{{ council }} against the group</span></th></tr></thead>
   <tbody>
-  {% for row in within %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.council|figure:share }}</td><td>{{ row.group|figure:share }}</td><td>{{ row.scotland|figure:share }}</td>
+  {% for row in within %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.council|figure:unit }}</td><td>{{ row.group|figure:unit }}</td><td>{{ row.scotland|figure:unit }}</td>
     <td class="against">{% if row.council is not None and row.group is not None %}{% if row.council > row.group %}Above the group{% elif row.council < row.group %}Below the group{% else %}The same{% endif %}{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nothing for this choice in {{ period_shown }}.</td></tr>{% endfor %}
   </tbody>
 </table>
@@ -42,8 +42,8 @@
 <table class="years">
   <thead><tr><th>Council</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
   <tbody>
-  {% for row in across %}<tr{% if row.own %} class="mine"{% endif %}><th scope="row"><a href="?{{ request.GET.urlencode }}&amp;council={{ row.council|urlencode }}">{{ row.council }}</a></th>{% for cell in row.cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
-  {% for name, cells in footer %}<tr class="total"><th scope="row">{{ name }}</th>{% for cell in cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
+  {% for row in across %}<tr{% if row.own %} class="mine"{% endif %}><th scope="row"><a href="?{{ request.GET.urlencode }}&amp;council={{ row.council|urlencode }}">{{ row.council }}</a></th>{% for cell in row.cells %}<td>{{ cell|figure:unit }}</td>{% endfor %}</tr>{% endfor %}
+  {% for name, cells in footer %}<tr class="total"><th scope="row">{{ name }}</th>{% for cell in cells %}<td>{{ cell|figure:unit }}</td>{% endfor %}</tr>{% endfor %}
   </tbody>
 </table>
 </div>
@@ -54,7 +54,7 @@
 <table class="years">
   <thead><tr><th>{{ split_title|default:"" }}</th>{% for time in times %}<th>{{ time }}</th>{% endfor %}</tr></thead>
   <tbody>
-  {% for row in over_time %}<tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
+  {% for row in over_time %}<tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{{ cell|figure:unit }}</td>{% endfor %}</tr>{% endfor %}
   </tbody>
 </table>
 </div>

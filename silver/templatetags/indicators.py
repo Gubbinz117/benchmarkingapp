@@ -56,11 +56,13 @@ def get(mapping, key):
 
 
 @register.filter
-def figure(value, share=False) -> str:
-    """A source figure on the Detail tab: a share as a percentage, else a plain number."""
+def figure(value, unit="") -> str:
+    """A source figure on the Detail tab, by `detail.unit_of`."""
     if value is None:
         return ""
-    if share:
+    if unit == "share":
         return f"{value * 100:.1f}%"
+    if unit == "percent":
+        return f"{value:.1f}%"
     text = f"{value:,.0f}" if abs(value) >= 100 else f"{value:,.2f}".rstrip("0").rstrip(".")
-    return text
+    return f"£{text}" if unit == "pounds" else text

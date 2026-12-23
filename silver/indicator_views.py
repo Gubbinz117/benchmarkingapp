@@ -333,8 +333,11 @@ def indicator_detail(request, code):
 
 def most_values(found: dict) -> str:
     """The breakdown to show across at first: the one with most values."""
-    best = max(found["breakdowns"], key=lambda item: len(item["options"]), default=None)
-    return best["name"] if best and len(best["options"]) > 2 else ""
+    readable = [
+        item for item in found["breakdowns"] if 2 < len(item["options"]) <= detail.MOST_COLUMNS + 1
+    ]
+    best = max(readable, key=lambda item: len(item["options"]), default=None)
+    return best["name"] if best else ""
 
 
 @never_cache
