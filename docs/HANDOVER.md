@@ -343,10 +343,12 @@ input first, not in batches**. Built and committed since 0.9.14 (not released): 
 council by default, saved views, breadcrumbs and back links, faster first load (cards read ahead, gzip), council
 profile (best/behind, biggest rank changes, gap to median, three-year direction, unusual figures, a summary line on every
 card), download any card (CSV, Excel), chart pictures for slides, units on hover, flags in plain words, per person for
-every source, maps in every drill-through. Still to do without input: plain-language names, similar councils, per
-household (needs NRS household estimates as a source), revisions history for every source, the open data items, new
-sources (housing supply, SPSO and FOI, NRS projections), one-click council report, flow templates, admin dashboard,
-accessibility pass. Needs the user: comments on figures (who sees them: no teams exist), joined views (which joins), the
+every source, maps in every drill-through, Health page (administrators), one-click council report PDF (a PDF now waits
+for its owner's flows), plain words under indicator names (publisher's first sentence), five most alike councils,
+five flow templates (`gold/recipes.py`), accessibility pass, revised figures for every source (`SourceRevision`).
+Still to do without input: per household (needs NRS household estimates as a source), the open data items (Housing
+Regulator, earnings survey Scotland tables, homelessness tables 47 and 48), new sources (housing supply and stock,
+SPSO and FOI, NRS projections). Needs the user: comments on figures (who sees them: no teams exist), joined views (which joins), the
 to-review walk-through. The original plan, in batches:
 - A. Finding your way: **deep links first** (user's request, 2026-12-23: every page's state in its address, so it can be
   copied, bookmarked or sent: council, topic, tab, source filter, years, comparison groups, chart or table, breakdown,
