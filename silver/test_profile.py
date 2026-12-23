@@ -35,3 +35,15 @@ class ProfileTests(SimpleTestCase):
         self.assertFalse(profile.unusual(12, others))
         self.assertFalse(profile.unusual(40, [10, 40]))  # too few councils to say
         self.assertFalse(profile.unusual(10, [10] * 9))  # no spread
+
+
+class FlagTests(SimpleTestCase):
+    def test_standard_symbols_in_plain_words_and_others_as_the_source_has_them(self):
+        from .flags import words
+
+        self.assertEqual(words("[c]"), "confidential")
+        self.assertEqual(words("[U]"), "low reliability")
+        self.assertEqual(words("[u]", "shs"), "too few answers")  # the source's own meaning
+        self.assertEqual(words("*"), "marked * in the source")  # varies by publisher
+        self.assertEqual(words("p"), "provisional")  # "2025 [p]", kept as p
+        self.assertEqual(words(""), "")

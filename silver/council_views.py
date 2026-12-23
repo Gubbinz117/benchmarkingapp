@@ -23,6 +23,7 @@ from core.linechart import line_chart
 from core.models import CouncilGroup
 
 from . import areas, compare, layer, mismatches
+from .flags import words as flag_words
 from .formats import format_number
 from .models import CouncilSpending, SourceTable, SourceValue
 from .periods import shown
@@ -387,12 +388,24 @@ def topic_list(user) -> list[tuple[str, str]]:
 
 def section(
     title, labels, heads, series, show, pattern, axis=(None, None), band=(), band_label="",
-    dashed=frozenset(), links=(), **extra,
+    dashed=frozenset(), links=(), unit_note="", flags=None, **extra,
 ) -> dict:  # fmt: skip
     """One chart and its table. `heads` are the table's column headings, one per key. `links`,
-    one per key, open a figure over time beside the other councils (`drill.py`)."""
+    one per key, open a figure over time beside the other councils (`drill.py`). Each cell says
+    on hover what it is and its unit (user's pick), and `flags`, one per series and key, give
+    the source's symbols in plain words (`flags.py`)."""
     band = list(band)
     links = list(links) or [""] * len(heads)
+    unit = f" ({unit_note})" if unit_note else ""
+
+    def cell(s, n, v, link):
+        flag = (flags or {}).get((s.label, n), "") if s.kind in ("council", "other") else ""
+        shown_value = show(v) if v is not None else ""
+        tip = f"{s.label}, {labels[n]}: {shown_value or 'no figure'}{unit}"
+        if flag:
+            tip += f". {flag[0].upper()}{flag[1:]}"
+        return shown_value, link, tip, flag
+
     return {
         "title": title,
         "svg": line_chart(labels, series, show, pattern, title, axis, band, band_label, dashed),
@@ -401,8 +414,8 @@ def section(
             (
                 s,
                 [
-                    (show(v) if v is not None else "", link)
-                    for v, link in zip(s.values, links, strict=True)
+                    cell(s, n, v, link)
+                    for n, (v, link) in enumerate(zip(s.values, links, strict=True))
                 ],
             )
             for s in series
@@ -602,7 +615,7 @@ def spending(request, council, choice, years, basis, per="total") -> dict:
         here.pop(name, None)
     here["drill"], here["topic"] = "spending", "spending"
     found = section(
-        title, keys, [(k, "") for k in keys], series, show, pattern, unit=shown,
+        title, keys, [(k, "") for k in keys], series, show, pattern, unit=shown, unit_note=shown,
         links=[f"?{here.urlencode()}&{urlencode({'period': key})}" for key in keys],
         drill_values=figures, drill_labels={}, drill_show=show, drill_pattern=pattern,
         drill_subtitle=f"Local Financial Returns, {area}, {shown}",
@@ -641,10 +654,10 @@ def decimals(values) -> str:
     return "#,##0" if top >= 100 else "#,##0.0" if top >= 10 else "#,##0.##"
 
 
-CARDS_VERSION = 1  # raise when table_figures reads differently
+CARDS_VERSION = 2  # raise when table_figures reads differently
 
 
-def table_figures(table, built, measure, chosen, months, years) -> dict:
+def table_figures(table, built, measure, chosen, months, years) -> tuple[dict, dict]:
     """Every council's figures for one measure and breakdown of a table. The same for every
     council's page, so kept until the table is built again (`warm_cards` fills them in ahead)."""
     since = None
@@ -658,10 +671,10 @@ def table_figures(table, built, measure, chosen, months, years) -> dict:
     if found is None:
         found = read_figures(table, measure, chosen, months, since)
         cache.set(key, found, 60 * 60 * 24 * 7)
-    return found
+    return found  # figures, and each figure's flag (flags.py)
 
 
-def read_figures(table, measure, chosen, months, since) -> dict:
+def read_figures(table, measure, chosen, months, since) -> tuple[dict, dict]:
     rows = SourceValue.objects.filter(table=table, measure=measure).order_by()
     wanted = {k: v for k, v in chosen.items() if v != ALL}
     added = {k for k, v in chosen.items() if v == ALL}
@@ -673,9 +686,13 @@ def read_figures(table, measure, chosen, months, since) -> dict:
     elif months == "all":
         picked = picked.filter(period__gte=str(since))
     hidden = set()  # added up with a part suppressed: not a total, so no figure
-    for area, period, value, row_dims in picked.values_list("area", "period", "value", "dims"):
+    flags = {}
+    rows = picked.values_list("area", "period", "value", "dims", "flag")
+    for area, period, value, row_dims, flag in rows:
         if set(row_dims) != set(chosen) or any(row_dims.get(k) != v for k, v in wanted.items()):
             continue
+        if flag and not added:
+            flags[area, period] = flag
         if value is None:
             if added:
                 hidden.add((area, period))
@@ -686,7 +703,7 @@ def read_figures(table, measure, chosen, months, since) -> dict:
             figures[area, period] = value
     for key in hidden:
         figures.pop(key, None)
-    return figures
+    return figures, flags
 
 
 def warm_cards() -> int:
@@ -773,7 +790,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
     if monthly:
         months = request.GET.get(prefix + "months")
         months = months if months in ("march", "all") else "march"
-    figures = table_figures(table, built, measure, chosen, months, years)
+    figures, flagged = table_figures(table, built, measure, chosen, months, years)
     periods, keys = {period for _, period in figures}, None
     if monthly:
         # March each year, the month the LGBF takes, or every month: the latest two years
@@ -836,6 +853,13 @@ def table_section(request, table, council, choice, years) -> dict | None:
         source_name=table_source(table),
         anchor=slugify(table.key),
         summary=card_summary(series, labels, show, pattern, points=unit in ("percent", "fraction")),
+        unit_note=UNITS.get(unit, unit),
+        flags={
+            (area, n): flag_words(flag, table.source)
+            for n, key in enumerate(keys)
+            for (area, period), flag in flagged.items()
+            if period == key
+        },
         form={
             "measures": measures if len(measures) > 1 else [],
             "measure_name": prefix + "measure",

@@ -117,7 +117,8 @@ if (cells.length) {
   for (const cell of cells) {
     cell.classList.add("drillable");
     cell.tabIndex = 0;
-    if (!cell.title) cell.title = cell.dataset.drillHint || HINT;
+    // Its own words first (what it is, its unit), then what a click does.
+    cell.title = cell.title ? `${cell.title}\n${cell.dataset.drillHint || HINT}` : (cell.dataset.drillHint || HINT);
     cell.addEventListener("click", (event) => {
       if (event.target.closest(OWN) || getSelection().toString()) return;
       open(cell.dataset.drill);
