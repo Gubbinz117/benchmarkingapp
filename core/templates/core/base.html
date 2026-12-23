@@ -43,6 +43,7 @@
       {% if nav_reports %}<ul aria-label="Recent reports">{% for item in nav_reports %}
         <li><a href="{% url 'report' item.pk %}"{% if item.pk == report.pk %} aria-current="page"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul>{% endif %}
       <a href="{% url 'api-tokens' %}"{% if here == "api-tokens" %} aria-current="page"{% endif %}>{% include "core/icons/plug.svg" %}Connect</a>
+      {% if user.is_staff %}<a href="{% url 'health' %}"{% if here == "health" %} aria-current="page"{% endif %}>{% include "core/icons/database.svg" %}Health{% if nav_held %} <span class="badge danger">{{ nav_held }}<span class="hidden"> held back</span></span>{% endif %}</a>{% endif %}
       {% if user.is_staff %}<a href="{% url 'people' %}"{% if here == "people" %} aria-current="page"{% elif here == "person" %} aria-current="true"{% endif %}>{% include "core/icons/people.svg" %}People{% if nav_requests %} <span class="badge brand">{{ nav_requests }}<span class="hidden"> waiting</span></span>{% endif %}</a>{% endif %}
     </nav>
     <button type="button" class="subtle copy-link" data-copy-link>{% include "core/icons/link.svg" %}<span>Copy link to this view</span></button>

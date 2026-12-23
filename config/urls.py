@@ -8,6 +8,7 @@ from accounts import views as accounts
 from api import views as api
 from bronze.views import document, original, removals, snapshot
 from core import views
+from core.health import health
 from core.saved import save_view, saved_views
 from core.search import search
 from gold import views as gold
@@ -29,6 +30,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("search/", search, name="search"),
     path("views/", saved_views, name="saved-views"),
+    path("health/", health, name="health"),
     path("views/save", save_view, name="save-view"),
     path("councils/", council_views.councils, name="councils"),
     path("councils/<str:name>/", council_views.council, name="council"),

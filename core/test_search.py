@@ -114,3 +114,14 @@ class SavedViewTests(SignedIn, TestCase):
         self.client.force_login(self.user)
         self.client.post("/views/", {"pk": item.pk, "action": "delete"})
         self.assertFalse(SavedView.objects.exists())
+
+
+class HealthTests(SignedIn, TestCase):
+    def test_administrators_alone_see_the_apps_health(self):
+        page = self.client.get("/health/")  # signed in as an administrator
+        for title in ("Sources", "Storage and backups", "Jobs", "People and messages"):
+            self.assertContains(page, title)
+        self.assertContains(page, 'href="/health/"')
+        self.client.force_login(User.objects.create(username="someone"))
+        self.assertEqual(self.client.get("/health/").status_code, 403)
+        self.assertNotContains(self.client.get("/"), 'href="/health/"')

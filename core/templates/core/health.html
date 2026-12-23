@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Health{% endblock %}
+{% block content %}
+<h1>Health</h1>
+<p>Everything that might need an administrator, on one page. Version {{ version }}.</p>
+<div class="health">{% for item in parts %}
+  <section class="card health-{{ item.state }}" aria-labelledby="h{{ forloop.counter }}">
+    <h2 id="h{{ forloop.counter }}"><span class="badge {% if item.state == 'ok' %}success{% else %}{{ item.state }}{% endif %}">{% if item.state == "ok" %}Fine{% elif item.state == "warning" %}Worth a look{% else %}Needs you{% endif %}</span> {{ item.title }}</h2>
+    {% for line in item.lines %}<p>{{ line }}</p>{% endfor %}
+    {% if item.href %}<p><a href="{{ item.href }}">Go to {{ item.link }}</a></p>{% endif %}
+  </section>{% endfor %}
+</div>
+{% endblock %}
