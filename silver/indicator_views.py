@@ -106,6 +106,19 @@ def indicator_list(request):
     )
 
 
+def address(request, **chosen) -> str:
+    """The page's whole address, for deep links: what was asked, and what the page chose for
+    itself (such as the person's own council), so a copied link shows the same to anyone."""
+    asked = request.GET.copy()
+    for key in ("open", "panel"):
+        asked.pop(key, None)
+    for key, value in chosen.items():
+        if value not in (None, ""):
+            asked[key] = value
+    query = asked.urlencode()
+    return request.path + ("?" + query if query else "")
+
+
 def neighbours(request, indicator) -> dict:
     """The other indicators, to move between without going back to the list."""
     everything = list(layer.indicators(request.user))
@@ -155,6 +168,7 @@ def indicator_results(request, code):
             "periods": periods,
             "rows": rows,
             "averages": averages,
+            "address": address(request, basis=basis, year=year),
             **neighbours(request, indicator),
         },
     )
@@ -258,6 +272,13 @@ def indicator_spending(request, code):
             **across,
             "charts": request.GET.get("view") != "table",
             "switch": switch_links(request),
+            "address": address(
+                request,
+                basis=basis,
+                council=council,
+                group=across.get("group"),
+                year=across.get("year"),
+            ),  # fmt: skip
             **around,
         },
     )
@@ -457,6 +478,15 @@ def indicator_detail(request, code):
             "charts": charts,
             "switch": switch_links(request),
             "differs": mismatches.notes(code),
+            "address": address(
+                request,
+                table=table.key,
+                measure=measure,
+                per=per,
+                council=council,
+                group=group,
+                split=choice.split,
+            ),  # fmt: skip
             **found,
         },
     )

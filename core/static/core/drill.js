@@ -14,6 +14,19 @@ if (cells.length) {
   document.body.append(dialog);
   const body = dialog.querySelector(".drill-body");
   dialog.querySelector(".drill-close").addEventListener("click", () => dialog.close());
+  // The open panel is in the address, so a link or a reload opens it again.
+  const remember = (address) => {
+    const here = new URL(location.href);
+    if (address) {
+      const shown = new URL(address, location.href);
+      shown.searchParams.delete("panel");
+      here.searchParams.set("open", shown.pathname + shown.search);
+    } else {
+      here.searchParams.delete("open");
+    }
+    history.replaceState(null, "", here);
+  };
+  dialog.addEventListener("close", () => remember(""));
   // A click on the dimmed page beside the panel closes it.
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 
@@ -28,6 +41,7 @@ if (cells.length) {
     url.searchParams.set("panel", "1");
     body.innerHTML = '<p class="drill-loading">Loading…</p>';
     if (!dialog.open) dialog.showModal();
+    remember(address);
     try {
       const answer = await fetch(url, { headers: { Accept: "text/html" } });
       if (!answer.ok) throw new Error(answer.status);
@@ -124,4 +138,8 @@ if (cells.length) {
       showMenu(cell, keyboard ? box.left : event.clientX, keyboard ? box.bottom : event.clientY);
     });
   }
+
+  // Only our own pages, never another site.
+  const asked = new URL(location.href).searchParams.get("open");
+  if (asked && new URL(asked, location.href).origin === location.origin) open(asked);
 }

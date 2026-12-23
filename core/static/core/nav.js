@@ -24,3 +24,40 @@ for (const list of document.querySelectorAll("select[data-submit]")) {
 for (const list of document.querySelectorAll("select[data-go]")) {
   list.addEventListener("change", () => { if (list.value) location.href = list.value; });
 }
+
+// Deep links: the address always says what the page shows. A page that worked out some of its
+// choices (from what was chosen before, or defaults) gives the whole address in data-address.
+const main = document.getElementById("content");
+if (main?.dataset.address) {
+  const full = new URL(main.dataset.address, location.href);
+  full.hash = location.hash;
+  const open = new URL(location.href).searchParams.get("open");
+  if (open) full.searchParams.set("open", open); // a drill-through panel (drill.js)
+  if (full.origin === location.origin && full.href !== location.href) history.replaceState(null, "", full);
+}
+
+// Copy a link to this view, or to one card on it (an <a data-copy-link href="#card">).
+async function copyLink(target, address) {
+  let said = "Link copied";
+  try {
+    await navigator.clipboard.writeText(address);
+  } catch {
+    said = "Couldn't copy: use the address bar";
+  }
+  target.dataset.done = said;
+  target.setAttribute("aria-label", said);
+  setTimeout(() => { delete target.dataset.done; target.removeAttribute("aria-label"); }, 2000);
+}
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-copy-link]");
+  if (!target) return;
+  event.preventDefault();
+  const address = new URL(location.href);
+  const hash = target.getAttribute("href");
+  if (hash?.startsWith("#")) {
+    address.hash = hash;
+    address.searchParams.delete("open");
+    history.replaceState(null, "", address);
+  }
+  copyLink(target, address.href);
+});

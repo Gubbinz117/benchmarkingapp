@@ -1,8 +1,9 @@
-<section class="card series-card"{% if item.anchor %} id="{{ item.anchor }}"{% endif %} aria-labelledby="s{{ forloop.counter }}">
+{% with anchor=item.anchor %}<section class="card series-card" id="{{ anchor }}" aria-labelledby="s{{ forloop.counter }}">
   <div class="series-head">
     <h2 id="s{{ forloop.counter }}">{{ item.title }}</h2>
     {% if item.code %}<a class="badge brand" href="{% url 'indicator' item.code %}" title="{{ item.source_name }}">LGBF {{ item.sort_code|default:item.code }}</a>{% elif item.source %}<span class="badge" title="{{ item.source_name }}">{{ item.source_short }}</span>{% endif %}
     {% if item.unit %}<small>{{ item.unit }}</small>{% endif %}
+    <a class="card-link" href="#{{ anchor }}" data-copy-link title="Copy a link to this chart">{% include "core/icons/link.svg" %}<span class="hidden">Copy a link to {{ item.title }}</span></a>
   </div>
   {% if item.subtitle %}<p class="subtitle">{{ item.subtitle }}</p>{% endif %}
   {% if item.form %}<form method="get" class="filters card-filters" action="#{{ item.anchor }}">{% for key, value in item.form.keep %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
@@ -24,4 +25,4 @@
     <ul>{% for name, label, text in item.differs %}<li><strong>{{ name }}, {{ label }}:</strong> {{ text }}</li>{% endfor %}</ul>
     <p><small>The LGBF's figures are shown as published.</small></p></details>{% endif %}
   {% if item.about %}<p><small>{{ item.about }}</small></p>{% endif %}
-</section>
+</section>{% endwith %}

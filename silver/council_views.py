@@ -162,7 +162,27 @@ def council(request, name):
         ]
         context["sections"] = [i for i in found if not source or i["source"] == source]
         context["has_lgbf"] = any(i["source"] == "lgbf" for i in context["sections"])
+    for item in context.get("sections", []):  # each card's own id, for a link to it
+        item.setdefault("anchor", slugify(item.get("code") or item["title"]))
+    context["address"] = address(request, name, state, context.get("spend"))
     return render(request, "silver/council.html", context)
+
+
+KEPT_ELSEWHERE = {"add", "open", "panel", "drill"}  # added once, or the panel's own (drill.js)
+
+
+def address(request, name: str, state: dict, spend: dict | None) -> str:
+    """The whole address of what's shown, for deep links: choices remembered from before and each
+    card's own filters, so a copied link opens the same view for someone else."""
+    found = {k: v for k, v in state.items() if v not in (None, "")}
+    if spend:
+        found |= {"area": spend.get("area"), "service": spend.get("service")}
+        found["measure"] = spend.get("measure")
+    for key, values in request.GET.lists():
+        if key not in found and key not in KEPT_ELSEWHERE:
+            found[key] = values
+    query = urlencode({k: v for k, v in found.items() if v not in (None, "")}, doseq=True)
+    return reverse("council", args=[name]) + "?" + query
 
 
 def pairs(state: dict) -> list[tuple[str, str]]:
@@ -888,10 +908,15 @@ def data_map(request):
         ),
     ]
     right = list(others.values())
-    svg, _ = draw([lgbf, lfr], right, shared)
-    listing = []
+    listing, used = [], set()
     for source in [lgbf, lfr, *right]:
         for table in source.tables:
+            anchor = base = "t-" + slugify(f"{source.title} {table.title}")[:80]
+            while anchor in used:
+                anchor = f"{base}-{len(used)}"
+            used.add(anchor)
+            table.anchor = anchor
             joins = sorted({f.joins.title() for f in table.fields if f.joins})
             listing.append({"source": source.title, "table": table, "joins": joins})
+    svg, _ = draw([lgbf, lfr], right, shared)
     return render(request, "silver/data_map.html", {"svg": svg, "listing": listing})

@@ -38,7 +38,7 @@
   {% if draft.collector %}<input type="hidden" name="collector" value="yes">{% endif %}
   {% if draft.questions %}{% if draft.family == "lfr" %}<p class="actions"><button type="button" class="use-suggested" hidden>Fill in the best matches</button> <small>Then check each one: in past years about one in five was wrong, mostly new lines that look like old ones.</small></p>{% endif %}
   {% if draft.pasted %}<div class="message {% if draft.filled %}success{% else %}warning{% endif %}" role="status">{{ draft.filled }} of {{ draft.questions|length }} filled in from the reply. Nothing is saved yet: check each one, then save.</div>{% endif %}
-  {% for item in draft.questions %}{% with n=forloop.counter %}<div class="card name">
+  {% for item in draft.questions %}{% with n=forloop.counter %}<div class="card name" id="q-{{ draft.family }}-{{ item.kind|slugify }}-{{ item.code|slugify }}">
     <input type="hidden" name="code:{{ n }}" value="{{ item.code }}"><input type="hidden" name="kind:{{ n }}" value="{{ item.kind }}"><input type="hidden" name="name:{{ n }}" value="{{ item.name }}">
     <p><small>{{ item.area }}{% if item.years %}, {{ item.years|join:", " }}{% endif %}{% if item.parts|length > 1 %}<br>{% for part in item.parts %}{% if not forloop.last %}{% if not forloop.first %} &rsaquo; {% endif %}{{ part }}{% endif %}{% endfor %}{% endif %}</small><br>
       <label for="{{ draft.family }}-{{ n }}"><strong>{{ item.parts|last }}</strong></label></p>

@@ -404,6 +404,30 @@ class PageTests(SignedIn, TestCase):
         page = self.client.get("/councils/Falkirk/?from=2024&to=2024&topic=childrens-services")
         self.assertEqual([h for h, _ in page.context["sections"][0]["heads"]], ["2024-25"])
 
+    def test_the_address_holds_the_whole_view_for_deep_links(self):
+        # Choices remembered from before go into the address, so a copied link shows the same.
+        self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=cAngus&basis=cash")
+        page = self.client.get("/councils/Falkirk/?topic=childrens-services&from=2024&add=cMoray")
+        address = page.context["address"]
+        self.assertTrue(address.startswith("/councils/Falkirk/?topic=childrens-services"))
+        for part in ("with=cAngus", "with=cMoray", "basis=cash", "from=2024", "c=1"):
+            self.assertIn(part, address)
+        self.assertNotIn("add=", address)  # added once, kept in with
+        self.assertContains(page, f'data-address="{address.replace("&", "&amp;")}"')
+        again = self.client.get(address)
+        self.assertEqual(again.context["choice"].tokens(), ["cAngus", "cMoray"])
+        # Each card has its own id and a button to copy a link to it.
+        self.assertContains(page, 'id="chn01"')
+        self.assertContains(page, 'href="#chn01" data-copy-link')
+        # Council spending keeps the return, service and line it chose.
+        spending = self.client.get("/councils/Fife/?topic=spending")
+        for part in ("area=", "service=", "measure="):
+            self.assertIn(part, spending.context["address"])
+        # A card's own filters stay; the panel's own (drill.js) never go in twice.
+        card = self.client.get("/councils/Fife/?topic=housing-services&t1_measure=x&open=/x")
+        self.assertIn("t1_measure=x", card.context["address"])
+        self.assertNotIn("open=", card.context["address"])
+
     def test_groups_are_their_owners_alone(self):
         response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
         self.assertContains(response, "at least two councils", status_code=400)
@@ -449,3 +473,8 @@ class PageTests(SignedIn, TestCase):
         )
         self.assertContains(page, "Council spending")
         self.assertContains(page, "Councils, Periods")
+        # Each table has an id, in the drawing and the list, for a link to it.
+        self.assertContains(
+            page, '<g class="table" id="t-scottish-housing-regulator-charter-returns">'
+        )
+        self.assertContains(page, 'id="list-t-scottish-housing-regulator-charter-returns"')

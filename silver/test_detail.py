@@ -57,6 +57,18 @@ class DetailTests(SignedIn, TestCase):
         self.assertContains(page, "20.0%")
         self.assertContains(page, "Detail")
 
+    def test_the_address_holds_what_the_page_chose_for_deep_links(self):
+        self.user.council = "Moray"
+        self.user.save()
+        page = self.client.get("/indicators/CHN17/detail/")
+        address = page.context["address"]
+        for part in ("council=Moray", "measure=concern_any", "per=reviews", "group=family"):
+            self.assertIn(part, address)
+        self.user.council = "Fife"
+        self.user.save()
+        again = self.client.get(address)  # someone else, with their own council, sees the same
+        self.assertEqual((again.context["council"], again.context["per"]), ("Moray", "reviews"))
+
     def test_breaks_down_and_compares_the_detail(self):
         url = "/indicators/CHN17/detail/?council=Fife&measure=concern&per=valid&split=domain"
         page = self.client.get(url + "&group=all")

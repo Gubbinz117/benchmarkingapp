@@ -27,6 +27,7 @@ class Table:
     href: str = ""
     note: str = ""  # such as how many figures
     box: tuple = ()  # x, y, w, h once placed
+    anchor: str = ""  # its id on the page, for deep links
 
     def height(self) -> int:
         return HEAD + ROW * len(self.fields) + (ROW if self.note else 0) + 6
@@ -130,7 +131,8 @@ def box(table: Table, shared: bool = False) -> str:
         else f'<text class="table-name" x="{x + 10}" y="{y + 17}">{head}</text>'
     )
     parts = [
-        f'<g class="{kind}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>',
+        f'<g class="{kind}"{f' id="{escape(table.anchor)}"' if table.anchor else ""}>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>',
         f'<rect class="head" x="{x}" y="{y}" width="{w}" height="{HEAD}" rx="6"/>',
         f'<rect class="head" x="{x}" y="{y + HEAD - 6}" width="{w}" height="6"/>',
         title,
