@@ -1,6 +1,9 @@
 # Changelog
 
-## Not released yet
+## 0.9.9 (2026-12-23)
+
+Nothing to change in Portainer. **What to try:** after Pull and redeploy on both stacks, the collector's next check
+shares the Welfare Fund and household survey histories with no failure notice.
 
 - A newer reading engine no longer rebuilds every table: only the rule packs that use it. 0.9.8's upgrade rebuilt
   every table after the redeploy, so pages were slow until it finished.

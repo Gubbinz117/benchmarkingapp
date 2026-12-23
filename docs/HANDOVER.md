@@ -55,7 +55,9 @@
   Still to do there: a council summary, complaints by year, old themes' grades.
 - **Demo link built** (in 0.9.8): `accounts/demo.py`, People → Demo link, `/demo/`. docs/SIGN_UP.md.
   The review of small differences waits until the user says (their choice, 2026-12-22).
-- **0.9.8 promoted** (2026-12-23): demo link, Care Inspectorate, removal of personal details. No new variables. Promote only when asked.
+- **0.9.9 prepared** (2026-12-23): history indexes take long addresses (swf, shs failed to share); an engine bump
+  alone rebuilds nothing (`datasets.BASE_ENGINE`). Promote only when asked.
+- **0.9.8 live** (2026-12-23; slow until its one-off full rebuild finished): demo link, Care Inspectorate, removal of personal details. No new variables. Promote only when asked.
 - **0.9.7 is live** (2026-12-22, confirmed by its health page; collector redeployed with SHARE_HISTORY=all,ccr): `SHARE_HISTORY` takes `all` (the default; every OGL source). The user wants every
   source shared, the climate reports too: they're asked to set `all,ccr`. `share.OWN_TERMS` sources are left out of `all`
   on purpose, so a future one (the Care Inspectorate) is never shared without being named.
