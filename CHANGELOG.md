@@ -1,6 +1,12 @@
 # Changelog
 
-## Not released yet
+## 0.9.8 (2026-12-23)
+
+Nothing to change in Portainer.
+
+**What to try:** People → Demo link → Turn on, then open `/demo/` in a private window and press Look around.
+Under Sources and data → Removing someone's details, search for a childminder to see what's held (don't remove
+anyone unless you mean it). The Care Inspectorate's tables are on the Data map.
 
 - **A demo link.** Under People → Demo link, an administrator can let anyone look around without an account. It's off
   by default. When it's on, `/demo/` (and the sign-in page) offers a **Look around** button: each visitor gets a
