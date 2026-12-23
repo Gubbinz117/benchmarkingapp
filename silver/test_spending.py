@@ -363,6 +363,19 @@ class PageTests(SignedIn, TestCase):
         ):
             self.assertEqual(per_what(title), expected)
 
+    def test_compares_the_parts_of_the_cost_across_the_councils(self):
+        self.load()
+        IndicatorValue.objects.create(
+            source_row=4, price_basis="cash", code="ENV04a", local_authority="Moray",
+            year="2024-25", family_group="", numerator=61, value=1,
+        )  # fmt: skip
+        page = self.client.get("/indicators/ENV04a/spending/?council=Fife&basis=cash&group=all")
+        self.assertEqual([row["council"] for row in page.context["across_rows"]], ["Fife", "Moray"])
+        fife = page.context["across_rows"][0]["cells"]
+        self.assertEqual(fife[-2:], [-5 + 6, 61])  # adds up to, and the LGBF's total
+        self.assertContains(page, "The same parts across the councils")
+        self.assertContains(page, "Group median")
+
     def test_a_year_the_form_stopped_asking_is_blank_not_nothing(self):
         self.load()
         CouncilSpending.objects.filter(local_authority="Fife").update(year="2023-24")

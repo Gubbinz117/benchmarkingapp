@@ -420,3 +420,12 @@ details.differs p { margin: .25rem 0; }
 .key.band { height: .75rem; margin-bottom: -.1rem; background: var(--band); border: 1px solid var(--line); }
 table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-weight: 400; }
 .series-card .subtitle { margin: -.25rem 0 .5rem; color: var(--fg-3); }
+
+/* The Detail tab: which source behind an indicator. */
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin: 0 0 1rem; }
+.choices > span { color: var(--fg-3); margin-right: .25rem; }
+.choices a { padding: .375rem .75rem; border: 1px solid var(--line-control); border-radius: 999px; color: var(--fg); text-decoration: none; }
+.choices a[aria-current] { background: var(--brand-bg); border-color: var(--brand-line); color: var(--brand-fg); font-weight: 600; }
+.made h2 { margin-top: 0; }
+.made p { margin: .25rem 0 0; }
+.detail-within .against { color: var(--fg-3); text-align: left; }

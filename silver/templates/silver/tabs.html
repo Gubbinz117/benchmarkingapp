@@ -12,6 +12,6 @@
 <div class="message danger" data-problem{% if not indicator.problem %} hidden{% endif %}>{{ indicator.problem }}</div>
 <nav class="tabs" aria-label="Indicator">
   <a href="{% url 'indicator' indicator.code %}"{% if tab == "results" %} aria-current="page"{% endif %}>Results</a>
-  {% if has_spending or tab == "spending" %}<a href="{% url 'indicator-spending' indicator.code %}"{% if tab == "spending" %} aria-current="page"{% endif %}>Spending</a>{% endif %}
+  {% if has_spending %}<a href="{% url 'indicator-spending' indicator.code %}"{% if tab == "spending" or tab == "detail" %} aria-current="page"{% endif %}>Detail</a>{% elif detail_tables or tab == "detail" or tab == "spending" %}<a href="{% url 'indicator-detail' indicator.code %}"{% if tab == "spending" or tab == "detail" %} aria-current="page"{% endif %}>Detail</a>{% endif %}
   <a href="{% url 'indicator-properties' indicator.code %}"{% if tab == "properties" %} aria-current="page"{% endif %}>Properties</a>
 </nav>

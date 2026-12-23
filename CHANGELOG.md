@@ -1,5 +1,14 @@
 # Changelog
 
+## Not released yet
+
+- **An indicator's Detail tab** (replaces Spending). For an indicator rebuilt from another source, it shows that
+  source's data behind the figure: broken down by any of its breakdowns (developmental area, deprivation, reason
+  for delay...), as a figure or a share, for your council against your family group's and Scotland's medians, for
+  every council in the group side by side, and over time. Choose the period, the group (family, all councils or
+  one of yours) and the breakdown. For cost indicators, the spending page now also compares the same parts of the
+  cost across the group's councils for a year.
+
 ## 0.9.10 (2026-12-23)
 
 Nothing to change in Portainer. **What to try:** My datasets → a new flow → Read → "Another source's table" →

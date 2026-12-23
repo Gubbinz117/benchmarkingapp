@@ -38,6 +38,8 @@ class Rebuild:
     # For figures rebuilt from rounded counts: {(council, LGBF year): (lowest, highest)} the true
     # counts allow. The LGBF's figure differs only if it's outside that range.
     spread: Callable[[], dict] | None = None
+    # What the Detail tab shows first: (measure, the measure it's a share of), from `table`.
+    shows: tuple = ()
 
 
 def figures(table: str, measure: str, **dims) -> dict[tuple[str, str], float]:
@@ -530,7 +532,14 @@ def explain(rebuild: Rebuild, council: str, year: str, theirs: float, logged, fi
 
 CHECKS = {
     "phs": (
-        Rebuild("CHN17", "value", 0.00006, chn17, "phs.child_development"),
+        Rebuild(
+            "CHN17",
+            "value",
+            0.00006,
+            chn17,
+            "phs.child_development",
+            shows=("concern_any", "reviews"),
+        ),  # fmt: skip
         Rebuild("SW08", "numerator", 0.5, sw08, "phs.delayed_discharge_bed_days"),
         Rebuild(
             "SW06",

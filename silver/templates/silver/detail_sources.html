@@ -1,0 +1,7 @@
+{% if has_spending and detail_tables or detail_tables|length > 1 %}
+<nav class="choices" aria-label="Source">
+  <span>Behind this indicator:</span>
+  {% if has_spending %}<a href="{% url 'indicator-spending' indicator.code %}{% if council %}?council={{ council|urlencode }}{% endif %}"{% if tab == "spending" %} aria-current="page"{% endif %}>Council spending (LFR)</a>{% endif %}
+  {% for item in detail_tables %}<a href="{% url 'indicator-detail' indicator.code %}?table={{ item.key|urlencode }}{% if council %}&amp;council={{ council|urlencode }}{% endif %}"{% if tab == "detail" and item.key == table.key %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+</nav>
+{% endif %}

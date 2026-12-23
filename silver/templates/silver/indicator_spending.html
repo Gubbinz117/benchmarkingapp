@@ -6,9 +6,11 @@
 {% if not has_spending %}<p>There's no spending breakdown for this indicator.</p>
 {% elif not years %}<p>The spending figures aren't loaded yet. They follow the daily update.</p>
 {% else %}
+{% include "silver/detail_sources.html" with tab="spending" %}
 <form class="filters">
   <label>Council <select name="council" data-submit>{% for option in councils %}<option{% if option == council %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
   <label>Prices <select name="basis" data-submit>{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  {% if groups %}<label>Compare with <select name="group" data-submit>{% for key, name in groups %}<option value="{{ key }}"{% if key == group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
   {% if shows %}<label>Show <select name="show" data-submit>{% for key, label in shows %}<option value="{{ key }}"{% if key == show %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
   <noscript><button type="submit">Show</button></noscript>
 </form>
@@ -26,6 +28,23 @@
 </table>
 </div>
 <p><small>The indicator always uses the LGBF’s figure. This is the detail behind it.{% for caveat in caveats %} {{ caveat }}{% endfor %}</small></p>
+{% if across_rows %}
+<h2>The same parts across the councils <small>{{ year }}</small></h2>
+<form class="filters"><input type="hidden" name="council" value="{{ council }}"><input type="hidden" name="basis" value="{{ basis }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="group" value="{{ group }}">
+  <label>Year <select name="year" data-submit>{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+<div class="card table">
+<table class="years">
+  <thead><tr><th>{{ money }}</th>{% for title in across_titles %}<th>{{ title }}</th>{% endfor %}<th>Adds up to</th><th>The LGBF’s figure</th></tr></thead>
+  <tbody>
+  {% for row in across_rows %}<tr{% if row.council == council %} class="mine"{% endif %}><th scope="row"><a href="?council={{ row.council|urlencode }}&amp;basis={{ basis }}&amp;show={{ show }}&amp;group={{ group }}&amp;year={{ year }}">{{ row.council }}</a></th>{% for cell in row.cells %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  <tr class="total"><th scope="row">Group median</th>{% for cell in across_median %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
+  </tbody>
+</table>
+</div>
+<p><small>Each council’s own spending returns, divided as the indicator is. Medians we work out from the councils’ figures.</small></p>
+{% endif %}
 {% for service in detail %}
 <h2>{{ service.title }} <small>{{ service.area }}</small></h2>
 <div class="card table">

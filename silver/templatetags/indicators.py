@@ -53,3 +53,14 @@ def period_note(row) -> str:
 def get(mapping, key):
     """`mapping|get:key`: a dictionary's entry, or nothing."""
     return mapping.get(key) if hasattr(mapping, "get") else None
+
+
+@register.filter
+def figure(value, share=False) -> str:
+    """A source figure on the Detail tab: a share as a percentage, else a plain number."""
+    if value is None:
+        return ""
+    if share:
+        return f"{value * 100:.1f}%"
+    text = f"{value:,.0f}" if abs(value) >= 100 else f"{value:,.2f}".rstrip("0").rstrip(".")
+    return text

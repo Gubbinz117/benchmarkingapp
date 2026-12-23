@@ -60,6 +60,8 @@
   the collector's log shows each told once. The user chose logging over a limit (a limit would hide changes after
   updates): notices now log `Notice N queued ... (from <steps>, process P)` and `Notice N sent`, and checks log what
   they remember. Read those lines in the collector's log if it happens again.
+- **Detail tab** (2026-12-23, not released): `silver/detail.py`, from the user's look at a drill-through design
+  (canvas artifact "Benchmarking App: redesign from scratch"). Only indicators with a rebuild have one so far.
 - **0.9.10 promoted** (2026-12-23): flows read every source; period_shown; notice logging. Promote only when asked.
   Its first image run failed: gov.scot didn't serve GitHub's runner the ASHE and LFR pages (fine from here), and the
   smoke test's collector check needs ASHE. A rerun passed. If it recurs, give the smoke test a source that doesn't

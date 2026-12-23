@@ -8,10 +8,10 @@ from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import layer, mismatches, prices, spending
+from . import detail, layer, mismatches, prices, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
-from .models import Indicator, IndicatorEdit
+from .models import Indicator, IndicatorEdit, SourceCheck
 from .properties import AIM, PROPERTIES, SECTIONS, SUGGEST, defaults, read_property
 
 BASES = {"real": "Real terms", "cash": "Cash"}
@@ -108,6 +108,7 @@ def neighbours(request, indicator) -> dict:
     return {
         "everything": everything,
         "has_spending": bool(spending.costs(indicator.code)),
+        "detail_tables": detail.tables_behind(indicator.code),
         "before": everything[place - 1] if place else None,
         "after": everything[place + 1] if place + 1 < len(everything) else None,
     }
@@ -166,17 +167,20 @@ def indicator_spending(request, code):
     basis = basis if basis in bases else next(iter(bases))
     results = results.filter(price_basis=basis)
     councils = sorted(results.values_list("local_authority", flat=True).distinct())
-    asked = request.GET.get("council", request.user.council)
-    council = asked if asked in councils else (councils[0] if councils else "")
-    found, show = {}, "each"
-    if around["has_spending"] and council:
-        rows = {row.year: row for row in results.filter(local_authority=council)}
-        multiplier = indicator.numerator_multiplier or 1
-        rates = {
+    council = chosen_council(request, councils)
+    found, show, across = {}, "each", {}
+    multiplier = indicator.numerator_multiplier or 1
+
+    def rates_of(rows):
+        return {
             year: multiplier / row.scaled_denominator
             for year, row in rows.items()
             if row.scaled_denominator
         }
+
+    if around["has_spending"] and council:
+        rows = {row.year: row for row in results.filter(local_authority=council)}
+        rates = rates_of(rows)
         if not rates or request.GET.get("show") == "total":
             show = "total"
         found = spending.breakdown(code, council, basis, rates if show == "each" else None)
@@ -186,6 +190,12 @@ def indicator_spending(request, code):
         ]
         if rates:
             found["shows"] = [("each", per_what(indicator.title)), ("total", "Totals (£000)")]
+        group, options, members = chosen_group(request, code, council)
+        across = {
+            "groups": [(key, name) for key, name, _ in options],
+            "group": group,
+            **compare_spending(code, results, members, basis, show, found, request, rates_of),
+        }
     return render(
         request,
         "silver/indicator_spending.html",
@@ -200,9 +210,131 @@ def indicator_spending(request, code):
             "money": "£000" if show == "total" else "%" if "%" in indicator.number_format else "£",
             "number_format": indicator.number_format if show == "each" else TOTALS,
             **found,
+            **across,
             **around,
         },
     )
+
+
+def compare_spending(code, results, members, basis, show, found, request, rates_of) -> dict:
+    """The same parts of the cost for each council in a group, for one year."""
+    years = found.get("years", [])
+    year = request.GET.get("year")
+    year = year if year in years else (years[0] if years else "")
+    if not year:
+        return {}
+    titles = [part["title"] for part in found["parts"]]
+    published = {
+        row.local_authority: row for row in results.filter(year=year, local_authority__in=members)
+    }
+    rows = []
+    for council in members:
+        own = {row.year: row for row in results.filter(local_authority=council)}
+        rates = rates_of(own) if show == "each" else None
+        if show == "each" and not rates:
+            cells = [None] * (len(titles) + 1)
+        else:
+            theirs = spending.breakdown(code, council, basis, rates)
+            at = theirs["years"].index(year) if year in theirs["years"] else None
+            by_title = {
+                part["title"]: (None if at is None else part["cells"][at])
+                for part in theirs["parts"]
+            }
+            cells = [by_title.get(title) for title in titles]
+            cells.append(None if at is None else theirs["sums"][at])
+        row = published.get(council)
+        cells.append(None if row is None else row.value if show == "each" else row.numerator)
+        rows.append({"council": council, "cells": cells})
+    columns = list(zip(*(row["cells"] for row in rows), strict=True)) if rows else []
+    return {
+        "year": year,
+        "across_titles": titles,
+        "across_rows": rows,
+        "across_median": [detail.middle(column) for column in columns],
+    }
+
+
+def chosen_council(request, councils) -> str:
+    asked = request.GET.get("council", request.user.council)
+    return asked if asked in councils else (councils[0] if councils else "")
+
+
+def chosen_group(request, code, council) -> tuple[str, list]:
+    options = detail.groups(request.user, code, council)
+    asked = request.GET.get("group", "family")
+    key, _, members = next((item for item in options if item[0] == asked), options[0])
+    return key, options, members
+
+
+def how_made(code: str, tables) -> dict:
+    """What the checks found when they rebuilt the indicator from these tables."""
+    sources = {table.source for table in tables}
+    compared, differ = 0, 0
+    for check in SourceCheck.objects.filter(source__in=sources):
+        compared += sum(check.compared.get(code, {}).values())
+        differ += sum(1 for item in check.differences if item.get("indicator") == code)
+    return {"compared": compared, "differ": differ}
+
+
+@never_cache
+def indicator_detail(request, code):
+    """The source data behind an indicator, broken down, for one council and across councils."""
+    indicator = get_object_or_404(layer.indicators(request.user), code=code)
+    around = neighbours(request, indicator)
+    tables = around["detail_tables"]
+    context = {"indicator": indicator, **around}
+    if not tables:
+        return render(request, "silver/indicator_detail.html", context)
+    table = next((t for t in tables if t.key == request.GET.get("table")), tables[0])
+    first, first_per = detail.starting_measures(code, table)
+    measure = request.GET.get("measure", first)
+    measure = measure if measure in table.measures else first
+    per = request.GET.get("per", first_per if "measure" not in request.GET else "")
+    per = per if per in table.measures and per != measure else ""
+    councils = sorted(
+        set(layer.values(request.user).filter(code=code).values_list("local_authority", flat=True))
+    )
+    council = chosen_council(request, councils)
+    group, options, members = chosen_group(request, code, council)
+    fixed = {name: request.GET[f"d_{name}"] for name in table.dims if f"d_{name}" in request.GET}
+    split = request.GET.get("split")
+
+    def show(across):
+        made = detail.Choice(
+            table, measure, per, across or "", dict(fixed), request.GET.get("period", "")
+        )
+        return made, detail.view(request.user, code, made, council, members)
+
+    choice, found = show(split)
+    if split is None and (best := most_values(found)):
+        choice, found = show(best)
+    return render(
+        request,
+        "silver/indicator_detail.html",
+        {
+            **context,
+            "tables": tables,
+            "table": table,
+            "measures": [(key, detail.measure_title(table, key)) for key in table.measures],
+            "measure": measure,
+            "per": per,
+            "councils": councils,
+            "council": council,
+            "groups": [(key, name) for key, name, _ in options],
+            "group": group,
+            "split": choice.split,
+            "period": choice.period,
+            "made": how_made(code, tables),
+            "differs": mismatches.notes(code),
+            **found,
+        },
+    )
+
+
+def most_values(found: dict) -> str:
+    """The breakdown to show across at first: the one with most values."""
+    best = max(found["breakdowns"], key=lambda item: len(item["options"]), default=None)
+    return best["name"] if best and len(best["options"]) > 2 else ""
 
 
 @never_cache

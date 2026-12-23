@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% load indicators %}
+{% block title %}{{ indicator.sort_code }} detail{% endblock %}
+{% block content %}
+{% include "silver/tabs.html" with tab="detail" %}
+{% if not table %}<p>No source behind this indicator has been linked to it yet.</p>
+{% else %}
+{% include "silver/detail_sources.html" with tab="detail" %}
+<form class="filters">
+  <input type="hidden" name="table" value="{{ table.key }}">
+  <label>Council <select name="council" data-submit>{% for option in councils %}<option{% if option == council %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Compare with <select name="group" data-submit>{% for key, name in groups %}<option value="{{ key }}"{% if key == group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Figure <select name="measure" data-submit>{% for key, name in measures %}<option value="{{ key }}"{% if key == measure %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>As a share of <select name="per" data-submit><option value="">Nothing: the figure itself</option>{% for key, name in measures %}{% if key != measure %}<option value="{{ key }}"{% if key == per %} selected{% endif %}>{{ name }}</option>{% endif %}{% endfor %}</select></label>
+  <label>Period <select name="period" data-submit>{% for key, name in periods %}<option value="{{ key }}"{% if key == period %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  {% if breakdowns %}<label>Break down by <select name="split" data-submit><option value="">Nothing</option>{% for item in breakdowns %}<option value="{{ item.name }}"{% if item.name == split %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>{% endif %}
+  {% for item in breakdowns %}{% if item.name != split %}<label>{{ item.title }} <select name="d_{{ item.name }}" data-submit>{% for key, name in item.options %}<option value="{{ key }}"{% if key == item.chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}{% endfor %}
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+
+<section class="card made">
+  <h2>How it's made</h2>
+  <p>Rebuilt from {{ table.title }} ({{ table.source|upper }}), as a check of our reading: never instead of the LGBF's figure.
+  {% if made.compared %}Of {{ made.compared }} council figures compared, {% if made.differ %}{{ made.differ }} differ{% if made.differ == 1 %}s{% endif %}{% else %}all match{% endif %}.{% endif %}</p>
+  {% for key, notes in differs.items %}{% if key.0 == council %}{% for note in notes %}<p class="message warning"><b>{{ key.1 }}:</b> {{ note }}</p>{% endfor %}{% endif %}{% endfor %}
+</section>
+
+<h2>{{ what }}{% if split_title %}, by {{ split_title|lower }}{% endif %} <small>{{ period_shown }}</small></h2>
+<div class="card table">
+<table class="years detail-within">
+  <thead><tr><th>{{ split_title|default:"" }}</th><th>{{ council }}</th><th>Group median</th><th>Scotland median</th><th><span class="hidden">{{ council }} against the group</span></th></tr></thead>
+  <tbody>
+  {% for row in within %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.council|figure:share }}</td><td>{{ row.group|figure:share }}</td><td>{{ row.scotland|figure:share }}</td>
+    <td class="against">{% if row.council is not None and row.group is not None %}{% if row.council > row.group %}Above the group{% elif row.council < row.group %}Below the group{% else %}The same{% endif %}{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nothing for this choice in {{ period_shown }}.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<p><small>Medians we work out from the councils' own figures ({{ count }} councils have one). Above or below says nothing about better or worse: that depends on the figure.</small></p>
+
+<h2>Across the councils <small>{{ period_shown }}</small></h2>
+<div class="card table">
+<table class="years">
+  <thead><tr><th>Council</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in across %}<tr{% if row.own %} class="mine"{% endif %}><th scope="row"><a href="?{{ request.GET.urlencode }}&amp;council={{ row.council|urlencode }}">{{ row.council }}</a></th>{% for cell in row.cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
+  {% for name, cells in footer %}<tr class="total"><th scope="row">{{ name }}</th>{% for cell in cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if more_columns %}<p><small>And {{ more_columns }} more: choose one under {{ split_title }} to see it.</small></p>{% endif %}
+
+<h2>{{ council }} over time</h2>
+<div class="card table">
+<table class="years">
+  <thead><tr><th>{{ split_title|default:"" }}</th>{% for time in times %}<th>{{ time }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in over_time %}<tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{{ cell|figure:share }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<p><small>{{ table.title }}, in the source's own periods. The indicator always uses the LGBF's figure; this is the detail behind it.</small></p>
+{% endif %}
+{% endblock %}
