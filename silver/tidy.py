@@ -42,7 +42,14 @@ NAMED_MONTH = re.compile(r"^([a-z]{3})[a-z]*\.?\s+((?:19|20)\d\d)$", re.I)
 QUARTER_SPAN = re.compile(
     r"^(jan|apr|jul|oct)[a-z]*\s*(?:-|–|to)\s*(mar|jun|sep|dec)[a-z]*\s+((?:19|20)\d\d)$", re.I
 )
-QUARTER = re.compile(r"^(?:((?:19|20)\d\d)\s*-?\s*Q([1-4])|Q([1-4])\s+((?:19|20)\d\d))$", re.I)
+# Engine 13: "2019 Quarter 1" too (public sector employment).
+QUARTER = re.compile(
+    r"^(?:((?:19|20)\d\d)\s*-?\s*Q(?:uarter\s*)?([1-4])|Q([1-4])\s+((?:19|20)\d\d))$", re.I
+)
+# Engine 13: a cell that is only a short note in brackets ("[a]": not available that year) is
+# a mark, never a figure or words.
+# So is "<4", a count too small to give.
+MARK = re.compile(r"^(?:\[[a-z]{1,4}\]|<\s?\d{1,2})$", re.I)
 
 
 class ReadError(ValueError):
@@ -699,11 +706,22 @@ def melt(header: list[str], rows: list[list[str]], spec: dict) -> tuple[list, li
     return [*(header[n] for n in kept), AREA_ACROSS, *(f"\x00{k}" for k in order)], out, spec
 
 
+NUMBER_MARK = "{n}"
+
+
 def starts(row: list[str], words: str) -> bool:
     """The line's first words are these: "Proportion [%] of employees ..." for "Proportion"."""
     # Engine 11: the words may run on into the next cells ("3b" | "Breakdown of ...").
-    first = " ".join(str(value) for value in row if str(value).strip())
-    return f"{plain(first)} ".startswith(f"{plain(words)} ")
+    first = f"{plain(' '.join(str(value) for value in row if str(value).strip()))} "
+    if NUMBER_MARK in words or YEAR_MARK in words:
+        # Engine 13: `{n}` is any table number ("Table {n}: Homelessness applications" is
+        # Table 1a's heading this year and Table 2's the next), for tables renumbered yearly;
+        # `{year}` any year ("... at 31 March: {year}", not "... at 31 March as a proportion").
+        words = words.replace(NUMBER_MARK, " 1111nn ").replace(YEAR_MARK, " 1111yr ")
+        pattern = re.escape(plain(words)).replace("1111nn", r"\d+[a-z]?")
+        pattern = pattern.replace("1111yr", r"(?:19|20)\d\d(?: (?:19|20)?\d\d)?")
+        return bool(re.match(f"{pattern} ", first))
+    return first.startswith(f"{plain(words)} ")
 
 
 def section(book: dict, spec: dict) -> tuple[dict, dict[str, int]]:
@@ -726,6 +744,14 @@ def section(book: dict, spec: dict) -> tuple[dict, dict[str, int]]:
             rows = rows[: next((n for n, row in enumerate(rows) if starts(row, last)), len(rows))]
         cut[name], skipped[name] = rows, found[0] + 1
     return cut, skipped
+
+
+def period_note(raw: str) -> tuple[str, str]:
+    """Engine 13: a period cell with a short note in brackets ("2025-2026 [n]": provisional)
+    is the period, and the note is each figure's flag on that line. Other cells are as given."""
+    if match := re.fullmatch(r"(.*?)\s*\[([a-z]{1,4})\]", raw.strip(), re.I):
+        return match[1], match[2].lower()
+    return raw, ""
 
 
 def across_name(name: str) -> tuple[str, str]:
@@ -898,6 +924,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             if raw.strip() in period_spec.get("blank", []):
                 continue  # engine 11: a form's unfilled year ("0")
             kind, year_rule = period_spec["kind"], rule
+            raw, line_note = period_note(raw)
             try:
                 found = period(raw, kind)
             except ValueError:
@@ -962,12 +989,14 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             flag = get(f"measure:{key}:flag")
             value, text = (None, raw) if unit in ("text", "date") else (number(raw), "")
             if value is None and unit not in ("text", "date") and raw:
-                if raw.casefold() in SYMBOLS:
+                if raw.casefold() in SYMBOLS or MARK.match(raw.strip()):
                     flag = flag or raw
                 else:
                     text = raw
             if across and not flag and (value is not None or text):
                 flag = noted.get(column, "")  # the column's [p] or [r], below the cell's own
+            if period_spec and not flag and (value is not None or text):
+                flag = line_note  # engine 13: the period's own note ("2025-2026 [n]")
             if flag and flag.casefold() in ("z", ":"):
                 value = None  # PHS writes 0 for "not applicable"
             if value is None and not text and not flag and not raw:

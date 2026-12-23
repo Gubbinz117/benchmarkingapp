@@ -470,9 +470,10 @@ MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "
 class Quarterly:
     """A file a quarter, each on its own release page that a collection page links. The page's
     link title begins `page` and then says the quarter: "update to 30 June 2025" (the quarter
-    ending then), "annual update 2023-24" (to the March that ends it) or "1 April 2025 to 31
-    March 2026" (to its last month); `months` are the months kept. Each release's documents
-    page links one spreadsheet whose title holds `file` ("tables", or one of a few). Each is
+    ending then), "annual update 2023-24" (to the March that ends it), "1 April 2025 to 31
+    March 2026" (to its last month) or "for 2nd Quarter 2026" (a calendar quarter); `months`
+    are the months kept. Each release's documents page links one spreadsheet whose title holds
+    `file` ("tables", or one of a few). Each is
     saved as `<key>_<YYYYMM>`, the month its quarter ends, from `since`. A quarter given
     twice, a page with two such files or none, and nothing is fetched. Pages of quarters
     already `saved` are opened again only for the newest four, where revisions come."""
@@ -492,6 +493,10 @@ class Quarterly:
             return f"{match[2]}{month:02d}" if month in self.months else ""
         if match := re.fullmatch(r"annual update ((?:19|20)\d\d) (?:(?:19|20)?\d\d)", rest):
             return f"{int(match[1]) + 1}03" if 3 in self.months else ""
+        # "for 2nd Quarter 2026": calendar quarters, to the month that ends them.
+        if match := re.fullmatch(r"for ([1-4])(?:st|nd|rd|th) quarter ((?:19|20)\d\d)", rest):
+            month = int(match[1]) * 3
+            return f"{match[2]}{month:02d}" if month in self.months else ""
         return ""
 
     def addresses(self, saved: frozenset = frozenset()) -> dict[str, str]:
@@ -901,6 +906,25 @@ FILES = (
     PublicFile("dhp", "swf", "Discretionary Housing Payments in Scotland",
                Quarterly(GOV_SCOT, SOCIAL_SECURITY, "Discretionary Housing Payments in Scotland",
                          ("tables", "data"), since="201803", months=(3,))),
+    # Homelessness: the full time series, and each year's own tables for its breakdowns, whose
+    # table numbers change from year to year (the pack finds them by their headings).
+    PublicFile("hl_series", "hl", "Homelessness in Scotland: full statistical time series",
+               Linked(GOV_SCOT,
+                      "/publications/homelessness-in-scotland-full-statistical-time-series/documents/",
+                      "Homelessness in Scotland: Main tables - full statistical time series up to "
+                      "{year}", years=2, split=True)),
+    PublicFile("hl_tables", "hl", "Homelessness in Scotland: main tables",
+               EachYear(GOV_SCOT, "/publications/homelessness-in-scotland-{year}/documents/",
+                        "Main tables", 2022, split=True)),
+    # Each release repeats every quarter since 2019.
+    PublicFile("pse", "pse", "Public sector employment: employment by organisation",
+               Quarterly(GOV_SCOT, "/collections/public-sector-employment-by-organisation-"
+                                   "statistics/",
+                         "Public sector employment in Scotland: employment by organisation",
+                         "employment by organisation", since="202603")),
+    PublicFile("ndr", "ndr", "Non-domestic rates income statistics",
+               Linked(GOV_SCOT, "/publications/non-domestic-rates-income-statistics/documents/",
+                      "Non-domestic rates income: excel table")),
 )  # fmt: skip
 SOURCES = {
     "phs": "Public Health Scotland", "shr": "Scottish Housing Regulator",
@@ -918,6 +942,9 @@ SOURCES = {
     "shs": "Scottish Household Survey (Scottish Government)",
     "ccr": "Councils' climate change duties reports (Sustainable Scotland Network)",
     "ci": "Care Inspectorate Datastore",
+    "hl": "Homelessness in Scotland (Scottish Government)",
+    "pse": "Public Sector Employment by organisation (Scottish Government)",
+    "ndr": "Non-domestic rates income statistics (Scottish Government)",
 }  # fmt: skip
 
 

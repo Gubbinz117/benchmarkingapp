@@ -42,7 +42,9 @@ UNITS = {
     "count": "count",
     "number": "",  # the measure's title says what it counts
     "tonnes": "tonnes",
+    "millions": "£ millions",
 }
+MILLIONS = {"pounds": 1, "thousand": 1000}  # pounds in each unit
 PER = {"total": "Total", "head": "Per person"}
 FORMATS = {
     "percent": "#,##0.0",
@@ -593,6 +595,14 @@ def table_section(request, table, council, choice, years) -> dict | None:
     if not keys:
         return None
     pattern = FORMATS.get(unit) or decimals(figures.values())
+    if (
+        unit in MILLIONS
+        and max((abs(v) for v in figures.values()), default=0) * MILLIONS[unit] >= 1e7
+    ):
+        # Whole pounds in the hundreds of millions (business rates) don't fit their columns:
+        # shown in £ millions, the chart, the table and the drill-through alike.
+        figures = {key: value * MILLIONS[unit] / 1e6 for key, value in figures.items()}
+        unit, pattern = "millions", "#,##0.0"
 
     def show(value):
         return format_number(value, pattern)

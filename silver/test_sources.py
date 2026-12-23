@@ -247,6 +247,51 @@ class ReadTests(SimpleTestCase):
         with self.assertRaises(tidy.ShapeError):
             tidy.validate({"t": spec("x") | {"section": {}}})  # engine 11 allows `to` alone
 
+    def test_engine_13_finds_a_renumbered_table_by_its_heading(self):
+        # Homelessness: a table's number changes from year to year, and a year follows its words.
+        text = (
+            "Table 7a: Number of live cases at 31 March: 2003 to 2026\n\n"
+            "Local Authority,2025,2026\nFife,10,12\nScotland,100,120\n"
+            "Table 7b: Number of live cases at 31 March as a proportion of all live cases\n"
+            "Local Authority,2025,2026\nFife,0.1,0.1\n"
+        )
+        spec = {"title": "t", "about": "a", "files": ["hl_series"],
+                "section": {"from": "Table {n}: Number of live cases at 31 March: {year}",
+                            "to": "Table {n}"},
+                "area": {"names": ["Local Authority"], "scotland": ["Scotland"]},
+                "periods_across": {"kind": "calendar"}, "lgbf_year": "year_ends",
+                "measures": {"n": {"title": "N", "names": [], "unit": "count"}}}  # fmt: skip
+        tidy.validate({"t": spec})
+        found = {(v.area, v.period): (v.year, v.value)
+                 for v in tidy.read(text.encode(), "csv", spec, COUNCILS).values}  # fmt: skip
+        self.assertEqual(found, {("Fife", "2025"): ("2024-25", 10),
+                                 ("Fife", "2026"): ("2025-26", 12),
+                                 ("Scotland", "2025"): ("2024-25", 100),
+                                 ("Scotland", "2026"): ("2025-26", 120)})  # fmt: skip
+        self.assertFalse(tidy.starts(["Table 12: Number of live"], "Table {n}: Number of lives"))
+        self.assertTrue(tidy.starts(["Table 12b: x"], "Table {n}"))
+        self.assertFalse(tidy.starts(["Tables: x"], "Table {n}"))
+
+    def test_engine_13_reads_marks_and_a_periods_note(self):
+        # Non-domestic rates: "[a]" is a mark, never words; "2025-2026 [n]" is provisional.
+        spec = {"title": "t", "about": "a", "files": ["ndr"],
+                "area": {"names": ["Council area code"], "by": "code"},
+                "period": {"names": ["Financial year"], "kind": "financial"},
+                "measures": {"gross": {"title": "Gross", "names": ["Gross"], "unit": "pounds"},
+                             "local": {"title": "Local", "names": ["Local"], "unit": "pounds"}},
+                "ignore": ["Council area"]}  # fmt: skip
+        tidy.validate({"t": spec})
+        text = (
+            "Council area code,Council area,Financial year,Gross,Local\n"
+            "S12000047,Fife,2015-2016,100,[a]\nS12000047,Fife,2025-2026 [n],120,<4\n"
+        )
+        found = {(v.period, v.measure): (v.value, v.text, v.flag)
+                 for v in tidy.read(text.encode(), "csv", spec, COUNCILS).values}  # fmt: skip
+        self.assertEqual(found["2015-16", "local"], (None, "", "[a]"))
+        self.assertEqual(found["2025-26", "gross"], (120, "", "n"))
+        self.assertEqual(found["2025-26", "local"], (None, "", "<4"))  # its own mark wins
+        self.assertEqual(tidy.period("2019 Quarter 1", "quarter"), "2019-Q1")
+
     def test_a_sheet_is_named_by_whole_words(self):
         spec = {"title": "t", "about": "a", "files": ["f_x"], "sheet": ["Table 1"],
                 "area": {"names": ["LA"]}, "period_is": "2025",
@@ -1320,6 +1365,13 @@ class FetchTests(TestCase):
             ),
             "",
         )
+
+    def test_a_calendar_quarter_release_is_saved_by_its_last_month(self):
+        staff = next(f for f in public.files_of("pse") if f.key == "pse").find
+        page = "Public sector employment in Scotland: employment by organisation for "
+        self.assertEqual(staff.quarter(page + "2nd Quarter 2026"), "202606")
+        self.assertEqual(staff.quarter(page + "1st Quarter 2026"), "202603")
+        self.assertEqual(staff.quarter(page + "5th Quarter 2026"), "")
 
     def test_split_years_each_on_their_own_page(self):
         item = next(f for f in public.files_of("csw") if f.key == "csw_protection")

@@ -197,6 +197,11 @@ pack or touches `release`.
   (`Complaints_upheld_{year}` is Complaints_upheld_2627, _2526...; `Dec{year}_Annual_Return_Submitted`); a `family`'s
   `months` reads only those months of a monthly family (`[3]`: each March's file); and `period_of_file` takes the
   newest file's month from its key too (`ci_datastore_202611` is 2026-11). Care Inspectorate pack 1 needs them.
+- Engine 13 (2026-12-23): a `section` heading may hold `{n}`, any table number ("Table {n}: Homelessness applications"
+  is Table 1a one year and Table 2 the next), and `{year}`, any year after the words (telling "... at 31 March: 2003
+  to 2026" from "... at 31 March as a proportion"); a cell that is only a short note in brackets ("[a]") or "<4" is a
+  mark, never words; a period cell's note ("2025-2026 [n]") is each figure's flag on that line; quarters may be
+  written "2019 Quarter 1". Homelessness, public sector employment and non-domestic rates pack 1 need them.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

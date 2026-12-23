@@ -1,0 +1,3918 @@
+{
+ "source": "hl",
+ "number": 1,
+ "made": "2026-12-23",
+ "engine": 13,
+ "why": "Homelessness in Scotland by council: applications, assessments, temporary accommodation and outcomes, from 2002-03 where the time series goes back, and each year's breakdowns since 2022-23. Tables for Scotland only, and the shares that only divide figures read here, aren't read.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "City of Edinburgh Council",
+   "Edinburgh",
+   "Edinburgh, City of"
+  ],
+  "Eilean Siar": [
+   "Comhairle nan Eilean Siar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan",
+   "Na h-Eileanan Siar",
+   "Na h-Eileanan an Iar",
+   "Western Isles"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "applications": {
+   "title": "Homelessness applications",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications made each year.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Homelessness applications, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Homelessness applications",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "rough_sleeping_night_before": {
+   "title": "Applications after rough sleeping the night before",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications where someone in the household slept rough the night before applying. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Applications where at least one member of the household experienced rough sleeping the night before their application, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Applications after rough sleeping the night before",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "rough_sleeping_three_months": {
+   "title": "Applications after rough sleeping in the last three months",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications where someone in the household slept rough in the three months before applying. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Applications where at least one member of the household experienced rough sleeping in the three months prior to their application, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Applications after rough sleeping in the last three months",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "live_cases": {
+   "title": "Live homelessness cases at 31 March",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases still open on 31 March of each year: the year is the one that ends then.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of live homelessness cases at 31 March: {year}",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "value": {
+     "title": "Live homelessness cases at 31 March",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "assessed_homeless": {
+   "title": "Applications assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications assessed as homeless or threatened with homelessness.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Applications assessed as homeless or threatened with homelessness, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Applications assessed as homeless",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "people_assessed": {
+   "title": "People in households assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. People in households assessed as homeless or threatened with homelessness.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of people associated with applications assessed as homeless",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "People in households assessed as homeless",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "adults_assessed": {
+   "title": "Adults in households assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Adults in households assessed as homeless or threatened with homelessness.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of adults associated with applications assessed as homeless",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Adults in households assessed as homeless",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "children_assessed": {
+   "title": "Children in households assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Children in households assessed as homeless or threatened with homelessness.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of children associated with applications assessed as homeless",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Children in households assessed as homeless",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "reassessed": {
+   "title": "Households re-assessed as homeless within a year",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households assessed as homeless again within a year of an earlier case closing. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Households re-assessed as homeless within one year, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Households re-assessed as homeless within a year",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "support_needs": {
+   "title": "Households assessed as homeless with a support need",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households assessed as homeless with at least one support need identified.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Households assessed as homeless or threatened with homelessness with at least one identified support need, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Households assessed as homeless with a support need",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "days_to_assessment": {
+   "title": "Average days from application to assessment",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. The average number of days from application to assessment.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Average time (days) from application to assessment, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Average days from application to assessment",
+     "names": [],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_accommodation": {
+   "title": "Households in temporary accommodation at 31 March",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households in temporary accommodation on 31 March of each year: the year is the one that ends then.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Households in temporary accommodation as at 31 March, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "value": {
+     "title": "Households in temporary accommodation at 31 March",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_children_households": {
+   "title": "Households with children in temporary accommodation at 31 March",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households with children or a pregnant woman in temporary accommodation on 31 March. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Households with children or a pregnant woman in temporary accommodation",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "value": {
+     "title": "Households with children in temporary accommodation at 31 March",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_children": {
+   "title": "Children in temporary accommodation at 31 March",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Children in temporary accommodation on 31 March of each year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of children in temporary accommodation as at 31 March, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "calendar"
+   },
+   "lgbf_year": "year_ends",
+   "measures": {
+    "value": {
+     "title": "Children in temporary accommodation at 31 March",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_days_closed": {
+   "title": "Average days in temporary accommodation, closed cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. The average days spent in temporary accommodation by cases that closed in the year.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Average total time (days) spent in temporary accommodation for cases that closed, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Average days in temporary accommodation, closed cases",
+     "names": [],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_closed_cases": {
+   "title": "Closed cases that spent time in temporary accommodation",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases closed in the year that spent time in temporary accommodation. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of closed cases which spent time in temporary accommodation, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Closed cases that spent time in temporary accommodation",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "temporary_refused": {
+   "title": "Offers of temporary accommodation refused",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Offers of temporary accommodation the applicant refused. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Offers of temporary accommodation refused by the applicant, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Offers of temporary accommodation refused",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "closed_cases": {
+   "title": "Closed homelessness cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases closed in the year.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Number of closed cases, by local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Closed homelessness cases",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "days_to_closure": {
+   "title": "Average days from assessment to closure, assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Average days from assessment to closure for applications assessed as homeless or threatened with homelessness.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Average time (days) from assessment to closure for applications assessed as homeless",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Average days from assessment to closure, assessed as homeless",
+     "names": [],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "days_to_closure_not_homeless": {
+   "title": "Average days from assessment to closure, not assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Average days from assessment to closure for applications not assessed as homeless.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Average time (days) from assessment to closure for applications not assessed as homeless",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Average days from assessment to closure, not assessed as homeless",
+     "names": [],
+     "unit": "number"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "referred": {
+   "title": "Applications referred to another council",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications assessed as homeless that were referred to another council. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_series"
+   ],
+   "section": {
+    "from": "Table {n}: Applications assessed as homeless or threatened with homelessness referred to another local authority",
+    "to": "Table {n}"
+   },
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "periods_across": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "value": {
+     "title": "Applications referred to another council",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Change {year} to {year} Number",
+    "Change {year} to {year} %"
+   ]
+  },
+  "rough_sleeping_share": {
+   "title": "Rough sleeping before applying, share of applications",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Applications where someone slept rough before applying, and their share of all applications. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "applications": {
+     "title": "Applications",
+     "names": [
+      "Number"
+     ],
+     "unit": "count"
+    },
+    "share": {
+     "title": "Share of all applications",
+     "names": [
+      "Percentage of all applications"
+     ],
+     "unit": "fraction"
+    }
+   },
+   "dims": {
+    "when": {
+     "title": "Slept rough",
+     "names": [],
+     "values": {
+      "The night before": [
+       "The night before"
+      ],
+      "In the last three months": [
+       "In the last three months"
+      ]
+     },
+     "first": "The night before",
+     "parts": {
+      "The night before": {
+       "from": "Table {n}: Applications where at least one member of the household experienced rough sleeping the night before, as a proportion",
+       "to": "Table {n}"
+      },
+      "In the last three months": {
+       "from": "Table {n}: Applications where at least one member of the household experienced rough sleeping at least once during the last three months, as a proportion",
+       "to": "Table {n}"
+      }
+     }
+    }
+   }
+  },
+  "decisions": {
+   "title": "Assessment decisions",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Each year's assessment decisions. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "decisions_1": {
+     "title": "Assessment decisions",
+     "names": [
+      "Homeless - Unintentional"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Homeless - Unintentional"
+     }
+    },
+    "decisions_2": {
+     "title": "Assessment decisions",
+     "names": [
+      "Homeless - Intentional"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Homeless - Intentional"
+     }
+    },
+    "decisions_3": {
+     "title": "Assessment decisions",
+     "names": [
+      "Threatened with homelessness - Unintentional"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Threatened with homelessness - Unintentional"
+     }
+    },
+    "decisions_4": {
+     "title": "Assessment decisions",
+     "names": [
+      "Threatened with homelessness - Intentional"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Threatened with homelessness - Intentional"
+     }
+    },
+    "decisions_5": {
+     "title": "Assessment decisions",
+     "names": [
+      "Neither homeless nor threatened with homelessness"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Neither homeless nor threatened with homelessness"
+     }
+    },
+    "decisions_6": {
+     "title": "Assessment decisions",
+     "names": [
+      "Applicant resolved homelessness prior to assessment decision"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Applicant resolved homelessness prior to assessment decision"
+     }
+    },
+    "decisions_7": {
+     "title": "Assessment decisions",
+     "names": [
+      "Ineligible for assistance"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Ineligible for assistance"
+     }
+    },
+    "decisions_8": {
+     "title": "Assessment decisions",
+     "names": [
+      "Lost contact before assessment decision"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Lost contact before assessment decision"
+     }
+    },
+    "decisions_9": {
+     "title": "Assessment decisions",
+     "names": [
+      "Withdrew application before assessment decision"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "Withdrew application before assessment decision"
+     }
+    },
+    "decisions_10": {
+     "title": "Assessment decisions",
+     "names": [
+      "Total decisions"
+     ],
+     "unit": "count",
+     "measure": "decisions",
+     "dims": {
+      "decision": "All decisions"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Homelessness assessment decisions, by local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "decision": {
+     "title": "Decision",
+     "names": [],
+     "values": {
+      "Homeless - Unintentional": [
+       "Homeless - Unintentional"
+      ],
+      "Homeless - Intentional": [
+       "Homeless - Intentional"
+      ],
+      "Threatened with homelessness - Unintentional": [
+       "Threatened with homelessness - Unintentional"
+      ],
+      "Threatened with homelessness - Intentional": [
+       "Threatened with homelessness - Intentional"
+      ],
+      "Neither homeless nor threatened with homelessness": [
+       "Neither homeless nor threatened with homelessness"
+      ],
+      "Applicant resolved homelessness prior to assessment decision": [
+       "Applicant resolved homelessness prior to assessment decision"
+      ],
+      "Ineligible for assistance": [
+       "Ineligible for assistance"
+      ],
+      "Lost contact before assessment decision": [
+       "Lost contact before assessment decision"
+      ],
+      "Withdrew application before assessment decision": [
+       "Withdrew application before assessment decision"
+      ],
+      "All decisions": [
+       "All decisions"
+      ]
+     },
+     "totals": [
+      "All decisions"
+     ]
+    }
+   }
+  },
+  "homeless_rate": {
+   "title": "Households assessed as homeless per 10,000 households",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households assessed as homeless beside all households, and the rate per 10,000. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households": {
+     "title": "All households",
+     "names": [
+      "All households - Number"
+     ],
+     "unit": "count"
+    },
+    "homeless": {
+     "title": "Households assessed as homeless",
+     "names": [
+      "Households assessed as homeless - Number"
+     ],
+     "unit": "count"
+    },
+    "rate": {
+     "title": "Assessed as homeless per 10,000 households",
+     "names": [
+      "Households assessed as homeless - Rate per 10,000 households"
+     ],
+     "unit": "rate"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Households assessed as homeless compared to all households, by local authority",
+    "to": "Table {n}"
+   },
+   "ignore": [
+    "All households - As proportion of Scotland",
+    "Households assessed as homeless - As proportion of Scotland"
+   ]
+  },
+  "local_connection": {
+   "title": "Local connection of households assessed as homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households assessed as homeless by their local connection. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "Local connection with this LA",
+      "Local connection with this LA"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "connection": "Local connection with this council"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "Local connection with this LA and another (Scottish) LA",
+      "Local connection with this LA and another LA"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "connection": "Local connection with this council and another (Scottish) council"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "Local connection with only another (Scottish) LA",
+      "Local connection with only another LA"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "connection": "Local connection with only another (Scottish) council"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "No known local connection with any (Scottish) LA",
+      "No known local connection with any LA"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "connection": "No known local connection with any (Scottish) council"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "connection": "All households"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Local connection status of households assessed as homeless or threatened with homelessness, by local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "connection": {
+     "title": "Local connection",
+     "names": [],
+     "values": {
+      "Local connection with this council": [
+       "Local connection with this council"
+      ],
+      "Local connection with this council and another (Scottish) council": [
+       "Local connection with this council and another (Scottish) council"
+      ],
+      "Local connection with only another (Scottish) council": [
+       "Local connection with only another (Scottish) council"
+      ],
+      "No known local connection with any (Scottish) council": [
+       "No known local connection with any (Scottish) council"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "totals": [
+      "All households"
+     ]
+    }
+   }
+  },
+  "temporary_by_type": {
+   "title": "Households in temporary accommodation by type",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households in temporary accommodation by type on 31 March, at the end of each year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "value_1": {
+     "title": "Households",
+     "names": [
+      "Local Authority Furnished"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Furnished"
+     }
+    },
+    "value_2": {
+     "title": "Households",
+     "names": [
+      "Local Authority other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority other"
+     }
+    },
+    "value_3": {
+     "title": "Households",
+     "names": [
+      "Housing Association"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Housing Association"
+     }
+    },
+    "value_4": {
+     "title": "Households",
+     "names": [
+      "Local Authority Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Hostel"
+     }
+    },
+    "value_5": {
+     "title": "Households",
+     "names": [
+      "Other Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other Hostel"
+     }
+    },
+    "value_6": {
+     "title": "Households",
+     "names": [
+      "Bed and Breakfast"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Bed and Breakfast"
+     }
+    },
+    "value_7": {
+     "title": "Households",
+     "names": [
+      "Womens Refuge"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Womens Refuge"
+     }
+    },
+    "value_8": {
+     "title": "Households",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other"
+     }
+    },
+    "value_9": {
+     "title": "Households",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "All types"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Households in temporary accommodation, by type of accommodation and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "type": {
+     "title": "Type of accommodation",
+     "names": [],
+     "values": {
+      "Local Authority Furnished": [
+       "Local Authority Furnished"
+      ],
+      "Local Authority other": [
+       "Local Authority other"
+      ],
+      "Housing Association": [
+       "Housing Association"
+      ],
+      "Local Authority Hostel": [
+       "Local Authority Hostel"
+      ],
+      "Other Hostel": [
+       "Other Hostel"
+      ],
+      "Bed and Breakfast": [
+       "Bed and Breakfast"
+      ],
+      "Womens Refuge": [
+       "Womens Refuge"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "All types": [
+       "All types"
+      ]
+     },
+     "totals": [
+      "All types"
+     ]
+    }
+   }
+  },
+  "temporary_children_households_by_type": {
+   "title": "Households with children in temporary accommodation by type",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households with children in temporary accommodation by type on 31 March, at the end of each year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "value_1": {
+     "title": "Households",
+     "names": [
+      "Local Authority Furnished"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Furnished"
+     }
+    },
+    "value_2": {
+     "title": "Households",
+     "names": [
+      "Local Authority other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority other"
+     }
+    },
+    "value_3": {
+     "title": "Households",
+     "names": [
+      "Housing Association"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Housing Association"
+     }
+    },
+    "value_4": {
+     "title": "Households",
+     "names": [
+      "Local Authority Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Hostel"
+     }
+    },
+    "value_5": {
+     "title": "Households",
+     "names": [
+      "Other Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other Hostel"
+     }
+    },
+    "value_6": {
+     "title": "Households",
+     "names": [
+      "Bed and Breakfast"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Bed and Breakfast"
+     }
+    },
+    "value_7": {
+     "title": "Households",
+     "names": [
+      "Womens Refuge"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Womens Refuge"
+     }
+    },
+    "value_8": {
+     "title": "Households",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other"
+     }
+    },
+    "value_9": {
+     "title": "Households",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "All types"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Households with children or pregnant women in temporary accommodation, by type of accommodation and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "type": {
+     "title": "Type of accommodation",
+     "names": [],
+     "values": {
+      "Local Authority Furnished": [
+       "Local Authority Furnished"
+      ],
+      "Local Authority other": [
+       "Local Authority other"
+      ],
+      "Housing Association": [
+       "Housing Association"
+      ],
+      "Local Authority Hostel": [
+       "Local Authority Hostel"
+      ],
+      "Other Hostel": [
+       "Other Hostel"
+      ],
+      "Bed and Breakfast": [
+       "Bed and Breakfast"
+      ],
+      "Womens Refuge": [
+       "Womens Refuge"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "All types": [
+       "All types"
+      ]
+     },
+     "totals": [
+      "All types"
+     ]
+    }
+   }
+  },
+  "temporary_children_by_type": {
+   "title": "Children in temporary accommodation by type",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Children in temporary accommodation by type on 31 March, at the end of each year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "value_1": {
+     "title": "Children",
+     "names": [
+      "Local Authority Furnished"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Furnished"
+     }
+    },
+    "value_2": {
+     "title": "Children",
+     "names": [
+      "Local Authority other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority other"
+     }
+    },
+    "value_3": {
+     "title": "Children",
+     "names": [
+      "Housing Association"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Housing Association"
+     }
+    },
+    "value_4": {
+     "title": "Children",
+     "names": [
+      "Local Authority Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Local Authority Hostel"
+     }
+    },
+    "value_5": {
+     "title": "Children",
+     "names": [
+      "Other Hostel"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other Hostel"
+     }
+    },
+    "value_6": {
+     "title": "Children",
+     "names": [
+      "Bed and Breakfast"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Bed and Breakfast"
+     }
+    },
+    "value_7": {
+     "title": "Children",
+     "names": [
+      "Womens Refuge"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Womens Refuge"
+     }
+    },
+    "value_8": {
+     "title": "Children",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "Other"
+     }
+    },
+    "value_9": {
+     "title": "Children",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "value",
+     "dims": {
+      "type": "All types"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of children in temporary accommodation, by type of accommodation and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "type": {
+     "title": "Type of accommodation",
+     "names": [],
+     "values": {
+      "Local Authority Furnished": [
+       "Local Authority Furnished"
+      ],
+      "Local Authority other": [
+       "Local Authority other"
+      ],
+      "Housing Association": [
+       "Housing Association"
+      ],
+      "Local Authority Hostel": [
+       "Local Authority Hostel"
+      ],
+      "Other Hostel": [
+       "Other Hostel"
+      ],
+      "Bed and Breakfast": [
+       "Bed and Breakfast"
+      ],
+      "Womens Refuge": [
+       "Womens Refuge"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "All types": [
+       "All types"
+      ]
+     },
+     "totals": [
+      "All types"
+     ]
+    }
+   }
+  },
+  "temporary_rate": {
+   "title": "Households in temporary accommodation per 10,000 households",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households in temporary accommodation on 31 March beside all households, and the rate per 10,000. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households": {
+     "title": "All households",
+     "names": [
+      "All households - Number"
+     ],
+     "unit": "count"
+    },
+    "temporary": {
+     "title": "Households in temporary accommodation",
+     "names": [
+      "Households in temporary accommodation - Number"
+     ],
+     "unit": "count"
+    },
+    "rate": {
+     "title": "In temporary accommodation per 10,000 households",
+     "names": [
+      "Households in temporary accommodation - Rate per 10,000 households"
+     ],
+     "unit": "rate"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Households in temporary accommodation compared to all households, by local authority",
+    "to": "Table {n}"
+   },
+   "ignore": [
+    "All households - As proportion of Scotland",
+    "Households in temporary accommodation - As proportion of Scotland"
+   ]
+  },
+  "temporary_flow": {
+   "title": "Households entering and leaving temporary accommodation",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Households entering and leaving temporary accommodation in the year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "entered": {
+     "title": "Households entering",
+     "names": [
+      "Households entered"
+     ],
+     "unit": "count"
+    },
+    "exited": {
+     "title": "Households leaving",
+     "names": [
+      "Households exited"
+     ],
+     "unit": "count"
+    },
+    "net": {
+     "title": "Net difference",
+     "names": [
+      "Net difference"
+     ],
+     "unit": "count"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of households entering and exiting temporary accommodation, by local authority",
+    "to": "Table {n}"
+   }
+  },
+  "placements_flow": {
+   "title": "Temporary accommodation placements started and ended",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Temporary accommodation placements started and ended in the year. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "entered": {
+     "title": "Placements started",
+     "names": [
+      "Placements entered"
+     ],
+     "unit": "count"
+    },
+    "exited": {
+     "title": "Placements ended",
+     "names": [
+      "Placements exited"
+     ],
+     "unit": "count"
+    },
+    "net": {
+     "title": "Net difference",
+     "names": [
+      "Net difference"
+     ],
+     "unit": "count"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of temporary accommodation placements entered and exited, by local authority",
+    "to": "Table {n}"
+   }
+  },
+  "placements_per_case": {
+   "title": "Closed cases by number of temporary accommodation placements",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases closed in the year by how many temporary accommodation placements they had. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "cases_1": {
+     "title": "Closed cases",
+     "names": [
+      "0"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "0 placements"
+     }
+    },
+    "cases_2": {
+     "title": "Closed cases",
+     "names": [
+      "1"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "1 placement"
+     }
+    },
+    "cases_3": {
+     "title": "Closed cases",
+     "names": [
+      "2"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "2 placements"
+     }
+    },
+    "cases_4": {
+     "title": "Closed cases",
+     "names": [
+      "3"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "3 placements"
+     }
+    },
+    "cases_5": {
+     "title": "Closed cases",
+     "names": [
+      "4"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "4 placements"
+     }
+    },
+    "cases_6": {
+     "title": "Closed cases",
+     "names": [
+      "5+"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "5+ placements"
+     }
+    },
+    "cases_7": {
+     "title": "Closed cases",
+     "names": [
+      "Total",
+      "All"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "placements": "All cases"
+     }
+    }
+   },
+   "dims": {
+    "placements": {
+     "title": "Placements",
+     "names": [],
+     "values": {
+      "0 placements": [
+       "0 placements"
+      ],
+      "1 placement": [
+       "1 placement"
+      ],
+      "2 placements": [
+       "2 placements"
+      ],
+      "3 placements": [
+       "3 placements"
+      ],
+      "4 placements": [
+       "4 placements"
+      ],
+      "5+ placements": [
+       "5+ placements"
+      ],
+      "All cases": [
+       "All cases"
+      ]
+     },
+     "totals": [
+      "All cases"
+     ]
+    },
+    "assessed": {
+     "title": "Assessed as homeless",
+     "names": [],
+     "values": {
+      "Assessed as homeless": [
+       "Assessed as homeless"
+      ],
+      "Not assessed as homeless": [
+       "Not assessed as homeless"
+      ]
+     },
+     "parts": {
+      "Assessed as homeless": {
+       "from": "Table {n}: Households assessed as homeless or threatened with homelessness with cases closed, by number of temporary accommodation placements and local authority",
+       "to": "Table {n}"
+      },
+      "Not assessed as homeless": {
+       "from": "Table {n}: Households not assessed as homeless or threatened with homelessness with cases closed, by number of temporary accommodation placements and local authority",
+       "to": "Table {n}"
+      }
+     },
+     "first": "Assessed as homeless"
+    }
+   }
+  },
+  "temporary_days_by_household": {
+   "title": "Average days in temporary accommodation by household, closed cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Average days in temporary accommodation for cases that closed, by household type. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "days_1": {
+     "title": "Average days",
+     "names": [
+      "Single Person"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Single Person"
+     }
+    },
+    "days_2": {
+     "title": "Average days",
+     "names": [
+      "Single Parent"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Single Parent"
+     }
+    },
+    "days_3": {
+     "title": "Average days",
+     "names": [
+      "Couple"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Couple"
+     }
+    },
+    "days_4": {
+     "title": "Average days",
+     "names": [
+      "Couple with Children"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Couple with Children"
+     }
+    },
+    "days_5": {
+     "title": "Average days",
+     "names": [
+      "Other"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Other"
+     }
+    },
+    "days_6": {
+     "title": "Average days",
+     "names": [
+      "Other with Children"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Other with Children"
+     }
+    },
+    "days_7": {
+     "title": "Average days",
+     "names": [
+      "Total"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "All households"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Average total time (days) spent in temporary accommodation for cases that closed, by household type and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "household": {
+     "title": "Household",
+     "names": [],
+     "values": {
+      "Single Person": [
+       "Single Person"
+      ],
+      "Single Parent": [
+       "Single Parent"
+      ],
+      "Couple": [
+       "Couple"
+      ],
+      "Couple with Children": [
+       "Couple with Children"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Other with Children": [
+       "Other with Children"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "first": "All households"
+    }
+   }
+  },
+  "temporary_cases_by_household": {
+   "title": "Closed cases in temporary accommodation by household",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases closed in the year that spent time in temporary accommodation, by household type. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "cases_1": {
+     "title": "Closed cases",
+     "names": [
+      "Single Person"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Single Person"
+     }
+    },
+    "cases_2": {
+     "title": "Closed cases",
+     "names": [
+      "Single Parent"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Single Parent"
+     }
+    },
+    "cases_3": {
+     "title": "Closed cases",
+     "names": [
+      "Couple"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Couple"
+     }
+    },
+    "cases_4": {
+     "title": "Closed cases",
+     "names": [
+      "Couple with Children"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Couple with Children"
+     }
+    },
+    "cases_5": {
+     "title": "Closed cases",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Other"
+     }
+    },
+    "cases_6": {
+     "title": "Closed cases",
+     "names": [
+      "Other with Children"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Other with Children"
+     }
+    },
+    "cases_7": {
+     "title": "Closed cases",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "All households"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of closed cases which spent time in temporary accommodation, by household type and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "household": {
+     "title": "Household",
+     "names": [],
+     "values": {
+      "Single Person": [
+       "Single Person"
+      ],
+      "Single Parent": [
+       "Single Parent"
+      ],
+      "Couple": [
+       "Couple"
+      ],
+      "Couple with Children": [
+       "Couple with Children"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Other with Children": [
+       "Other with Children"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "totals": [
+      "All households"
+     ]
+    }
+   }
+  },
+  "open_days_by_household": {
+   "title": "Average days in temporary accommodation by household, open cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Average days in temporary accommodation so far for cases open on 31 March, by household type. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "days_1": {
+     "title": "Average days",
+     "names": [
+      "Single Person"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Single Person"
+     }
+    },
+    "days_2": {
+     "title": "Average days",
+     "names": [
+      "Single Parent"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Single Parent"
+     }
+    },
+    "days_3": {
+     "title": "Average days",
+     "names": [
+      "Couple"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Couple"
+     }
+    },
+    "days_4": {
+     "title": "Average days",
+     "names": [
+      "Couple with Children"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Couple with Children"
+     }
+    },
+    "days_5": {
+     "title": "Average days",
+     "names": [
+      "Other",
+      "Other [Note 8]"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Other"
+     }
+    },
+    "days_6": {
+     "title": "Average days",
+     "names": [
+      "Other with Children"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "Other with Children"
+     }
+    },
+    "days_7": {
+     "title": "Average days",
+     "names": [
+      "Total"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "household": "All households"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Average total time (days) spent in temporary accommodation for open cases",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "household": {
+     "title": "Household",
+     "names": [],
+     "values": {
+      "Single Person": [
+       "Single Person"
+      ],
+      "Single Parent": [
+       "Single Parent"
+      ],
+      "Couple": [
+       "Couple"
+      ],
+      "Couple with Children": [
+       "Couple with Children"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Other with Children": [
+       "Other with Children"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "first": "All households"
+    }
+   }
+  },
+  "open_cases_by_household": {
+   "title": "Open cases in temporary accommodation by household",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases open on 31 March that have spent time in temporary accommodation, by household type. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "cases_1": {
+     "title": "Open cases",
+     "names": [
+      "Single Person"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Single Person"
+     }
+    },
+    "cases_2": {
+     "title": "Open cases",
+     "names": [
+      "Single Parent"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Single Parent"
+     }
+    },
+    "cases_3": {
+     "title": "Open cases",
+     "names": [
+      "Couple"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Couple"
+     }
+    },
+    "cases_4": {
+     "title": "Open cases",
+     "names": [
+      "Couple with Children"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Couple with Children"
+     }
+    },
+    "cases_5": {
+     "title": "Open cases",
+     "names": [
+      "Other"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Other"
+     }
+    },
+    "cases_6": {
+     "title": "Open cases",
+     "names": [
+      "Other with Children"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "Other with Children"
+     }
+    },
+    "cases_7": {
+     "title": "Open cases",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "cases",
+     "dims": {
+      "household": "All households"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of open cases which spent time in temporary accommodation",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "household": {
+     "title": "Household",
+     "names": [],
+     "values": {
+      "Single Person": [
+       "Single Person"
+      ],
+      "Single Parent": [
+       "Single Parent"
+      ],
+      "Couple": [
+       "Couple"
+      ],
+      "Couple with Children": [
+       "Couple with Children"
+      ],
+      "Other": [
+       "Other"
+      ],
+      "Other with Children": [
+       "Other with Children"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "totals": [
+      "All households"
+     ]
+    }
+   }
+  },
+  "time_in_temporary_closed": {
+   "title": "Time in temporary accommodation, closed cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases closed in the year by their time in temporary accommodation. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "1 week or less"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 week or less"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "1 to 4 weeks"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 to 4 weeks"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "5 to 12 weeks"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "5 to 12 weeks"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "3 to 6 months"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "3 to 6 months"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "7 to 12 months"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "7 to 12 months"
+     }
+    },
+    "households_6": {
+     "title": "Households",
+     "names": [
+      "1 to 2 years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 to 2 years"
+     }
+    },
+    "households_7": {
+     "title": "Households",
+     "names": [
+      "2 to 3 years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "2 to 3 years"
+     }
+    },
+    "households_8": {
+     "title": "Households",
+     "names": [
+      "3 + years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "Over 3 years"
+     }
+    }
+   },
+   "dims": {
+    "time": {
+     "title": "Time",
+     "names": [],
+     "values": {
+      "1 week or less": [
+       "1 week or less"
+      ],
+      "1 to 4 weeks": [
+       "1 to 4 weeks"
+      ],
+      "5 to 12 weeks": [
+       "5 to 12 weeks"
+      ],
+      "3 to 6 months": [
+       "3 to 6 months"
+      ],
+      "7 to 12 months": [
+       "7 to 12 months"
+      ],
+      "1 to 2 years": [
+       "1 to 2 years"
+      ],
+      "2 to 3 years": [
+       "2 to 3 years"
+      ],
+      "Over 3 years": [
+       "Over 3 years"
+      ]
+     }
+    },
+    "children": {
+     "title": "Households",
+     "names": [],
+     "values": {
+      "All households": [
+       "All households"
+      ],
+      "With children": [
+       "With children"
+      ],
+      "Without children": [
+       "Without children"
+      ]
+     },
+     "parts": {
+      "All households": {
+       "from": "Table {n}: Time households spent in temporary accommodation for cases that closed, by local authority",
+       "to": "Table {n}"
+      },
+      "With children": {
+       "from": "Table {n}: Time households with children spent in temporary accommodation for cases that closed, by local authority",
+       "to": "Table {n}"
+      },
+      "Without children": {
+       "from": "Table {n}: Time households with no children spent in temporary accommodation for cases that closed, by local authority",
+       "to": "Table {n}"
+      }
+     },
+     "first": "All households"
+    }
+   }
+  },
+  "time_in_temporary_open": {
+   "title": "Time in temporary accommodation so far, open cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Cases open on 31 March by their time in temporary accommodation so far. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "1 week or less"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 week or less"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "1 to 4 weeks"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 to 4 weeks"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "5 to 12 weeks"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "5 to 12 weeks"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "3 to 6 months"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "3 to 6 months"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "7 to 12 months"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "7 to 12 months"
+     }
+    },
+    "households_6": {
+     "title": "Households",
+     "names": [
+      "1 to 2 years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "1 to 2 years"
+     }
+    },
+    "households_7": {
+     "title": "Households",
+     "names": [
+      "2 to 3 years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "2 to 3 years"
+     }
+    },
+    "households_8": {
+     "title": "Households",
+     "names": [
+      "3 + years"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "time": "Over 3 years"
+     }
+    }
+   },
+   "dims": {
+    "time": {
+     "title": "Time",
+     "names": [],
+     "values": {
+      "1 week or less": [
+       "1 week or less"
+      ],
+      "1 to 4 weeks": [
+       "1 to 4 weeks"
+      ],
+      "5 to 12 weeks": [
+       "5 to 12 weeks"
+      ],
+      "3 to 6 months": [
+       "3 to 6 months"
+      ],
+      "7 to 12 months": [
+       "7 to 12 months"
+      ],
+      "1 to 2 years": [
+       "1 to 2 years"
+      ],
+      "2 to 3 years": [
+       "2 to 3 years"
+      ],
+      "Over 3 years": [
+       "Over 3 years"
+      ]
+     }
+    },
+    "children": {
+     "title": "Households",
+     "names": [],
+     "values": {
+      "All households": [
+       "All households"
+      ],
+      "With children": [
+       "With children"
+      ],
+      "Without children": [
+       "Without children"
+      ]
+     },
+     "parts": {
+      "All households": {
+       "from": "Table {n}: Time households spent in temporary accommodation for open cases up to 31 March",
+       "to": "Table {n}"
+      },
+      "With children": {
+       "from": "Table {n}: Time households with children spent in temporary accommodation for open cases up to 31 March",
+       "to": "Table {n}"
+      },
+      "Without children": {
+       "from": "Table {n}: Time households with no children spent in temporary accommodation for open cases up to 31 March",
+       "to": "Table {n}"
+      }
+     },
+     "first": "All households"
+    }
+   }
+  },
+  "placements_by_type": {
+   "title": "Temporary accommodation placements by type, closed cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Placements of cases that closed in the year, by type of accommodation. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "placements_1": {
+     "title": "Placements",
+     "names": [
+      "LA ordinary dwelling"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Council dwelling"
+     }
+    },
+    "placements_2": {
+     "title": "Placements",
+     "names": [
+      "Housing Association/ RSL dwelling",
+      "Housing Association/RSL dwelling"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Housing association dwelling"
+     }
+    },
+    "placements_3": {
+     "title": "Placements",
+     "names": [
+      "Hostel - LA owned"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Council hostel"
+     }
+    },
+    "placements_4": {
+     "title": "Placements",
+     "names": [
+      "Hostel - RSL"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Housing association hostel"
+     }
+    },
+    "placements_5": {
+     "title": "Placements",
+     "names": [
+      "Hostel - Other"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Other hostel"
+     }
+    },
+    "placements_6": {
+     "title": "Placements",
+     "names": [
+      "Bed and Breakfast"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Bed and Breakfast"
+     }
+    },
+    "placements_7": {
+     "title": "Placements",
+     "names": [
+      "Womens Refuge"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Womens Refuge"
+     }
+    },
+    "placements_8": {
+     "title": "Placements",
+     "names": [
+      "Private Sector Lease"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Private Sector Lease"
+     }
+    },
+    "placements_9": {
+     "title": "Placements",
+     "names": [
+      "Other placed by local authority [Note 14]",
+      "Other placed by local authority"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "Other placed by the council"
+     }
+    },
+    "placements_10": {
+     "title": "Placements",
+     "names": [
+      "Total"
+     ],
+     "unit": "count",
+     "measure": "placements",
+     "dims": {
+      "type": "All types"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Number of temporary accommodation placements for cases that closed, by type of accommodation and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "type": {
+     "title": "Type of accommodation",
+     "names": [],
+     "values": {
+      "Council dwelling": [
+       "Council dwelling"
+      ],
+      "Housing association dwelling": [
+       "Housing association dwelling"
+      ],
+      "Council hostel": [
+       "Council hostel"
+      ],
+      "Housing association hostel": [
+       "Housing association hostel"
+      ],
+      "Other hostel": [
+       "Other hostel"
+      ],
+      "Bed and Breakfast": [
+       "Bed and Breakfast"
+      ],
+      "Womens Refuge": [
+       "Womens Refuge"
+      ],
+      "Private Sector Lease": [
+       "Private Sector Lease"
+      ],
+      "Other placed by the council": [
+       "Other placed by the council"
+      ],
+      "All types": [
+       "All types"
+      ]
+     },
+     "totals": [
+      "All types"
+     ]
+    }
+   }
+  },
+  "placement_days_by_type": {
+   "title": "Average days a placement by type, closed cases",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. The average days a placement lasted for cases that closed in the year, by type. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "days_1": {
+     "title": "Average days",
+     "names": [
+      "LA ordinary dwelling"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Council dwelling"
+     }
+    },
+    "days_2": {
+     "title": "Average days",
+     "names": [
+      "Housing Association/ RSL dwelling",
+      "Housing Association/RSL dwelling"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Housing association dwelling"
+     }
+    },
+    "days_3": {
+     "title": "Average days",
+     "names": [
+      "Hostel - LA owned"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Council hostel"
+     }
+    },
+    "days_4": {
+     "title": "Average days",
+     "names": [
+      "Hostel - RSL"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Housing association hostel"
+     }
+    },
+    "days_5": {
+     "title": "Average days",
+     "names": [
+      "Hostel - Other"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Other hostel"
+     }
+    },
+    "days_6": {
+     "title": "Average days",
+     "names": [
+      "Bed and Breakfast"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Bed and Breakfast"
+     }
+    },
+    "days_7": {
+     "title": "Average days",
+     "names": [
+      "Womens Refuge"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Womens Refuge"
+     }
+    },
+    "days_8": {
+     "title": "Average days",
+     "names": [
+      "Private Sector Lease"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Private Sector Lease"
+     }
+    },
+    "days_9": {
+     "title": "Average days",
+     "names": [
+      "Other placed by local authority [Note 14]",
+      "Other placed by local authority"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "Other placed by the council"
+     }
+    },
+    "days_10": {
+     "title": "Average days",
+     "names": [
+      "Total"
+     ],
+     "unit": "number",
+     "measure": "days",
+     "dims": {
+      "type": "All types"
+     }
+    }
+   },
+   "section": {
+    "from": "Table {n}: Average duration (days) in temporary accommodation for cases that closed, by type of accommodation and local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "type": {
+     "title": "Type of accommodation",
+     "names": [],
+     "values": {
+      "Council dwelling": [
+       "Council dwelling"
+      ],
+      "Housing association dwelling": [
+       "Housing association dwelling"
+      ],
+      "Council hostel": [
+       "Council hostel"
+      ],
+      "Housing association hostel": [
+       "Housing association hostel"
+      ],
+      "Other hostel": [
+       "Other hostel"
+      ],
+      "Bed and Breakfast": [
+       "Bed and Breakfast"
+      ],
+      "Womens Refuge": [
+       "Womens Refuge"
+      ],
+      "Private Sector Lease": [
+       "Private Sector Lease"
+      ],
+      "Other placed by the council": [
+       "Other placed by the council"
+      ],
+      "All types": [
+       "All types"
+      ]
+     },
+     "first": "All types"
+    }
+   }
+  },
+  "outcomes_unintentional": {
+   "title": "Outcomes, unintentionally homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Where households assessed as unintentionally homeless went, where contact was kept, and the share securing settled accommodation. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "LA tenancy"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "LA tenancy"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "RSL (Housing Association)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "RSL (Housing Association)"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "Private rented tenancy"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Private rented tenancy"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "Hostel"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Hostel"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "Returned to previous/present accommodation"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Returned to previous/present accommodation"
+     }
+    },
+    "households_6": {
+     "title": "Households",
+     "names": [
+      "Moved-in with friends/ relatives"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Moved-in with friends/ relatives"
+     }
+    },
+    "households_7": {
+     "title": "Households",
+     "names": [
+      "Other (known)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Other (known)"
+     }
+    },
+    "households_8": {
+     "title": "Households",
+     "names": [
+      "Not Known (Contact maintained)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Not Known (Contact maintained)"
+     }
+    },
+    "households_9": {
+     "title": "Households",
+     "names": [
+      "All outcomes"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "All outcomes"
+     }
+    },
+    "settled": {
+     "title": "Households securing settled accommodation",
+     "names": [
+      "Number securing settled accommodation"
+     ],
+     "unit": "count"
+    },
+    "settled_share": {
+     "title": "Share securing settled accommodation (known outcomes)",
+     "names": [
+      "Proportion securing settled accommodation (known outcomes only)"
+     ],
+     "unit": "fraction"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Outcomes for households assessed as unintentionally homeless or threatened with homelessness where contact was maintained, by local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "outcome": {
+     "title": "Outcome",
+     "names": [],
+     "values": {
+      "LA tenancy": [
+       "LA tenancy"
+      ],
+      "RSL (Housing Association)": [
+       "RSL (Housing Association)"
+      ],
+      "Private rented tenancy": [
+       "Private rented tenancy"
+      ],
+      "Hostel": [
+       "Hostel"
+      ],
+      "Returned to previous/present accommodation": [
+       "Returned to previous/present accommodation"
+      ],
+      "Moved-in with friends/ relatives": [
+       "Moved-in with friends/ relatives"
+      ],
+      "Other (known)": [
+       "Other (known)"
+      ],
+      "Not Known (Contact maintained)": [
+       "Not Known (Contact maintained)"
+      ],
+      "All outcomes": [
+       "All outcomes"
+      ]
+     },
+     "totals": [
+      "All outcomes"
+     ]
+    }
+   }
+  },
+  "outcomes_intentional": {
+   "title": "Outcomes, intentionally homeless",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Where households assessed as intentionally homeless went, where contact was kept, and the share securing settled accommodation. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "LA tenancy"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "LA tenancy"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "RSL (Housing Association)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "RSL (Housing Association)"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "Private rented tenancy"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Private rented tenancy"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "Hostel"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Hostel"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "Returned to previous/present accommodation"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Returned to previous/present accommodation"
+     }
+    },
+    "households_6": {
+     "title": "Households",
+     "names": [
+      "Moved-in with friends/ relatives"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Moved-in with friends/ relatives"
+     }
+    },
+    "households_7": {
+     "title": "Households",
+     "names": [
+      "Other (known)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Other (known)"
+     }
+    },
+    "households_8": {
+     "title": "Households",
+     "names": [
+      "Not Known (Contact maintained)"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "Not Known (Contact maintained)"
+     }
+    },
+    "households_9": {
+     "title": "Households",
+     "names": [
+      "All outcomes"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "outcome": "All outcomes"
+     }
+    },
+    "settled": {
+     "title": "Households securing settled accommodation",
+     "names": [
+      "Number securing settled accommodation"
+     ],
+     "unit": "count"
+    },
+    "settled_share": {
+     "title": "Share securing settled accommodation (known outcomes)",
+     "names": [
+      "Proportion securing settled accommodation (known outcomes only)"
+     ],
+     "unit": "fraction"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Outcomes for households assessed as intentionally homeless or threatened with homelessness where contact was maintained, by local authority",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "outcome": {
+     "title": "Outcome",
+     "names": [],
+     "values": {
+      "LA tenancy": [
+       "LA tenancy"
+      ],
+      "RSL (Housing Association)": [
+       "RSL (Housing Association)"
+      ],
+      "Private rented tenancy": [
+       "Private rented tenancy"
+      ],
+      "Hostel": [
+       "Hostel"
+      ],
+      "Returned to previous/present accommodation": [
+       "Returned to previous/present accommodation"
+      ],
+      "Moved-in with friends/ relatives": [
+       "Moved-in with friends/ relatives"
+      ],
+      "Other (known)": [
+       "Other (known)"
+      ],
+      "Not Known (Contact maintained)": [
+       "Not Known (Contact maintained)"
+      ],
+      "All outcomes": [
+       "All outcomes"
+      ]
+     },
+     "totals": [
+      "All outcomes"
+     ]
+    }
+   }
+  },
+  "housing_support": {
+   "title": "Housing support assessments",
+   "about": "The Scottish Government's Homelessness in Scotland statistics, by council. Housing support assessments for households assessed as homeless, where contact was kept. Counts are rounded to the nearest 5, so totals may not add up.",
+   "files": [
+    "hl_tables"
+   ],
+   "family": {
+    "read": "each"
+   },
+   "period_of_file": {
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "area": {
+    "names": [
+     "Local Authority",
+     "Local Authorities"
+    ],
+    "by": "name",
+    "scotland": [
+     "Scotland",
+     "All"
+    ]
+   },
+   "measures": {
+    "households_1": {
+     "title": "Households",
+     "names": [
+      "No assessment - No support provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "No assessment - No support provided"
+     }
+    },
+    "households_2": {
+     "title": "Households",
+     "names": [
+      "No assessment - Support provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "No assessment - Support provided"
+     }
+    },
+    "households_3": {
+     "title": "Households",
+     "names": [
+      "Assessment carried out - No support required"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "Assessment carried out - No support required"
+     }
+    },
+    "households_4": {
+     "title": "Households",
+     "names": [
+      "Assessment carried out - Support required but not provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "Assessment carried out - Support required but not provided"
+     }
+    },
+    "households_5": {
+     "title": "Households",
+     "names": [
+      "Assessment carried out - Support provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "Assessment carried out - Support provided"
+     }
+    },
+    "households_6": {
+     "title": "Households",
+     "names": [
+      "No duty to assess - No support provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "No duty to assess - No support provided"
+     }
+    },
+    "households_7": {
+     "title": "Households",
+     "names": [
+      "No duty to assess -Support provided"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "No duty to assess - Support provided"
+     }
+    },
+    "households_8": {
+     "title": "Households",
+     "names": [
+      "All outcomes"
+     ],
+     "unit": "count",
+     "measure": "households",
+     "dims": {
+      "support": "All households"
+     }
+    },
+    "assessed_share": {
+     "title": "Assessed where there was a duty",
+     "names": [
+      "Assessment carried out where there was a duty to assess %"
+     ],
+     "unit": "fraction"
+    },
+    "supported_share": {
+     "title": "Had support provided",
+     "names": [
+      "Had support provided %"
+     ],
+     "unit": "fraction"
+    },
+    "unmet_share": {
+     "title": "Needed support but it wasn't provided",
+     "names": [
+      "Assessed as requiring support but it was not provided %"
+     ],
+     "unit": "fraction"
+    },
+    "missed_share": {
+     "title": "No assessment or support where there was a duty",
+     "names": [
+      "No assessment and no support provided where there was a duty to assess %"
+     ],
+     "unit": "fraction"
+    }
+   },
+   "section": {
+    "from": "Table {n}: Housing support assessments for households assessed as homeless or threatened with homelessness",
+    "to": "Table {n}"
+   },
+   "dims": {
+    "support": {
+     "title": "Support",
+     "names": [],
+     "values": {
+      "No assessment - No support provided": [
+       "No assessment - No support provided"
+      ],
+      "No assessment - Support provided": [
+       "No assessment - Support provided"
+      ],
+      "Assessment carried out - No support required": [
+       "Assessment carried out - No support required"
+      ],
+      "Assessment carried out - Support required but not provided": [
+       "Assessment carried out - Support required but not provided"
+      ],
+      "Assessment carried out - Support provided": [
+       "Assessment carried out - Support provided"
+      ],
+      "No duty to assess - No support provided": [
+       "No duty to assess - No support provided"
+      ],
+      "No duty to assess - Support provided": [
+       "No duty to assess - Support provided"
+      ],
+      "All households": [
+       "All households"
+      ]
+     },
+     "totals": [
+      "All households"
+     ]
+    }
+   }
+  }
+ }
+}

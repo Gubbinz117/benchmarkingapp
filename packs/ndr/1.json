@@ -1,0 +1,804 @@
+{
+ "source": "ndr",
+ "number": 1,
+ "made": "2026-12-23",
+ "engine": 13,
+ "why": "Non-domestic rates income and reliefs by council, each financial year from 2009-10. The Scotland-only summaries (estimates through the year, reliefs for Scotland and the rates themselves) aren't read.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "City of Edinburgh Council",
+   "Edinburgh",
+   "Edinburgh, City of"
+  ],
+  "Eilean Siar": [
+   "Comhairle nan Eilean Siar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan",
+   "Na h-Eileanan Siar",
+   "Na h-Eileanan an Iar",
+   "Western Isles"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "income": {
+   "title": "Non-domestic rates income",
+   "about": "The Scottish Government's Non-domestic rates income statistics: each council's outturn, each financial year from 2009-10, in pounds, from audited returns (years flagged n are provisional, from notified returns). From the gross amount payable, less reliefs and deductions, to the amount each council contributes to the national pool.",
+   "files": [
+    "ndr"
+   ],
+   "section": {
+    "from": "Table {n}: Summary of outturn contributable amounts of non-domestic rates by council area"
+   },
+   "area": {
+    "names": [
+     "Council area code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Financial year"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "measures": {
+    "gross_amount_payable": {
+     "title": "Gross amount payable",
+     "names": [
+      "Gross amount payable"
+     ],
+     "unit": "pounds"
+    },
+    "mandatory_reliefs": {
+     "title": "Mandatory reliefs",
+     "names": [
+      "Mandatory reliefs"
+     ],
+     "unit": "pounds"
+    },
+    "discretionary_reliefs": {
+     "title": "Discretionary reliefs",
+     "names": [
+      "Discretionary reliefs"
+     ],
+     "unit": "pounds"
+    },
+    "other_deductions": {
+     "title": "Other deductions",
+     "names": [
+      "Other deductions"
+     ],
+     "unit": "pounds"
+    },
+    "prior_year_adjustments": {
+     "title": "Prior year adjustments",
+     "names": [
+      "Prior year adjustments"
+     ],
+     "unit": "pounds"
+    },
+    "non_domestic_rates_income_before_retenti": {
+     "title": "Non-domestic rates income before retentions",
+     "names": [
+      "Non-domestic rates income before retentions"
+     ],
+     "unit": "pounds"
+    },
+    "retentions": {
+     "title": "Retentions",
+     "names": [
+      "Retentions"
+     ],
+     "unit": "pounds"
+    },
+    "contributable_amount": {
+     "title": "Contributable amount",
+     "names": [
+      "Contributable amount"
+     ],
+     "unit": "pounds"
+    },
+    "local_reliefs": {
+     "title": "Local reliefs",
+     "names": [
+      "Local reliefs"
+     ],
+     "unit": "pounds"
+    }
+   },
+   "ignore": [
+    "Council area"
+   ]
+  },
+  "reliefs": {
+   "title": "Non-domestic rates reliefs",
+   "about": "The Scottish Government's Non-domestic rates income statistics: each council's outturn, each financial year from 2009-10, in pounds, from audited returns (years flagged n are provisional, from notified returns). The cost to the Scottish Government of each relief (councils generally pay 25% of discretionary reliefs, which isn't included), and councils' own local reliefs. [a] marks a relief not available that year.",
+   "files": [
+    "ndr"
+   ],
+   "section": {
+    "from": "Table {n}: Outturn values of non-domestic rates reliefs by council area"
+   },
+   "area": {
+    "names": [
+     "Council area code"
+    ],
+    "by": "code"
+   },
+   "period": {
+    "names": [
+     "Financial year"
+    ],
+    "kind": "financial"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "relief": {
+     "title": "Relief",
+     "names": [],
+     "values": {
+      "All mandatory reliefs": [
+       "All mandatory reliefs"
+      ],
+      "All discretionary (SG-funded) reliefs": [
+       "All discretionary (SG-funded) reliefs"
+      ],
+      "All local (council-funded) reliefs": [
+       "All local (council-funded) reliefs"
+      ],
+      "Reliefs and exemptions for unoccupied properties": [
+       "Reliefs and exemptions for unoccupied properties"
+      ],
+      "New start": [
+       "New start"
+      ],
+      "Fresh start": [
+       "Fresh start"
+      ],
+      "Religious exemption": [
+       "Religious exemption"
+      ],
+      "Charity": [
+       "Charity"
+      ],
+      "Sports": [
+       "Sports"
+      ],
+      "Disabled persons": [
+       "Disabled persons"
+      ],
+      "Rural": [
+       "Rural"
+      ],
+      "Small business bonus scheme": [
+       "Small business bonus scheme"
+      ],
+      "Small Business/Rural Transitional Relief": [
+       "Small Business/Rural Transitional Relief"
+      ],
+      "Renewable energy": [
+       "Renewable energy"
+      ],
+      "District heating": [
+       "District heating"
+      ],
+      "Enterprise areas": [
+       "Enterprise areas"
+      ],
+      "Revaluation transitional relief (2023)": [
+       "Revaluation transitional relief (2023)"
+      ],
+      "Transitional (hospitality) (2017)": [
+       "Transitional (hospitality) (2017)"
+      ],
+      "Transitional (offices) (2017)": [
+       "Transitional (offices) (2017)"
+      ],
+      "Transitional (hydro) (2017)": [
+       "Transitional (hydro) (2017)"
+      ],
+      "Nursery": [
+       "Nursery"
+      ],
+      "Business growth accelerator (new occupied or improved)": [
+       "Business growth accelerator (new occupied or improved)"
+      ],
+      "Business growth accelerator (new unoccupied)": [
+       "Business growth accelerator (new unoccupied)"
+      ],
+      "Mobile mast": [
+       "Mobile mast"
+      ],
+      "New fibre": [
+       "New fibre"
+      ],
+      "Lighthouse": [
+       "Lighthouse"
+      ],
+      "General 1.6% relief": [
+       "General 1.6% relief"
+      ],
+      "Retail, hospitality, and leisure (incl. aviation for 2020-2022)": [
+       "Retail, hospitality, and leisure (incl. aviation for 2020-2022)"
+      ],
+      "Parks Transitional Relief": [
+       "Parks Transitional Relief"
+      ],
+      "Mainland Hospitality Relief": [
+       "Mainland Hospitality Relief"
+      ],
+      "Islands Hospitality Relief": [
+       "Islands Hospitality Relief"
+      ],
+      "Hardship (discretionary)": [
+       "Hardship (discretionary)"
+      ],
+      "Charity (discretionary)": [
+       "Charity (discretionary)"
+      ],
+      "Sports (discretionary top-up)": [
+       "Sports (discretionary top-up)"
+      ],
+      "Sports (fully discretionary)": [
+       "Sports (fully discretionary)"
+      ],
+      "Rural (discretionary)": [
+       "Rural (discretionary)"
+      ],
+      "Stud farms (discretionary)": [
+       "Stud farms (discretionary)"
+      ],
+      "Local reliefs: fully unoccupied properties (exc. listed and other exempt)": [
+       "Local reliefs: fully unoccupied properties (exc. listed and other exempt)"
+      ],
+      "Local reliefs: listed properties": [
+       "Local reliefs: listed properties"
+      ],
+      "Local reliefs: other exempt": [
+       "Local reliefs: other exempt"
+      ],
+      "Local reliefs: green freeports": [
+       "Local reliefs: green freeports"
+      ],
+      "Local reliefs: transitional for self-catering": [
+       "Local reliefs: transitional for self-catering"
+      ],
+      "Local reliefs: other local reliefs": [
+       "Local reliefs: other local reliefs"
+      ]
+     },
+     "first": "All mandatory reliefs"
+    }
+   },
+   "measures": {
+    "relief_1": {
+     "title": "Relief",
+     "names": [
+      "All mandatory reliefs"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "All mandatory reliefs"
+     }
+    },
+    "relief_2": {
+     "title": "Relief",
+     "names": [
+      "All discretionary (SG-funded) reliefs"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "All discretionary (SG-funded) reliefs"
+     }
+    },
+    "relief_3": {
+     "title": "Relief",
+     "names": [
+      "All local (council-funded) reliefs"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "All local (council-funded) reliefs"
+     }
+    },
+    "relief_4": {
+     "title": "Relief",
+     "names": [
+      "Reliefs and exemptions for unoccupied properties"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Reliefs and exemptions for unoccupied properties"
+     }
+    },
+    "relief_5": {
+     "title": "Relief",
+     "names": [
+      "New start"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "New start"
+     }
+    },
+    "relief_6": {
+     "title": "Relief",
+     "names": [
+      "Fresh start"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Fresh start"
+     }
+    },
+    "relief_7": {
+     "title": "Relief",
+     "names": [
+      "Religious exemption"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Religious exemption"
+     }
+    },
+    "relief_8": {
+     "title": "Relief",
+     "names": [
+      "Charity"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Charity"
+     }
+    },
+    "relief_9": {
+     "title": "Relief",
+     "names": [
+      "Sports"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Sports"
+     }
+    },
+    "relief_10": {
+     "title": "Relief",
+     "names": [
+      "Disabled persons"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Disabled persons"
+     }
+    },
+    "relief_11": {
+     "title": "Relief",
+     "names": [
+      "Rural"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Rural"
+     }
+    },
+    "relief_12": {
+     "title": "Relief",
+     "names": [
+      "Small business bonus scheme"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Small business bonus scheme"
+     }
+    },
+    "relief_13": {
+     "title": "Relief",
+     "names": [
+      "Small Business/Rural Transitional Relief"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Small Business/Rural Transitional Relief"
+     }
+    },
+    "relief_14": {
+     "title": "Relief",
+     "names": [
+      "Renewable energy"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Renewable energy"
+     }
+    },
+    "relief_15": {
+     "title": "Relief",
+     "names": [
+      "District heating"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "District heating"
+     }
+    },
+    "relief_16": {
+     "title": "Relief",
+     "names": [
+      "Enterprise areas"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Enterprise areas"
+     }
+    },
+    "relief_17": {
+     "title": "Relief",
+     "names": [
+      "Revaluation transitional relief (2023)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Revaluation transitional relief (2023)"
+     }
+    },
+    "relief_18": {
+     "title": "Relief",
+     "names": [
+      "Transitional (hospitality) (2017)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Transitional (hospitality) (2017)"
+     }
+    },
+    "relief_19": {
+     "title": "Relief",
+     "names": [
+      "Transitional (offices) (2017)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Transitional (offices) (2017)"
+     }
+    },
+    "relief_20": {
+     "title": "Relief",
+     "names": [
+      "Transitional (hydro) (2017)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Transitional (hydro) (2017)"
+     }
+    },
+    "relief_21": {
+     "title": "Relief",
+     "names": [
+      "Nursery"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Nursery"
+     }
+    },
+    "relief_22": {
+     "title": "Relief",
+     "names": [
+      "Business growth accelerator (new occupied or improved)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Business growth accelerator (new occupied or improved)"
+     }
+    },
+    "relief_23": {
+     "title": "Relief",
+     "names": [
+      "Business growth accelerator (new unoccupied)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Business growth accelerator (new unoccupied)"
+     }
+    },
+    "relief_24": {
+     "title": "Relief",
+     "names": [
+      "Mobile mast"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Mobile mast"
+     }
+    },
+    "relief_25": {
+     "title": "Relief",
+     "names": [
+      "New fibre"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "New fibre"
+     }
+    },
+    "relief_26": {
+     "title": "Relief",
+     "names": [
+      "Lighthouse"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Lighthouse"
+     }
+    },
+    "relief_27": {
+     "title": "Relief",
+     "names": [
+      "General 1.6% relief"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "General 1.6% relief"
+     }
+    },
+    "relief_28": {
+     "title": "Relief",
+     "names": [
+      "Retail, hospitality, and leisure (incl. aviation for 2020-2022)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Retail, hospitality, and leisure (incl. aviation for 2020-2022)"
+     }
+    },
+    "relief_29": {
+     "title": "Relief",
+     "names": [
+      "Parks Transitional Relief"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Parks Transitional Relief"
+     }
+    },
+    "relief_30": {
+     "title": "Relief",
+     "names": [
+      "Mainland Hospitality Relief"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Mainland Hospitality Relief"
+     }
+    },
+    "relief_31": {
+     "title": "Relief",
+     "names": [
+      "Islands Hospitality Relief"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Islands Hospitality Relief"
+     }
+    },
+    "relief_32": {
+     "title": "Relief",
+     "names": [
+      "Hardship (discretionary)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Hardship (discretionary)"
+     }
+    },
+    "relief_33": {
+     "title": "Relief",
+     "names": [
+      "Charity (discretionary)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Charity (discretionary)"
+     }
+    },
+    "relief_34": {
+     "title": "Relief",
+     "names": [
+      "Sports (discretionary top-up)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Sports (discretionary top-up)"
+     }
+    },
+    "relief_35": {
+     "title": "Relief",
+     "names": [
+      "Sports (fully discretionary)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Sports (fully discretionary)"
+     }
+    },
+    "relief_36": {
+     "title": "Relief",
+     "names": [
+      "Rural (discretionary)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Rural (discretionary)"
+     }
+    },
+    "relief_37": {
+     "title": "Relief",
+     "names": [
+      "Stud farms (discretionary)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Stud farms (discretionary)"
+     }
+    },
+    "relief_38": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: fully unoccupied properties (exc. listed and other exempt)"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: fully unoccupied properties (exc. listed and other exempt)"
+     }
+    },
+    "relief_39": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: listed properties"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: listed properties"
+     }
+    },
+    "relief_40": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: other exempt"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: other exempt"
+     }
+    },
+    "relief_41": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: green freeports"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: green freeports"
+     }
+    },
+    "relief_42": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: transitional for self-catering"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: transitional for self-catering"
+     }
+    },
+    "relief_43": {
+     "title": "Relief",
+     "names": [
+      "Local reliefs: other local reliefs"
+     ],
+     "unit": "pounds",
+     "measure": "relief",
+     "dims": {
+      "relief": "Local reliefs: other local reliefs"
+     }
+    }
+   },
+   "ignore": [
+    "Council area"
+   ]
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "source": "pse",
+ "number": 1,
+ "made": "2026-12-23",
+ "engine": 13,
+ "why": "Public sector employment by organisation: each council's staff, headcount and full-time equivalent, every quarter since 2019, as the newest release gives them.",
+ "councils": {
+  "Aberdeen City": [
+   "Aberdeen"
+  ],
+  "Aberdeenshire": [],
+  "Angus": [],
+  "Argyll & Bute": [
+   "Argyll and Bute"
+  ],
+  "Clackmannanshire": [],
+  "Dumfries & Galloway": [
+   "Dumfries and Galloway"
+  ],
+  "Dundee City": [
+   "Dundee"
+  ],
+  "East Ayrshire": [],
+  "East Dunbartonshire": [],
+  "East Lothian": [],
+  "East Renfrewshire": [],
+  "Edinburgh City": [
+   "City of Edinburgh",
+   "City of Edinburgh Council",
+   "Edinburgh",
+   "Edinburgh, City of"
+  ],
+  "Eilean Siar": [
+   "Comhairle nan Eilean Siar",
+   "Comhairle nan Eilean Siar - Western Isles Council",
+   "Na h-Eileanan",
+   "Na h-Eileanan Siar",
+   "Na h-Eileanan an Iar",
+   "Western Isles"
+  ],
+  "Falkirk": [],
+  "Fife": [],
+  "Glasgow City": [
+   "Glasgow"
+  ],
+  "Highland": [],
+  "Inverclyde": [],
+  "Midlothian": [],
+  "Moray": [],
+  "North Ayrshire": [],
+  "North Lanarkshire": [],
+  "Orkney Islands": [
+   "Orkney"
+  ],
+  "Perth & Kinross": [
+   "Perth and Kinross"
+  ],
+  "Renfrewshire": [],
+  "Scottish Borders": [
+   "Borders",
+   "The Scottish Borders"
+  ],
+  "Shetland Islands": [
+   "Shetland"
+  ],
+  "South Ayrshire": [],
+  "South Lanarkshire": [],
+  "Stirling": [],
+  "West Dunbartonshire": [],
+  "West Lothian": []
+ },
+ "tables": {
+  "staff": {
+   "title": "Council staff",
+   "about": "The Scottish Government's Public Sector Employment statistics, employment by organisation: people employed by each council at the end of each calendar quarter, as a headcount and as full-time equivalents, from 2019. Each release repeats every quarter, and past quarters may be revised. Figures are rounded to the nearest 5; fewer than 5 aren't given. Valuation boards, transport partnerships and COSLA are kept as their own areas, not councils.",
+   "files": [
+    "pse"
+   ],
+   "family": {
+    "read": "newest"
+   },
+   "area": {
+    "names": [
+     "Organisation"
+    ],
+    "by": "name"
+   },
+   "periods_across": {
+    "kind": "quarter"
+   },
+   "lgbf_year": "same",
+   "dims": {
+    "basis": {
+     "title": "Counted as",
+     "names": [],
+     "values": {
+      "Headcount": [
+       "Headcount"
+      ],
+      "Full-time equivalent": [
+       "Full-time equivalent"
+      ]
+     },
+     "first": "Headcount",
+     "parts": {
+      "Headcount": {
+       "from": "Table {n}: Devolved public sector employment by organisation, headcount",
+       "to": "Table {n}"
+      },
+      "Full-time equivalent": {
+       "from": "Table {n}: Devolved public sector employment by organisation, full-time equivalent",
+       "to": "Table {n}"
+      }
+     }
+    }
+   },
+   "measures": {
+    "staff": {
+     "title": "Staff",
+     "names": [],
+     "unit": "count"
+    }
+   },
+   "ignore": [
+    "Classification",
+    "Notes"
+   ]
+  }
+ }
+}

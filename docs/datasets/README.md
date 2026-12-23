@@ -4,7 +4,7 @@ One file for each public source in [DATA_SOURCES.md](../DATA_SOURCES.md), in its
 Each is based on downloading the real files and, where possible, rebuilding the LGBF's own figures
 from them. If they match, we know exactly which rows and which rule the LGBF uses.
 
-**All 19 studied (2026-12-21).** For a new source, follow "How each is studied", write its file and add a row.
+**All 19 studied (2026-12-21), and three more added (2026-12-23).** For a new source, follow "How each is studied", write its file and add a row.
 
 | # | Source | Indicators | Status | Result |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ from them. If they match, we know exactly which rows and which rule the LGBF use
 | 17 | [Planning and Council Tax](17-planning-council-tax.md) | ECON03, CORP07 | **Done** | Planning exact; collection close (revised since) |
 | 18 | [Household survey](18-household-survey.md) | C&L05, CHN10, ENV07 | **Done** | 4 of 7 match; refuse, cleaning and parks aren't published |
 | 19 | [Councils' climate reports](19-climate-reports.md) | CLIM03-05 | **Done** | Exact for 6 sampled councils; 32 files a year |
+| 20 | [Homelessness, council staff and rates](20-homelessness-staffing-rates.md) | none | **Read** (2026-12-23) | Beside the LGBF; 46 tables, no rebuilds |
 
 **Order (user's decisions, latest 2026-12-21):** finish every strategy, then [building blocks](../TRANSFORMS.md), then the
 [LGBF checks and rule pack](lgbf.md), then the LFR, then the other sources, then the demo.

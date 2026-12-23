@@ -162,3 +162,11 @@ These keep the LGBF's own label, marked "period not confirmed", until a source p
 | ECON11 (GVA per person) | all | Calendar years by the metadata, but no study has matched the ONS file yet |
 | ECON08 (broadband) | to 2022-23 | The LGBF changed Ofcom release and premises between years; only 2023-24 to 2025-26 are proved |
 | C&L05a-d, CHN10, ENV07a-b | 2018-19 to 2023-24 | The three-year windows shifted around the COVID gap; no rule fits |
+
+## Homelessness, staff and rates: not read yet (added 2026-12-23)
+No mismatches: none of the three is behind an LGBF indicator. What isn't read, for a decision at the end:
+- Homelessness tables 47 and 48 (unsuitable accommodation breaches, households not offered accommodation): quarters
+  written "2023-24 Apr-Jun", and only the councils that had any. Homelessness years before 2022-23 for the breakdowns
+  (earlier years' pages aren't at the same address), and the half-yearly updates.
+- Staff by service (Joint Staffing Watch) isn't published as tables; staff by organisation is read instead.
+

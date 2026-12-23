@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+Nothing to change in Portainer. **What to try:** open a council's Housing Services topic and pick Homelessness
+statistics in the source filter; then Corporate Services, Public sector employment; then Economic Development,
+Non-domestic rates. The first daily check after the update downloads the files.
+
+- **Homelessness** by council: applications, rough sleeping, assessments, temporary accommodation (households,
+  children, by type, time spent, entering and leaving), outcomes, housing support and more: 43 tables, most from
+  2002-03, each year's breakdowns from 2022-23.
+- **Council staff**: each council's headcount and full-time equivalent every quarter since 2019, beside every other
+  public body's.
+- **Non-domestic rates**: each council's business rates income from the gross amount payable to what it pays into the
+  national pool, and every relief (small business bonus, charity, empty property and the rest), each year from 2009-10.
+- Large pound figures on council pages are shown in £ millions, so they fit their columns.
+
 ## 0.9.12 (2026-12-23)
 
 Nothing to change in Portainer. **What to try:** click any figure, such as a value on an indicator's Results tab or a

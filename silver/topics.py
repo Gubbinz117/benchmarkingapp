@@ -36,6 +36,9 @@ RULES = (
     ("shs.health_", "Adult Social Care Services"),
     ("shs.councils_", "Corporate Services"),
     ("ci.", "Adult Social Care Services"),  # beside SW07; also children's day care and childminders
+    ("hl.", "Housing Services"),
+    ("pse.", "Corporate Services"),
+    ("ndr.", "Economic Development"),  # business rates and their reliefs
 )
 SHORT = {
     "lgbf": "LGBF",
@@ -58,6 +61,9 @@ SHORT = {
     "ctx": "Council Tax collection",
     "shs": "Household survey",
     "ccr": "Climate reports",
+    "hl": "Homelessness statistics",
+    "pse": "Public sector employment",
+    "ndr": "Non-domestic rates",
     "ci": "Care Inspectorate",
 }
 

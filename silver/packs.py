@@ -21,17 +21,18 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 
-ENGINE = 12  # raise when the app learns something new that packs may use
+ENGINE = 13  # raise when the app learns something new that packs may use
 SOURCES = {"lgbf": ("lgbf_real", "lgbf_cash", "lgbf_expenditure", "lgbf_indicator_info",
                     "lgbf_metadata", "lgbf_changelog"),
            "lfr": (), "phs": (), "shr": (), "sepa": (), "nrs": (), "nomis": (), "ashe": (),
            "desnz": (), "ofcom": (), "dwp": (), "sds": (), "csw": (), "fpnc": (), "sch": (),
-           "swf": (), "pas": (), "ctx": (), "shs": (), "ccr": (), "ci": (),
+           "swf": (), "pas": (), "ctx": (), "shs": (), "ccr": (), "ci": (), "hl": (), "pse": (),
+           "ndr": (),
            }  # fmt: skip
 # Read by tidy.py: tables of any shape, by their packs.
 TABLES = (
     "phs", "shr", "sepa", "nrs", "nomis", "ashe", "desnz", "ofcom", "dwp", "sds", "csw", "fpnc",
-    "sch", "swf", "pas", "ctx", "shs", "ccr", "ci",
+    "sch", "swf", "pas", "ctx", "shs", "ccr", "ci", "hl", "pse", "ndr",
 )  # fmt: skip
 # Sources the collector compares and drafts rules for: every one but council spending, whose
 # names are settled on the To settle page instead.

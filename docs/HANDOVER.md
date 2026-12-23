@@ -72,6 +72,15 @@
   (council, group median) on one scale.
 - **0.9.12 promoted** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
   Promote only when asked.
+- **Homelessness, council staff and non-domestic rates built** (2026-12-23, not released): packs `hl` 1 (43 tables),
+  `pse` 1 and `ndr` 1 (`docs/datasets/20-homelessness-staffing-rates.md`). Chosen after reviewing what every council
+  publishes alike (user's request "look across all open data for councils"): councils' own portals are too patchy (14 of
+  32, three platforms), so national collections are the way in. Next candidates from that review, high value: housing
+  supply and stock, justice social work; good: road casualties, recorded crime, vacant and derelict land, SPSO
+  complaints, FOI statistics. Not worth it: fire statistics (council tables only 2013-14), contracts registers.
+  Engine 13 for them: `{n}` and `{year}` in `section` headings (homelessness renumbers its tables yearly), "[a]" and
+  "<4" marks, a period's note as its line's flag, "2019 Quarter 1"; `Quarterly` reads "for 2nd Quarter 2026". Source
+  cards show pounds in £ millions once figures reach £10 million.
 - **0.9.11 promoted** (2026-12-23): the Detail tab with charts or tables. Tailscale 1.106.7 had no image yet; still 1.106.6. Promote only when asked.
   Its first image run failed the same way as 0.9.10's (gov.scot refused GitHub's runner the ASHE page); a rerun
   passed. **Next:** make the smoke test's collector check use a source that doesn't depend on gov.scot.
