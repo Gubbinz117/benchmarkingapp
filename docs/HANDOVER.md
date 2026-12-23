@@ -339,7 +339,10 @@ agreed or added, update its tasks too (database collection `items`; change rows,
 Never clear the user's ticks or their own tasks. These files stay the full record.
 
 **Improvements the user picked (2026-12-23)**, from 50 ideas, in the order planned (batches; check with the user before each):
-- A. Finding your way: search everywhere, your council by default, saved views, breadcrumbs and back links,
+- A. Finding your way: **deep links first** (user's request, 2026-12-23: every page's state in its address, so it can be
+  copied, bookmarked or sent: council, topic, tab, source filter, years, comparison groups, chart or table, breakdown,
+  open drill-through panel; also a single figure, an indicator tab, a data map table, a To settle item; saved views,
+  sharing a view and back links build on it), search everywhere, your council by default, saved views, breadcrumbs and back links,
   plain-language names; and a faster first load (precompute topic cards after each build).
 - B. Comparing: council profile summary, biggest changes, gap to median, trend arrows, outlier flags, similar councils
   by the data, joined views across sources.
