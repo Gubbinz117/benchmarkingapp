@@ -61,6 +61,9 @@
   updates): notices now log `Notice N queued ... (from <steps>, process P)` and `Notice N sent`, and checks log what
   they remember. Read those lines in the collector's log if it happens again.
 - **0.9.10 prepared** (2026-12-23): flows read every source; period_shown; notice logging. Promote only when asked.
+  Its first image run failed: gov.scot didn't serve GitHub's runner the ASHE and LFR pages (fine from here), and the
+  smoke test's collector check needs ASHE. A rerun passed. If it recurs, give the smoke test a source that doesn't
+  depend on gov.scot.
 - **0.9.9 live** (2026-12-23, confirmed by its health page): history indexes take long addresses (swf, shs failed to share); an engine bump
   alone rebuilds nothing (`datasets.BASE_ENGINE`). Promote only when asked.
 - **0.9.8 live** (2026-12-23; slow until its one-off full rebuild finished): demo link, Care Inspectorate, removal of personal details. No new variables. Promote only when asked.
