@@ -62,3 +62,20 @@ class MapTests(SimpleTestCase):
         self.assertIn("<title>Moray: no figure</title>", svg)
         self.assertTrue(svg.rstrip().endswith("</path></svg>"))  # Fife drawn last, on top
         self.assertEqual(shaded_map({}, str)[1], [])
+
+
+class PlainWordsTests(SimpleTestCase):
+    def test_the_publishers_first_sentence_without_this_indicator_measures(self):
+        from silver.plain import plain
+
+        self.assertEqual(
+            plain("This indicator measures the cost (in £) per primary school pupil.\n\nMore."),
+            "The cost (in £) per primary school pupil",
+        )
+        self.assertEqual(
+            plain("This indicator provides a measure of achievement for senior phase pupils. Then"),
+            "Achievement for senior phase pupils",
+        )
+        self.assertEqual(plain("Net Expenditure is taken from LFR02."), "")  # not what it is
+        self.assertEqual(plain("This indicator shows the title.", "The title"), "")  # adds nothing
+        self.assertTrue(plain("This indicator records " + "word " * 80).endswith("…"))

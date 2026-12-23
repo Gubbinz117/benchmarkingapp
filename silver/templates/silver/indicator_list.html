@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}
-{% load static %}
+{% load static indicators %}
 {% block title %}Indicators{% endblock %}
 {% block scripts %}<script src="{% static 'core/filter.js' %}" defer></script><script src="{% static 'silver/sheet.js' %}" defer></script>{% endblock %}
 {% block main %} class="fill"{% endblock %}
@@ -29,7 +29,7 @@
   <tbody>
   {% for row, cells in rows %}
     <tr data-code="{{ row.code }}" data-text="{{ row.code }} {{ row.sort_code }} {{ row.title }}" data-area="{{ row.service_area }}" data-groups="{% if row.edited %}edited {% endif %}{% if row.problem %}problem{% endif %}">
-      <th scope="row"><a href="{% url 'indicator' row.code %}">{{ row.title }}</a> <small>{{ row.sort_code }}</small> <span class="badge danger" data-problem{% if not row.problem %} hidden{% endif %}>{{ row.problem }}</span></th>
+      <th scope="row"><a href="{% url 'indicator' row.code %}" title="{{ row|plain_words }}">{{ row.title }}</a> <small>{{ row.sort_code }}</small> <span class="badge danger" data-problem{% if not row.problem %} hidden{% endif %}>{{ row.problem }}</span></th>
       {% for cell in cells %}<td data-label="{{ cell.label }}" {% include "silver/cell.html" %}</td>{% endfor %}
     </tr>
   {% endfor %}

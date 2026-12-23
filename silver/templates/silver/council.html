@@ -36,18 +36,18 @@
   {% if results %}
   <div class="profile">
     <section class="card"><h2>Best in its family group</h2>
-      {% if best %}<ol>{% for item in best %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
+      {% if best %}<ol>{% for item in best %}<li><a href="#i-{{ item.indicator.code|slugify }}" title="{{ item.indicator|plain_words }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
     <section class="card"><h2>Furthest behind its family group</h2>
-      {% if behind %}<ol>{% for item in behind %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
+      {% if behind %}<ol>{% for item in behind %}<li><a href="#i-{{ item.indicator.code|slugify }}" title="{{ item.indicator|plain_words }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
     <section class="card"><h2>Biggest changes in rank</h2>
-      {% if moved %}<ol>{% for item in moved %}{% with by=item.row.previous_scot_rank_change %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small class="{% if by > 0 %}better{% else %}worse{% endif %}">{% if by > 0 %}up {{ by }}{% else %}down {{ by|stringformat:"d"|cut:"-" }}{% endif %} in Scotland</small></li>{% endwith %}{% endfor %}</ol>
+      {% if moved %}<ol>{% for item in moved %}{% with by=item.row.previous_scot_rank_change %}<li><a href="#i-{{ item.indicator.code|slugify }}" title="{{ item.indicator|plain_words }}">{{ item.indicator.title }}</a> <small class="{% if by > 0 %}better{% else %}worse{% endif %}">{% if by > 0 %}up {{ by }}{% else %}down {{ by|stringformat:"d"|cut:"-" }}{% endif %} in Scotland</small></li>{% endwith %}{% endfor %}</ol>
       <p><small>Since the year before, among every council with a figure.</small></p>{% else %}<p><small>No changes in rank yet.</small></p>{% endif %}</section>
   </div>
   <div class="card table">
   <table class="stack">
     <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Period</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Gap to family median</th><th>Since previous</th><th>Over 3 years</th></tr></thead>
     <tbody>{% for item in results %}{% with row=item.row indicator=item.indicator %}{% with drill=item.drill %}
-      <tr id="i-{{ indicator.code|slugify }}"><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
+      <tr id="i-{{ indicator.code|slugify }}"><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small>{% with words=indicator|plain_words %}{% if words %}<small class="plain">{{ words }}</small>{% endif %}{% endwith %}</th>
         <td data-label="Latest" data-drill="{{ drill }}" class="number">{{ row.value|as_format:indicator.number_format }}{% if item.unusual %}<br><span class="badge warning" title="Far from every other council's figure this year: worth checking.">Unusual</span>{% endif %}</td>
         <td data-label="Period" class="nowrap">{{ row|period }}{% with note=row|period_note %}{% if note %}<br><small>{{ note }}</small>{% endif %}{% endwith %}</td>
         <td data-label="Rank in Scotland" data-drill="{{ drill }}&amp;group=all" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>

@@ -66,3 +66,11 @@ def figure(value, unit="") -> str:
         return f"{value:.1f}%"
     text = f"{value:,.0f}" if abs(value) >= 100 else f"{value:,.2f}".rstrip("0").rstrip(".")
     return f"£{text}" if unit == "pounds" else text
+
+
+@register.filter
+def plain_words(indicator):
+    """What an indicator is, in the publisher's own words (silver/plain.py)."""
+    from silver.plain import plain
+
+    return plain(getattr(indicator, "description", ""), getattr(indicator, "title", ""))

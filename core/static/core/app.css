@@ -554,3 +554,4 @@ td .worse, .profile .worse { color: var(--bad-fg); font-weight: 600; }
 .health p { margin: .25rem 0; font-size: .875rem; }
 .health-danger { border-left: 4px solid var(--bad-line); }
 .health-warning { border-left: 4px solid var(--warn-line); }
+.plain { display: block; font-weight: 400; color: var(--muted); margin-top: .125rem; max-width: 36rem; }
