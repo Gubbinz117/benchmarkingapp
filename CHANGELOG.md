@@ -2,6 +2,13 @@
 
 ## Not released yet
 
+- **Flows read every source's tables.** A Read block's new choice, "Another source's table", gives any table on the
+  Data map (the Care Inspectorate's services, SEPA's waste, Nomis's claimants...): one row per figure, with the
+  council, the source's own period, the period in words, the measure and a column for each breakdown. 0.9.8 said
+  you could build datasets from the Care Inspectorate's tables: only now can you. A flow that reads one runs again
+  when that table is updated.
+- **True periods in flows.** The LGBF's figures and averages have a `period_shown` column, such as "March 2025" or
+  "2024", beside the LGBF's year label. The council page's From and To say "2017 (or 2017-18)".
 - The logs say more about notices: where each was asked for, when it's sent, and what the collector remembers
   having told. About 20 "Can't share" notices reached the phone at once on 2026-12-23; the next time, the log
   shows why.

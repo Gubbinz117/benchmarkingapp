@@ -5,6 +5,7 @@ Their kernel is kept only so the sandbox tests can try to escape it (NOTEBOOKS_R
 """
 
 import gzip
+import hashlib
 import io
 import json
 import logging
@@ -32,9 +33,12 @@ from silver.models import (
     IndicatorAverage,
     IndicatorValue,
 )
+from silver.periods import shown
 from silver.spending import current_pack
 from silver.spending import key as spending_key
 
+from . import sources
+from .blocks import source_name
 from .models import Dataset, Notebook, Run
 
 logger = logging.getLogger(__name__)
@@ -83,10 +87,16 @@ def reads_spending(flow: dict | None) -> bool:
 def inputs_key(owner, flow: dict | None) -> str:
     """Changes whenever the clean data this flow reads does."""
     found = layer_key(owner)
-    return f"{found[:40]} {spending_key()}" if reads_spending(flow) else found
+    found = f"{found[:40]} {spending_key()}" if reads_spending(flow) else found
+    if keys := sources.read_by(flow):
+        found = f"{found} {hashlib.sha256(sources.stamp(keys).encode()).hexdigest()[:16]}"
+    return found
 
 
-def write_extract(owner, path: Path, spending: bool = False) -> None:
+SHOWN = ("indicator_values", "averages")  # with the period in words, beside the LGBF's year
+
+
+def write_extract(owner, path: Path, spending: bool = False, read: tuple = ()) -> None:
     """Copy the owner's silver layer, and nothing else, to a separate database.
 
     Council spending is by far the biggest table, so it's only copied for a flow that reads it.
@@ -113,8 +123,24 @@ def write_extract(owner, path: Path, spending: bool = False) -> None:
                     "SELECT * FROM source",
                     params,
                 )
+                if name in SHOWN:
+                    add_period_shown(cursor, name)
+            for key in read:
+                sources.write(cursor, key)
         finally:
             cursor.execute("DETACH DATABASE extract")
+
+
+def add_period_shown(cursor, name: str) -> None:
+    """`period_shown`: the period each figure really covers, in words (silver/periods.py)."""
+    cursor.execute(f"ALTER TABLE extract.{name} ADD COLUMN period_shown TEXT")
+    cursor.execute(f"SELECT DISTINCT period, period_kind, year FROM extract.{name}")
+    for period, kind, year in cursor.fetchall():
+        cursor.execute(
+            f"UPDATE extract.{name} SET period_shown = %s "
+            "WHERE period IS %s AND period_kind IS %s AND year IS %s",
+            [shown(period, kind) if period else year, period, kind, year],
+        )
 
 
 class Results:
@@ -287,7 +313,10 @@ def column_kind(field) -> str:
 
 def table_kinds(model) -> dict:
     fields = {field.name: field for field in model._meta.fields}
-    return {name: column_kind(fields[name]) for name in table_columns(model)}
+    found = {name: column_kind(fields[name]) for name in table_columns(model)}
+    if model in (IndicatorValue, IndicatorAverage):
+        found["period_shown"] = "text"
+    return found
 
 
 def dataset_name(dataset: Dataset) -> str:
@@ -322,6 +351,7 @@ def known_for(owner, notebook=None) -> dict:
         "datasets": datasets,
         "councils": councils(),
         "areas": spending_areas(),
+        "sources": sources.catalogue(),
         "last": last,
     }
 
@@ -347,6 +377,9 @@ def write_flow_job(run: Run, folder: str) -> None:
     owner, flow = run.notebook.owner, run.flow
     known = known_for(owner, run.notebook)
     known.pop("last")
+    for key in sources.read_by(flow):  # what the kernel may read, as it was copied
+        if key in known["sources"]:
+            known["tables"][source_name(key)] = known["sources"][key]["columns"]
     wanted = {
         block["settings"].get("dataset")
         for block in flow["blocks"]
@@ -390,7 +423,8 @@ def execute(run: Run) -> None:
         if run.flow is None and not NOTEBOOKS_RUN:
             raise RunError("Notebooks no longer run. Rebuild this one as a flow.")
         with tempfile.TemporaryDirectory(prefix="flow-") as folder:
-            write_extract(owner, Path(folder, "silver.sqlite3"), reads_spending(run.flow))
+            write_extract(owner, Path(folder, "silver.sqlite3"), reads_spending(run.flow),
+                          tuple(sources.read_by(run.flow)))  # fmt: skip
             if run.flow is None:
                 Path(folder, "cells.json").write_text(json.dumps(run.cells), encoding="utf-8")
                 run_kernel(folder, results, stopped)

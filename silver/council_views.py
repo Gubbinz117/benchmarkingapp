@@ -184,7 +184,8 @@ def year_range(request) -> dict:
     return {
         "start": start,
         "end": end,
-        "options": [(y, f"{y}-{(y + 1) % 100:02d}") for y in options],
+        # Every source: 2017 is the calendar year, or the split year that starts in it.
+        "options": [(y, f"{y} (or {y}-{(y + 1) % 100:02d})") for y in options],
     }
 
 

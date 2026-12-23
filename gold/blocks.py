@@ -47,8 +47,17 @@ TABLES = {
     "averages": "Averages",
     "expenditure": "Expenditure",
     "council_spending": "Council spending in detail (LFR)",
+    "source": "Another source's table",
     "dataset": "One of your datasets",
 }
+SOURCE_KEY = re.compile(r"^[a-z0-9_]{1,30}\.[a-z0-9_]{1,80}$")
+
+
+def source_name(key: str) -> str:
+    """A source table's name in a flow's copy of the data, such as source__ci__services."""
+    if not SOURCE_KEY.match(key):
+        raise BlockError("Choose one of the sources' tables.")
+    return "source__" + key.replace(".", "__")
 
 
 class BlockError(Exception):
@@ -83,6 +92,12 @@ BLOCKS = {
                 "label": "Return",
                 "type": "area",
                 "when": ["table", "council_spending"],
+            },
+            {
+                "name": "source_table",
+                "label": "Source's table",
+                "type": "source",
+                "when": ["table", "source"],
             },
         ],
     },
@@ -528,6 +543,13 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                         "Choose one of your datasets. It may have been renamed or deleted."
                     )
                 return {"out": dict(known["datasets"][name])}
+            if table == "source":
+                key = settings.get("source_table", "")
+                if key not in known.get("sources", {}):
+                    raise BlockError(
+                        "Choose one of the sources' tables. It may have been renamed or removed."
+                    )
+                return {"out": dict(known["sources"][key]["columns"])}
             if table in ("indicator_values", "averages"):
                 choice(settings, "price_basis", ("real", "cash", ""), "the money basis")
             if table == "council_spending" and settings.get("service_area"):
@@ -786,6 +808,8 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
         case "read":
             if settings["table"] == "dataset":
                 return {"out": context.read_dataset(settings["dataset"])}
+            if settings["table"] == "source":
+                return {"out": context.read_table(source_name(settings["source_table"]), {})}
             equal = {}
             if settings["table"] in ("indicator_values", "averages") and settings.get(
                 "price_basis"

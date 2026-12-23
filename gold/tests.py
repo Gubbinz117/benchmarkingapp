@@ -250,6 +250,61 @@ class FlowRunTests(SignedIn, TransactionTestCase):
             self.run_flow(flow(table="indicators"))
         self.assertFalse(wrote.call_args.args[2])
 
+    def test_a_flow_reads_another_sources_table_with_its_breakdowns(self):
+        from silver.models import SourceTable, SourceValue
+
+        table = SourceTable.objects.create(
+            source="ci", key="ci.services", title="Care services", period_kind="month",
+            dims={"service": {"title": "Service"}, "measure": {"title": "Odd name"}},
+            measures={"lowest": {"title": "Lowest grade", "unit": "number"}},
+            built_at=timezone.now(),
+        )  # fmt: skip
+        for area, number, grade in (("Fife", "CS1", 5), ("Fife", "CS2", 3), ("Angus", "CS3", 4)):
+            SourceValue.objects.create(
+                table=table, area=area, area_type="council", period="2026-11", measure="lowest",
+                dims={"service": number, "measure": "x"}, value=grade,
+            )  # fmt: skip
+        flow = flow_of(
+            ("read", {"table": "source", "source_table": "ci.services"}),
+            ("filter", {"match": "all", "conditions": [
+                {"column": "area", "test": "=", "value": "Fife"}]}),
+            ("save", {"name": "Fife services", "descriptions": {}}),
+        )  # fmt: skip
+        run = self.run_flow(flow)
+        self.assertEqual(run.state, "done", (run.error, run.outputs))
+        dataset = run.notebook.datasets.get()
+        self.assertEqual(dataset.row_count, 2)
+        names = [column["name"] for column in dataset.columns]
+        self.assertIn("service", names)
+        self.assertIn("measure_breakdown", names)  # never hides the measure column
+        import gzip
+
+        text = gzip.decompress(dataset.content).decode()
+        self.assertIn("November 2026", text)
+        self.assertIn("CS2", text)
+        before = runner.inputs_key(self.user, flow)
+        SourceTable.objects.filter(pk=table.pk).update(built_at=timezone.now())
+        self.assertNotEqual(runner.inputs_key(self.user, flow), before)  # rebuilt: run again
+        bad = flow_of(("read", {"table": "source", "source_table": "ci.gone"}))
+        self.assertEqual(self.run_flow(bad).state, "failed")
+
+    def test_figures_carry_their_period_in_words(self):
+        IndicatorValue.objects.create(
+            source_row=1, price_basis="cash", code="ECON12a", local_authority="Fife",
+            year="2024-25", value=3, period="2025-03", period_kind="month", period_basis="proved",
+        )  # fmt: skip
+        enrich_stale()
+        run = self.run_flow(flow_of(
+            ("read", {"table": "indicator_values", "price_basis": ""}),
+            ("save", {"name": "Figures", "descriptions": {}}),
+        ))  # fmt: skip
+        self.assertEqual(run.state, "done", (run.error, run.outputs))
+        import gzip
+
+        text = gzip.decompress(run.notebook.datasets.get().content).decode()
+        self.assertIn("period_shown", text.splitlines()[0])
+        self.assertIn("March 2025", text)
+
     def test_new_spending_reruns_only_flows_that_read_it(self):
         def flow(table):
             return {"blocks": [{"id": "b1", "kind": "read", "settings": {"table": table}}]}

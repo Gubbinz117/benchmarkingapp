@@ -148,6 +148,7 @@ def notebook_page(request, pk):
         "datasets": sorted(known["datasets"]),
         "councils": known["councils"],
         "areas": known["areas"],
+        "sources": [[key, item["title"]] for key, item in known["sources"].items()],
         "functions": HELP,
         "state": page_state(notebook),
     }

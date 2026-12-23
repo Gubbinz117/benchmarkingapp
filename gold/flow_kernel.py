@@ -53,6 +53,8 @@ class Context:
                 f"SELECT * FROM {name} WHERE {where}", database, params=list(equal.values())
             )
         if raw:
+            # The ready-made report works out its own periods, as it did before this column.
+            frame = frame.drop(columns=["period_shown"], errors="ignore")
             for column in {"is_latest", "own_figures"} & set(frame.columns):
                 frame[column] = frame[column].astype(bool)
             return frame

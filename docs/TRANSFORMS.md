@@ -16,7 +16,7 @@ take more than one input (join, append) and feed more than one block. Saved as J
 
 | Group | Blocks |
 |---|---|
-| Read | An indicator table, values, averages, expenditure, any newer silver table, or one of the person's own datasets |
+| Read | The LGBF's indicators, figures and averages (each figure with `period_shown`, the period it really covers in words, beside the LGBF's `year`), expenditure, council spending, **any other source's table** (one long table: area, period, `period_shown`, `lgbf_year`, measure, value, text and a column per breakdown; `gold/sources.py`, copied only for flows that read it), or one of the person's own datasets |
 | Rows | Filter (conditions built from lists, no typing code), Keep top or bottom N, Remove duplicates, Sort |
 | Columns | Keep or remove, Rename, Change type, Fill blanks, Split text, Join text |
 | Calculate | New column from a formula: arithmetic, round, if and case, text, dates, blanks |

@@ -654,6 +654,9 @@ function control_for(item, definition) {
     case "area":
       return field(definition.label, options(make("select", { onchange: (event) => update(event.target.value, true) }),
         [["", "All"], ...start.areas.map((value) => [value, value])], settings[key]));
+    case "source":
+      return field(definition.label, options(make("select", { onchange: (event) => update(event.target.value, true) }),
+        [["", "Choose…"], ...start.sources], settings[key]));
     case "text":
       return field(definition.label, make("input", { value: settings[key] ?? "", maxLength: 200, oninput: (event) => typing(event.target.value) }));
     case "number":

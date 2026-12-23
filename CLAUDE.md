@@ -112,6 +112,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     and periods. A new source table appears by itself; its checks show where `Rebuild.table` names it.
 - `gold/`: people's own datasets, made by flows of building blocks from their own silver layer (`docs/TRANSFORMS.md`).
   The model is still called `Notebook`, with the flow in `flow`. Old Python notebooks can't run (`NOTEBOOKS_RUN`).
+  - Flows read every source's tables (`gold/sources.py`: copied only when read; a rebuilt table reruns the flows that read
+    it). Figures and averages carry `period_shown`. A saved dataset holds up to 250,000 rows.
   - `formula.py`, `blocks.py` and `flow.py` have no Django: they also run in `flow_kernel.py`. A new block needs its
     form in `BLOCKS`, a check in `plan()` and its work in `run()`. Never `eval` or build SQL from what people type.
   - `run_jobs` (in `core`, its own process) sends the outbox, makes PDFs and runs flows, one at a time. `runner.py`
