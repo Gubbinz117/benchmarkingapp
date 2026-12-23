@@ -55,11 +55,12 @@
   Still to do there: a council summary, complaints by year, old themes' grades.
 - **Demo link built** (in 0.9.8): `accounts/demo.py`, People → Demo link, `/demo/`. docs/SIGN_UP.md.
   The review of small differences waits until the user says (their choice, 2026-12-22).
-- **Flows read every source's tables; true periods in flows** (2026-12-23, not released): `gold/sources.py`.
+- **Flows read every source's tables; true periods in flows** (in 0.9.10): `gold/sources.py`.
 - **Open: repeated notices.** On 2026-12-23 about 20 "Can't share SWF/SHS history" ntfy notices arrived at once, though
   the collector's log shows each told once. The user chose logging over a limit (a limit would hide changes after
   updates): notices now log `Notice N queued ... (from <steps>, process P)` and `Notice N sent`, and checks log what
   they remember. Read those lines in the collector's log if it happens again.
+- **0.9.10 prepared** (2026-12-23): flows read every source; period_shown; notice logging. Promote only when asked.
 - **0.9.9 live** (2026-12-23, confirmed by its health page): history indexes take long addresses (swf, shs failed to share); an engine bump
   alone rebuilds nothing (`datasets.BASE_ENGINE`). Promote only when asked.
 - **0.9.8 live** (2026-12-23; slow until its one-off full rebuild finished): demo link, Care Inspectorate, removal of personal details. No new variables. Promote only when asked.

@@ -1,6 +1,10 @@
 # Changelog
 
-## Not released yet
+## 0.9.10 (2026-12-23)
+
+Nothing to change in Portainer. **What to try:** My datasets → a new flow → Read → "Another source's table" →
+a Care Inspectorate table, then a Filter for your council and Save dataset. Read the LGBF's figures and look for
+the `period_shown` column.
 
 - **Flows read every source's tables.** A Read block's new choice, "Another source's table", gives any table on the
   Data map (the Care Inspectorate's services, SEPA's waste, Nomis's claimants...): one row per figure, with the
