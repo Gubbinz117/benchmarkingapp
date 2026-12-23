@@ -8,6 +8,7 @@
 {% include "silver/detail_sources.html" with tab="detail" %}
 <form class="filters">
   <input type="hidden" name="table" value="{{ table.key }}">
+  {% if not charts %}<input type="hidden" name="view" value="table">{% endif %}
   <label>Council <select name="council" data-submit>{% for option in councils %}<option{% if option == council %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
   <label>Compare with <select name="group" data-submit>{% for key, name in groups %}<option value="{{ key }}"{% if key == group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
   <label>Figure <select name="measure" data-submit>{% for key, name in measures %}<option value="{{ key }}"{% if key == measure %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
@@ -18,6 +19,8 @@
   <noscript><button type="submit">Show</button></noscript>
 </form>
 
+<nav class="switch" aria-label="Show as">{% for name, query, on in switch %}<a href="?{{ query }}"{% if on %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+
 <section class="card made">
   <h2>How it's made</h2>
   <p>Rebuilt from {{ table.title }} ({{ table.source|upper }}), as a check of our reading: never instead of the LGBF's figure.
@@ -26,7 +29,11 @@
 </section>
 
 <h2>{{ what }}{% if split_title %}, by {{ split_title|lower }}{% endif %} <small>{{ period_shown }}</small></h2>
-<div class="card table">
+{% if charts %}<div class="card chart-card">
+  <p class="legend"><span><span class="key k-council"></span>{{ council }}</span><span><span class="key k-family"></span>Group median</span><span><span class="key k-scotland"></span>Scotland median</span><span><span class="key band"></span>Group's range</span></p>
+  {{ chart_within|safe }}
+</div>
+{% else %}<div class="card table">
 <table class="years detail-within">
   <thead><tr><th>{{ split_title|default:"" }}</th><th>{{ council }}</th><th>Group median</th><th>Scotland median</th><th><span class="hidden">{{ council }} against the group</span></th></tr></thead>
   <tbody>
@@ -35,10 +42,18 @@
   </tbody>
 </table>
 </div>
+{% endif %}
 <p><small>Medians we work out from the councils' own figures ({{ count }} councils have one). Above or below says nothing about better or worse: that depends on the figure.</small></p>
 
 <h2>Across the councils <small>{{ period_shown }}</small></h2>
-<div class="card table">
+{% if charts %}<div class="card chart-card">
+  {% if col_options|length > 1 %}<form class="filters">{% for key, values in request.GET.lists %}{% if key != "col" %}{% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endif %}{% endfor %}
+    <label>{{ split_title }} <select name="col" data-submit>{% for key, name in col_options %}<option value="{{ key }}"{% if key == col %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <noscript><button type="submit">Show</button></noscript></form>{% endif %}
+  <p class="legend"><span><span class="key k-council"></span>{{ council }}</span><span><span class="key k-family"></span>Group median</span><span><span class="key k-scotland"></span>Scotland median</span></p>
+  {{ chart_across|safe }}
+</div>
+{% else %}<div class="card table">
 <table class="years">
   <thead><tr><th>Council</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
   <tbody>
@@ -47,10 +62,12 @@
   </tbody>
 </table>
 </div>
+{% endif %}
 {% if more_columns %}<p><small>And {{ more_columns }} more: choose one under {{ split_title }} to see it.</small></p>{% endif %}
 
-<h2>{{ council }} over time</h2>
-<div class="card table">
+<h2>{{ council }} over time{% if charts and col_label %} <small>{{ col_label }}</small>{% endif %}</h2>
+{% if charts %}<div class="card chart-card aligned" style="--cols: {{ times|length }}"><div class="aligned-inner">{{ chart_time|safe }}<div class="times" aria-hidden="true"><span></span><span class="each">{% for time in times %}<span>{{ time }}</span>{% endfor %}</span><span></span></div></div></div>
+{% else %}<div class="card table">
 <table class="years">
   <thead><tr><th>{{ split_title|default:"" }}</th>{% for time in times %}<th>{{ time }}</th>{% endfor %}</tr></thead>
   <tbody>
@@ -58,6 +75,7 @@
   </tbody>
 </table>
 </div>
+{% endif %}
 <p><small>{{ table.title }}, in the source's own periods. The indicator always uses the LGBF's figure; this is the detail behind it.</small></p>
 {% endif %}
 {% endblock %}

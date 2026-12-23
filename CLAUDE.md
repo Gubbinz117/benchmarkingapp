@@ -107,7 +107,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - `detail.py`: an indicator's **Detail** tab (user's request, 2026-12-23): the source tables its rebuild reads (`Rebuild.table`,
     `shows` for what's first), broken down by any breakdown, within the council, across a group (family, all, own) and over time,
     in the table's own periods, with medians we work out. Cost indicators' Detail is the spending page, with the same parts across councils.
-    A new rebuild with a `table` gives its indicator a Detail tab by itself.
+    Chart or table (`?view=table`); `detail_charts.py` draws the charts on the server. A new rebuild with a `table` gives
+    its indicator a Detail tab by itself.
   - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF
     figures, on the council and indicator pages. They never change the figure.
   - The ready-made report's data step (`reports/starter.DATA`) puts the true period in `year`, and the LGBF's

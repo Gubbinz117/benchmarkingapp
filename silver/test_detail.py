@@ -68,6 +68,19 @@ class DetailTests(SignedIn, TestCase):
         page = self.client.get(url.replace("split=domain", "split=") + "&d_domain=vision")
         self.assertAlmostEqual(page.context["within"][0]["council"], 0.03)
 
+    def test_switches_between_charts_and_tables(self):
+        url = "/indicators/CHN17/detail/?council=Fife&measure=concern&per=valid&split=domain"
+        page = self.client.get(url + "&col=vision")
+        self.assertContains(page, 'class="dot-chart"')
+        self.assertContains(page, 'class="bar-chart"')
+        self.assertContains(page, "Fife: 3.0%")  # vision, as a tooltip on Fife's bar
+        self.assertContains(page, "view=table")
+        self.assertNotContains(page, 'class="years detail-within"')
+        page = self.client.get(url + "&view=table")
+        self.assertContains(page, 'class="years detail-within"')
+        self.assertNotContains(page, 'class="dot-chart"')
+        self.assertContains(page, 'name="view" value="table"')  # kept when choices change
+
     def test_compares_with_my_own_group(self):
         group = CouncilGroup.objects.create(owner=self.user, name="Mine", councils=["Angus"])
         page = self.client.get(f"/indicators/CHN17/detail/?council=Fife&group=g{group.pk}")

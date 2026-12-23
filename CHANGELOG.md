@@ -8,6 +8,9 @@
   every council in the group side by side, and over time. Choose the period, the group (family, all councils or
   one of yours) and the breakdown. For cost indicators, the spending page now also compares the same parts of the
   cost across the group's councils for a year.
+- **Chart or table** on the Detail tab: a Chart / Table switch at the top. The charts: your council's dot on the
+  group's range with both medians, part by part; the group's councils as bars for one part; and your council over time
+  against the group's median, range and Scotland's median. Charts are the default.
 
 ## 0.9.10 (2026-12-23)
 

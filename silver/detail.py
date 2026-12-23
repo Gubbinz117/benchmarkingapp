@@ -84,7 +84,7 @@ class Choice:
     period: str = ""
 
 
-def rows_of(table: SourceTable, measures, period: str = "", council: str = ""):
+def rows_of(table: SourceTable, measures, period: str = "", council: str = "", during=()):
     rows = SourceValue.objects.filter(
         table=table, area_type="council", measure__in=[m for m in measures if m]
     ).exclude(value=None)
@@ -92,6 +92,8 @@ def rows_of(table: SourceTable, measures, period: str = "", council: str = ""):
         rows = rows.filter(period=period)
     if council:
         rows = rows.filter(area=council)
+    if during:
+        rows = rows.filter(period__in=during)
     return rows.values_list("area", "period", "measure", "dims", "value")
 
 
@@ -204,7 +206,10 @@ def unit_of(table: SourceTable, choice: Choice, got: dict) -> str:
     return {"fraction": SHARE, "percent": PERCENT, "pounds": POUNDS}.get(unit, "")
 
 
-def view(user, code: str, choice: Choice, council: str, members: list[str]) -> dict:
+def view(
+    user, code: str, choice: Choice, council: str, members: list[str], col: str = "",
+    charts: bool = False,
+) -> dict:  # fmt: skip
     """What the page shows: the council within, councils across, and the council over time."""
     table = choice.table
     every = periods(table, choice.measure)
@@ -225,6 +230,8 @@ def view(user, code: str, choice: Choice, council: str, members: list[str]) -> d
             "label": label(table, choice.split, across),
             "council": at(council, across),
             "group": middle(at(area, across) for area in members),
+            "low": min((v for a in members if (v := at(a, across)) is not None), default=None),
+            "high": max((v for a in members if (v := at(a, across)) is not None), default=None),
             "scotland": middle(at(area, across) for area in everyone),
         }
         for across in columns
@@ -246,7 +253,16 @@ def view(user, code: str, choice: Choice, council: str, members: list[str]) -> d
         }
         for column in columns
     ]
+    unit = unit_of(table, choice, got)
+    col = col if col in shown_columns else shown_columns[0]
+    drawn = {}
+    if charts:
+        drawn = draw(choice, council, members, everyone, within, col, lately, unit, at)
     return {
+        **drawn,
+        "col": col,
+        "col_options": [(c, label(table, choice.split, c)) for c in shown_columns],
+        "col_label": label(table, choice.split, col) if choice.split else "",
         "period_shown": shown(choice.period, table.period_kind),
         "periods": [(period, shown(period, table.period_kind)) for period in every],
         "breakdowns": [
@@ -267,7 +283,7 @@ def view(user, code: str, choice: Choice, council: str, members: list[str]) -> d
         "footer": footer,
         "times": [shown(period, table.period_kind) for period in lately],
         "over_time": over_time,
-        "unit": (unit := unit_of(table, choice, got)),
+        "unit": unit,
         "what": measure_title(table, choice.measure)
         + (
             f" {'as a share of' if unit == SHARE else 'per'} "
@@ -276,4 +292,42 @@ def view(user, code: str, choice: Choice, council: str, members: list[str]) -> d
             else ""
         ),
         "count": len(everyone),
+    }
+
+
+def draw(choice, council, members, everyone, within, col, lately, unit, at) -> dict:
+    """The three charts, for the chart view."""
+    from . import detail_charts
+
+    table = choice.table
+    history = figures(choice, rows_of(table, (choice.measure, choice.per), during=lately))
+
+    def then(area, period):
+        return history.get((area, period), {}).get(col)
+
+    in_group = [[then(a, p) for a in members] for p in lately]
+    title = measure_title(table, choice.measure)
+    return {
+        "chart_within": detail_charts.against(within, council, unit),
+        "chart_across": detail_charts.bars(
+            [(area, at(area, col), area == council) for area in members],
+            [
+                ("Group median", middle(at(a, col) for a in members), "family"),
+                ("Scotland median", middle(at(a, col) for a in everyone), "scotland"),
+            ],
+            unit,
+        ),
+        "chart_time": detail_charts.over_time(
+            [shown(p, table.period_kind) for p in lately],
+            council,
+            [then(council, p) for p in lately],
+            [middle(found) for found in in_group],
+            [middle(then(a, p) for a in {area for area, _ in history}) for p in lately],
+            [
+                (min(f), max(f)) if (f := [v for v in found if v is not None]) else (None, None)
+                for found in in_group
+            ],
+            unit,
+            title,
+        ),
     }

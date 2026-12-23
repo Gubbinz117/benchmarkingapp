@@ -298,12 +298,15 @@ def indicator_detail(request, code):
     group, options, members = chosen_group(request, code, council)
     fixed = {name: request.GET[f"d_{name}"] for name in table.dims if f"d_{name}" in request.GET}
     split = request.GET.get("split")
+    charts = request.GET.get("view") != "table"
 
     def show(across):
         made = detail.Choice(
             table, measure, per, across or "", dict(fixed), request.GET.get("period", "")
         )
-        return made, detail.view(request.user, code, made, council, members)
+        return made, detail.view(
+            request.user, code, made, council, members, request.GET.get("col", ""), charts
+        )
 
     choice, found = show(split)
     if split is None and (best := most_values(found)):
@@ -325,10 +328,24 @@ def indicator_detail(request, code):
             "split": choice.split,
             "period": choice.period,
             "made": how_made(code, tables),
+            "charts": charts,
+            "switch": switch_links(request),
             "differs": mismatches.notes(code),
             **found,
         },
     )
+
+
+def switch_links(request) -> list[tuple[str, str, bool]]:
+    """Chart and Table, each keeping everything else that's chosen."""
+    found = []
+    for name, value in (("Chart", "chart"), ("Table", "table")):
+        asked = request.GET.copy()
+        asked["view"] = value
+        found.append(
+            (name, asked.urlencode(), (request.GET.get("view") == "table") == (value == "table"))
+        )
+    return found
 
 
 def most_values(found: dict) -> str:

@@ -429,3 +429,24 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 .made h2 { margin-top: 0; }
 .made p { margin: .25rem 0 0; }
 .detail-within .against { color: var(--fg-3); text-align: left; }
+
+/* The Detail tab's charts (silver/detail_charts.py). */
+.switch { display: inline-flex; margin: 0 0 1rem; border: 1px solid var(--line-control); border-radius: 6px; overflow: hidden; }
+.switch a { padding: .375rem .875rem; color: var(--fg); text-decoration: none; }
+.switch a + a { border-left: 1px solid var(--line-control); }
+.switch a[aria-current] { background: var(--brand-bg); color: var(--brand-fg); font-weight: 600; }
+.chart-card .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 .75rem; font-size: .875rem; color: var(--fg-2); }
+.dot-row, .bar-row { display: grid; grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr) 5.5rem; align-items: center; gap: .75rem; min-height: 1.75rem; }
+.dot-row .what, .bar-row .what { font-size: .875rem; overflow-wrap: anywhere; }
+.dot-row .value, .bar-row .value { text-align: right; font-variant-numeric: tabular-nums; font-size: .875rem; }
+.dot-row .track, .bar-row .track { position: relative; height: 1.25rem; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; }
+.dot-row .range { position: absolute; top: .25rem; height: .75rem; background: var(--band); border-radius: 3px; }
+.dot-row .mark { position: absolute; top: .125rem; width: 3px; height: 1rem; margin-left: -1.5px; background: var(--series); border-radius: 2px; }
+.dot-row .mark.k-council { top: .1875rem; width: .875rem; height: .875rem; margin-left: -.4375rem; border-radius: 50%; border: 2px solid var(--bg-card); }
+.bar-row .bar { position: absolute; top: .25rem; height: .75rem; background: var(--line-strong); border-radius: 0 3px 3px 0; }
+.bar-row .bar.k-council { background: var(--series); }
+.bar-row.own .what, .bar-row.own .value { font-weight: 700; }
+.bar-row .median { position: absolute; top: 0; width: 2px; height: 1.25rem; margin-left: -1px; background: var(--series); }
+@media (forced-colors: active) { .dot-row .mark, .bar-row .bar, .bar-row .median { background: CanvasText; } .dot-row .range { background: GrayText; } }
+.times { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--gutter); font-size: .75rem; color: var(--fg-3); }
+.times .each { display: flex; } .times .each > span { flex: 1 1 0; min-width: 0; padding: 0 2px; text-align: center; font-size: .6875rem; }
