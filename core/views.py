@@ -161,8 +161,10 @@ def council_map(request):
 
 def other_sources() -> list[dict]:
     """The other public sources, read whole: their files, tables and checks, for the Data page."""
+    from django.db.models import Count
+
     from bronze import public
-    from silver.models import SourceCheck, SourceTable
+    from silver.models import SourceCheck, SourceRevision, SourceTable
 
     found = []
     for source, title in public.SOURCES.items():
@@ -177,12 +179,19 @@ def other_sources() -> list[dict]:
         for build in Build.objects.filter(source__startswith=f"{source}."):  # newest first
             builds.setdefault(build.source, build)
         names = {f"{source}.{t.key.partition('.')[2]}" for t in tables} | set(builds)
+        revised = dict(
+            SourceRevision.objects.filter(table__source=source)
+            .values("table__key")
+            .annotate(n=Count("id"))
+            .values_list("table__key", "n")
+        )
         check = SourceCheck.objects.filter(source=source).first()
         found.append({
             "source": source, "title": title, "files": files,
             "check": Check.objects.filter(source=source).first(),
             "tables": [{"name": name, "table": next((t for t in tables if t.key == name), None),
-                        "build": builds.get(name)} for name in sorted(names)],
+                        "build": builds.get(name), "revised": revised.get(name, 0)}
+                       for name in sorted(names)],
             "rebuilt": check,
             "compared": sum(sum(v.values()) for v in check.compared.values()) if check else 0,
         })  # fmt: skip

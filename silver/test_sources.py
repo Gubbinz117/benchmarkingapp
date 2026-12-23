@@ -18,7 +18,14 @@ from bronze.lfr import save_version
 from bronze.models import Snapshot
 
 from . import areas, datasets, packs, rebuilds, tidy
-from .models import Acceptance, IndicatorValue, SourceCheck, SourceTable, SourceValue
+from .models import (
+    Acceptance,
+    IndicatorValue,
+    SourceCheck,
+    SourceRevision,
+    SourceTable,
+    SourceValue,
+)
 
 COUNCILS = json.loads((Path(settings.BASE_DIR) / "packs/lgbf/1.json").read_text())["councils"]
 SPEC = {
@@ -875,6 +882,28 @@ class BuildTests(TestCase):
         self.assertEqual(
             SourceValue.objects.get(area="Fife", period="2013-14", measure="reviews").value, 101
         )
+
+    def test_a_new_version_records_each_figure_it_revised(self):
+        self.build()
+        self.save(CSV.replace("100,80", "101,80"))
+        self.build()
+        revision = SourceRevision.objects.get()
+        self.assertEqual(
+            (revision.area, revision.period, revision.measure, revision.before, revision.after),
+            ("Fife", "2013-14", "reviews", 100, 101),
+        )
+        self.assertEqual(revision.snapshot.source, "test_file")
+        self.save(CSV.replace("100,80", "101.004,80"))  # rounding alone isn't a revision
+        self.build()
+        self.assertEqual(SourceRevision.objects.count(), 1)
+        from accounts.models import User
+
+        self.client.force_login(User.objects.create(username="someone"))
+        page = self.client.get("/data/revisions/?table=phs.reviews&council=Fife")
+        self.assertEqual(page.context["rows"][0]["before"], "100")
+        self.assertEqual(page.context["rows"][0]["after"], "101")
+        self.assertContains(page, "Fife")
+        self.assertContains(self.client.get("/data/"), "1 revised")
 
     def test_a_version_that_loses_a_council_is_held_back_until_accepted(self):
         self.build()

@@ -73,6 +73,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     "<4" cells are marks; a period's note ("2025-2026 [n]") flags its line; "2019 Quarter 1".
     Engine 10: `section` reads lines between two headings (two tables on a sheet), `area.scotland` names Scotland's line, and
     "2025 [p]" year columns keep p or r as the flag. Keep a table under ~300,000 rows (memory): split by breakdown if bigger.
+    Revisions: `datasets.record_revisions` notes each figure a new version of a file changed (`SourceRevision`, only with the same
+    rules, rounding alone isn't one); `find_revisions` (the scheduler, once) finds those in versions saved before; `/data/revisions/`.
     Downloads send `ingest.AGENT`, a plain User-Agent of our own (NRS refuses Python's): never a browser's. And
     `rebuilds.py` checks the LGBF figures they're behind
     (`tolerance=None`: only the LGBF's own rounding). `explain` calls a difference a publisher's correction only if

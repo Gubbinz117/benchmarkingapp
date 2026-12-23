@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+{% block title %}Revised figures{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="{% url 'data' %}">Sources and data</a> › <span>Revised figures</span></nav>
+<h1>Revised figures</h1>
+<p>Figures a newer version of a source's file changed, newest first. Differences of rounding alone aren't counted, nor figures that appear where there were none. The LGBF's own amended figures are on each indicator's page.</p>
+<form method="get" class="filters">
+  <label>Table <select name="table" data-submit><option value="">Every table</option>{% for table in tables %}<option value="{{ table.key }}"{% if table.key == chosen %} selected{% endif %}>{{ table.title }} ({{ table.revised|intcomma }})</option>{% endfor %}</select></label>
+  <label>Council <select name="council" data-submit><option value="">Every council</option>{% for name in councils %}<option{% if name == council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+{% if rows %}<div class="card table"><table class="stack">
+  <thead><tr><th>Found</th><th>Table</th><th>Council</th><th>Period</th><th>Figure</th><th class="number">Was</th><th class="number">Now</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td data-label="Found">{{ row.found_at|date:"j M Y" }}</td><td data-label="Table">{{ row.table.title }}</td><td data-label="Council">{{ row.area }}</td><td data-label="Period">{{ row.period }}</td>
+    <td data-label="Figure">{{ row.measure }}{% if row.dims %} <small>{{ row.dims }}</small>{% endif %}</td><td class="number" data-label="Was">{{ row.before }}</td><td class="number" data-label="Now">{{ row.after }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if page.has_other_pages %}<p class="actions">{% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">Newer</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">Older</a>{% endif %}</p>{% endif %}
+{% else %}<p>No revised figures yet. They're found as new versions of the sources' files arrive.</p>{% endif %}
+{% endblock %}

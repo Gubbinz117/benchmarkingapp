@@ -19,7 +19,7 @@ from django.utils import timezone
 from bronze.models import Snapshot
 
 from . import packs, tidy
-from .models import Acceptance, Build, SourceTable, SourceValue
+from .models import Acceptance, Build, SourceRevision, SourceTable, SourceValue
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +152,32 @@ def catalogue(source: str, key: str, spec: dict, number: int) -> dict:
     }
 
 
+def revisions(old: dict, values) -> list[tuple]:
+    """(key, before, after) for each figure a new reading changed: `old` is {key: figure} from
+    the table as it was. Rounding alone isn't a revision (amendments.same), nor is a new figure
+    where there was none; a figure that's gone is (after None) only if its line is still read."""
+    from .amendments import same
+
+    found, kept = [], set()
+    for value in values:
+        key = value_key(value.area, value.period, value.measure, value.dims)
+        kept.add(key)
+        before = old.get(key)
+        if before is None:
+            continue
+        if value.value is None:
+            if not value.flag:  # a line left blank by a later version without saying why
+                continue
+            found.append((key, before, None))
+        elif not same(before, value.value):
+            found.append((key, before, value.value))
+    return found
+
+
+def value_key(area, period, measure, dims) -> tuple:
+    return (area, period, measure, json.dumps(dims or {}, sort_keys=True))
+
+
 def build_table(
     source: str, key: str, pack: dict, number: int, force: bool = False
 ) -> Build | None:
@@ -198,7 +224,16 @@ def build_table(
     with transaction.atomic():
         if record.ok:
             fields = catalogue(source, key, spec, number)
+            loaded = Build.objects.filter(source=name, ok=True).first()  # what's in the table
+            changed = (
+                loaded is not None
+                and loaded.mapping_hash == rules  # new rules read differently: not a revision
+                and loaded.saved_up_to
+                and loaded.saved_up_to != newest_id
+            )  # a new version of a file
             table, _ = SourceTable.objects.update_or_create(key=name, defaults=fields)
+            if changed:
+                record_revisions(table, reading.values, record.built_at, record.snapshot)
             SourceValue.objects.filter(table=table).delete()
             SourceValue.objects.bulk_create(
                 (SourceValue(table=table, area=v.area, area_type=v.area_type,
@@ -221,6 +256,24 @@ def build_table(
         name, record.row_count, record.error, record.problems,
     )  # fmt: skip
     return record
+
+
+def record_revisions(table, values, found_at, snapshot) -> int:
+    old = {
+        value_key(area, period, measure, dims): figure
+        for area, period, measure, dims, figure in SourceValue.objects.filter(table=table)
+        .exclude(value=None)
+        .values_list("area", "period", "measure", "dims", "value")
+        .iterator(chunk_size=5000)
+    }
+    found = revisions(old, values)
+    SourceRevision.objects.bulk_create(
+        (SourceRevision(table=table, area=key[0], period=key[1], measure=key[2],
+                        dims=json.loads(key[3]), before=before, after=after,
+                        found_at=found_at, snapshot=snapshot) for key, before, after in found),
+        batch_size=5000,
+    )  # fmt: skip
+    return len(found)
 
 
 def build_all(only: str = "") -> list[Build]:
@@ -274,3 +327,75 @@ def changes(pack: dict) -> tuple[str, list[str]]:
     if moved or gone:
         return "", [f"{moved:,} figures would change and {gone:,} would go."]
     return "", []
+
+
+def find_past_revisions(source: str, key: str, pack: dict) -> int:
+    """Revisions already in the saved versions: each file's version before its newest, read by
+    today's rules and compared with the table. Only for a table with none recorded yet, as the
+    rebuilds record them from then on. A version the rules can't read is passed over."""
+    from .models import SourceTable
+
+    spec, name = pack["tables"][key], f"{source}.{key}"
+    table = SourceTable.objects.filter(key=name).first()
+    snapshots = newest(spec)
+    if table is None or not snapshots or table.revisions.exists():
+        return 0
+    current = [
+        tidy.Value(area=area, area_type="", area_code="", period=period, year="",
+                   measure=measure, dims=dims, value=value, text="", flag=flag)
+        for area, period, measure, dims, value, flag in table.values.values_list(
+            "area", "period", "measure", "dims", "value", "flag"
+        ).iterator(chunk_size=5000)
+    ]  # fmt: skip
+    for snapshot in snapshots:
+        before = snapshot.older().last()
+        if before is None:
+            continue
+        try:
+            reading = read(spec, [before], pack["councils"], engine_of(pack))
+        except Exception:  # an older layout: today's rules don't read it
+            logger.info("%s: the version before %s can't be read by today's rules", name, snapshot)
+            continue
+        old = {
+            value_key(v.area, v.period, v.measure, v.dims): v.value
+            for v in reading.values
+            if v.value is not None
+        }
+        found = revisions(old, current)
+        SourceRevision.objects.bulk_create(
+            (SourceRevision(table=table, area=k[0], period=k[1], measure=k[2],
+                            dims=json.loads(k[3]), before=b, after=a,
+                            found_at=snapshot.ingested_at, snapshot=snapshot)
+             for k, b, a in found),
+            batch_size=5000,
+        )  # fmt: skip
+    return table.revisions.count()
+
+
+def find_all_past_revisions() -> int:
+    """find_past_revisions for every table, once for each newest set of files."""
+    from django.core.cache import cache
+
+    found = 0
+    for source in packs.TABLES:
+        try:
+            active = packs.active_pack(source)
+        except Exception:
+            continue
+        if active is None:
+            continue
+        for key, spec in active.content["tables"].items():
+            snapshots = newest(spec)
+            if not snapshots:
+                continue
+            marker = f"past-revisions:{source}.{key}:{max(s.pk for s in snapshots)}"
+            if cache.get(marker):
+                continue
+            try:
+                found += find_past_revisions(source, key, active.content)
+            except Exception:
+                logger.exception(
+                    "Source table %s.%s: couldn't look for past revisions", source, key
+                )
+            cache.set(marker, True, None)
+    return found

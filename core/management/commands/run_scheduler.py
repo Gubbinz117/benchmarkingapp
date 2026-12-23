@@ -63,6 +63,7 @@ class Command(BaseCommand):
                     history.start(source)  # a new install: the shared earlier versions first
                     public.ingest(source)
                 datasets.build_all()
+                datasets.find_all_past_revisions()  # once: those in files saved before
                 warm_cards()  # council pages' source cards, read ahead
                 if due or tidy:
                     compact()

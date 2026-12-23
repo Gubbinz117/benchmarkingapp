@@ -4,6 +4,7 @@
 {% block scripts %}{% if update and not update.finished_at %}<script src="{% static 'core/checking.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 <h1>Data</h1>
+<p><a href="{% url 'revisions' %}">Revised figures</a>: every figure a newer version of a source's file changed.</p>
 {% if user.is_staff %}<form method="post" action="{% url 'check-now' %}" class="check-now">{% csrf_token %}
   {% if update and not update.finished_at %}<button type="submit" disabled>{% if update.kind == "history" %}Getting historic files…{% else %}Checking for new files…{% endif %}</button>
   <span id="checking" role="status" data-status="{% url 'check-status' %}">{% if update.started_at %}This can take a few minutes{% else %}Starting{% endif %}. You can leave this page.</span>
@@ -118,7 +119,7 @@
     <thead><tr><th>Table</th><th>Clean data</th></tr></thead>
     <tbody>{% for row in item.tables %}{% with table=row.table last=row.build %}
       <tr><th scope="row">{% if table %}{{ table.title }}{% else %}{{ row.name }}{% endif %}</th>
-        <td data-label="Clean data">{% if table %}{{ table.row_count|intcomma }} figures{% if table.built_at %}, {{ table.built_at|date:"j M Y" }}{% endif %}{% endif %}
+        <td data-label="Clean data">{% if table %}{{ table.row_count|intcomma }} figures{% if table.built_at %}, {{ table.built_at|date:"j M Y" }}{% endif %}{% if row.revised %}; <a href="{% url 'revisions' %}?table={{ table.key|urlencode }}">{{ row.revised|intcomma }} revised</a>{% endif %}{% endif %}
           {% if last and not last.ok %}<span class="badge danger">{% if last.held %}Held back{% else %}Couldn't be read{% endif %}</span> {{ last.error }}
             {% if last.problems %}<ul class="problems">{% for problem in last.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
             {% if user.is_staff %}<form method="post" action="{% url 'accept' last.source %}">{% csrf_token %}<input type="hidden" name="build" value="{{ last.pk }}">

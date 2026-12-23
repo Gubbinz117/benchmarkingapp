@@ -698,6 +698,29 @@ class SourceValue(models.Model):
         return f"{self.table_id} {self.area} {self.period} {self.measure}"
 
 
+class SourceRevision(models.Model):
+    """A figure a newer version of a source's file changed (user's pick: revisions for every
+    source). Found when the table is rebuilt from the new version (datasets.py); differences of
+    rounding alone aren't revisions, nor is a figure that appears where there was none."""
+
+    table = models.ForeignKey(SourceTable, on_delete=models.CASCADE, related_name="revisions")
+    area = models.CharField(max_length=120)
+    period = models.CharField(max_length=10)
+    measure = models.CharField(max_length=60)
+    dims = models.JSONField(default=dict)
+    before = models.FloatField()
+    after = models.FloatField(null=True)  # none: the figure was taken away
+    found_at = models.DateTimeField()
+    snapshot = models.ForeignKey("bronze.Snapshot", on_delete=models.PROTECT, null=True)
+
+    class Meta:
+        ordering = ["-found_at", "area", "period", "measure"]
+        indexes = [models.Index(fields=["table", "area"], name="silver_revision_area")]
+
+    def __str__(self):
+        return f"{self.table_id} {self.area} {self.period} {self.measure}"
+
+
 class SourceCheck(models.Model):
     """A source's figures last used to rebuild LGBF indicators, and where they differ."""
 

@@ -24,6 +24,7 @@ from silver.indicator_views import (
     indicator_spending,
 )
 from silver.name_views import names_page
+from silver.revision_views import revisions
 from silver.views import accept, choose_pack, mapping_page
 
 urlpatterns = [
@@ -31,6 +32,7 @@ urlpatterns = [
     path("search/", search, name="search"),
     path("views/", saved_views, name="saved-views"),
     path("health/", health, name="health"),
+    path("data/revisions/", revisions, name="revisions"),
     path("views/save", save_view, name="save-view"),
     path("councils/", council_views.councils, name="councils"),
     path("councils/<str:name>/", council_views.council, name="council"),
