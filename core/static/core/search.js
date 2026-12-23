@@ -4,6 +4,12 @@ const form = document.getElementById("search");
 if (form) {
   const box = form.querySelector("input");
   const list = form.querySelector(".search-list");
+  const status = document.getElementById("search-status");
+  // Said by screen readers as the list changes; arrow down to reach the results.
+  const say = () => {
+    const found = list.querySelectorAll("li a").length;
+    status.textContent = found ? `${found} result${found === 1 ? "" : "s"}, arrow down to choose` : "Nothing matches";
+  };
   let timer = 0;
   let asked = "";
 
@@ -21,7 +27,7 @@ if (form) {
     const text = box.value.trim();
     if (text === asked) return;
     asked = text;
-    if (!text) { close(); return; }
+    if (!text) { close(); status.textContent = ""; return; }
     const url = new URL(form.action, location.href);
     url.searchParams.set("q", text);
     url.searchParams.set("panel", "1");
@@ -32,6 +38,7 @@ if (form) {
       place();
       list.hidden = false;
       box.setAttribute("aria-expanded", "true");
+      say();
     } catch {
       close();
     }

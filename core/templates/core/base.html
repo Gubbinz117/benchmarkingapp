@@ -24,6 +24,7 @@
       <label for="search-q" class="hidden">Search everywhere</label>
       <input id="search-q" type="search" name="q" placeholder="Search" autocomplete="off" aria-controls="search-list" aria-expanded="false">
       <div class="search-list" id="search-list" hidden></div>
+      <p class="hidden" id="search-status" role="status"></p>
     </form>
     <nav aria-label="Main">
       <a href="{% url 'home' %}"{% if here == "home" %} aria-current="page"{% endif %}>{% include "core/icons/home.svg" %}Overview</a>
