@@ -42,6 +42,7 @@ WORKBOOKS = ("xlsx", "xlsm", "xls", "ods", "csv")
 INDEX = re.compile(r"^index-(\d+)\.json$")
 FILE = re.compile(r"^[a-z0-9_-]+-\d{8}T\d{6}-[0-9a-f]{8}\.(?:csv|xlsx|xlsm|xls|ods|zip)\.gz$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
+MAX_URL = 2000  # gov.scot's file addresses reach 561 characters
 MAX_TOTAL = 2 * 1024 * 1024 * 1024
 MAX_INDEX = 20 * 1024 * 1024
 MAX_PAGES = 10
@@ -122,7 +123,7 @@ def read_index(content: bytes, family: str) -> list[dict]:
                 and when <= timezone.now()
                 and address.scheme == "https"
                 and address.hostname in FAMILIES[family].hosts
-                and len(version["url"]) <= 500
+                and len(version["url"]) <= MAX_URL
                 and SHA.match(version["sha256"])
                 and FAMILIES[family].allows(version["source"], version["format"])
                 and FILE.match(version["file"])

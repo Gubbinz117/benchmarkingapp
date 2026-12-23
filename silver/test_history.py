@@ -237,6 +237,7 @@ class HistoryTests(TestCase):
             ("source", "lfr_2024-25_00"),
             ("url", "https://evil.example/f.csv"),
             ("url", "javascript:alert(1)"),
+            ("url", "https://" + history.HOST + "/" + "x" * 2000),
             ("file", "../../app.sqlite3"),
             ("sha256", "x"),
             ("size", 10**12),
@@ -247,6 +248,9 @@ class HistoryTests(TestCase):
             index["versions"][0][key] = value
             with self.subTest(key), self.assertRaises(history.HistoryError):
                 history.read_index(json.dumps(index).encode(), "lgbf")
+        index = self.github.index()  # gov.scot's addresses can be long (561 characters)
+        index["versions"][0]["url"] = "https://" + history.HOST + "/" + "x" * 600
+        self.assertTrue(history.read_index(json.dumps(index).encode(), "lgbf"))
 
     def test_without_a_release_or_an_address_it_starts_with_todays_files(self):
         self.assertFalse(history.start("lgbf"))

@@ -4,6 +4,8 @@
 
 - A newer reading engine no longer rebuilds every table: only the rule packs that use it. 0.9.8's upgrade rebuilt
   every table after the redeploy, so pages were slow until it finished.
+- The collector can share the Welfare Fund's and the household survey's history: three of their files have web
+  addresses over 500 characters, which the history's index refused. It now takes up to 2,000.
 
 ## 0.9.8 (2026-12-23)
 
