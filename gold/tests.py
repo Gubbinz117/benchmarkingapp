@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.test import TestCase, TransactionTestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
@@ -219,6 +220,21 @@ class FlowRunTests(SignedIn, TransactionTestCase):
             execute(run)
         run.refresh_from_db()
         return run
+
+    def test_every_ready_made_flow_runs(self):
+        from gold.recipes import recipes
+
+        IndicatorValue.objects.filter(code="X1").update(price_basis="real", family_group="2")
+        for key, (_, _, flow) in recipes("Fife").items():
+            run = self.run_flow(clean(flow))
+            self.assertEqual(run.state, "done", (key, run.error, run.outputs))
+            self.assertTrue(run.notebook.datasets.exists(), key)
+        self.user.council = "Fife"
+        self.user.save()
+        answer = self.client.post(reverse("notebooks"), {"start": "family_gap", "name": ""})
+        made = Notebook.objects.latest("id")
+        self.assertRedirects(answer, reverse("notebook", args=[made.pk]))
+        self.assertEqual(made.name, "Fife against its family group's median")
 
     def test_council_spending_is_read_only_by_flows_that_ask_for_it(self):
         from silver.models import CouncilSpending

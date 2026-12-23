@@ -28,7 +28,9 @@
   <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100"></div>
   <div class="field"><label for="start">Start with</label><select id="start" name="start">
     <option value="blank">A table and a Save block</option>
-    <option value="ready">The ready-made report's data</option></select></div>
+    <option value="ready">The ready-made report's data</option>
+    <optgroup label="Ready-made flows">{% for key, label, help in recipes %}<option value="{{ key }}" title="{{ help }}">{{ label }}</option>{% endfor %}</optgroup></select>
+    <small>Ready-made flows are ordinary blocks: open one and change any of them. The name is the flow's own if you leave it blank.</small></div>
   <p class="actions"><button type="submit" class="primary">Create</button></p>
 </form>
 {% if notebooks %}

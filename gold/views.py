@@ -20,6 +20,7 @@ from .flow import FlowError, blank, check, clean
 from .formula import HELP
 from .ipynb import to_ipynb
 from .models import Dataset, Notebook, Run
+from .recipes import recipes
 from .runner import councils, known_for, queue
 
 PAGE_ROWS = 100
@@ -63,9 +64,13 @@ def notebook_list(request):
     if request.method == "POST":
         name = clean_name(request.POST.get("name", "")) or "Untitled"
         flow = starting_flow()
-        if request.POST.get("start") == "ready":
-            council = request.user.council or next(iter(councils()), "")
+        start = request.POST.get("start", "")
+        council = request.user.council or next(iter(councils()), "")
+        if start == "ready":
             flow = ready_flow(council) if council else flow
+        elif council and start in (made := recipes(council)):
+            label, _, flow = made[start]
+            name = clean_name(request.POST.get("name", "")) or label
         notebook = Notebook.objects.create(
             owner=request.user, name=free_name(request, name), cells=[], flow=flow
         )
@@ -78,6 +83,12 @@ def notebook_list(request):
         request,
         "gold/notebook_list.html",
         {
+            "recipes": [
+                (key, label, about)
+                for key, (label, about, _) in recipes(
+                    request.user.council or next(iter(councils()), "your council")
+                ).items()
+            ],
             "flows": [item for item in notebooks if item.is_flow],
             "notebooks": [item for item in notebooks if not item.is_flow],
         },
