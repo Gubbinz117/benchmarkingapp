@@ -64,7 +64,8 @@ def councils(request):
     """Their own council, or the first."""
     known = known_councils()
     name = request.user.council if request.user.council in known else known[0]
-    return redirect("council", name)
+    query = request.META.get("QUERY_STRING", "")  # a link to a topic keeps it
+    return redirect(reverse("council", args=[name]) + (f"?{query}" if query else ""))
 
 
 def own_groups(user) -> dict:
@@ -125,6 +126,7 @@ def council(request, name):
         "link": link,
         "state": state,
         "addable": [c for c in known if c != name and c not in choice.councils],
+        "is_mine": name == request.user.council,
         "add_groups": [g for g in groups.values() if g not in choice.groups],
     }
     if (key := request.GET.get("drill")) == "spending":

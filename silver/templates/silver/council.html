@@ -3,7 +3,8 @@
 {% block title %}{{ council }}{% endblock %}
 {% block content %}
 <div class="council-head">
-  <div class="grow"><small>Council</small><h1>{{ council }}</h1></div>
+  <div class="grow"><small>{% if is_mine %}Your council{% else %}Council{% endif %}</small><h1>{{ council }}</h1>
+    {% if not is_mine %}<form method="post" action="{% url 'choose-council' %}" class="make-mine">{% csrf_token %}<input type="hidden" name="council" value="{{ council }}"><input type="hidden" name="back" value="{{ here }}"><button type="submit" class="subtle">Make {{ council }} my council</button></form>{% endif %}</div>
   <form method="get" class="filters" aria-label="Council and years">
     {% for key, value in hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     <label>Council <select data-go>{% for name, href in council_links %}<option value="{{ href }}"{% if name == council %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>

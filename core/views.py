@@ -145,6 +145,9 @@ def choose_council(request):
     if layer.values(request.user).filter(local_authority=name).exists():
         request.user.council = name
         request.user.save(update_fields=["council"])
+    back = request.POST.get("back", "")
+    if back.startswith("/councils/") and "//" not in back:  # chosen on a council page
+        return redirect(back)
     return redirect("home")
 
 

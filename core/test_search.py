@@ -65,3 +65,26 @@ class BackLinkTests(SignedIn, TestCase):
         self.assertNotContains(elsewhere, "Back to")
         tab = "http://testserver/indicators/X1/properties/"
         self.assertNotContains(self.client.get("/indicators/X1/", HTTP_REFERER=tab), "Back to")
+
+
+class OwnCouncilTests(SignedIn, TestCase):
+    def test_a_link_to_a_topic_opens_it_for_your_council_and_you_can_change_it(self):
+        from silver.models import IndicatorValue
+
+        self.user.council = "Fife"
+        self.user.save()
+        response = self.client.get("/councils/?topic=housing-services")
+        self.assertEqual(response.headers["Location"], "/councils/Fife/?topic=housing-services")
+        Indicator.objects.create(code="X1", title="Cost", sort_code="X 1")
+        IndicatorValue.objects.create(
+            source_row=1, code="X1", local_authority="Angus", year="2024-25", price_basis="real",
+            value=1,
+        )  # fmt: skip
+        response = self.client.post(
+            "/council", {"council": "Angus", "back": "/councils/Angus/?topic=x"}
+        )
+        self.assertEqual(response.headers["Location"], "/councils/Angus/?topic=x")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.council, "Angus")
+        response = self.client.post("/council", {"council": "Fife", "back": "//elsewhere.example"})
+        self.assertEqual(response.headers["Location"], "/")

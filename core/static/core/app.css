@@ -510,3 +510,4 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 .crumbs { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .5rem; font-size: .875rem; color: var(--fg-3); }
 .crumbs > * + *::before { content: "›"; display: inline-block; margin-right: .25rem; color: var(--fg-3); text-decoration: none; }
 .came-from { margin: 0 0 .5rem; font-size: .875rem; }
+.make-mine button { font-size: .8125rem; color: var(--link); padding: 0; text-decoration: underline; }
