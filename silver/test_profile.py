@@ -79,3 +79,22 @@ class PlainWordsTests(SimpleTestCase):
         self.assertEqual(plain("Net Expenditure is taken from LFR02."), "")  # not what it is
         self.assertEqual(plain("This indicator shows the title.", "The title"), "")  # adds nothing
         self.assertTrue(plain("This indicator records " + "word " * 80).endswith("…"))
+
+
+class AlikeTests(SimpleTestCase):
+    def test_councils_ordered_by_distance_over_figures_on_one_scale(self):
+        from silver.profile import alike
+
+        names = [f"C{n}" for n in range(10)]
+        figures = {
+            "A": {name: float(n) for n, name in enumerate(names)},  # 0 to 9
+            "B": {name: 1000.0 * n for n, name in enumerate(names)},  # same order, other units
+        }
+        found = alike("C5", figures)
+        self.assertEqual([item["council"] for item in found[:2]], ["C4", "C6"])
+        self.assertAlmostEqual(found[0]["distance"], found[1]["distance"])
+        self.assertEqual(found[0]["shared"], 2)
+        figures["A"]["C4"] = None  # a council with too few shared figures is left out
+        del figures["B"]["C4"]
+        self.assertNotIn("C4", [item["council"] for item in alike("C5", figures)])
+        self.assertEqual(alike("Nowhere", figures), [])

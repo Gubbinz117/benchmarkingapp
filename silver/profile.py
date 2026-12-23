@@ -69,3 +69,40 @@ def unusual(value: float | None, others: list[float]) -> bool:
     if not spread:
         return False
     return abs(value - middle) / spread > UNUSUAL
+
+
+MOST_ALIKE = 5
+SHARED = 0.6  # of the council's own figures, for a comparison to count
+
+
+def alike(council: str, figures: dict[str, dict[str, float]]) -> list[dict]:
+    """The councils most like this one across all its latest figures (user's pick: similar
+    councils by the data). Each figure is put on one scale, its distance from the median in
+    robust spreads, so no figure counts more for its units; then councils are ordered by the
+    root mean square of the differences over the figures both have. `figures` is
+    {code: {council: value}}. Returns [{"council", "distance", "shared"}], nearest first."""
+    scaled: dict[str, dict[str, float]] = {}
+    for code, values in figures.items():
+        found = [v for v in values.values() if v is not None]
+        if len(found) < 8 or values.get(council) is None:
+            continue
+        middle = median(found)
+        spread = median(abs(v - middle) for v in found) * 1.4826
+        if not spread:
+            continue
+        scaled[code] = {a: (v - middle) / spread for a, v in values.items() if v is not None}
+    if not scaled:
+        return []
+    others = {a for values in scaled.values() for a in values} - {council}
+    found = []
+    for other in sorted(others):
+        gaps = [
+            (values[council] - values[other]) ** 2 for values in scaled.values() if other in values
+        ]
+        if len(gaps) < SHARED * len(scaled):
+            continue
+        found.append(
+            {"council": other, "distance": (sum(gaps) / len(gaps)) ** 0.5, "shared": len(gaps)}
+        )
+    found.sort(key=lambda item: item["distance"])
+    return found[:MOST_ALIKE]

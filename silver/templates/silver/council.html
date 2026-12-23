@@ -42,6 +42,11 @@
     <section class="card"><h2>Biggest changes in rank</h2>
       {% if moved %}<ol>{% for item in moved %}{% with by=item.row.previous_scot_rank_change %}<li><a href="#i-{{ item.indicator.code|slugify }}" title="{{ item.indicator|plain_words }}">{{ item.indicator.title }}</a> <small class="{% if by > 0 %}better{% else %}worse{% endif %}">{% if by > 0 %}up {{ by }}{% else %}down {{ by|stringformat:"d"|cut:"-" }}{% endif %} in Scotland</small></li>{% endwith %}{% endfor %}</ol>
       <p><small>Since the year before, among every council with a figure.</small></p>{% else %}<p><small>No changes in rank yet.</small></p>{% endif %}</section>
+    <section class="card" id="alike"><h2>Most alike in the figures</h2>
+      {% if alike %}<ol>{% for item in alike %}<li><a href="{{ item.href }}">{{ item.council }}</a>{% if item.shared < alike_of %} <small>{{ item.shared }} figures in common</small>{% endif %}</li>{% endfor %}</ol>
+      {% if alike_compare %}<p><a href="{{ alike_compare }}">Compare {{ council }} with these</a></p>{% endif %}
+      <p><small>Closest across the {{ alike_of }} latest LGBF figures, each put on the same scale first. Alike in figures, not in size or place: a family group is chosen for that.</small></p>
+      {% else %}<p><small>Too few figures to compare yet.</small></p>{% endif %}</section>
   </div>
   <div class="card table">
   <table class="stack">

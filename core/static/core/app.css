@@ -522,7 +522,7 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 .saved-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; }
 
 /* A council's profile on its overview */
-.profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0 0 1rem; }
 .profile h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .profile ol { margin: 0; padding-left: 1.25rem; display: grid; gap: .25rem; font-size: .875rem; }
 td .better, .profile .better { color: var(--ok-fg); font-weight: 600; }

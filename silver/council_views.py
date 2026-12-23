@@ -148,6 +148,12 @@ def council(request, name):
 
         context["results"] = council_results(request.user, name)
         context.update(council_profile(request.user, name, context["results"]))
+        query = link()
+        for item in context["alike"]:
+            item["href"] = reverse("council", args=[item["council"]]) + query
+        wanted = [f"c{item['council']}" for item in context["alike"]]
+        if wanted and not all(token in choice.tokens() for token in wanted):
+            context["alike_compare"] = link(**{"with": [*choice.tokens(), *wanted]})
     elif topic == "spending":
         context.update(spending(request, name, choice, years, basis, per))
     else:
@@ -237,13 +243,15 @@ def council_profile(user, council: str, results: list[dict]) -> dict:
     ):
         history.setdefault(code, []).append((year, value))
     everyone: dict[str, list] = {}
-    for code, value in (
+    by_council: dict[str, dict[str, float]] = {}
+    for code, area, value in (
         layer.values(user)
         .filter(price_basis="real", is_latest=True, code__in=codes)
         .exclude(value=None)
-        .values_list("code", "value")
+        .values_list("code", "local_authority", "value")
     ):
         everyone.setdefault(code, []).append(value)
+        by_council.setdefault(code, {})[area] = value
     groups = {item["row"].family_group for item in results}
     medians = {
         (code, year, group): middle
@@ -279,6 +287,8 @@ def council_profile(user, council: str, results: list[dict]) -> dict:
         "behind": [i for i in reversed(ranked) if i["row"].family_rank > 1][:6],
         "moved": moved[:6],
         "unusual_count": sum(1 for i in results if i["unusual"]),
+        "alike": profile.alike(council, by_council),
+        "alike_of": sum(1 for values in by_council.values() if council in values),
     }
 
 
