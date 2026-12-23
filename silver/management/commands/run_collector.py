@@ -1,6 +1,7 @@
 """The collector: check the published files once a day until stopped (docs/COLLECTOR.md)."""
 
 import logging
+import os
 import signal
 import sys
 import time
@@ -55,6 +56,7 @@ class Command(BaseCommand):
         for family in RuleDraft.objects.filter(
             state__in=(state.ASKED, state.HANDED, state.CHANGED)
         ).values_list("family", flat=True):
+            logger.info("Asked in the app: %s rules (process %s)", family, os.getpid())
             try:
                 call_command("watch_sources", propose=True, only=family)
             except Exception:

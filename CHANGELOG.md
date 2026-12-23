@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- The logs say more about notices: where each was asked for, when it's sent, and what the collector remembers
+  having told. About 20 "Can't share" notices reached the phone at once on 2026-12-23; the next time, the log
+  shows why.
+
 ## 0.9.9 (2026-12-23)
 
 Nothing to change in Portainer. **What to try:** after Pull and redeploy on both stacks, the collector's next check

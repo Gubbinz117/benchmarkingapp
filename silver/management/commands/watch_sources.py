@@ -91,6 +91,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, propose, only=None, **options):
         self.memory, self.now, self.told = Memory(), timezone.now(), False
+        logger.info(
+            "Check started: %s, process %s; remembers failed shares: %s",
+            f"only {only}" if only else "everything",
+            os.getpid(),
+            sorted(self.memory.get("share_failed", {})) or "none",
+        )
         self.github = (
             GitHub(settings.PACKS_REPO, settings.GH_TOKEN) if settings.PACKS_REPO else None
         )
@@ -118,7 +124,15 @@ class Command(BaseCommand):
                 failed += [name for name in shared() if not self.share(name)]
             self.still_watching()
         finally:
-            self.memory.save()
+            try:
+                self.memory.save()
+            except Exception:
+                logger.exception("Couldn't save what the check remembers, so it may tell again")
+                raise
+            logger.info(
+                "Check finished; remembers failed shares: %s",
+                sorted(self.memory.get("share_failed", {})) or "none",
+            )
             if settings.NTFY_URL:
                 send_waiting()
         if failed:
@@ -334,6 +348,8 @@ class Command(BaseCommand):
             logger.exception("Couldn't add to the shared history")
             if not failing.get(name):  # once, not at every try
                 self.tell(f"Can't share {name.upper()} history", "See the collector's log.")
+            else:
+                logger.info("%s: still can't share; told already, so not again", name)
             failing[name] = True
             return False
         failing.pop(name, None)

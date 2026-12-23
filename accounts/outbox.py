@@ -6,6 +6,8 @@ Sent messages are deleted straight away; ones that keep failing are dropped afte
 """
 
 import logging
+import os
+import sys
 import urllib.request
 from datetime import timedelta
 
@@ -30,6 +32,16 @@ def queue_email(to: str, subject: str, body: str) -> None:
         Outbox.objects.create(kind=Outbox.Kind.EMAIL, to=to, subject=SUBJECT + subject, body=body)
 
 
+def callers(depth: int = 3) -> str:
+    """Where a notice was asked for: the last few steps, newest first."""
+    found, frame = [], sys._getframe(2)
+    while frame and len(found) < depth:
+        found.append(f"{frame.f_code.co_filename.rsplit('/', 1)[-1]}:{frame.f_lineno}"
+                     f" {frame.f_code.co_name}")  # fmt: skip
+        frame = frame.f_back
+    return " < ".join(found)
+
+
 def link(path: str) -> str:
     """A full link for an email. Always from APP_URL, never the address a visit came from."""
     return settings.APP_URL.rstrip("/") + path
@@ -38,7 +50,10 @@ def link(path: str) -> str:
 def notify(title: str, message: str, admins_by_email: bool = False) -> None:
     """Tell administrators, by ntfy and, if asked, email. Never put personal data in these."""
     if settings.NTFY_URL:
-        Outbox.objects.create(kind=Outbox.Kind.NTFY, subject=title, body=message)
+        item = Outbox.objects.create(kind=Outbox.Kind.NTFY, subject=title, body=message)
+        # Titles never hold personal data, so they can be logged: where each notice came from.
+        logger.info("Notice %s queued: %r (from %s, process %s)", item.pk, title, callers(),
+                    os.getpid())  # fmt: skip
     if admins_by_email:
         for address in User.objects.filter(is_staff=True, is_active=True).exclude(email=""):
             queue_email(address.email, title, f"{message}\n\n{link('/people/')}")
@@ -90,6 +105,13 @@ def send_waiting(limit: int = 20) -> int:
     now = timezone.now()
     Outbox.objects.filter(created_at__lt=now - timedelta(days=1)).delete()
     due = list(Outbox.objects.filter(next_try__lte=now)[:limit])
+    if due:
+        logger.info(
+            "Sending %s of %s waiting (process %s)",
+            len(due),
+            Outbox.objects.count(),
+            os.getpid(),
+        )
     sent = 0
     for item in due:
         try:
@@ -114,7 +136,11 @@ def send_waiting(limit: int = 20) -> int:
             item.attempts += 1
             # Never log the address: it's personal data.
             logger.warning(
-                "Couldn't send %s (try %s): %s", item.kind, item.attempts, type(error).__name__
+                "Couldn't send %s %s (try %s): %s",
+                item.kind,
+                item.pk,
+                item.attempts,
+                type(error).__name__,
             )
             if item.attempts > len(WAITS):
                 item.delete()
@@ -123,6 +149,14 @@ def send_waiting(limit: int = 20) -> int:
             item.next_try = now + timedelta(minutes=WAITS[item.attempts - 1])
             item.save()
             continue
+        if item.kind == Outbox.Kind.NTFY:
+            logger.info(
+                "Notice %s sent: %r (queued %s, try %s)",
+                item.pk,
+                item.subject,
+                item.created_at.isoformat(timespec="seconds"),
+                item.attempts + 1,
+            )
         item.delete()
         sent += 1
     return sent
