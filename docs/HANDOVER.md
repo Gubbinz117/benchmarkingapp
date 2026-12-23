@@ -70,9 +70,11 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **0.9.13** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
+  straight away. Tailscale 1.106.7 still has no image; 1.106.6.
 - **0.9.12 promoted** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
   Promote only when asked.
-- **Homelessness, council staff and non-domestic rates built** (2026-12-23, not released): packs `hl` 1 (43 tables),
+- **Homelessness, council staff and non-domestic rates built** (2026-12-23, in 0.9.13): packs `hl` 1 (43 tables),
   `pse` 1 and `ndr` 1 (`docs/datasets/20-homelessness-staffing-rates.md`). Chosen after reviewing what every council
   publishes alike (user's request "look across all open data for councils"): councils' own portals are too patchy (14 of
   32, three platforms), so national collections are the way in. Next candidates from that review, high value: housing

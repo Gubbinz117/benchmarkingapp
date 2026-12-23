@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.13 (2026-12-23)
 
 Nothing to change in Portainer. **What to try:** open a council's Housing Services topic and pick Homelessness
 statistics in the source filter; then Corporate Services, Public sector employment; then Economic Development,
