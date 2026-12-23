@@ -1,6 +1,10 @@
 # Changelog
 
-## Not released yet
+## 0.9.11 (2026-12-23)
+
+Nothing to change in Portainer. **What to try:** open an indicator, such as CHN 17 (children's development) or SW 08
+(delayed discharges), and its **Detail** tab. Change the breakdown and the group, and switch between Chart and Table.
+Then a cost indicator, such as CHN 01, and its Detail tab: pick a part of the cost to compare.
 
 - **An indicator's Detail tab** (replaces Spending). For an indicator rebuilt from another source, it shows that
   source's data behind the figure: broken down by any of its breakdowns (developmental area, deprivation, reason
