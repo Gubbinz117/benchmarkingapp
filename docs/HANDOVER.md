@@ -338,7 +338,16 @@ The user has a private checklist artifact, "Benchmarking app checklist", of ever
 agreed or added, update its tasks too (database collection `items`; change rows, don't republish the page).
 Never clear the user's ticks or their own tasks. These files stay the full record.
 
-**Improvements the user picked (2026-12-23)**, from 50 ideas, in the order planned (batches; check with the user before each):
+**Improvements the user picked (2026-12-23)**, from 50 ideas. The user then said: **do everything that doesn't need their
+input first, not in batches**. Built and committed since 0.9.14 (not released): deep links, search everywhere, your
+council by default, saved views, breadcrumbs and back links, faster first load (cards read ahead, gzip), council
+profile (best/behind, biggest rank changes, gap to median, three-year direction, unusual figures, a summary line on every
+card), download any card (CSV, Excel), chart pictures for slides, units on hover, flags in plain words, per person for
+every source, maps in every drill-through. Still to do without input: plain-language names, similar councils, per
+household (needs NRS household estimates as a source), revisions history for every source, the open data items, new
+sources (housing supply, SPSO and FOI, NRS projections), one-click council report, flow templates, admin dashboard,
+accessibility pass. Needs the user: comments on figures (who sees them: no teams exist), joined views (which joins), the
+to-review walk-through. The original plan, in batches:
 - A. Finding your way: **deep links first** (user's request, 2026-12-23: every page's state in its address, so it can be
   copied, bookmarked or sent: council, topic, tab, source filter, years, comparison groups, chart or table, breakdown,
   open drill-through panel; also a single figure, an indicator tab, a data map table, a To settle item; saved views,
