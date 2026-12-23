@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- **Drill through from any figure.** On the Results tab, the council page, and the Detail and spending tables and
+  charts, hover over a figure to see it can be opened. A click opens a panel beside the page: that figure over time
+  for the council, against its group's median, range and Scotland's median, and a table of the group's councils over
+  the years, highest first in the period you clicked, with the medians. Switch the group in the panel (family groups,
+  all councils, your own groups). Right-click a figure for the same, to open it on its own page, or to copy it.
+
 ## 0.9.11 (2026-12-23)
 
 Nothing to change in Portainer. **What to try:** open an indicator, such as CHN 17 (children's development) or SW 08

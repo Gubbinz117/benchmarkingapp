@@ -53,7 +53,7 @@ class DetailTests(SignedIn, TestCase):
         self.assertAlmostEqual(within[0]["group"], (0.2 + 0.1) / 2)  # Fife and Moray, family 3
         self.assertAlmostEqual(within[0]["scotland"], 0.1)
         self.assertEqual([row["council"] for row in page.context["across"]], ["Fife", "Moray"])
-        self.assertEqual(page.context["over_time"][0]["cells"][-2:], [0.4, 0.2])
+        self.assertEqual([v for v, _ in page.context["over_time"][0]["cells"][-2:]], [0.4, 0.2])
         self.assertContains(page, "20.0%")
         self.assertContains(page, "Detail")
 
@@ -62,7 +62,7 @@ class DetailTests(SignedIn, TestCase):
         page = self.client.get(url + "&group=all")
         self.assertEqual(page.context["columns"], ["Speech", "Vision"])
         fife = next(row for row in page.context["across"] if row["own"])
-        self.assertEqual([round(cell, 2) for cell in fife["cells"]], [0.12, 0.03])
+        self.assertEqual([round(cell, 2) for cell, _ in fife["cells"]], [0.12, 0.03])
         self.assertEqual(len(page.context["across"]), 3)
         # One area at a time, with the other picked.
         page = self.client.get(url.replace("split=domain", "split=") + "&d_domain=vision")
@@ -80,6 +80,38 @@ class DetailTests(SignedIn, TestCase):
         self.assertContains(page, 'class="years detail-within"')
         self.assertNotContains(page, 'class="dot-chart"')
         self.assertContains(page, 'name="view" value="table"')  # kept when choices change
+
+    def test_a_figure_opens_over_time_beside_the_other_councils(self):
+        page = self.client.get(
+            "/indicators/CHN17/detail/?council=Fife&measure=concern&per=valid&split=domain&view=table"
+        )
+        self.assertContains(page, "data-drill=")
+        link = next(cell for row in page.context["across"] if row["council"] == "Moray"
+                    for _, cell in row["cells"])  # fmt: skip
+        self.assertIn("col=speech", link)
+        panel = self.client.get("/indicators/CHN17/detail/" + link + "&panel=1")
+        self.assertNotContains(panel, "<html")  # only the panel, for the script
+        rows = {row["council"]: row for row in panel.context["rows"]}
+        self.assertEqual(set(rows), {"Fife", "Moray"})  # family group 3
+        self.assertEqual(rows["Moray"]["cells"], ["8.0%", "8.0%"])  # 4 of 50; 2023-24, 2024-25
+        self.assertTrue(rows["Moray"]["own"])
+        self.assertEqual(panel.context["footer"][1][1], ["8.0%", "8.0%"])  # of 12%, 8%, 7.5%
+        page = self.client.get("/indicators/CHN17/detail/" + link)  # its own page
+        self.assertContains(page, "<html")
+        self.assertNotContains(page, "Open on its own page")
+        everyone = self.client.get("/indicators/CHN17/detail/" + link + "&group=all&panel=1")
+        self.assertEqual(len(everyone.context["rows"]), 3)
+
+    def test_an_lgbf_figure_opens_over_time(self):
+        page = self.client.get("/indicators/CHN17/?basis=cash")
+        self.assertContains(page, "/indicators/CHN17/drill/?council=Fife")
+        panel = self.client.get("/indicators/CHN17/drill/?council=Fife&basis=cash&panel=1")
+        self.assertEqual([row["council"] for row in panel.context["rows"]], ["Fife", "Moray"])
+        labels = [label for label, _, _ in panel.context["group_links"]]
+        self.assertEqual(labels, ["Family group 3", "All councils", "Family group 2"])
+        # A family group's median, from the Results tab: no council of its own.
+        panel = self.client.get("/indicators/CHN17/drill/?basis=cash&group=family2&panel=1")
+        self.assertEqual([row["council"] for row in panel.context["rows"]], ["Angus"])
 
     def test_compares_with_my_own_group(self):
         group = CouncilGroup.objects.create(owner=self.user, name="Mine", councils=["Angus"])

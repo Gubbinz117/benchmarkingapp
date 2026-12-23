@@ -1,0 +1,19 @@
+<div class="drill">
+  <h2 id="drill-title">{{ title }}</h2>
+  {% if subtitle %}<p class="subtitle">{{ subtitle }}</p>{% endif %}
+  <nav class="choices" aria-label="Compare with">{% for label, query, on in group_links %}<a href="?{{ query }}" data-panel{% if on %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <h3>{% if council %}{{ council }} over time{% else %}Over time{% endif %}</h3>
+  <div class="card chart-card aligned" style="--cols: {{ times|length }}"><div class="aligned-inner">{{ chart|safe }}<div class="times" aria-hidden="true"><span></span><span class="each">{% for time in times %}<span>{{ time }}</span>{% endfor %}</span><span></span></div></div></div>
+  <h3>{{ group_label }} <small>highest first in {{ focus_label }}</small></h3>
+  <div class="card table">
+  <table class="years drill-table">
+    <thead><tr><th>Council</th><th class="nowrap">Rank</th>{% for time in times %}<th{% if forloop.counter0 == focus_at %} class="focus"{% endif %}>{{ time }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}<tr{% if row.own %} class="mine"{% endif %}><th scope="row">{{ row.council }}</th><td>{{ row.rank }}</td>{% for cell in row.cells %}<td{% if forloop.counter0 == focus_at %} class="focus"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+    {% for label, cells in footer %}<tr class="total"><th scope="row">{{ label }}</th><td></td>{% for cell in cells %}<td{% if forloop.counter0 == focus_at %} class="focus"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p><small>Medians we work out from the councils' figures. The rank is within this list, highest first: it says nothing about better or worse.</small></p>
+  {% if in_panel %}<p class="drill-own-page"><a href="{{ page }}">Open on its own page</a></p>{% endif %}
+</div>

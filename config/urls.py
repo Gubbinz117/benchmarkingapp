@@ -13,6 +13,7 @@ from reports import views as reports
 from silver import council_views
 from silver.indicator_views import (
     indicator_detail,
+    indicator_drill,
     indicator_edit,
     indicator_list,
     indicator_properties,
@@ -35,6 +36,7 @@ urlpatterns = [
     path("indicators/<str:code>/", indicator_results, name="indicator"),
     path("indicators/<str:code>/spending/", indicator_spending, name="indicator-spending"),
     path("indicators/<str:code>/detail/", indicator_detail, name="indicator-detail"),
+    path("indicators/<str:code>/drill/", indicator_drill, name="indicator-drill"),
     path("indicators/<str:code>/properties/", indicator_properties, name="indicator-properties"),
     # allauth looks these up by name.
     path("login/", accounts.SignIn.as_view(), name="account_login"),

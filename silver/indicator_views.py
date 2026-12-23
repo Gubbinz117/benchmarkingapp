@@ -1,19 +1,23 @@
 import json
 import re
+from urllib.parse import urlencode
 
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import detail, detail_charts, layer, mismatches, prices, spending
+from . import detail, detail_charts, drill, layer, mismatches, prices, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
 from .formats import format_number
 from .models import Indicator, IndicatorEdit, SourceCheck
+from .periods import shown
 from .properties import AIM, PROPERTIES, SECTIONS, SUGGEST, defaults, read_property
+from .templatetags.indicators import figure
 
 BASES = {"real": "Real terms", "cash": "Cash"}
 BY_NAME = {item.name: item for item in PROPERTIES}
@@ -179,6 +183,8 @@ def indicator_spending(request, code):
             if row.scaled_denominator
         }
 
+    if around["has_spending"] and request.GET.get("drill"):
+        return spending_drill(request, indicator, results, basis, council, rates_of)
     if around["has_spending"] and council:
         rows = {row.year: row for row in results.filter(local_authority=council)}
         rates = rates_of(rows)
@@ -191,15 +197,50 @@ def indicator_spending(request, code):
         ]
         if rates:
             found["shows"] = [("each", per_what(indicator.title)), ("total", "Totals (£000)")]
+
+        def link(area, part, year):
+            asked = request.GET.copy()
+            for name in ("view", "col", "council", "period", "year"):
+                asked.pop(name, None)
+            asked.update({"drill": "1", "col": part, "council": area, "period": year})
+            return "?" + asked.urlencode()
+
+        def lgbf(area, year):
+            query = urlencode({"council": area, "basis": basis, "period": year})
+            return reverse("indicator-drill", args=[code]) + "?" + query
+
+        years = found["years"]
+        for part in found["parts"]:
+            part["pairs"] = [
+                (c, link(council, part["title"], y))
+                for c, y in zip(part["cells"], years, strict=True)
+            ]
+        found["sum_pairs"] = [
+            (c, link(council, ADDS_UP, y)) for c, y in zip(found["sums"], years, strict=True)
+        ]
+        found["published_pairs"] = [
+            (c, lgbf(council, y)) for c, y in zip(found["published"], years, strict=True)
+        ]
         group, options, members = chosen_group(request, code, council)
         across = {
             "groups": [(key, name) for key, name, _ in options],
             "group": group,
             **compare_spending(code, results, members, basis, show, found, request, rates_of),
         }
+        for row in across.get("across_rows", []):
+            names = [*across["across_titles"], ADDS_UP]
+            row["pairs"] = [
+                (
+                    cell,
+                    link(row["council"], names[n], across["year"])
+                    if n < len(names)
+                    else lgbf(row["council"], across["year"]),
+                )
+                for n, cell in enumerate(row["cells"])
+            ]
         if across.get("across_rows") and request.GET.get("view") != "table":
             pattern = indicator.number_format if show == "each" else TOTALS
-            across.update(spending_charts(request, council, found, across, pattern or TOTALS))
+            across.update(spending_charts(request, council, found, across, pattern or TOTALS, link))
     return render(
         request,
         "silver/indicator_spending.html",
@@ -269,7 +310,7 @@ def compare_spending(code, results, members, basis, show, found, request, rates_
 ADDS_UP = "Adds up to"
 
 
-def spending_charts(request, council, found, across, pattern) -> dict:
+def spending_charts(request, council, found, across, pattern, link=None) -> dict:
     """The Detail tab's three charts for the parts of a cost (`detail_charts.py`)."""
     titles, rows, history = across["across_titles"], across["across_rows"], across["history"]
     names = [*titles, ADDS_UP]
@@ -286,6 +327,7 @@ def spending_charts(request, council, found, across, pattern) -> dict:
         theirs = [by_council[member][at] for member in members]
         known = [value for value in theirs if value is not None]
         within.append({
+            "drill": link(council, names[at], across["year"]) if link else "",
             "label": shown[at], "council": by_council.get(council, [None] * len(names))[at],
             "group": detail.middle(theirs), "scotland": None,
             "low": min(known, default=None), "high": max(known, default=None),
@@ -300,7 +342,10 @@ def spending_charts(request, council, found, across, pattern) -> dict:
         "col_options": names,
         "chart_within": detail_charts.pairs(within, council, show),
         "chart_across": detail_charts.bars(
-            [(member, by_council[member][at], member == council) for member in members],
+            [
+                (m, by_council[m][at], m == council, link(m, col, across["year"]) if link else "")
+                for m in members
+            ],
             [("Group median", detail.middle(by_council[m][at] for m in members), "family")],
             "",
             show,
@@ -368,13 +413,25 @@ def indicator_detail(request, code):
     fixed = {name: request.GET[f"d_{name}"] for name in table.dims if f"d_{name}" in request.GET}
     split = request.GET.get("split")
     charts = request.GET.get("view") != "table"
+    if request.GET.get("drill"):
+        made = detail.Choice(table, measure, per, split or "", dict(fixed))
+        return detail_drill(request, indicator, made, council)
 
     def show(across):
         made = detail.Choice(
             table, measure, per, across or "", dict(fixed), request.GET.get("period", "")
         )
+
+        def link(area, column, period):
+            asked = request.GET.copy()
+            for name in ("view", "col", "council", "period", "split"):
+                asked.pop(name, None)
+            asked.update({"drill": "1", "split": made.split, "col": column})
+            asked.update({"council": area, "period": period})
+            return "?" + asked.urlencode()
+
         return made, detail.view(
-            request.user, code, made, council, members, request.GET.get("col", ""), charts
+            request.user, code, made, council, members, request.GET.get("col", ""), charts, link
         )
 
     choice, found = show(split)
@@ -403,6 +460,122 @@ def indicator_detail(request, code):
             **found,
         },
     )
+
+
+@never_cache
+def indicator_drill(request, code):
+    """One indicator's figure over time, beside the other councils (`drill.py`)."""
+    indicator = get_object_or_404(layer.indicators(request.user), code=code)
+    results = layer.values(request.user).filter(code=code)
+    there = set(results.values_list("price_basis", flat=True).distinct())
+    basis = request.GET.get("basis")
+    basis = basis if basis in there else ("real" if "real" in there else next(iter(there), ""))
+    rows = results.filter(price_basis=basis).values_list(
+        "local_authority", "year", "value", "period", "period_kind", "family_group"
+    )
+    councils = sorted({row[0] for row in rows})
+    council = request.GET.get("council", request.user.council)
+    council = council if council in councils else ""
+    values, labels, families = {}, {}, {}
+    for area, year, value, period, kind, family in rows:
+        if family:
+            families.setdefault(year, {}).setdefault(family, set()).add(area)
+        if value is not None:
+            values[area, year] = value
+        if period and (area == council or year not in labels):
+            labels[year] = shown(period, kind)
+    pattern = indicator.number_format or "#,##0.##"
+    # Every family group as well, so a family group's median can be opened from the Results tab.
+    groups = detail.groups(request.user, code, council) if council else []
+    if not groups:
+        groups = [("all", "All councils", councils)]
+    newest = families.get(max(families), {}) if families else {}
+    groups += [
+        (f"family{name}", f"Family group {name}", sorted(members))
+        for name, members in sorted(newest.items())
+        if not (council and council in members)
+    ]
+    context = drill.panel(
+        request,
+        title=indicator.title,
+        subtitle=f"{indicator.sort_code or indicator.code}"
+        + (f", {BASES[basis].lower()}" if basis in BASES and "£" in pattern else ""),
+        values=values,
+        labels=labels,
+        council=council,
+        groups=groups,
+        show=lambda value: format_number(value, pattern),
+        pattern=pattern,
+        focus=request.GET.get("period", ""),
+    )
+    return drill.respond(request, context, reverse("indicator", args=[code]))
+
+
+def detail_drill(request, indicator, choice, council):
+    """A figure from the Detail tab, for one part of its breakdown, over time."""
+    table = choice.table
+    rows = list(detail.rows_of(table, (choice.measure, choice.per)))
+    choice = detail.settle(choice, detail.breakdowns(table, rows))
+    got = detail.figures(choice, rows)
+    col = request.GET.get("col", detail.ALL)
+    values = {key: found[col] for key, found in got.items() if col in found}
+    unit = detail.unit_of(table, choice, got)
+    title = detail.describe(table, choice, unit)
+    if choice.split:
+        title += f": {detail.label(table, choice.split, col)}"
+    held = [
+        f"{table.dims[name].get('title') or name}: {detail.label(table, name, value)}"
+        for name, value in choice.fixed.items()
+        if name != choice.split and name in table.dims
+    ]
+    context = drill.panel(
+        request,
+        title=title,
+        subtitle=", ".join([table.title, *held]),
+        values=values,
+        labels={period: shown(period, table.period_kind) for _, period in values},
+        council=council,
+        groups=detail.groups(request.user, indicator.code, council),
+        show=lambda value: figure(value, unit),
+        unit=unit,
+        focus=request.GET.get("period", ""),
+    )
+    return drill.respond(request, context, reverse("indicator-detail", args=[indicator.code]))
+
+
+def spending_drill(request, indicator, results, basis, council, rates_of):
+    """One part of a cost, for every council, over the years."""
+    part = request.GET.get("col", ADDS_UP)
+    each = request.GET.get("show") != "total"
+    # Each council's spending takes a while to work out: only the group's, unless it's all of them.
+    values = {}
+    group, options, members = chosen_group(request, indicator.code, council)
+    for area in members:
+        rates = rates_of({row.year: row for row in results.filter(local_authority=area)})
+        if each and not rates:
+            continue
+        theirs = spending.breakdown(indicator.code, area, basis, rates if each else None)
+        lines = {p["title"]: p["cells"] for p in theirs["parts"]} | {ADDS_UP: theirs["sums"]}
+        for year, value in zip(theirs["years"], lines.get(part, []), strict=False):
+            if value is not None:
+                values[area, year] = value
+    pattern = (indicator.number_format if each else TOTALS) or TOTALS
+    context = drill.panel(
+        request,
+        title=f"{indicator.title}: {part.lower() if part == ADDS_UP else part}",
+        subtitle="Local Financial Returns, "
+        + (per_what(indicator.title).lower() if each else "£000")
+        + f", {BASES.get(basis, basis).lower()}",
+        values=values,
+        labels={},
+        council=council,
+        groups=options,
+        show=lambda value: format_number(value, pattern),
+        pattern=pattern,
+        focus=request.GET.get("period", ""),
+        scotland=group == "all",
+    )
+    return drill.respond(request, context, reverse("indicator-spending", args=[indicator.code]))
 
 
 def switch_links(request) -> list[tuple[str, str, bool]]:

@@ -49,12 +49,17 @@ def starting_measures(code: str, table: SourceTable) -> tuple[str, str]:
 # Groups of councils to compare with.
 
 
-def groups(user, code: str, council: str) -> list[tuple[str, str, list[str]]]:
-    """[(key, label, councils)]: the council's family group, all councils and the person's own."""
-    values = layer.values(user).filter(code=code).exclude(value=None)
+def groups(user, code: str | None, council: str) -> list[tuple[str, str, list[str]]]:
+    """[(key, label, councils)]: the council's family group, all councils and the person's own.
+    With no indicator, the family group is the one in the council's newest LGBF figure."""
+    values = layer.values(user).exclude(value=None)
+    if code:
+        values = values.filter(code=code)
+    own = values.filter(local_authority=council).exclude(family_group="").order_by("-year").first()
+    if own is not None and not code:
+        values = values.filter(code=own.code)
     everyone = sorted(set(values.values_list("local_authority", flat=True)))
     found = []
-    own = values.filter(local_authority=council).exclude(family_group="").order_by("-year").first()
     if own is not None:
         family = values.filter(year=own.year, family_group=own.family_group)
         members = sorted(set(family.values_list("local_authority", flat=True)))
@@ -195,6 +200,15 @@ def measure_title(table: SourceTable, measure: str) -> str:
 SHARE, PERCENT, POUNDS = "share", "percent", "pounds"
 
 
+def describe(table: SourceTable, choice: Choice, unit: str) -> str:
+    """ "Concern as a share of assessed", "Delayed bed days"."""
+    what = measure_title(table, choice.measure)
+    if choice.per:
+        what += f" {'as a share of' if unit == SHARE else 'per'} "
+        what += measure_title(table, choice.per).lower()
+    return what
+
+
 def unit_of(table: SourceTable, choice: Choice, got: dict) -> str:
     """How to show the figures: a share (0.18 as 18.0%), a percentage as given, pounds or a number.
     One measure over another is a share only if every figure is at most one: days per repair isn't.
@@ -208,9 +222,11 @@ def unit_of(table: SourceTable, choice: Choice, got: dict) -> str:
 
 def view(
     user, code: str, choice: Choice, council: str, members: list[str], col: str = "",
-    charts: bool = False,
+    charts: bool = False, link=None,
 ) -> dict:  # fmt: skip
-    """What the page shows: the council within, councils across, and the council over time."""
+    """What the page shows: the council within, councils across, and the council over time.
+    `link(council, across, period)` gives a figure's drill-through (`drill.py`)."""
+    link = link or (lambda *_: "")
     table = choice.table
     every = periods(table, choice.measure)
     choice.period = choice.period if choice.period in every else (every[0] if every else "")
@@ -233,11 +249,16 @@ def view(
             "low": min((v for a in members if (v := at(a, across)) is not None), default=None),
             "high": max((v for a in members if (v := at(a, across)) is not None), default=None),
             "scotland": middle(at(area, across) for area in everyone),
+            "drill": link(council, across, choice.period),
         }
         for across in columns
     ]
     across = [
-        {"council": area, "own": area == council, "cells": [at(area, c) for c in shown_columns]}
+        {
+            "council": area,
+            "own": area == council,
+            "cells": [(at(area, c), link(area, c, choice.period)) for c in shown_columns],
+        }
         for area in members
     ]
     footer = [
@@ -249,7 +270,10 @@ def view(
     over_time = [
         {
             "label": label(table, choice.split, column),
-            "cells": [history.get((council, period), {}).get(column) for period in lately],
+            "cells": [
+                (history.get((council, period), {}).get(column), link(council, column, period))
+                for period in lately
+            ],
         }
         for column in columns
     ]
@@ -257,7 +281,7 @@ def view(
     col = col if col in shown_columns else shown_columns[0]
     drawn = {}
     if charts:
-        drawn = draw(choice, council, members, everyone, within, col, lately, unit, at)
+        drawn = draw(choice, council, members, everyone, within, col, lately, unit, at, link)
     return {
         **drawn,
         "col": col,
@@ -284,18 +308,12 @@ def view(
         "times": [shown(period, table.period_kind) for period in lately],
         "over_time": over_time,
         "unit": unit,
-        "what": measure_title(table, choice.measure)
-        + (
-            f" {'as a share of' if unit == SHARE else 'per'} "
-            f"{measure_title(table, choice.per).lower()}"
-            if choice.per
-            else ""
-        ),
+        "what": describe(table, choice, unit),
         "count": len(everyone),
     }
 
 
-def draw(choice, council, members, everyone, within, col, lately, unit, at) -> dict:
+def draw(choice, council, members, everyone, within, col, lately, unit, at, link) -> dict:
     """The three charts, for the chart view."""
     from . import detail_charts
 
@@ -310,7 +328,10 @@ def draw(choice, council, members, everyone, within, col, lately, unit, at) -> d
     return {
         "chart_within": detail_charts.against(within, council, unit),
         "chart_across": detail_charts.bars(
-            [(area, at(area, col), area == council) for area in members],
+            [
+                (area, at(area, col), area == council, link(area, col, choice.period))
+                for area in members
+            ],
             [
                 ("Group median", middle(at(a, col) for a in members), "family"),
                 ("Scotland median", middle(at(a, col) for a in everyone), "scotland"),

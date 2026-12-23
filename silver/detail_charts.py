@@ -25,6 +25,11 @@ def scale(values) -> tuple[float, float]:
     return low, (high if high > low else low + 1)
 
 
+def drill(link) -> str:
+    """A row that opens its figure over time (`silver/drill.py`, `core/drill.js`)."""
+    return f' data-drill="{escape(link)}"' if link else ""
+
+
 def place(value, low, high) -> str:
     return f"{(value - low) / (high - low) * 100:.2f}%"
 
@@ -64,7 +69,8 @@ def against(rows: list[dict], council: str, unit: str, show=None, each=False) ->
                     f'title="{escape(tip)}"></span>'
                 )
         lines.append(
-            f'<div class="dot-row"><span class="what">{escape(row["label"])}</span>'
+            f'<div class="dot-row"{drill(row.get("drill"))}>'
+            f'<span class="what">{escape(row["label"])}</span>'
             f'<span class="track">{"".join(marks)}</span>'
             f'<span class="value">{escape(show(row["council"]))}</span></div>'
         )
@@ -77,10 +83,10 @@ def bars(rows: list[tuple[str, float | None, bool]], medians, unit: str, show=No
     known = sorted((row for row in rows if row[1] is not None), key=lambda row: -row[1])
     low, high = scale([row[1] for row in known] + [value for _, value, _ in medians])
     lines = []
-    for council, value, own in known:
+    for council, value, own, *link in known:
         left, right = place(min(0.0, value), low, high), place(max(0.0, value), low, high)
         lines.append(
-            f'<div class="bar-row{" own" if own else ""}">'
+            f'<div class="bar-row{" own" if own else ""}"{drill(link[0] if link else "")}>'
             f'<span class="what">{escape(council)}</span>'
             f'<span class="track"><span class="bar{" k-council" if own else ""}" '
             f'style="left:{left};width:calc({right} - {left})" '
@@ -93,7 +99,7 @@ def bars(rows: list[tuple[str, float | None, bool]], medians, unit: str, show=No
             )
             + f'</span><span class="value">{escape(show(value))}</span></div>'
         )
-    missing = [council for council, value, _ in rows if value is None]
+    missing = [council for council, value, *_ in rows if value is None]
     note = f"<p><small>No figure for {escape(', '.join(missing))}.</small></p>" if missing else ""
     return f'<div class="bar-chart">{"".join(lines)}</div>{note}'
 
@@ -141,7 +147,8 @@ def pairs(rows: list[dict], council: str, show) -> str:
                 )
                 shown = show(value)
             lines.append(
-                f'<div class="bar-row pair-row"><span class="what">{escape(name)}</span>'
+                f'<div class="bar-row pair-row"{drill(row.get("drill"))}>'
+                f'<span class="what">{escape(name)}</span>'
                 f'<span class="track"><span class="zero" style="left:{zero}"></span>{bar}</span>'
                 f'<span class="value">{escape(shown)}</span></div>'
             )

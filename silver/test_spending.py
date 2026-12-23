@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.models import Outbox
 from accounts.testing import SignedIn
 from bronze.models import OriginalFile, Snapshot
+from core.models import CouncilGroup
 
 from . import cost_checks, lfr, packs, prices, spending
 from .indicator_views import per_what
@@ -383,6 +384,22 @@ class PageTests(SignedIn, TestCase):
         )
         self.assertNotContains(page, 'class="bar-chart pairs"')
         self.assertContains(page, "Less Road maintenance: Support services")
+        # A part of the cost opens over time beside the other councils.
+        self.assertContains(page, "drill=1")
+        panel = self.client.get(
+            "/indicators/ENV04a/spending/?council=Fife&basis=cash&group=all&drill=1"
+            "&col=Adds+up+to&show=total&panel=1"
+        )
+        self.assertEqual(panel.context["rows"][0]["council"], "Fife")
+        self.assertEqual(panel.context["rows"][0]["cells"], ["1"])
+        self.assertIn("Scotland median", panel.context["footer"][-1][0])  # all councils: worked out
+        group = CouncilGroup.objects.create(owner=self.user, name="Mine", councils=["Moray"])
+        mine = self.client.get(
+            "/indicators/ENV04a/spending/?council=Fife&basis=cash&drill=1&col=Adds+up+to"
+            f"&show=total&panel=1&group=g{group.pk}"
+        )
+        # Only the group's spending is worked out, so there's no Scotland median.
+        self.assertEqual([label for label, _ in mine.context["footer"]], ["Group median"])
 
     def test_a_year_the_form_stopped_asking_is_blank_not_nothing(self):
         self.load()

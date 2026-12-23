@@ -15,13 +15,13 @@
   they caused, including when another council’s figure was the one amended.</p>
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>Rank</th><th>Council</th><th>Value</th><th>Percentile</th><th>Family group</th><th>Since previous</th><th>Since first</th><th>Amended</th></tr></thead>
+  <thead><tr><th>Rank</th><th>Council</th><th data-drill="{% url 'indicator-drill' indicator.code %}?basis={{ basis }}&amp;period={{ year|urlencode }}" data-drill-hint="Click: every council over time. Right-click for more.">Value</th><th>Percentile</th><th>Family group</th><th>Since previous</th><th>Since first</th><th>Amended</th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr{% if row.local_authority == user.council %} class="mine"{% endif %}>
       <td data-label="Rank" class="nowrap">{% if row.scot_rank %}{{ row.scot_rank }} of {{ row.scot_count }}{% endif %}{% if row.rank_amendments %}{% with last=row.rank_amendments|last %}{% if last.changes.scot_rank %}<br><small title="Changed by an amendment on {{ last.found|slice:':10' }}">Was {{ last.changes.scot_rank.from|default:"unranked" }} before an amendment</small>{% endif %}{% endwith %}{% endif %}</td>
       <th scope="row">{{ row.local_authority }}</th>
-      <td data-label="Value">{{ row.value|as_format:indicator.number_format }}{% if row.differs %}<details class="differs"><summary>Another source differs</summary>{% for text in row.differs %}<p>{{ text }}</p>{% endfor %}</details>{% endif %}</td>
+      <td data-label="Value" data-drill="{% url 'indicator-drill' indicator.code %}?council={{ row.local_authority|urlencode }}&amp;basis={{ basis }}&amp;period={{ row.year|urlencode }}">{{ row.value|as_format:indicator.number_format }}{% if row.differs %}<details class="differs"><summary>Another source differs</summary>{% for text in row.differs %}<p>{{ text }}</p>{% endfor %}</details>{% endif %}</td>
       <td data-label="Percentile">{{ row.scot_pct|as_format:"0%" }}</td>
       <td data-label="Family group">{{ row.family_group }}{% if row.family_rank %}<br><small>{{ row.family_rank }} of {{ row.family_count }}</small>{% endif %}</td>
       <td data-label="Since previous">{% change indicator row "previous" %} {% include "silver/direction.html" with since="previous" %}{% if row.previous_year %}<br><small>{% with found=periods|get:row.previous_year %}{% if found %}{{ found|period }}{% else %}{{ row.previous_year }}{% endif %}{% endwith %}</small>{% endif %}</td>
@@ -47,7 +47,7 @@
     <tr>
       <th scope="row">{{ row.group }}</th>
       <td data-label="Councils">{{ row.councils }}</td>
-      <td data-label="Median"><strong>{{ row.value_median|as_format:indicator.number_format }}</strong></td>
+      <td data-label="Median" data-drill="{% url 'indicator-drill' indicator.code %}?basis={{ basis }}&amp;period={{ year|urlencode }}{% if row.group == 'Scotland' %}&amp;group=all{% else %}&amp;group=family{{ row.group|cut:'Family group '|urlencode }}{% endif %}"><strong>{{ row.value_median|as_format:indicator.number_format }}</strong></td>
       <td data-label="Mean">{{ row.value_mean|as_format:indicator.number_format }}</td>
       <td data-label="Published average">{{ row.published|as_format:indicator.number_format }}</td>
     </tr>

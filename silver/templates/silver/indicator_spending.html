@@ -37,9 +37,9 @@
   <thead><tr><th>{{ money }}</th>{% for year in years %}<th>{{ year }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for part in parts %}<tr><th scope="row">{% if part.minus %}Less {% endif %}{{ part.title }}</th>
-    {% for cell in part.cells %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
-  <tr class="total"><th scope="row">Adds up to</th>{% for cell in sums %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
-  <tr class="total"><th scope="row">The LGBF’s figure</th>{% for cell in published %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
+    {% for cell, drill in part.pairs %}<td data-drill="{{ drill }}">{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  <tr class="total"><th scope="row">Adds up to</th>{% for cell, drill in sum_pairs %}<td data-drill="{{ drill }}">{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
+  <tr class="total"><th scope="row">The LGBF’s figure</th>{% for cell, drill in published_pairs %}<td data-drill="{{ drill }}">{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
   </tbody>
 </table>
 </div>
@@ -60,7 +60,7 @@
 <table class="years">
   <thead><tr><th>{{ money }}</th>{% for title in across_titles %}<th>{{ title }}</th>{% endfor %}<th>Adds up to</th><th>The LGBF’s figure</th></tr></thead>
   <tbody>
-  {% for row in across_rows %}<tr{% if row.council == council %} class="mine"{% endif %}><th scope="row"><a href="?council={{ row.council|urlencode }}&amp;basis={{ basis }}&amp;show={{ show }}&amp;group={{ group }}&amp;year={{ year }}">{{ row.council }}</a></th>{% for cell in row.cells %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  {% for row in across_rows %}<tr{% if row.council == council %} class="mine"{% endif %}><th scope="row"><a href="?council={{ row.council|urlencode }}&amp;basis={{ basis }}&amp;show={{ show }}&amp;group={{ group }}&amp;year={{ year }}">{{ row.council }}</a></th>{% for cell, drill in row.pairs %}<td data-drill="{{ drill }}">{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
   <tr class="total"><th scope="row">Group median</th>{% for cell in across_median %}<td>{% if cell is not None %}{{ cell|as_format:number_format }}{% endif %}</td>{% endfor %}</tr>
   </tbody>
 </table>

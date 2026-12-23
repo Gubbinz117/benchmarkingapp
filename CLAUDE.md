@@ -109,6 +109,10 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     in the table's own periods, with medians we work out. Cost indicators' Detail is the spending page, with the same parts across councils.
     Chart or table (`?view=table`); `detail_charts.py` draws the charts on the server. A new rebuild with a `table` gives
     its indicator a Detail tab by itself.
+  - `drill.py`: drill-through from a table cell (user's request). A cell with `data-drill` (`core/static/core/drill.js`) opens,
+    in a side panel, that figure over time beside the group's councils, highest first, with our medians: hover says so,
+    a click opens it, a right-click offers it, its own page or copying the figure. The page that shows the figure answers
+    with `drill=...` (`panel=1` for the panel alone), working it out as it already does; LGBF figures use `indicator-drill`.
   - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF
     figures, on the council and indicator pages. They never change the figure.
   - The ready-made report's data step (`reports/starter.DATA`) puts the true period in `year`, and the LGBF's

@@ -125,6 +125,8 @@ def council(request, name):
         "addable": [c for c in known if c != name and c not in choice.councils],
         "add_groups": [g for g in groups.values() if g not in choice.groups],
     }
+    if key := request.GET.get("drill"):
+        return table_drill(request, name, key, choice, years)
     context["topic_links"] = [(key, title, link(topic=key)) for key, title in topics]
     context["basis_links"] = [(key, title, link(basis=key)) for key, title in BASES.items()]
     context["per_links"] = [(key, title, link(per=key)) for key, title in PER.items()]
@@ -237,15 +239,27 @@ def topic_list(user) -> list[tuple[str, str]]:
 
 def section(
     title, labels, heads, series, show, pattern, axis=(None, None), band=(), band_label="",
-    dashed=frozenset(), **extra,
+    dashed=frozenset(), links=(), **extra,
 ) -> dict:  # fmt: skip
-    """One chart and its table. `heads` are the table's column headings, one per key."""
+    """One chart and its table. `heads` are the table's column headings, one per key. `links`,
+    one per key, open a figure over time beside the other councils (`drill.py`)."""
     band = list(band)
+    links = list(links) or [""] * len(heads)
     return {
         "title": title,
         "svg": line_chart(labels, series, show, pattern, title, axis, band, band_label, dashed),
         "heads": heads,
-        "rows": [(s, [show(v) if v is not None else "" for v in s.values]) for s in series],
+        "rows": [
+            (
+                s,
+                [
+                    (show(v) if v is not None else "", link)
+                    for v, link in zip(s.values, links, strict=True)
+                ],
+            )
+            for s in series
+        ],
+        "head_links": list(zip(heads, links, strict=True)),
         "band": (
             band_label,
             [f"{show(low)} to {show(high)}" if low is not None else "" for low, high in band],
@@ -348,6 +362,12 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
                 band=band,
                 band_label=band_label,
                 dashed=dashed,
+                links=[
+                    reverse("indicator-drill", args=[indicator.code])
+                    + "?"
+                    + urlencode({"council": council, "basis": basis, "period": key})
+                    for key in keys
+                ],
                 code=indicator.code,
                 sort_code=indicator.sort_code,
                 differs=[
@@ -576,6 +596,10 @@ def table_section(request, table, council, choice, years) -> dict | None:
     if len(measures) > 1:
         title += ": " + named
     subtitle = named if len(measures) == 1 and named.lower() not in title.lower() else ""
+    here = request.GET.copy()
+    here.pop("drill", None)
+    here.pop("period", None)
+    here["drill"] = table.key
     return section(
         title,
         labels,
@@ -583,6 +607,11 @@ def table_section(request, table, council, choice, years) -> dict | None:
         series,
         show,
         pattern,
+        links=[f"?{here.urlencode()}&{urlencode({'period': key})}" for key in keys],
+        drill_values=figures,
+        drill_labels={key: shown(key, table.period_kind) for _, key in figures},
+        drill_show=show,
+        drill_pattern=pattern,
         unit=UNITS.get(unit, unit),
         about=table.about,
         subtitle=subtitle,
@@ -604,6 +633,34 @@ def table_section(request, table, council, choice, years) -> dict | None:
             ],  # fmt: skip
         },
     )
+
+
+def table_drill(request, council, key, choice, years):
+    """A source table's figure, as its card on the council page shows it, over time beside the
+    other councils (`drill.py`)."""
+    from . import detail, drill
+
+    table = get_object_or_404(SourceTable, key=key)
+    item = table_section(request, table, council, choice, {"start": None, "end": None})
+    if item is None:
+        raise Http404("Nothing to show")
+    context = drill.panel(
+        request,
+        title=item["title"],
+        subtitle=", ".join(filter(None, [item.get("subtitle"), table_source(table)]))
+        + "".join(
+            f", {dim['title']}: {dict(dim['options']).get(dim['value'], dim['value'])}"
+            for dim in item["form"]["dims"]
+        ),
+        values=item["drill_values"],
+        labels=item["drill_labels"],
+        council=council,
+        groups=detail.groups(request.user, None, council),
+        show=item["drill_show"],
+        pattern=item["drill_pattern"],
+        focus=request.GET.get("period", ""),
+    )
+    return drill.respond(request, context, reverse("council", args=[council]))
 
 
 def table_source(table) -> str:

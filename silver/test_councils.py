@@ -286,6 +286,12 @@ class PageTests(SignedIn, TestCase):
         rent = self.client.get(url + "rent")
         self.assertNotContains(rent, "added up")  # averages can't be added
         self.assertNotContains(page, "Corrections log")  # a list, not figures over time
+        # A figure opens over time beside the other councils, as its card shows it: added up.
+        link = page.context["sections"][-1]["rows"][0][1][-1][1]
+        self.assertIn("drill=shr.stock", link)
+        panel = self.client.get("/councils/Fife/" + link + "&panel=1")
+        self.assertEqual(panel.context["rows"][0]["cells"], ["31,051"])
+        self.assertIn("Landlord: All, added up (2)", panel.context["subtitle"])
 
     def test_a_monthly_table_shows_each_march_or_every_month(self):
         table = SourceTable.objects.create(
