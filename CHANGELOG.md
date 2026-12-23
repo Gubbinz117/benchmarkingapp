@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.9.13 (2026-12-23)
+## 0.9.14 (2026-12-23)
+
+0.9.13's changes, below; its image was never published (gov.scot refused GitHub's build machine during the
+image's own test, which now uses a source on another site).
+
+## 0.9.13 (2026-12-23, not published)
 
 Nothing to change in Portainer. **What to try:** open a council's Housing Services topic and pick Homelessness
 statistics in the source filter; then Corporate Services, Public sector employment; then Economic Development,

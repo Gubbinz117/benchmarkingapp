@@ -5,7 +5,7 @@
 
 services:
   app:
-    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.13
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.9.14
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8000}:8000"
