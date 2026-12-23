@@ -77,3 +77,14 @@ for (const details of document.querySelectorAll(".save-view")) {
     name.select();
   });
 }
+
+// A card's menu closes when you click elsewhere or press Escape.
+document.addEventListener("click", (event) => {
+  for (const menu of document.querySelectorAll("details.card-menu[open]")) {
+    if (!menu.contains(event.target) || event.target.closest(".card-menu-list a, .card-menu-list button:not([data-picture])")) menu.open = false;
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  for (const menu of document.querySelectorAll("details.card-menu[open]")) { menu.open = false; menu.querySelector("summary").focus(); }
+});

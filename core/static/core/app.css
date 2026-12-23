@@ -529,3 +529,12 @@ td .better, .profile .better { color: var(--ok-fg); font-weight: 600; }
 td .worse, .profile .worse { color: var(--bad-fg); font-weight: 600; }
 .trend { white-space: nowrap; }
 .card-summary { margin: 0 0 .5rem; font-size: .875rem; } .card-summary .better { color: var(--ok-fg); font-weight: 600; } .card-summary .worse { color: var(--bad-fg); font-weight: 600; }
+
+/* A card's menu: download its figures, save or copy its chart */
+.card-menu { position: relative; align-self: center; }
+.card-menu summary { list-style: none; cursor: pointer; color: var(--fg-3); display: inline-flex; padding: .25rem; border-radius: 4px; }
+.card-menu summary::-webkit-details-marker { display: none; }
+.card-menu summary:hover, .card-menu[open] summary { color: var(--link); background: var(--bg-hover); }
+.card-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 4; display: grid; min-width: 15rem; padding: .25rem; background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+.card-menu-list a, .card-menu-list button { display: block; text-align: left; padding: .5rem .75rem; border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; font-size: .875rem; text-decoration: none; cursor: pointer; min-height: 0; }
+.card-menu-list a:hover, .card-menu-list button:hover { background: var(--bg-hover); }

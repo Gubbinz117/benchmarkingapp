@@ -450,6 +450,26 @@ class PageTests(SignedIn, TestCase):
         self.assertIsNotNone(item["trend"])
         self.assertIn("unusual", item)
 
+    def test_any_card_downloads_as_numbers_with_its_source(self):
+        page = self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=scotland")
+        self.assertContains(page, "&amp;download=chn01&amp;as=csv")
+        self.assertContains(page, 'data-picture="copy"')
+        csv = self.client.get(
+            "/councils/Fife/?topic=childrens-services&c=1&with=scotland&download=chn01&as=csv"
+        )
+        self.assertEqual(csv["Content-Type"], "text/csv; charset=utf-8")
+        text = csv.content.decode("utf-8-sig")
+        self.assertIn("Cost per pupil", text)
+        self.assertIn("Fife,10.0,12.0", text)  # numbers, not formatted text
+        self.assertIn("Local Government Benchmarking Framework", text)
+        self.assertIn("Open Government Licence", text)
+        xlsx = self.client.get(
+            "/councils/Fife/?topic=childrens-services&c=1&with=scotland&download=chn01&as=xlsx"
+        )
+        self.assertTrue(xlsx.content.startswith(b"PK"))
+        missing = "/councils/Fife/?topic=childrens-services&download=nothing"
+        self.assertEqual(self.client.get(missing).status_code, 404)
+
     def test_groups_are_their_owners_alone(self):
         response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
         self.assertContains(response, "at least two councils", status_code=400)

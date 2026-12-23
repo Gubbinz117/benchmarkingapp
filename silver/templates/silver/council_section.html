@@ -4,6 +4,9 @@
     {% if item.code %}<a class="badge brand" href="{% url 'indicator' item.code %}" title="{{ item.source_name }}">LGBF {{ item.sort_code|default:item.code }}</a>{% elif item.source %}<span class="badge" title="{{ item.source_name }}">{{ item.source_short }}</span>{% endif %}
     {% if item.unit %}<small>{{ item.unit }}</small>{% endif %}
     <a class="card-link" href="#{{ anchor }}" data-copy-link title="Copy a link to this chart">{% include "core/icons/link.svg" %}<span class="hidden">Copy a link to {{ item.title }}</span></a>
+    <details class="card-menu"><summary title="Download or copy">{% include "core/icons/download.svg" %}<span class="hidden">Download or copy {{ item.title }}</span></summary>
+      <div class="card-menu-list">{% if item.download %}<a href="{{ item.download }}csv" download>Figures as CSV</a><a href="{{ item.download }}xlsx" download>Figures for Excel</a>{% endif %}
+        {% if item.svg %}<button type="button" data-picture="save">Save the chart as a picture</button><button type="button" data-picture="copy">Copy the chart for slides</button>{% endif %}</div></details>
   </div>
   {% if item.subtitle %}<p class="subtitle">{{ item.subtitle }}</p>{% endif %}
   {% with sum=item.summary %}{% if sum %}<p class="card-summary"><strong>{{ sum.name }} {{ sum.value }}</strong> in {{ sum.period }}{% if sum.gap %}: {% if sum.gap.difference %}<span class="{{ sum.gap.judged }}">{{ sum.gap.text }} {% if sum.gap.above %}above{% else %}below{% endif %}</span>{% else %}at{% endif %} {{ sum.against }}{% endif %}{% with t=sum.trend %}{% if t %}; <span class="trend {{ t.judged }}"><span aria-hidden="true">{% if t.way == "up" %}↗{% elif t.way == "down" %}↘{% else %}→{% endif %}</span> {% if t.way == "flat" %}about the same{% elif t.way == "up" %}up{% else %}down{% endif %}{% if t.judged %} ({{ t.judged }}){% endif %}</span> since {{ t.since }}{% endif %}{% endwith %}.</p>{% endif %}{% endwith %}

@@ -166,13 +166,38 @@ def council(request, name):
         ]
         context["sections"] = [i for i in found if not source or i["source"] == source]
         context["has_lgbf"] = any(i["source"] == "lgbf" for i in context["sections"])
+    context["address"] = address(request, name, state, context.get("spend"))
     for item in context.get("sections", []):  # each card's own id, for a link to it
         item.setdefault("anchor", slugify(item.get("code") or item["title"]))
-    context["address"] = address(request, name, state, context.get("spend"))
+        query = urlencode({"download": item["anchor"]})
+        item["download"] = f"{context['address']}&{query}&as="
+    if wanted := request.GET.get("download"):  # a card's figures as a file (downloads.py)
+        from django.conf import settings
+
+        from . import downloads
+
+        item = next((i for i in context.get("sections", []) if i["anchor"] == wanted), None)
+        if item is None:
+            raise Http404("No such card")
+        page = context["address"] + "#" + wanted
+        site = (
+            settings.APP_URL.rstrip("/")
+            if settings.APP_URL
+            else request.build_absolute_uri("/")[:-1]
+        )
+        kind = "xlsx" if request.GET.get("as") == "xlsx" else "csv"
+        return downloads.respond(item, name, site + page, kind)
     return render(request, "silver/council.html", context)
 
 
-KEPT_ELSEWHERE = {"add", "open", "panel", "drill"}  # added once, or the panel's own (drill.js)
+KEPT_ELSEWHERE = {
+    "add",
+    "open",
+    "panel",
+    "drill",
+    "download",
+    "as",
+}  # added once, or the panel's own (drill.js)
 
 
 def address(request, name: str, state: dict, spend: dict | None) -> str:
@@ -383,6 +408,7 @@ def section(
             for s in series
         ],
         "head_links": list(zip(heads, links, strict=True)),
+        "band_values": (band_label, band) if band else None,
         "band": (
             band_label,
             [f"{show(low)} to {show(high)}" if low is not None else "" for low, high in band],
