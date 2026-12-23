@@ -528,3 +528,4 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 td .better, .profile .better { color: var(--ok-fg); font-weight: 600; }
 td .worse, .profile .worse { color: var(--bad-fg); font-weight: 600; }
 .trend { white-space: nowrap; }
+.card-summary { margin: 0 0 .5rem; font-size: .875rem; } .card-summary .better { color: var(--ok-fg); font-weight: 600; } .card-summary .worse { color: var(--bad-fg); font-weight: 600; }

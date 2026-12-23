@@ -250,6 +250,40 @@ def council_profile(user, council: str, results: list[dict]) -> dict:
     }
 
 
+def card_summary(series, labels, show, pattern, aim="", points=False) -> dict | None:
+    """One line over a card: the council's latest figure, its gap to the family group's median
+    (or Scotland's) and its direction since three periods before (`profile.py`). Better or worse
+    only where the figure has an aim, as the LGBF's indicators do."""
+    from . import profile
+
+    own = next((s for s in series if s.kind == "council"), None)
+    at = next(
+        (n for n in range(len(labels) - 1, -1, -1) if own and own.values[n] is not None), None
+    )
+    if at is None:
+        return None
+    scale = 100 if "%" in pattern else 1  # LGBF percentages are fractions shown as %
+    points = points or scale == 100
+    value = own.values[at]
+    found = {"value": show(value), "period": labels[at], "name": own.label}
+    for kind, named in (("family", "the family group's median"), ("scotland", "Scotland's median")):
+        middle = next((s for s in series if s.kind == kind and "median" in s.label), None)
+        if middle and middle.values[at] is not None:
+            gap = profile.gap(value * scale, middle.values[at] * scale, aim, points)
+            if gap["share"] is not None:
+                gap["text"] = format_number(abs(gap["share"]), "0%")
+            else:
+                gap["text"] = format_number(abs(gap["difference"]), '0.0 "pp"')
+            found["gap"], found["against"] = gap, named
+            break
+    values = [
+        (label, v * scale if v is not None else None)
+        for label, v in zip(labels, own.values, strict=True)
+    ]
+    found["trend"] = profile.trend(values[: at + 1], aim, points)
+    return found
+
+
 def pairs(state: dict) -> list[tuple[str, str]]:
     """Hidden form fields that keep the page's other choices."""
     found = []
@@ -466,6 +500,7 @@ def lgbf_sections(user, council, service_area, choice, years, basis) -> list[dic
                     for text in differ.get(indicator.code, {}).get((name, key), [])
                 ],
                 missing=series[0].values[-1] is None,
+                summary=card_summary(series, labels, show, pattern, indicator.aim),
             )
         )
     return found
@@ -774,6 +809,7 @@ def table_section(request, table, council, choice, years) -> dict | None:
         source_short=short(table.source),
         source_name=table_source(table),
         anchor=slugify(table.key),
+        summary=card_summary(series, labels, show, pattern, points=unit in ("percent", "fraction")),
         form={
             "measures": measures if len(measures) > 1 else [],
             "measure_name": prefix + "measure",
