@@ -441,6 +441,15 @@ class PageTests(SignedIn, TestCase):
         read.assert_not_called()  # every council's page uses the figures read ahead
         self.assertContains(page, "Rent arrears")
 
+    def test_the_overview_profiles_the_council(self):
+        page = self.client.get("/councils/Fife/")
+        self.assertContains(page, "Best in its family group")
+        self.assertContains(page, "Gap to family median")
+        self.assertContains(page, 'id="i-chn01"')
+        item = next(i for i in page.context["results"] if i["indicator"].code == "CHN01")
+        self.assertIsNotNone(item["trend"])
+        self.assertIn("unusual", item)
+
     def test_groups_are_their_owners_alone(self):
         response = self.client.post("/groups/", {"name": "Neighbours", "councils": ["Fife"]})
         self.assertContains(response, "at least two councils", status_code=400)

@@ -33,16 +33,27 @@
 
 {% if topic == "overview" %}
   {% if results %}
+  <div class="profile">
+    <section class="card"><h2>Best in its family group</h2>
+      {% if best %}<ol>{% for item in best %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
+    <section class="card"><h2>Furthest behind its family group</h2>
+      {% if behind %}<ol>{% for item in behind %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small>{{ item.row.family_rank }} of {{ item.row.family_count }}</small></li>{% endfor %}</ol>{% else %}<p><small>No ranks in the family group yet.</small></p>{% endif %}</section>
+    <section class="card"><h2>Biggest changes in rank</h2>
+      {% if moved %}<ol>{% for item in moved %}{% with by=item.row.previous_scot_rank_change %}<li><a href="#i-{{ item.indicator.code|slugify }}">{{ item.indicator.title }}</a> <small class="{% if by > 0 %}better{% else %}worse{% endif %}">{% if by > 0 %}up {{ by }}{% else %}down {{ by|stringformat:"d"|cut:"-" }}{% endif %} in Scotland</small></li>{% endwith %}{% endfor %}</ol>
+      <p><small>Since the year before, among every council with a figure.</small></p>{% else %}<p><small>No changes in rank yet.</small></p>{% endif %}</section>
+  </div>
   <div class="card table">
   <table class="stack">
-    <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Period</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Since previous</th></tr></thead>
+    <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Period</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Gap to family median</th><th>Since previous</th><th>Over 3 years</th></tr></thead>
     <tbody>{% for item in results %}{% with row=item.row indicator=item.indicator %}{% with drill=item.drill %}
-      <tr><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
-        <td data-label="Latest" data-drill="{{ drill }}" class="number">{{ row.value|as_format:indicator.number_format }}</td>
+      <tr id="i-{{ indicator.code|slugify }}"><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
+        <td data-label="Latest" data-drill="{{ drill }}" class="number">{{ row.value|as_format:indicator.number_format }}{% if item.unusual %}<br><span class="badge warning" title="Far from every other council's figure this year: worth checking.">Unusual</span>{% endif %}</td>
         <td data-label="Period" class="nowrap">{{ row|period }}{% with note=row|period_note %}{% if note %}<br><small>{{ note }}</small>{% endif %}{% endwith %}</td>
         <td data-label="Rank in Scotland" data-drill="{{ drill }}&amp;group=all" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
         <td data-label="Rank in family group" data-drill="{{ drill }}&amp;group=family" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
-        <td data-label="Since previous" data-drill="{{ drill }}" class="nowrap">{% change indicator row "previous" %}</td></tr>{% endwith %}{% endwith %}{% endfor %}
+        <td data-label="Gap to family median" class="nowrap">{% with gap=item.gap %}{% if gap %}{% if gap.difference %}<span class="{{ gap.judged }}">{{ gap.text }} {% if gap.above %}above{% else %}below{% endif %}</span>{% else %}At the median{% endif %}<br><small>median {{ gap.median|as_format:indicator.number_format }}</small>{% endif %}{% endwith %}</td>
+        <td data-label="Since previous" data-drill="{{ drill }}" class="nowrap">{% change indicator row "previous" %}</td>
+        <td data-label="Over 3 years" class="nowrap">{% with t=item.trend %}{% if t %}<span class="trend {{ t.judged }}" title="From {{ t.since }} to {{ t.to }}{% if t.judged %}: {{ t.judged }}, as {{ indicator.get_aim_display|lower }}{% endif %}"><span aria-hidden="true">{% if t.way == "up" %}↗{% elif t.way == "down" %}↘{% else %}→{% endif %}</span> {% if t.way == "flat" %}Flat{% elif t.judged %}{{ t.judged|capfirst }}{% elif t.way == "up" %}Up{% else %}Down{% endif %}</span>{% endif %}{% endwith %}</td></tr>{% endwith %}{% endwith %}{% endfor %}
     </tbody>
   </table>
   </div>

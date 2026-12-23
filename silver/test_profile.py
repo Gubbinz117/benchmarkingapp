@@ -1,0 +1,37 @@
+"""A council's profile: gaps to the median, three-year directions and unusual figures."""
+
+from django.test import SimpleTestCase
+
+from . import profile
+
+
+class ProfileTests(SimpleTestCase):
+    def test_direction_over_three_years_judged_only_by_the_aim(self):
+        values = [("2020-21", 10), ("2021-22", 11), ("2022-23", 12), ("2023-24", 13)]
+        up = profile.trend(values, "higher", points=False)
+        self.assertEqual((up["way"], up["judged"], up["since"]), ("up", "better", "2020-21"))
+        self.assertEqual(profile.trend(values, "lower", False)["judged"], "worse")
+        self.assertEqual(profile.trend(values, "target", False)["judged"], "")  # no judgement
+        flat = [("2020-21", 100), ("2023-24", 101)]
+        self.assertEqual(profile.trend(flat, "higher", False)["way"], "flat")
+        self.assertEqual(
+            profile.trend([("2020-21", 70.0), ("2023-24", 70.4)], "higher", True)["way"], "flat"
+        )
+        self.assertIsNone(profile.trend([("2023-24", 1)], "higher", False))
+        # The last three years only: the start is three before the latest.
+        longer = [("2018-19", 50)] + values
+        self.assertEqual(profile.trend(longer, "higher", False)["since"], "2020-21")
+
+    def test_gap_to_the_median(self):
+        found = profile.gap(8, 10, "lower", points=False)
+        self.assertEqual((found["judged"], found["above"]), ("better", False))
+        self.assertAlmostEqual(found["share"], -0.2)
+        self.assertIsNone(profile.gap(72.0, 70.0, "higher", points=True)["share"])  # points
+        self.assertIsNone(profile.gap(None, 10, "lower", False))
+
+    def test_unusual_only_far_from_every_other_council(self):
+        others = [10, 11, 9, 10, 12, 10, 11, 9, 10]
+        self.assertTrue(profile.unusual(40, others + [40]))
+        self.assertFalse(profile.unusual(12, others))
+        self.assertFalse(profile.unusual(40, [10, 40]))  # too few councils to say
+        self.assertFalse(profile.unusual(10, [10] * 9))  # no spread

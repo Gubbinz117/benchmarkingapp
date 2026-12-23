@@ -146,6 +146,7 @@ def council(request, name):
         from core.views import council_results
 
         context["results"] = council_results(request.user, name)
+        context.update(council_profile(request.user, name, context["results"]))
     elif topic == "spending":
         context.update(spending(request, name, choice, years, basis, per))
     else:
@@ -186,6 +187,67 @@ def address(request, name: str, state: dict, spend: dict | None) -> str:
             found[key] = values
     query = urlencode({k: v for k, v in found.items() if v not in (None, "")}, doseq=True)
     return reverse("council", args=[name]) + "?" + query
+
+
+def council_profile(user, council: str, results: list[dict]) -> dict:
+    """The overview's summary (user's picks): each figure's gap to its family group's median,
+    its direction over three years and whether it's unusually far from the rest; then where
+    the council is best and furthest behind in its group, and what moved most."""
+    from . import profile
+
+    codes = [item["indicator"].code for item in results]
+    history: dict[str, list] = {}
+    for code, year, value in (
+        layer.values(user)
+        .filter(local_authority=council, price_basis="real", code__in=codes)
+        .order_by("code", "year")
+        .values_list("code", "year", "value")
+    ):
+        history.setdefault(code, []).append((year, value))
+    everyone: dict[str, list] = {}
+    for code, value in (
+        layer.values(user)
+        .filter(price_basis="real", is_latest=True, code__in=codes)
+        .exclude(value=None)
+        .values_list("code", "value")
+    ):
+        everyone.setdefault(code, []).append(value)
+    groups = {item["row"].family_group for item in results}
+    medians = {
+        (code, year, group): middle
+        for code, year, group, middle in layer.averages(user)
+        .filter(price_basis="real", group__in=groups, code__in=codes)
+        .values_list("code", "year", "group", "value_median")
+    }
+    for item in results:
+        indicator, row = item["indicator"], item["row"]
+        percent = indicator.measure_type.casefold() == "percentage"
+        scale = 100 if percent else 1
+        points = percent or "pp" in indicator.change_format
+        series = [(y, v * scale if v is not None else None) for y, v in history.get(row.code, [])]
+        item["trend"] = profile.trend(series, indicator.aim, points)
+        middle = medians.get((row.code, row.year, row.family_group))
+        found = profile.gap(
+            row.value * scale, middle * scale if middle is not None else None, indicator.aim, points
+        )
+        if found:
+            if found["share"] is not None:
+                found["text"] = format_number(abs(found["share"]), "0%")
+            else:
+                found["text"] = format_number(abs(found["difference"]), '0.0 "pp"')
+            found["median"] = middle
+        item["gap"] = found
+        item["unusual"] = profile.unusual(row.value, everyone.get(row.code, []))
+    ranked = [i for i in results if i["row"].family_rank and i["row"].family_count]
+    ranked.sort(key=lambda i: i["row"].family_rank / i["row"].family_count)
+    moved = [i for i in results if i["row"].previous_scot_rank_change]
+    moved.sort(key=lambda i: -abs(i["row"].previous_scot_rank_change))
+    return {
+        "best": [i for i in ranked if i["row"].family_rank == 1][:6] or ranked[:5],
+        "behind": [i for i in reversed(ranked) if i["row"].family_rank > 1][:6],
+        "moved": moved[:6],
+        "unusual_count": sum(1 for i in results if i["unusual"]),
+    }
 
 
 def pairs(state: dict) -> list[tuple[str, str]]:

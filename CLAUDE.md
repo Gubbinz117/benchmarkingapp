@@ -115,6 +115,8 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     in a side panel, that figure over time beside the group's councils, highest first, with our medians: hover says so,
     a click opens it, a right-click offers it, its own page or copying the figure. The page that shows the figure answers
     with `drill=...` (`panel=1` for the panel alone), working it out as it already does; LGBF figures use `indicator-drill`.
+  - `profile.py` (no Django): a council overview's gap to its family group's median, direction over three years and
+    unusual figures (robust z-score). Better or worse only from an indicator's own `aim`; `council_profile` uses it.
   - `mismatches.py` turns the differences recorded by `rebuilds.py` and `cost_checks.py` into notes beside LGBF
     figures, on the council and indicator pages. They never change the figure.
   - The ready-made report's data step (`reports/starter.DATA`) puts the true period in `year`, and the LGBF's
