@@ -1,6 +1,10 @@
 # Changelog
 
-## Not released yet
+## 0.9.12 (2026-12-23)
+
+Nothing to change in Portainer. **What to try:** click any figure, such as a value on an indicator's Results tab or a
+year's figure on a council's page, and a panel opens: that figure over time, and the group's councils over the years.
+Switch the group at its top. Right-click a figure for its menu.
 
 - **Drill through from any figure.** On the home page's results, the Results tab, every topic of the council page
   (Overview, the LGBF's and other sources' cards, and Spending), and the Detail and spending tables and charts, hover over a figure to see it can be opened. A click opens a panel beside the page: that figure over time

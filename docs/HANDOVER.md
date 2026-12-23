@@ -60,7 +60,7 @@
   the collector's log shows each told once. The user chose logging over a limit (a limit would hide changes after
   updates): notices now log `Notice N queued ... (from <steps>, process P)` and `Notice N sent`, and checks log what
   they remember. Read those lines in the collector's log if it happens again.
-- **Drill-through** (2026-12-23, not released): `silver/drill.py`, `core/drill.js`. Every figure cell on the Results tab,
+- **Drill-through** (2026-12-23, in 0.9.12): `silver/drill.py`, `core/drill.js`. Every figure cell on the Results tab,
   council page (LGBF and source cards), Detail and spending pages opens the figure over time beside the other councils.
   Spending's works out only the chosen group (all 32 councils take ~3.5 s), so Scotland's median shows only for all
   councils. Also the home page's results and the council page's Overview (rank cells open all councils or the family
@@ -70,6 +70,8 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **0.9.12 prepared** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
+  Promote only when asked.
 - **0.9.11 promoted** (2026-12-23): the Detail tab with charts or tables. Tailscale 1.106.7 had no image yet; still 1.106.6. Promote only when asked.
   Its first image run failed the same way as 0.9.10's (gov.scot refused GitHub's runner the ASHE page); a rerun
   passed. **Next:** make the smoke test's collector check use a source that doesn't depend on gov.scot.
