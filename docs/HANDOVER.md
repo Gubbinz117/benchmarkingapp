@@ -70,7 +70,7 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
-- **0.9.14** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
+- **0.9.14 promoted** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
   straight away. Tailscale 1.106.7 still has no image; 1.106.6. 0.9.13 was tagged but its image never published:
   gov.scot refused GitHub's runner the ASHE page twice. The smoke test's collector check now uses `sds` (not on gov.scot).
 - **0.9.12 promoted** (2026-12-23): drill-through from every figure. Tailscale 1.106.7 still has no image; 1.106.6.
