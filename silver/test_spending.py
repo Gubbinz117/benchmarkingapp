@@ -375,6 +375,14 @@ class PageTests(SignedIn, TestCase):
         self.assertEqual(fife[-2:], [-5 + 6, 61])  # adds up to, and the LGBF's total
         self.assertContains(page, "The same parts across the councils")
         self.assertContains(page, "Group median")
+        self.assertContains(page, 'class="bar-chart pairs"')  # charts first
+        self.assertContains(page, 'class="bar-chart"')
+        self.assertContains(page, "Fife: 1")  # Fife's bar, adding up to 1
+        page = self.client.get(
+            "/indicators/ENV04a/spending/?council=Fife&basis=cash&group=all&view=table"
+        )
+        self.assertNotContains(page, 'class="bar-chart pairs"')
+        self.assertContains(page, "Less Road maintenance: Support services")
 
     def test_a_year_the_form_stopped_asking_is_blank_not_nothing(self):
         self.load()

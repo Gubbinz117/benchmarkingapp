@@ -450,3 +450,10 @@ table.numbers tr.range th, table.numbers tr.range td { color: var(--fg-3); font-
 @media (forced-colors: active) { .dot-row .mark, .bar-row .bar, .bar-row .median { background: CanvasText; } .dot-row .range { background: GrayText; } }
 .times { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--gutter); font-size: .75rem; color: var(--fg-3); }
 .times .each { display: flex; } .times .each > span { flex: 1 1 0; min-width: 0; padding: 0 2px; text-align: center; font-size: .6875rem; }
+.pairs .pair-part { margin: .75rem 0 .125rem; font-weight: 600; font-size: .875rem; }
+.pairs .pair-part:first-child { margin-top: 0; }
+.pairs .pair-row { min-height: 1.375rem; }
+.pairs .pair-row .what { color: var(--fg-2); padding-left: .75rem; }
+.pairs .bar.k-family, .pairs .bar.k-council { background: var(--series); }
+.pairs .track { background: none; }
+.pairs .zero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }

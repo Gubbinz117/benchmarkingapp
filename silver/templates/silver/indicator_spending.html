@@ -11,10 +11,26 @@
   <label>Council <select name="council" data-submit>{% for option in councils %}<option{% if option == council %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
   <label>Prices <select name="basis" data-submit>{% for key, label in bases %}<option value="{{ key }}"{% if key == basis %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
   {% if groups %}<label>Compare with <select name="group" data-submit>{% for key, name in groups %}<option value="{{ key }}"{% if key == group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if not charts %}<input type="hidden" name="view" value="table">{% endif %}
   {% if shows %}<label>Show <select name="show" data-submit>{% for key, label in shows %}<option value="{{ key }}"{% if key == show %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
   <noscript><button type="submit">Show</button></noscript>
 </form>
 <p>What {{ council }} told the Scottish Government it spent (Local Financial Returns), {% if show == "each" %}divided as the indicator is{% else %}in £000{% endif %}, {% if basis == "cash" %}in the money of each year.{% else %}in {{ base_year }} prices, with the same inflation adjustment as the LGBF’s figures.{% endif %}</p>
+<nav class="switch" aria-label="Show as">{% for name, query, on in switch %}<a href="?{{ query }}"{% if on %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+{% if charts and chart_within %}
+<form class="filters">{% for key, values in request.GET.lists %}{% if key != "col" and key != "year" %}{% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endif %}{% endfor %}
+  <label>Year <select name="year" data-submit>{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <label>Part of the cost <select name="col" data-submit>{% for option in col_options %}<option{% if option == col %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+<h2>What makes up the cost <small>{{ year }}</small></h2>
+<div class="card chart-card">
+  <p class="legend"><span><span class="key k-council"></span>{{ council }}</span><span><span class="key k-family"></span>Group median</span></p>
+  {{ chart_within|safe }}
+</div>
+<h2>{{ council }} over time <small>{{ col }}</small></h2>
+<div class="card chart-card aligned" style="--cols: {{ times|length }}"><div class="aligned-inner">{{ chart_time|safe }}<div class="times" aria-hidden="true"><span></span><span class="each">{% for time in times %}<span>{{ time }}</span>{% endfor %}</span><span></span></div></div></div>
+{% else %}
 <h2>What makes up the cost</h2>
 <div class="card table">
 <table class="years">
@@ -27,10 +43,16 @@
   </tbody>
 </table>
 </div>
+{% endif %}
 <p><small>The indicator always uses the LGBF’s figure. This is the detail behind it.{% for caveat in caveats %} {{ caveat }}{% endfor %}</small></p>
 {% if across_rows %}
-<h2>The same parts across the councils <small>{{ year }}</small></h2>
-<form class="filters"><input type="hidden" name="council" value="{{ council }}"><input type="hidden" name="basis" value="{{ basis }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="group" value="{{ group }}">
+<h2>The same parts across the councils <small>{{ year }}{% if charts and chart_across %}, {{ col|lower }}{% endif %}</small></h2>
+{% if charts and chart_across %}<div class="card chart-card">
+  <p class="legend"><span><span class="key k-council"></span>{{ council }}</span><span><span class="key k-family"></span>Group median</span></p>
+  {{ chart_across|safe }}
+</div>
+{% else %}
+<form class="filters"><input type="hidden" name="council" value="{{ council }}"><input type="hidden" name="basis" value="{{ basis }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="group" value="{{ group }}"><input type="hidden" name="view" value="table">
   <label>Year <select name="year" data-submit>{% for option in years %}<option{% if option == year %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
   <noscript><button type="submit">Show</button></noscript>
 </form>
@@ -43,6 +65,7 @@
   </tbody>
 </table>
 </div>
+{% endif %}
 <p><small>Each council’s own spending returns, divided as the indicator is. Medians we work out from the councils’ figures.</small></p>
 {% endif %}
 {% for service in detail %}

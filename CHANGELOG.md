@@ -11,6 +11,8 @@
 - **Chart or table** on the Detail tab: a Chart / Table switch at the top. The charts: your council's dot on the
   group's range with both medians, part by part; the group's councils as bars for one part; and your council over time
   against the group's median, range and Scotland's median. Charts are the default.
+- **Charts for spending too**: a cost indicator's Detail tab gets the same switch. Its parts as bars beside the group
+  median's, on one scale; the group's councils as bars for any part; and your council over time for any part.
 
 ## 0.9.10 (2026-12-23)
 

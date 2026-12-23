@@ -11,6 +11,7 @@ from html import escape
 from core.linechart import line_chart
 
 from .compare import Series
+from .formats import format_number
 from .templatetags.indicators import figure
 
 PATTERNS = {"share": "0.0%", "pounds": "£#,##0"}
@@ -28,8 +29,12 @@ def place(value, low, high) -> str:
     return f"{(value - low) / (high - low) * 100:.2f}%"
 
 
-def against(rows: list[dict], council: str, unit: str) -> str:
-    """Each part: the group's range as a band, the medians as ticks and the council as a dot."""
+def against(rows: list[dict], council: str, unit: str, show=None, each=False) -> str:
+    """Each part: the group's range as a band, the medians as ticks and the council as a dot.
+    `show` writes a figure; by default as the Detail tab does, by `unit`. With `each`, every row
+    has its own scale, for parts of very different sizes (a cost's): the figures are beside them.
+    """
+    show = show or (lambda value: figure(value, unit))
     low, high = scale(
         value
         for row in rows
@@ -37,10 +42,12 @@ def against(rows: list[dict], council: str, unit: str) -> str:
     )
     lines = []
     for row in rows:
+        if each:
+            low, high = scale(row[key] for key in ("council", "group", "scotland", "low", "high"))
         marks = []
         if row["low"] is not None and row["high"] is not None:
             left, right = place(row["low"], low, high), place(row["high"], low, high)
-            tip = f"Group's range: {figure(row['low'], unit)} to {figure(row['high'], unit)}"
+            tip = f"Group's range: {show(row['low'])} to {show(row['high'])}"
             marks.append(
                 f'<span class="range" style="left:{left};width:calc({right} - {left})" '
                 f'title="{escape(tip)}"></span>'
@@ -51,7 +58,7 @@ def against(rows: list[dict], council: str, unit: str) -> str:
             ("council", "council", council),
         ):
             if row[key] is not None:
-                tip = f"{name}: {figure(row[key], unit)}"
+                tip = f"{name}: {show(row[key])}"
                 marks.append(
                     f'<span class="mark k-{kind}" style="left:{place(row[key], low, high)}" '
                     f'title="{escape(tip)}"></span>'
@@ -59,13 +66,14 @@ def against(rows: list[dict], council: str, unit: str) -> str:
         lines.append(
             f'<div class="dot-row"><span class="what">{escape(row["label"])}</span>'
             f'<span class="track">{"".join(marks)}</span>'
-            f'<span class="value">{escape(figure(row["council"], unit))}</span></div>'
+            f'<span class="value">{escape(show(row["council"]))}</span></div>'
         )
     return f'<div class="dot-chart">{"".join(lines)}</div>'
 
 
-def bars(rows: list[tuple[str, float | None, bool]], medians, unit: str) -> str:
+def bars(rows: list[tuple[str, float | None, bool]], medians, unit: str, show=None) -> str:
     """The councils from highest to lowest, the chosen one marked, with the medians as lines."""
+    show = show or (lambda value: figure(value, unit))
     known = sorted((row for row in rows if row[1] is not None), key=lambda row: -row[1])
     low, high = scale([row[1] for row in known] + [value for _, value, _ in medians])
     lines = []
@@ -76,21 +84,21 @@ def bars(rows: list[tuple[str, float | None, bool]], medians, unit: str) -> str:
             f'<span class="what">{escape(council)}</span>'
             f'<span class="track"><span class="bar{" k-council" if own else ""}" '
             f'style="left:{left};width:calc({right} - {left})" '
-            f'title="{escape(council)}: {escape(figure(value, unit))}"></span>'
+            f'title="{escape(council)}: {escape(show(value))}"></span>'
             + "".join(
                 f'<span class="median k-{kind}" style="left:{place(middle, low, high)}" '
-                f'title="{escape(name)}: {escape(figure(middle, unit))}"></span>'
+                f'title="{escape(name)}: {escape(show(middle))}"></span>'
                 for name, middle, kind in medians
                 if middle is not None
             )
-            + f'</span><span class="value">{escape(figure(value, unit))}</span></div>'
+            + f'</span><span class="value">{escape(show(value))}</span></div>'
         )
     missing = [council for council, value, _ in rows if value is None]
     note = f"<p><small>No figure for {escape(', '.join(missing))}.</small></p>" if missing else ""
     return f'<div class="bar-chart">{"".join(lines)}</div>{note}'
 
 
-def over_time(times, council, own, group, scotland, band, unit, title) -> str:
+def over_time(times, council, own, group, scotland, band, unit, title, pattern="") -> str:
     """The council page's line chart: the council, both medians and the group's range."""
     if unit == "percent":  # the chart's formats read 0.18 as 18%
         own, group, scotland = (
@@ -98,13 +106,43 @@ def over_time(times, council, own, group, scotland, band, unit, title) -> str:
         )
         band = [(None if a is None else a / 100, None if b is None else b / 100) for a, b in band]
     shown_unit = "share" if unit == "percent" else unit
-    pattern = PATTERNS.get(shown_unit) or "#,##0.##"
+    show = (lambda v: format_number(v, pattern)) if pattern else (lambda v: figure(v, shown_unit))
+    pattern = pattern or PATTERNS.get(shown_unit) or "#,##0.##"
     series = [
         Series(council, "council", own),
         Series("Group median", "family", group),
         Series("Scotland median", "scotland", scotland),
     ]
     return line_chart(
-        times, series, lambda v: figure(v, shown_unit), pattern, title, band=band,
+        times, series, show, pattern, title, band=band,
         band_label="Group's range",
     )  # fmt: skip
+
+
+def pairs(rows: list[dict], council: str, show) -> str:
+    """Each part of a cost as two bars, the council's and the group median's, all on one scale, so
+    the parts' sizes compare as they are. Rows need label, council and group."""
+    low, high = scale(v for row in rows for v in (row["council"], row["group"]))
+    zero = place(0.0, low, high)
+    lines = []
+    for row in rows:
+        lines.append(f'<div class="pair-part">{escape(row["label"])}</div>')
+        for name, value, kind in (
+            (council, row["council"], "council"),
+            ("Group median", row["group"], "family"),
+        ):
+            if value is None:
+                bar, shown = "", "No figure"
+            else:
+                left, right = place(min(0.0, value), low, high), place(max(0.0, value), low, high)
+                bar = (
+                    f'<span class="bar k-{kind}" style="left:{left};width:calc({right} - {left})" '
+                    f'title="{escape(name)}: {escape(show(value))}"></span>'
+                )
+                shown = show(value)
+            lines.append(
+                f'<div class="bar-row pair-row"><span class="what">{escape(name)}</span>'
+                f'<span class="track"><span class="zero" style="left:{zero}"></span>{bar}</span>'
+                f'<span class="value">{escape(shown)}</span></div>'
+            )
+    return f'<div class="bar-chart pairs">{"".join(lines)}</div>'

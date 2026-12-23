@@ -8,9 +8,10 @@ from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import detail, layer, mismatches, prices, spending
+from . import detail, detail_charts, layer, mismatches, prices, spending
 from .calculate import SCOTLAND
 from .enrich import save_edits
+from .formats import format_number
 from .models import Indicator, IndicatorEdit, SourceCheck
 from .properties import AIM, PROPERTIES, SECTIONS, SUGGEST, defaults, read_property
 
@@ -196,6 +197,9 @@ def indicator_spending(request, code):
             "group": group,
             **compare_spending(code, results, members, basis, show, found, request, rates_of),
         }
+        if across.get("across_rows") and request.GET.get("view") != "table":
+            pattern = indicator.number_format if show == "each" else TOTALS
+            across.update(spending_charts(request, council, found, across, pattern or TOTALS))
     return render(
         request,
         "silver/indicator_spending.html",
@@ -211,6 +215,8 @@ def indicator_spending(request, code):
             "number_format": indicator.number_format if show == "each" else TOTALS,
             **found,
             **across,
+            "charts": request.GET.get("view") != "table",
+            "switch": switch_links(request),
             **around,
         },
     )
@@ -227,7 +233,7 @@ def compare_spending(code, results, members, basis, show, found, request, rates_
     published = {
         row.local_authority: row for row in results.filter(year=year, local_authority__in=members)
     }
-    rows = []
+    rows, history = [], {}
     for council in members:
         own = {row.year: row for row in results.filter(local_authority=council)}
         rates = rates_of(own) if show == "each" else None
@@ -242,6 +248,11 @@ def compare_spending(code, results, members, basis, show, found, request, rates_
             }
             cells = [by_title.get(title) for title in titles]
             cells.append(None if at is None else theirs["sums"][at])
+            history[council] = {
+                title: dict(zip(theirs["years"], figures, strict=True))
+                for title, figures in [(p["title"], p["cells"]) for p in theirs["parts"]]
+                + [(ADDS_UP, theirs["sums"])]
+            }
         row = published.get(council)
         cells.append(None if row is None else row.value if show == "each" else row.numerator)
         rows.append({"council": council, "cells": cells})
@@ -251,6 +262,64 @@ def compare_spending(code, results, members, basis, show, found, request, rates_
         "across_titles": titles,
         "across_rows": rows,
         "across_median": [detail.middle(column) for column in columns],
+        "history": history,
+    }
+
+
+ADDS_UP = "Adds up to"
+
+
+def spending_charts(request, council, found, across, pattern) -> dict:
+    """The Detail tab's three charts for the parts of a cost (`detail_charts.py`)."""
+    titles, rows, history = across["across_titles"], across["across_rows"], across["history"]
+    names = [*titles, ADDS_UP]
+    shown = [f"Less {p['title']}" if p["minus"] else p["title"] for p in found["parts"]]
+    shown.append(ADDS_UP)
+    members = [row["council"] for row in rows]
+    by_council = {row["council"]: row["cells"] for row in rows}
+
+    def show(value):
+        return format_number(value, pattern)
+
+    within = []
+    for at in range(len(names)):
+        theirs = [by_council[member][at] for member in members]
+        known = [value for value in theirs if value is not None]
+        within.append({
+            "label": shown[at], "council": by_council.get(council, [None] * len(names))[at],
+            "group": detail.middle(theirs), "scotland": None,
+            "low": min(known, default=None), "high": max(known, default=None),
+        })  # fmt: skip
+    col = request.GET.get("col", ADDS_UP)
+    col = col if col in names else ADDS_UP
+    at = names.index(col)
+    years = found["years"][::-1]
+    in_group = [[history.get(m, {}).get(col, {}).get(year) for m in members] for year in years]
+    return {
+        "col": col,
+        "col_options": names,
+        "chart_within": detail_charts.pairs(within, council, show),
+        "chart_across": detail_charts.bars(
+            [(member, by_council[member][at], member == council) for member in members],
+            [("Group median", detail.middle(by_council[m][at] for m in members), "family")],
+            "",
+            show,
+        ),
+        "chart_time": detail_charts.over_time(
+            years,
+            council,
+            [history.get(council, {}).get(col, {}).get(year) for year in years],
+            [detail.middle(found_) for found_ in in_group],
+            [None] * len(years),
+            [
+                (min(f), max(f)) if (f := [v for v in found_ if v is not None]) else (None, None)
+                for found_ in in_group
+            ],
+            "",
+            col,
+            pattern,
+        ),  # fmt: skip
+        "times": years,
     }
 
 
