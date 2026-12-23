@@ -47,3 +47,18 @@ class FlagTests(SimpleTestCase):
         self.assertEqual(words("*"), "marked * in the source")  # varies by publisher
         self.assertEqual(words("p"), "provisional")  # "2025 [p]", kept as p
         self.assertEqual(words(""), "")
+
+
+class MapTests(SimpleTestCase):
+    def test_councils_shaded_in_bands_with_no_figure_left_white(self):
+        from reports.pictures import NO_FIGURE, SHADES, shaded_map
+
+        figures = {"Fife": 10.0, "Angus": 1.0, "City of Edinburgh": 5.0, "Moray": None}
+        svg, bands = shaded_map(figures, lambda v: f"{v:.0f}", own="Fife")
+        self.assertEqual(len(bands), 3)  # three different figures: three bands
+        self.assertIn(f'<path fill="{SHADES[-1]}" data-name="Fife" stroke="#21152b"', svg)
+        self.assertIn("<title>Fife: 10</title>", svg)
+        self.assertIn(f'<path fill="{NO_FIGURE}" data-name="Moray"', svg)
+        self.assertIn("<title>Moray: no figure</title>", svg)
+        self.assertTrue(svg.rstrip().endswith("</path></svg>"))  # Fife drawn last, on top
+        self.assertEqual(shaded_map({}, str)[1], [])

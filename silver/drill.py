@@ -74,6 +74,16 @@ def panel(
     def text(value):
         return "" if value is None else show(value)
 
+    from reports.pictures import shaded_map
+
+    shown_on_map = {area: values.get((area, focus)) for area in everyone}
+    map_svg, map_bands = shaded_map(shown_on_map, show, council)
+    map_svg = map_svg.replace(
+        'role="img" ',
+        f'role="img" aria-label="Map of councils shaded by {title}, {labels.get(focus, focus)}" ',
+        1,
+    )
+
     return {
         "title": title,
         "subtitle": subtitle,
@@ -83,6 +93,8 @@ def panel(
         "focus_at": keys.index(focus) if focus in keys else -1,
         "focus_label": labels.get(focus, focus),
         "group_label": group_label,
+        "map": map_svg if any(v is not None for v in shown_on_map.values()) else "",
+        "map_bands": map_bands,
         "group_links": links,
         "rows": [
             {

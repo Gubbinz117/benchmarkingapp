@@ -129,3 +129,55 @@ def badge_svg(text: str, color: str = "") -> str:
         f'<text x="24" y="{20 + size * 0.36:.2f}" font-size="{size}" font-weight="700" '
         f'text-anchor="middle" fill="#fff">{escape(text)}</text></svg>'
     )
+
+
+SHADES = ["#efe6f5", "#d6bfe8", "#b48fd4", "#8a5bb4", "#5d2381"]  # lowest to highest
+NO_FIGURE = "#ffffff"
+
+
+def shaded_map(figures: dict[str, float], show, own: str = "") -> tuple[str, list]:
+    """Councils shaded by a figure (user's pick: maps), in five bands of about as many councils
+    each, lightest the lowest: it says nothing about better or worse. Councils with no figure
+    are left white. Returns the SVG and the bands, [(colour, label)]."""
+    named = {plain_name(name): value for name, value in figures.items() if value is not None}
+    values = sorted(named.values())
+    count = min(len(SHADES), len(set(values)))
+    # Nearly equal numbers of councils in each band; equal figures always share a band.
+    groups: list[list[float]] = []
+    for n, value in enumerate(values):
+        band = min(count - 1, n * count // len(values))
+        if groups and (value == groups[-1][-1] or band < len(groups)):
+            groups[-1].append(value)
+        else:
+            groups.append([value])
+    shades = SHADES[len(SHADES) - len(groups) :] if groups else []
+    starts = [group[0] for group in groups]
+    bands = [
+        (shade, show(g[0]) if g[0] == g[-1] else f"{show(g[0])} to {show(g[-1])}")
+        for shade, g in zip(shades, groups, strict=True)
+    ]
+    mine = plain_name(own) if own else ""
+
+    def shade(value):
+        return shades[sum(value >= start for start in starts) - 1] if shades else NO_FIGURE
+
+    def paint(match):
+        name, rest = match[1], match[2]
+        value = named.get(plain_name(name))
+        fill = NO_FIGURE if value is None else shade(value)
+        tip = f"{name}: {'no figure' if value is None else show(value)}"
+        edge = ' stroke="#21152b" stroke-width="2.5"' if plain_name(name) == mine else ""
+        return (
+            f'<path fill="{fill}" data-name="{escape(name)}"{edge}{rest}>'
+            f"<title>{escape(tip)}</title></path>"
+        )
+
+    svg = re.sub(r'<path data-name="([^"]+)"([^>]*?)/>', paint, FILES["councils"])
+    svg = svg.replace(
+        "<svg ", '<svg stroke="#8b7f96" stroke-width="0.6" stroke-linejoin="round" role="img" ', 1
+    )
+    # The council itself last, so its outline is drawn on top of its neighbours'.
+    found = re.search(r'<path [^>]*stroke-width="2.5".*?</path>', svg)
+    if found:
+        svg = svg.replace(found[0], "", 1).replace("</svg>", found[0] + "</svg>", 1)
+    return svg, bands

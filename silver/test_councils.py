@@ -394,6 +394,8 @@ class PageTests(SignedIn, TestCase):
         self.assertEqual([row["rank"] for row in rows], [1, 2, "", ""])
         self.assertEqual(rows[0]["cells"][-1], "100")
         self.assertIn("Local Financial Returns, Education", panel.context["subtitle"])
+        self.assertContains(panel, "Every council in")  # and a map of them (user's pick)
+        self.assertContains(panel, 'data-name="Fife" stroke="#21152b"')
 
     def test_comparisons_are_remembered_and_added_from_a_list(self):
         self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=cAngus")

@@ -15,5 +15,9 @@
   </table>
   </div>
   <p><small>Medians we work out from the councils' figures. The rank is within this list, highest first: it says nothing about better or worse.</small></p>
+  {% if map %}<h3>Every council in {{ focus_label }}</h3>
+  <div class="card drill-map"><div class="map-picture">{{ map|safe }}</div>
+    <ul class="map-key">{% for shade, label in map_bands %}<li><span style="background: {{ shade }}"></span>{{ label }}</li>{% endfor %}<li><span class="none"></span>No figure</li></ul></div>
+  <p><small>Darker is higher: it says nothing about better or worse. Each shade holds about as many councils.{% if council %} {{ council }} is outlined.{% endif %}</small></p>{% endif %}
   {% if in_panel %}<p class="drill-own-page"><a href="{{ page }}">Open on its own page</a></p>{% endif %}
 </div>
