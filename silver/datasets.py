@@ -68,12 +68,18 @@ def newest(spec: dict) -> list[Snapshot] | None:
     return None if any(item is None for item in found) else found
 
 
-def read(spec: dict, snapshots: list[Snapshot], councils: dict) -> tidy.Reading:
+def engine_of(pack: dict) -> int:
+    """The engine a pack needs, for the reader: older packs keep the reading they were made for."""
+    engine = pack.get("engine")
+    return engine if isinstance(engine, int) and engine > 0 else 1
+
+
+def read(spec: dict, snapshots: list[Snapshot], councils: dict, engine: int = 0) -> tidy.Reading:
     """Every file of a table read and put together. Two figures for the same thing is an error."""
     whole, seen = tidy.Reading(), set()
     for snapshot in snapshots:
         content = gzip.decompress(snapshot.original.content)
-        part = tidy.read(content, snapshot.encoding, spec, councils, snapshot.source)
+        part = tidy.read(content, snapshot.encoding, spec, councils, snapshot.source, engine)
         for value in part.values:
             if value.key in seen:
                 raise tidy.ReadError(
@@ -164,7 +170,7 @@ def build_table(
     table = SourceTable.objects.filter(key=name).first()
     reading = None
     try:
-        reading = read(spec, snapshots, pack["councils"])
+        reading = read(spec, snapshots, pack["councils"], engine_of(pack))
         record.new_columns = reading.unknown_columns[:50]
         unknown = [f"Unknown {dim}: {', '.join(v[:40] for v in values[:5])}"
                    for dim, values in reading.unknown_values.items()]  # fmt: skip
@@ -252,7 +258,7 @@ def changes(pack: dict) -> tuple[str, list[str]]:
         if snapshots is None:
             continue
         try:
-            reading = read(spec, snapshots, pack["councils"])
+            reading = read(spec, snapshots, pack["councils"], engine_of(pack))
         except tidy.ReadError as error:
             return f"It can't read {spec['title']}: {error}", []
         table = SourceTable.objects.filter(key=f"{pack['source']}.{key}").first()

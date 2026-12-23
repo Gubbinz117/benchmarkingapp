@@ -64,7 +64,7 @@ class Command(BaseCommand):
             if snapshots is None:
                 self.stdout.write(f"{data['source']}.{key}: no saved files here")
                 continue
-            reading = datasets.read(spec, snapshots, data["councils"])
+            reading = datasets.read(spec, snapshots, data["councils"], datasets.engine_of(data))
             faults = [f"unknown column: {name}" for name in reading.unknown_columns]
             faults += [
                 f"unknown {dim}: {', '.join(v)}" for dim, v in reading.unknown_values.items()

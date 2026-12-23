@@ -35,10 +35,10 @@ def usable(name: str) -> str:
     return safe if safe and tidy.plain(safe) == tidy.plain(name) else ""
 
 
-def figures(spec: dict, snapshots: list[Snapshot], councils: dict) -> dict | None:
+def figures(spec: dict, snapshots: list[Snapshot], councils: dict, engine: int = 0) -> dict | None:
     """Every figure a table's files give, by council, period, measure and breakdown."""
     try:
-        reading = datasets.read(spec, snapshots, councils)
+        reading = datasets.read(spec, snapshots, councils, engine)
     except tidy.ReadError:
         return None
     return {v.key: (v.value, v.text, v.area_type) for v in reading.values}
@@ -97,7 +97,11 @@ def compare(draft: Draft, key: str, base: dict) -> None:
         draft.add(key, f"{title} can't be read: {plain(str(error), 200)}", "", proved=False)
         return
     old = older_of(snapshots)
-    before = figures(base["tables"][key], old, base["councils"]) if old else None
+    before = (
+        figures(base["tables"][key], old, base["councils"], datasets.engine_of(base))
+        if old
+        else None
+    )
 
     said = set(reading.problems)
     missing = [m for m, item in spec["measures"].items()
@@ -229,7 +233,7 @@ def finish(draft: Draft, base: dict, made: str) -> Draft:
         old = older_of(snapshots or [])
         if not old:
             continue
-        was = figures(base["tables"][key], old, base["councils"])
+        was = figures(base["tables"][key], old, base["councils"], datasets.engine_of(base))
         now = figures(spec, old, draft.content["councils"])
         if was is not None and now != was:
             draft.problems.append(f"{spec['title']}: the version before would read differently")

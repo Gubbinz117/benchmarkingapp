@@ -202,6 +202,8 @@ pack or touches `release`.
   to 2026" from "... at 31 March as a proportion"); a cell that is only a short note in brackets ("[a]") or "<4" is a
   mark, never words; a period cell's note ("2025-2026 [n]") is each figure's flag on that line; quarters may be
   written "2019 Quarter 1". Homelessness, public sector employment and non-domestic rates pack 1 need them.
+  The marks and period notes apply only to packs that need engine 13: older packs read "[d]" or "[NR]" as words, as
+  they always did (ASHE, free personal care), so their saved figures don't change. A newer pack number brings them in.
 
 ### Finding the table, as built (2026-12-21)
 - `bronze/parse.py` looks at the first 50 lines of every sheet for the line with the most known column names: the

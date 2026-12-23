@@ -49,6 +49,7 @@ QUARTER = re.compile(
 # Engine 13: a cell that is only a short note in brackets ("[a]": not available that year) is
 # a mark, never a figure or words.
 # So is "<4", a count too small to give.
+MARKS_FROM = 13
 MARK = re.compile(r"^(?:\[[a-z]{1,4}\]|<\s?\d{1,2})$", re.I)
 
 
@@ -341,10 +342,18 @@ def find_header(book: dict[str, list[list[str]]], spec: dict) -> tuple[str, int]
 
 
 def read(
-    content: bytes, kind: str, spec: dict, spellings: dict | None = None, file: str = ""
+    content: bytes,
+    kind: str,
+    spec: dict,
+    spellings: dict | None = None,
+    file: str = "",
+    engine: int = 0,
 ) -> Reading:
     """Read one file by one table's rules. Raises ReadError if it can't be read at all.
-    `file` is the file's key, for rules that give each file's period (`period_of_file`)."""
+    `file` is the file's key, for rules that give each file's period (`period_of_file`).
+    `engine` is the one the pack needs (0: the newest): a reading that changed with an engine
+    keeps its old way for older packs, so their saved figures never change unasked."""
+    spec = {**spec, "engine_is": engine or MARKS_FROM}
     if "earlier" in spec:
         spec = layout_for(spec, file)
     found = [(key, item) for key, item in spec.get("dims", {}).items() if "parts" in item]
@@ -886,6 +895,7 @@ def read_rows(
 
 def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[list[Value]]:
     """`header_line` is the header's line in the sheet, counted from 1, for `each_row` tables."""
+    marks = spec.get("engine_is", MARKS_FROM) >= MARKS_FROM  # engine 13: "[a]", "<4", "2025 [n]"
     area_spec, period_spec = spec.get("area"), spec.get("period")
     rule = spec.get("lgbf_year", "same")
     each_row = spec.get("each_row", False)
@@ -924,7 +934,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             if raw.strip() in period_spec.get("blank", []):
                 continue  # engine 11: a form's unfilled year ("0")
             kind, year_rule = period_spec["kind"], rule
-            raw, line_note = period_note(raw)
+            raw, line_note = period_note(raw) if marks else (raw, "")
             try:
                 found = period(raw, kind)
             except ValueError:
@@ -989,7 +999,7 @@ def iterate(rows, columns, spec, spellings, reading, header_line=0) -> Iterator[
             flag = get(f"measure:{key}:flag")
             value, text = (None, raw) if unit in ("text", "date") else (number(raw), "")
             if value is None and unit not in ("text", "date") and raw:
-                if raw.casefold() in SYMBOLS or MARK.match(raw.strip()):
+                if raw.casefold() in SYMBOLS or (marks and MARK.match(raw.strip())):
                     flag = flag or raw
                 else:
                     text = raw

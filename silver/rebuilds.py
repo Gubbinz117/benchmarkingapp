@@ -288,7 +288,7 @@ def releases(table: str, numerator: str, denominator: str, count: int = 8) -> Ca
 
         from bronze.models import Snapshot
 
-        from . import packs, tidy
+        from . import datasets, packs, tidy
 
         source, name = table.split(".", 1)
         pack = packs.active_pack(source)
@@ -303,7 +303,8 @@ def releases(table: str, numerator: str, denominator: str, count: int = 8) -> Ca
             snapshot = Snapshot.objects.filter(source=key).first()
             try:
                 reading = tidy.read(gzip.decompress(snapshot.original.content), snapshot.encoding,
-                                    spec, pack.content["councils"], key)  # fmt: skip
+                                    spec, pack.content["councils"], key,
+                                    datasets.engine_of(pack.content))  # fmt: skip
             except tidy.ReadError:
                 continue  # an older release in another layout
             parts: dict[str, dict] = {numerator: {}, denominator: {}}

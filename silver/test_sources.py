@@ -290,6 +290,11 @@ class ReadTests(SimpleTestCase):
         self.assertEqual(found["2015-16", "local"], (None, "", "[a]"))
         self.assertEqual(found["2025-26", "gross"], (120, "", "n"))
         self.assertEqual(found["2025-26", "local"], (None, "", "<4"))  # its own mark wins
+        # A pack for an older engine reads as it always did, so its saved figures never change.
+        older = {(v.period, v.measure): (v.value, v.text, v.flag)
+                 for v in tidy.read(text.replace("2025-2026 [n]", "2025-2026").encode(), "csv",
+                                    spec, COUNCILS, engine=12).values}  # fmt: skip
+        self.assertEqual(older["2015-16", "local"], (None, "[a]", ""))
         self.assertEqual(tidy.period("2019 Quarter 1", "quarter"), "2019-Q1")
 
     def test_a_sheet_is_named_by_whole_words(self):
