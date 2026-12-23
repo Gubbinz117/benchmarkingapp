@@ -66,6 +66,8 @@
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
 - **0.9.11 promoted** (2026-12-23): the Detail tab with charts or tables. Tailscale 1.106.7 had no image yet; still 1.106.6. Promote only when asked.
+  Its first image run failed the same way as 0.9.10's (gov.scot refused GitHub's runner the ASHE page); a rerun
+  passed. **Next:** make the smoke test's collector check use a source that doesn't depend on gov.scot.
 - **0.9.10 promoted** (2026-12-23): flows read every source; period_shown; notice logging. Promote only when asked.
   Its first image run failed: gov.scot didn't serve GitHub's runner the ASHE and LFR pages (fine from here), and the
   smoke test's collector check needs ASHE. A rerun passed. If it recurs, give the smoke test a source that doesn't
