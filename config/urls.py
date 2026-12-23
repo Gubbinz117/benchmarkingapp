@@ -91,6 +91,7 @@ urlpatterns = [
     path("datasets/<int:pk>/", gold.dataset_page, name="dataset"),
     path("datasets/<int:pk>/file", gold.dataset_file, name="dataset-file"),
     path("reports/", reports.report_list, name="reports"),
+    path("reports/council", reports.council_report, name="council-report"),
     path("reports/<int:pk>/", reports.report_page, name="report"),
     path("reports/<int:pk>/change", reports.report_change, name="report-change"),
     path("reports/<int:pk>/export", reports.report_export, name="report-export"),

@@ -3,7 +3,7 @@ import re
 
 from django.db import transaction
 from django.db.models import Max, Prefetch
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.cache import never_cache
@@ -168,6 +168,21 @@ def report_change(request, pk):
 def report_export(request, pk):
     queue(get_object_or_404(own(request, Report), pk=pk))
     return redirect("report", pk=pk)
+
+
+@require_POST
+def council_report(request):
+    """One click (user's pick): the ready-made report for a council, as a PDF. The same report
+    is used again for that council, so it stays as the person left it."""
+    council = request.POST.get("council", "")
+    if not layer.values(request.user).filter(local_authority=council).exists():
+        raise Http404("No such council")
+    name = clean_name(f"{council}: benchmarking report")
+    report = own(request, Report).filter(name=name).first()
+    if report is None:
+        report = starter.create_report(request.user, name, council, "condensed")
+    queue(report)
+    return redirect("report", pk=report.pk)
 
 
 @never_cache

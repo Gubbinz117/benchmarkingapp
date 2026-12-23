@@ -573,6 +573,28 @@ class PageTests(SignedIn, TestCase):
         base = report.designs.get(kind="base")
         self.assertEqual(self.save(base)["error"], "")
 
+    def test_one_click_council_report(self):
+        from silver.models import IndicatorValue
+
+        url = reverse("council-report")
+        self.assertEqual(self.client.post(url, {"council": "Angus"}).status_code, 404)
+        IndicatorValue.objects.create(
+            source_row=1, price_basis="real", code="CHN01", local_authority="Angus",
+            year="2024-25", family_group="2", value=1.0,
+        )  # fmt: skip
+        answer = self.client.post(url, {"council": "Angus"})
+        report = Report.objects.get(name="Angus: benchmarking report")
+        self.assertRedirects(answer, reverse("report", args=[report.pk]))
+        self.assertEqual(report.exports.get().state, "queued")
+        self.client.post(url, {"council": "Angus"})  # the same report again, not another
+        self.assertEqual(Report.objects.filter(name__startswith="Angus").count(), 1)
+        # The PDF waits for the report's data.
+        with patch.object(export, "execute") as execute:
+            self.assertFalse(export.run_next())
+            Notebook.objects.get(name="Report data").runs.update(state="done")
+            self.assertTrue(export.run_next())
+        execute.assert_called_once()
+
     def test_ready_made_report_for_stirling(self):
         for council, logos, notes in (("Stirling", 1, 1), ("Na'vi", 0, 0)):
             report = starter.create_report(self.user, council, council)

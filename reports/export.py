@@ -107,7 +107,12 @@ def recover() -> None:
 
 
 def run_next() -> bool:
+    from gold.models import Run
+
     waiting = Export.objects.filter(state=Export.State.QUEUED).defer("pdf")
+    # A PDF waits for its owner's flows, so a new report prints with its data (one-click).
+    busy = Run.objects.filter(state__in=[Run.State.QUEUED, Run.State.RUNNING])
+    waiting = waiting.exclude(report__owner__in=busy.values("notebook__owner"))
     export = waiting.select_related("report__owner").last()
     if export is None:
         return False
