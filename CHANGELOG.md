@@ -2,8 +2,8 @@
 
 ## Not released yet
 
-- **Drill through from any figure.** On the Results tab, the council page, and the Detail and spending tables and
-  charts, hover over a figure to see it can be opened. A click opens a panel beside the page: that figure over time
+- **Drill through from any figure.** On the home page's results, the Results tab, every topic of the council page
+  (Overview, the LGBF's and other sources' cards, and Spending), and the Detail and spending tables and charts, hover over a figure to see it can be opened. A click opens a panel beside the page: that figure over time
   for the council, against its group's median, range and Scotland's median, and a table of the group's councils over
   the years, highest first in the period you clicked, with the medians. Switch the group in the panel (family groups,
   all councils, your own groups). Right-click a figure for the same, to open it on its own page, or to copy it.

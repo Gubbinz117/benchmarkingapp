@@ -63,7 +63,8 @@
 - **Drill-through** (2026-12-23, not released): `silver/drill.py`, `core/drill.js`. Every figure cell on the Results tab,
   council page (LGBF and source cards), Detail and spending pages opens the figure over time beside the other councils.
   Spending's works out only the chosen group (all 32 councils take ~3.5 s), so Scotland's median shows only for all
-  councils. The council page's Overview and Spending topics have no drill-through yet.
+  councils. Also the home page's results and the council page's Overview (rank cells open all councils or the family
+  group) and Spending topic (`drill=spending`, as slow as that topic's page: about 2 s).
 - **Detail tab** (2026-12-23, in 0.9.11): `silver/detail.py`, from the user's look at a drill-through design
   (canvas artifact "Benchmarking App: redesign from scratch"). Only indicators with a rebuild have one so far.
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user

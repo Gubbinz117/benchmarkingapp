@@ -1,11 +1,13 @@
 import logging
 from collections import Counter
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -98,7 +100,9 @@ def council_results(user, council: str = "") -> list[dict]:
                 groups.append("bottom")
         if gain := row.previous_aim_change:
             groups.append("better" if gain > 0 else "worse")
-        results.append({"indicator": indicator, "row": row, "groups": groups})
+        query = urlencode({"council": council, "basis": "real", "period": row.year})
+        drill = reverse("indicator-drill", args=[code]) + "?" + query
+        results.append({"indicator": indicator, "row": row, "groups": groups, "drill": drill})
     return results
 
 

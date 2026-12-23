@@ -125,7 +125,9 @@ def council(request, name):
         "addable": [c for c in known if c != name and c not in choice.councils],
         "add_groups": [g for g in groups.values() if g not in choice.groups],
     }
-    if key := request.GET.get("drill"):
+    if (key := request.GET.get("drill")) == "spending":
+        return spending_drill(request, name, choice, basis, per)
+    if key:
         return table_drill(request, name, key, choice, years)
     context["topic_links"] = [(key, title, link(topic=key)) for key, title in topics]
     context["basis_links"] = [(key, title, link(basis=key)) for key, title in BASES.items()]
@@ -447,7 +449,16 @@ def spending(request, council, choice, years, basis, per="total") -> dict:
     if per == "head" and figures:
         title += ", per 1,000 people" if shown.startswith("per") else ", per person"
     series = compare.series(council, keys, figures, choice)
-    found = section(title, keys, [(k, "") for k in keys], series, show, pattern, unit=shown)
+    here = request.GET.copy()
+    for name in ("drill", "period"):
+        here.pop(name, None)
+    here["drill"], here["topic"] = "spending", "spending"
+    found = section(
+        title, keys, [(k, "") for k in keys], series, show, pattern, unit=shown,
+        links=[f"?{here.urlencode()}&{urlencode({'period': key})}" for key in keys],
+        drill_values=figures, drill_labels={}, drill_show=show, drill_pattern=pattern,
+        drill_subtitle=f"Local Financial Returns, {area}, {shown}",
+    )  # fmt: skip
     breaks = sorted(set(in_service.exclude(break_year="").values_list("break_year", flat=True)))
     return {
         "spend": {
@@ -633,6 +644,29 @@ def table_section(request, table, council, choice, years) -> dict | None:
             ],  # fmt: skip
         },
     )
+
+
+def spending_drill(request, council, choice, basis, per):
+    """A spending line from the Spending topic, over the years beside the other councils."""
+    from . import detail, drill
+
+    found = spending(request, council, choice, {"start": None, "end": None}, basis, per)
+    if not found.get("sections"):
+        raise Http404("Nothing to show")
+    item = found["sections"][0]
+    context = drill.panel(
+        request,
+        title=item["title"],
+        subtitle=item["drill_subtitle"] + (", real terms" if basis == "real" else ", cash"),
+        values=item["drill_values"],
+        labels={},
+        council=council,
+        groups=detail.groups(request.user, None, council),
+        show=item["drill_show"],
+        pattern=item["drill_pattern"],
+        focus=request.GET.get("period", ""),
+    )
+    return drill.respond(request, context, reverse("council", args=[council]))
 
 
 def table_drill(request, council, key, choice, years):

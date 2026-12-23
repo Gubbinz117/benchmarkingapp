@@ -379,6 +379,21 @@ class PageTests(SignedIn, TestCase):
         page = self.client.get("/")
         self.assertContains(page, 'href="/councils/Fife/?topic=childrens-services"')
         self.assertContains(page, 'href="/councils/Fife/?topic=spending"')
+        # Each figure opens over time beside the other councils, here and on the council page.
+        self.assertContains(page, "/indicators/CHN01/drill/?council=Fife&amp;basis=real")
+        overview = self.client.get("/councils/Fife/?topic=overview")
+        self.assertContains(overview, "/indicators/CHN01/drill/?council=Fife&amp;basis=real")
+
+    def test_a_spending_figure_opens_over_time_beside_the_other_councils(self):
+        page = self.client.get("/councils/Fife/?topic=spending&basis=real")
+        link = page.context["sections"][0]["rows"][0][1][-1][1]
+        self.assertIn("drill=spending", link)
+        panel = self.client.get("/councils/Fife/" + link + "&panel=1")
+        rows = panel.context["rows"]  # the family group, those without a figure last
+        self.assertEqual([row["council"] for row in rows[:2]], ["Fife", "Angus"])
+        self.assertEqual([row["rank"] for row in rows], [1, 2, "", ""])
+        self.assertEqual(rows[0]["cells"][-1], "100")
+        self.assertIn("Local Financial Returns, Education", panel.context["subtitle"])
 
     def test_comparisons_are_remembered_and_added_from_a_list(self):
         self.client.get("/councils/Fife/?topic=childrens-services&c=1&with=cAngus")

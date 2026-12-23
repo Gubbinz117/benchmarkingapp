@@ -35,13 +35,13 @@
   <div class="card table">
   <table class="stack">
     <thead><tr><th>Indicator</th><th class="number">Latest</th><th>Period</th><th>Rank in Scotland</th><th>Rank in family group</th><th>Since previous</th></tr></thead>
-    <tbody>{% for item in results %}{% with row=item.row indicator=item.indicator %}
+    <tbody>{% for item in results %}{% with row=item.row indicator=item.indicator %}{% with drill=item.drill %}
       <tr><th scope="row"><a href="{% url 'indicator' indicator.code %}">{{ indicator.title }}</a> <small>{{ indicator.sort_code }}</small></th>
-        <td data-label="Latest" class="number">{{ row.value|as_format:indicator.number_format }}</td>
+        <td data-label="Latest" data-drill="{{ drill }}" class="number">{{ row.value|as_format:indicator.number_format }}</td>
         <td data-label="Period" class="nowrap">{{ row|period }}{% with note=row|period_note %}{% if note %}<br><small>{{ note }}</small>{% endif %}{% endwith %}</td>
-        <td data-label="Rank in Scotland" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
-        <td data-label="Rank in family group" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
-        <td data-label="Since previous" class="nowrap">{% change indicator row "previous" %}</td></tr>{% endwith %}{% endfor %}
+        <td data-label="Rank in Scotland" data-drill="{{ drill }}&amp;group=all" class="nowrap">{% if row.scot_rank %}<strong>{{ row.scot_rank }}</strong> of {{ row.scot_count }}{% else %}Not ranked{% endif %}</td>
+        <td data-label="Rank in family group" data-drill="{{ drill }}&amp;group=family" class="nowrap">{% if row.family_rank %}<strong>{{ row.family_rank }}</strong> of {{ row.family_count }}{% endif %}</td>
+        <td data-label="Since previous" data-drill="{{ drill }}" class="nowrap">{% change indicator row "previous" %}</td></tr>{% endwith %}{% endwith %}{% endfor %}
     </tbody>
   </table>
   </div>
