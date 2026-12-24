@@ -70,6 +70,7 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **0.10.0 prepared** (2026-12-24): the picked improvements (see CHANGELOG). Not promoted until the user asks.
 - **0.9.14 promoted** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
   straight away. Tailscale 1.106.7 still has no image; 1.106.6. 0.9.13 was tagged but its image never published:
   gov.scot refused GitHub's runner the ASHE page twice. The smoke test's collector check now uses `sds` (not on gov.scot).
@@ -339,7 +340,7 @@ agreed or added, update its tasks too (database collection `items`; change rows,
 Never clear the user's ticks or their own tasks. These files stay the full record.
 
 **Improvements the user picked (2026-12-23)**, from 50 ideas. The user then said: **do everything that doesn't need their
-input first, not in batches**. Built and committed since 0.9.14 (not released): deep links, search everywhere, your
+input first, not in batches**. Built since 0.9.14, in 0.10.0: deep links, search everywhere, your
 council by default, saved views, breadcrumbs and back links, faster first load (cards read ahead, gzip), council
 profile (best/behind, biggest rank changes, gap to median, three-year direction, unusual figures, a summary line on every
 card), download any card (CSV, Excel), chart pictures for slides, units on hover, flags in plain words, per person for

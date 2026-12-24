@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.10.0 (2026-12-24)
+
+Nothing to change in Portainer. The first start after the update upgrades the database (a backup is made first). **What
+to try:** open your council: the overview's summary cards, "Most alike in the figures" and the plain words under each
+name; click any figure for its map; on a topic, Per person; a card's menu to download its figures or copy its chart;
+type in Search at the top of the menu; Save this view; "Report for … as a PDF"; Health in the menu (administrators);
+New flow's ready-made flows; Sources and data, Revised figures.
+
+- **Deep links**: every page's state is in its address (council, topic, years, comparisons, chart or table, an open
+  panel, a card), so a link opens exactly what you saw. "Copy link to this view" in the menu.
+- **Search everywhere**: councils, topics, indicators, source tables and figures, and your own flows, datasets, reports and groups, as you type.
+- **Saved views**: save any page with its filters under a name; they're listed in the menu.
+- **Your council by default**, breadcrumbs and back links.
+- **Council overview**: best and furthest behind in the family group, biggest changes in rank, the gap to the family
+  median, the direction over three years, unusual figures, and the five councils most alike in the figures. Every
+  chart card says how the council compares.
+- **Plain words**: what each indicator is, in the publisher's own first sentence.
+- **Downloads**: any card's figures as CSV or Excel, with the source and its terms; its chart as a picture or copied for slides.
+- **Units on hover**, and the sources' flags in plain words (provisional, revised, confidential…).
+- **Per person** for every source's money (per person) and counts (per 1,000 people).
+- **Maps**: every drill-through shows every council shaded by the figure.
+- **One-click council report**: the condensed ready-made report as a PDF from the council page.
+- **Ready-made flows** to start from: over time, years across, gap to the family median, ranked, change since last year.
+- **Revised figures** for every source: each figure a newer version of a file changed.
+- **Health** (administrators): sources, names to settle, storage and backups, jobs, and messages on one page.
+- Faster first load (cards read ahead after each build, pages sent compressed) and an accessibility pass.
+
 ## 0.9.14 (2026-12-23)
 
 0.9.13's changes, below; its image was never published (gov.scot refused GitHub's build machine during the
