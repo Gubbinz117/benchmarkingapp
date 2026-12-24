@@ -136,7 +136,9 @@ class Command(BaseCommand):
             if settings.NTFY_URL:
                 send_waiting()
         if failed:
-            raise CommandError("Some files couldn't be read or shared. Trying again later.")
+            raise CommandError(
+                f"Couldn't read or share: {', '.join(sorted(set(failed)))}. Trying again later."
+            )
 
     def look_at(self, name: str, propose_it: bool) -> bool:
         return self.names(propose_it) if name == "lfr" else self.watch(name, propose_it)

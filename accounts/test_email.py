@@ -256,3 +256,15 @@ class EmailTests(TestCase):
         request = opened.call_args.args[0]
         self.assertEqual(request.full_url, "https://ntfy.example/topic")
         self.assertEqual(request.data, b"Approve or decline it on People.")
+
+    @override_settings(NTFY_URL="https://ntfy.example/topic", NTFY_TOKEN="")
+    def test_the_same_notice_waiting_goes_once(self):
+        for _ in range(3):
+            outbox.notify("Can't share SWF history", "See the collector's log.")
+        outbox.notify("Can't share SHS history", "See the collector's log.")
+        self.assertEqual(Outbox.objects.count(), 2)
+        Outbox.objects.create(kind="ntfy", subject="Can't share SHS history",
+                              body="See the collector's log.")  # queued before merging  # fmt: skip
+        with patch("urllib.request.urlopen"):
+            self.assertEqual(outbox.send_waiting(), 2)
+        self.assertEqual(Outbox.objects.count(), 0)

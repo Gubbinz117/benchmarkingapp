@@ -50,10 +50,14 @@ def link(path: str) -> str:
 def notify(title: str, message: str, admins_by_email: bool = False) -> None:
     """Tell administrators, by ntfy and, if asked, email. Never put personal data in these."""
     if settings.NTFY_URL:
-        item = Outbox.objects.create(kind=Outbox.Kind.NTFY, subject=title, body=message)
-        # Titles never hold personal data, so they can be logged: where each notice came from.
-        logger.info("Notice %s queued: %r (from %s, process %s)", item.pk, title, callers(),
-                    os.getpid())  # fmt: skip
+        waiting = Outbox.objects.filter(kind=Outbox.Kind.NTFY, subject=title, body=message)
+        if waiting.exists():  # the same notice is waiting to go: once is enough
+            logger.info("Notice %r is waiting already, so not queued again", title)
+        else:
+            item = Outbox.objects.create(kind=Outbox.Kind.NTFY, subject=title, body=message)
+            # Titles never hold personal data, so they can be logged: where each notice came from.
+            logger.info("Notice %s queued: %r (from %s, process %s)", item.pk, title, callers(),
+                        os.getpid())  # fmt: skip
     if admins_by_email:
         for address in User.objects.filter(is_staff=True, is_active=True).exclude(email=""):
             queue_email(address.email, title, f"{message}\n\n{link('/people/')}")
@@ -104,6 +108,16 @@ def send_waiting(limit: int = 20) -> int:
     """Send what's due. Returns how many were sent."""
     now = timezone.now()
     Outbox.objects.filter(created_at__lt=now - timedelta(days=1)).delete()
+    # Notices queued more than once (before they were merged) go once: the oldest stays.
+    seen = set()
+    for pk, subject, body in (
+        Outbox.objects.filter(kind=Outbox.Kind.NTFY)
+        .order_by("id")
+        .values_list("id", "subject", "body")
+    ):
+        if (subject, body) in seen:
+            Outbox.objects.filter(pk=pk).delete()
+        seen.add((subject, body))
     due = list(Outbox.objects.filter(next_try__lte=now)[:limit])
     if due:
         logger.info(
