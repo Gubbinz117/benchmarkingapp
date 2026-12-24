@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.1 (2026-12-24)
+
+Everything in 0.10.0 (below, never live), and logs that say why something failed. Nothing to change in Portainer.
+**What to try:** open a container's log in Portainer: each line now has its time, level and process (web,
+run_scheduler, run_jobs or run_collector). Pull and redeploy the collector too.
+
+- **Logs say where, what and why** for every failure: downloads name their address and reason at each try, GitHub's own
+  explanation is kept, the collector names what failed at the end of a check and how long a source has been out of
+  reach, the link between the app and the collector says why it refused or got no answer, notices and emails say why
+  they weren't sent (never the address), failed flows, PDFs and API queries are logged, and a stopped process is
+  named with its exit code.
+- **The same notice waiting goes once**: repeated notices queued before they were sent are merged.
+
 ## 0.10.0 (2026-12-24)
 
 Nothing to change in Portainer. The first start after the update upgrades the database (a backup is made first). **What
