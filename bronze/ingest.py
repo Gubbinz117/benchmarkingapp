@@ -47,10 +47,21 @@ def download(url: str, host: str, since: str = "") -> tuple[bytes | None, str]:
             code = error.code if isinstance(error, urllib.error.HTTPError) else 500
             if code == 304 and since:
                 return None, since
+            # Public addresses only: which file, and what the server or network said.
+            logger.warning("Download %s, try %s of %s: %s", url, attempt, ATTEMPTS, describe(error))
             if code < 500 or attempt == ATTEMPTS:
                 raise
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+def describe(error: BaseException) -> str:
+    """An error in words for a log: its kind, its message and, for a network error, its cause."""
+    text = f"{type(error).__name__}: {error}"
+    reason = getattr(error, "reason", None)
+    if reason is not None and str(reason) not in text:
+        text += f" ({reason})"
+    return text[:500]
 
 
 def fetch(url: str) -> bytes:

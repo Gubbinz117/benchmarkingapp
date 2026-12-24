@@ -1,6 +1,7 @@
 """The admin dashboard (user's pick): the app's health on one page, for administrators. Each part
 says whether it needs a look and links to where it's dealt with."""
 
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -20,6 +21,7 @@ from . import upkeep
 from .context import held_count
 from .models import Backup, UpdateRequest
 
+logger = logging.getLogger(__name__)
 STALE_BACKUP = timedelta(days=2)
 
 
@@ -59,6 +61,7 @@ def names_part():
     try:
         count = waiting()
     except Exception:  # the collector may be away: never stop the dashboard for it
+        logger.exception("Health: couldn't count the names to settle")
         count = None
     if count is None:
         return part(

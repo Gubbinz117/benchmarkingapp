@@ -353,8 +353,11 @@ def find_past_revisions(source: str, key: str, pack: dict) -> int:
             continue
         try:
             reading = read(spec, [before], pack["councils"], engine_of(pack))
-        except Exception:  # an older layout: today's rules don't read it
-            logger.info("%s: the version before %s can't be read by today's rules", name, snapshot)
+        except Exception as error:  # an older layout: today's rules don't read it
+            logger.info(
+                "%s: the version before %s can't be read by today's rules: %s: %s",
+                name, snapshot, type(error).__name__, str(error)[:300],
+            )  # fmt: skip
             continue
         old = {
             value_key(v.area, v.period, v.measure, v.dims): v.value
@@ -381,6 +384,7 @@ def find_all_past_revisions() -> int:
         try:
             active = packs.active_pack(source)
         except Exception:
+            logger.exception("%s: couldn't get its rule pack to look for past revisions", source)
             continue
         if active is None:
             continue

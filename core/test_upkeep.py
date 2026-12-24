@@ -85,9 +85,10 @@ class UpkeepTests(SignedIn, TestCase):
         self.assertContains(self.client.get("/data/"), "Backup drive missing")
         self.mark()  # back again, so a later problem is a new one
         upkeep.look_after()
+        Outbox.objects.all().delete()  # sent: a notice still waiting isn't queued twice
         (self.drive / ".devenv-backups").unlink()
         upkeep.look_after()
-        self.assertEqual(len(self.notices()), 2)
+        self.assertEqual(self.notices(), ["The backup drive isn't there"])
         self.assertEqual(Backup.objects.count(), 1)
 
     def test_a_failure_is_recorded_told_once_and_leaves_no_half_copy(self):

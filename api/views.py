@@ -3,6 +3,7 @@
 import base64
 import binascii
 import json
+import logging
 from functools import wraps
 from itertools import chain, islice
 from urllib.parse import urlencode
@@ -26,6 +27,7 @@ from .models import Token
 from .query import ODataException, Query, QueryError
 from .tables import tables
 
+logger = logging.getLogger(__name__)
 PAGE_ROWS = 5000
 JSON, XML, CSV = "json", "xml", "csv"
 CONTENT_TYPES = {
@@ -126,10 +128,12 @@ def checked(read):
     except ODataException as error:
         raise QueryError(f"The query has a mistake. {error}") from error
     except DatabaseError as error:
+        logger.warning("API query failed in the database: %s: %s", type(error).__name__, error)
         if "locked" in str(error):
             raise QueryError("The data is being updated. Try again in a minute.", 503) from error
         raise QueryError("The query can't be run. Check that its types match.") from error
     except (FieldError, TypeError, ValueError, OverflowError, RecursionError) as error:
+        logger.warning("API query couldn't run: %s: %s", type(error).__name__, str(error)[:300])
         raise QueryError("The query can't be run. Check that its types match.") from error
 
 

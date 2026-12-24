@@ -70,6 +70,9 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **Logs made diagnosable** (2026-12-24, after 0.10.0, not released): user's request after a collector run failed without
+  saying why. Every line has time, level and process; downloads, GitHub, the collector link, notices, flows, PDFs, the API
+  and the start-up scripts say what failed and why. Identical waiting notices are merged.
 - **0.10.0 prepared** (2026-12-24): the picked improvements (see CHANGELOG). Not promoted until the user asks.
 - **0.9.14 promoted** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
   straight away. Tailscale 1.106.7 still has no image; 1.106.6. 0.9.13 was tagged but its image never published:

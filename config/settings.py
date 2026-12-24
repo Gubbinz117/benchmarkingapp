@@ -308,6 +308,15 @@ except ValueError as error:
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "filters": {"role": {"()": "config.logs.Role"}},
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s [%(role)s] %(name)s: %(message)s"}
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain", "filters": ["role"]}
+    },
     "root": {"handlers": ["console"], "level": "INFO"},
+    # Page errors (500s) with their traceback and address, as Django's own handler does only
+    # with DEBUG on. The access log is gunicorn's.
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
 }

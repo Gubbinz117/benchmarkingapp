@@ -172,6 +172,11 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   - The content policy (`SECURE_CSP`) allows only our own script files: no inline scripts.
 - `deploy/tailscale.sh` gives the optional HTTPS address (`TAILSCALE`). It must never stop the app,
   and `public` must never work without `HTTPS_ONLY`.
+- **Logs** (user's request, 2026-12-24): every failure must be diagnosable from the container's log alone. Lines carry the
+  time, level, process (`config/logs.py`: web, run_scheduler, run_jobs, run_collector) and module. A caught error is
+  logged with what was being done (source, file, address, run or report id) and why: `logger.exception` for the
+  unexpected, its message for the expected, never a bare `except: continue` or only the error's class. Never log
+  personal data, email addresses, tokens, keys, signatures or the ntfy topic (`accounts.outbox.why_unsent`).
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - **Deep links** (user's request): every view's state is in its address. A page that chooses anything itself (a
   remembered choice, the person's own council, a default) passes the whole address as `address`, which `nav.js` puts in

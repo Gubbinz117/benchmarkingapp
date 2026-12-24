@@ -138,7 +138,9 @@ def read_index(content: bytes, family: str) -> list[dict]:
                 raise HistoryError("The history's index has an entry that isn't allowed")
         return sorted(versions, key=lambda item: datetime.fromisoformat(item["ingested_at"]))
     except (ValueError, KeyError, TypeError, AttributeError) as error:
-        raise HistoryError(f"The history's index can't be read: {type(error).__name__}") from None
+        raise HistoryError(
+            f"The history's index can't be read: {type(error).__name__}: {str(error)[:200]}"
+        ) from None
 
 
 def get(url: str, limit: int = 0) -> bytes:

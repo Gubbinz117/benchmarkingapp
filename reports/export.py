@@ -85,11 +85,12 @@ def execute(export: Export) -> None:
             result["warnings"].append(f"Cut off because it doesn't fit its box: page {listed}")
     except RenderError as problem:
         result = {"state": Export.State.FAILED, "error": str(problem)}
+        logger.warning("Report %s: no PDF: %s", report.pk, str(problem)[:500])
     with transaction.atomic():
         Export.objects.filter(pk=export.pk).update(**result, finished_at=timezone.now())
         kept = list(Export.objects.filter(report=report).values_list("pk", flat=True)[:KEPT])
         Export.objects.filter(report=report).exclude(pk__in=kept).delete()
-    logger.info("Report %s: %s", report.pk, result["state"])
+    logger.info("Report %s: export %s %s", report.pk, export.pk, result["state"])
 
 
 def queue(report) -> Export:

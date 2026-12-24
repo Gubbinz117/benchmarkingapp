@@ -210,8 +210,10 @@ def tell_collector() -> int:
         collector_api.call(
             {"remove": [{"number": e.number, "name_too": e.name_too} for e in waiting]}
         )
-    except collector_api.CollectorError:
-        logger.warning("The collector wasn't told of %s removals; trying again later", len(waiting))
+    except collector_api.CollectorError as error:
+        logger.warning(
+            "The collector wasn't told of %s removals; trying again later: %s", len(waiting), error
+        )
         return 0
     RemovedService.objects.filter(pk__in=[e.pk for e in waiting]).update(sent=True)
     return len(waiting)

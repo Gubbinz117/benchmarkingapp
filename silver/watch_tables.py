@@ -39,7 +39,8 @@ def figures(spec: dict, snapshots: list[Snapshot], councils: dict, engine: int =
     """Every figure a table's files give, by council, period, measure and breakdown."""
     try:
         reading = datasets.read(spec, snapshots, councils, engine)
-    except tidy.ReadError:
+    except tidy.ReadError as error:
+        logger.info("%s can't be read by these rules: %s", ", ".join(map(str, snapshots)), error)
         return None
     return {v.key: (v.value, v.text, v.area_type) for v in reading.values}
 

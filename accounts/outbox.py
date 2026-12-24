@@ -8,6 +8,7 @@ Sent messages are deleted straight away; ones that keep failing are dropped afte
 import logging
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import timedelta
 
@@ -104,6 +105,24 @@ def send_ntfy(item: Outbox) -> None:
         answer.read(1000)
 
 
+def why_unsent(error: BaseException) -> str:
+    """Why sending failed, for the log, without the address it was for: a mail server's code
+    and words (its refusals list addresses, so those are left out), or the network's reason."""
+    import smtplib
+
+    if isinstance(error, (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused)):
+        return f"{type(error).__name__} (the mail server refused an address)"
+    if isinstance(error, smtplib.SMTPResponseException):
+        message = error.smtp_error
+        message = message.decode(errors="replace") if isinstance(message, bytes) else message
+        return f"{type(error).__name__}: {error.smtp_code} {message}"[:300]
+    if isinstance(error, urllib.error.HTTPError):
+        return f"HTTP {error.code} {error.reason}"  # never the address: it holds the topic
+    if isinstance(error, urllib.error.URLError):
+        return f"URLError: {error.reason}"[:300]
+    return f"{type(error).__name__}: {error}"[:300]
+
+
 def send_waiting(limit: int = 20) -> int:
     """Send what's due. Returns how many were sent."""
     now = timezone.now()
@@ -150,16 +169,18 @@ def send_waiting(limit: int = 20) -> int:
             item.attempts += 1
             # Never log the address: it's personal data.
             logger.warning(
-                "Couldn't send %s %s (try %s): %s",
+                "Couldn't send %s %s (try %s of %s): %s",
                 item.kind,
                 item.pk,
                 item.attempts,
-                type(error).__name__,
+                len(WAITS) + 1,
+                why_unsent(error),
             )
             if item.attempts > len(WAITS):
+                logger.error("Gave up on %s %s after %s tries", item.kind, item.pk, item.attempts)
                 item.delete()
                 continue
-            item.error = f"{type(error).__name__}: {error}"[:300]
+            item.error = why_unsent(error)
             item.next_try = now + timedelta(minutes=WAITS[item.attempts - 1])
             item.save()
             continue

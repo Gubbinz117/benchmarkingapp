@@ -434,6 +434,10 @@ def execute(run: Run) -> None:
         state, error = Run.State.DONE if results.ok else Run.State.FAILED, results.reason
     except RunError as problem:
         state, error = Run.State.FAILED, str(problem)
+    if state == Run.State.FAILED:
+        # The flow's own block errors are its owner's to fix; this says where to look.
+        logger.warning("Run %s of flow %s failed: %s", run.pk, run.notebook_id,
+                       (error or "a block failed, see the flow")[:500])  # fmt: skip
     outputs = results.outputs
     if len(json.dumps(outputs)) > MAX_BLOCK_INFO:
         outputs = {key: {**value, "outputs": {}} for key, value in outputs.items()}

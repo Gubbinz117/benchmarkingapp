@@ -229,7 +229,8 @@ class HistoryTests(TestCase):
             with self.assertLogs("bronze.history", "ERROR"):
                 self.assertFalse(history.start("lgbf"))
             self.assertFalse(Snapshot.objects.exists())
-        self.assertEqual(Outbox.objects.filter(subject="No shared history").count(), 3)
+            self.assertEqual(Outbox.objects.filter(subject="No shared history").count(), 1)
+            Outbox.objects.all().delete()  # sent
 
     def test_the_index_may_only_say_what_is_allowed(self):
         self.shared(REAL_V1)

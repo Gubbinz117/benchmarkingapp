@@ -31,7 +31,12 @@ env -u GH_TOKEN COLLECTOR=true gunicorn config.wsgi:application \
 web=$!
 python manage.py run_collector &
 collector=$!
-[ -n "$stopping" ] || wait -n || true
+declare -A names=(["$web"]=web ["$collector"]=run_collector)
+ended= code=0
+[ -n "$stopping" ] || { wait -n -p ended "$web" "$collector" || code=$?; }
 kill -TERM "$web" "$collector" 2>/dev/null || true
 wait "$web" "$collector" || true
-[ -n "$stopping" ] || { echo "A process stopped unexpectedly" >&2; exit 1; }
+if [ -z "$stopping" ]; then
+  echo "$(date -u '+%Y-%m-%d %H:%M:%S') ERROR [collector.sh] The ${names[${ended:-0}]:-unknown} process stopped unexpectedly (exit code $code); stopping the other so Docker restarts the container" >&2
+  exit 1
+fi

@@ -453,6 +453,8 @@ class Command(BaseCommand):
     def unreachable(self, name: str, key: str) -> None:
         away = self.memory.setdefault("unreachable", {})
         entry = away.setdefault(f"{name} {key}", {"since": self.now.isoformat(), "told": False})
+        logger.warning("%s: couldn't check %s, failing since %s (the reason is above)",
+                       name, key, entry["since"][:16])  # fmt: skip
         since = timezone.datetime.fromisoformat(entry["since"])
         if not entry["told"] and self.now - since >= UNREACHABLE:
             entry["told"] = True

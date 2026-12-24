@@ -7,12 +7,15 @@ follows no redirects, and never puts the token in an error or a log.
 
 import base64
 import json
+import logging
 import re
 import time
 import urllib.error
 import urllib.request
 
 from bronze.history import FILE, INDEX
+
+logger = logging.getLogger(__name__)
 
 API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
@@ -23,9 +26,25 @@ FAULTS = (502, 503, 504)
 
 
 class GitHubError(Exception):
-    def __init__(self, status: int, what: str):
-        super().__init__(f"GitHub answered {status} to {what}")
+    def __init__(self, status: int, what: str, said: str = ""):
+        answer = f"answered {status}" if status else "gave no answer"
+        super().__init__(f"GitHub {answer} to {what}" + (f": {said}" if said else ""))
         self.status = status
+
+
+def github_said(error) -> str:
+    """GitHub's own words about an error (its JSON "message" and "errors"), for the log.
+    They never hold the token."""
+    try:
+        found = json.loads(error.read(4000) or b"{}")
+    except ValueError, OSError:
+        return ""
+    if not isinstance(found, dict):
+        return ""
+    words = str(found.get("message", ""))
+    if errors := found.get("errors"):
+        words += f" {json.dumps(errors)[:300]}"
+    return words[:500]
 
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -70,8 +89,17 @@ class GitHub:
             except urllib.error.HTTPError as error:
                 # GitHub's own passing faults (502, 503, 504): reads are tried again soon.
                 # A failed upload may leave a half file, so `share.upload` handles those.
+                said = github_said(error)
                 if method != "GET" or error.code not in FAULTS or attempt == ATTEMPTS:
-                    raise GitHubError(error.code, f"{method} {what}") from None
+                    raise GitHubError(error.code, f"{method} {what}", said) from None
+                logger.warning("GitHub answered %s to %s %s, try %s: %s", error.code, method,
+                               what, attempt, said)  # fmt: skip
+            except (urllib.error.URLError, TimeoutError) as error:
+                reason = getattr(error, "reason", error)
+                if method != "GET" or attempt == ATTEMPTS:
+                    raise GitHubError(0, f"{method} {what}", f"no answer: {reason}") from None
+                logger.warning("GitHub didn't answer %s %s, try %s: %s", method, what, attempt,
+                               reason)  # fmt: skip
             time.sleep(WAIT * attempt)
 
     # The shared history. Only these make or change a release, and only one tagged

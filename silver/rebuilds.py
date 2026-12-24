@@ -305,8 +305,9 @@ def releases(table: str, numerator: str, denominator: str, count: int = 8) -> Ca
                 reading = tidy.read(gzip.decompress(snapshot.original.content), snapshot.encoding,
                                     spec, pack.content["councils"], key,
                                     datasets.engine_of(pack.content))  # fmt: skip
-            except tidy.ReadError:
-                continue  # an older release in another layout
+            except tidy.ReadError as error:  # an older release in another layout
+                logger.info("Rebuilds: %s left out, it can't be read: %s", key, error)
+                continue
             parts: dict[str, dict] = {numerator: {}, denominator: {}}
             for value in reading.values:
                 if value.area_type == "council" and value.measure in parts and value.year:
