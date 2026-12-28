@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.2 (2026-12-28)
+
+Nothing to change in Portainer: the new settings default to the HDD folder already used for backups. Pull and
+redeploy **both** stacks. **The first start is slower**: the app moves its database to the HDD (it needs free space of
+twice the database's size there). Its log says "Moving the data…", then "Moved: … checked". Portainer may show it as
+starting until then. **What to check:** the app opens with all your data, and the Health page's disk is the HDD.
+
+- **Nothing bulky on the SSD.** The app's database, Tailscale's state and both apps' temporary files are on the HDD
+  (`benchmarkingapp/data` in the backup drive's folder). Without the drive the app waits for it rather than write to the
+  SSD, as the collector does. The old volume is kept, unused, for going back; a later release lets you remove it.
+- Docker's own logs of both containers are capped at 30 MB each (`LOG_MAX_SIZE`, `LOG_MAX_FILES`).
+- **Housing Regulator**: its 2019-20 to 2024-25 corrections log is found again (the page wrote its years with "to").
+- Pages not published yet (next year's) are no longer logged as warnings.
+
 ## 0.10.1 (2026-12-24)
 
 Everything in 0.10.0 (below, never live), and logs that say why something failed. Nothing to change in Portainer.
