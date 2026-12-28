@@ -73,7 +73,7 @@
 - **Logs made diagnosable** (2026-12-24, in 0.10.1): user's request after a collector run failed without
   saying why. Every line has time, level and process; downloads, GitHub, the collector link, notices, flows, PDFs, the API
   and the start-up scripts say what failed and why. Identical waiting notices are merged.
-- **0.10.1 prepared** (2026-12-24): 0.10.0's picked improvements (0.10.0 never went live) and the logs. Not promoted until the user asks.
+- **0.10.1 promoted** (2026-12-28): 0.10.0's picked improvements (0.10.0 never went live) and the logs. The user asked for it to go live; their Pull and redeploy of both stacks is unconfirmed.
 - **0.9.14 promoted** (2026-12-23): homelessness, council staff and non-domestic rates. The user asked for it to go live
   straight away. Tailscale 1.106.7 still has no image; 1.106.6. 0.9.13 was tagged but its image never published:
   gov.scot refused GitHub's runner the ASHE page twice. The smoke test's collector check now uses `sds` (not on gov.scot).
