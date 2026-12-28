@@ -1146,6 +1146,15 @@ class FetchTests(TestCase):
             with self.assertRaises(ValueError):
                 public.save(item, timezone.now())
 
+    def test_a_range_of_years_with_a_dash_or_to_is_the_same_title(self):
+        from bronze.public import title_words
+
+        self.assertEqual(
+            title_words("Charter Data Correction Log 2019-20 - 2024-25"),
+            title_words("Charter Data Correction Log 2019-20 to 2024-25"),
+        )
+        self.assertNotEqual(title_words("Log 2019-20 to 2024-25"), title_words("Log 2019-20"))
+
     def test_a_file_found_by_its_title_on_a_page(self):
         page = (
             b'<a href="/media/abc/charter-data-correction-log-20261102.xlsx">Charter Data '

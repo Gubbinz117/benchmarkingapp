@@ -47,9 +47,15 @@ def download(url: str, host: str, since: str = "") -> tuple[bytes | None, str]:
             code = error.code if isinstance(error, urllib.error.HTTPError) else 500
             if code == 304 and since:
                 return None, since
-            # Public addresses only: which file, and what the server or network said.
+            # Which address, in the traceback of whoever couldn't do without it. A missing page
+            # (4xx) is often expected, such as next year's not published yet, so it isn't logged
+            # here; a server fault or no answer is, at each try.
+            if f"Address: {url}" not in getattr(error, "__notes__", []):
+                error.add_note(f"Address: {url}")
+            if code < 500:
+                raise
             logger.warning("Download %s, try %s of %s: %s", url, attempt, ATTEMPTS, describe(error))
-            if code < 500 or attempt == ATTEMPTS:
+            if attempt == ATTEMPTS:
                 raise
             time.sleep(2**attempt)
     raise AssertionError("unreachable")

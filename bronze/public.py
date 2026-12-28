@@ -96,12 +96,10 @@ class Linked:
                   for y in range(now, now - self.years - 1, -1)]  # fmt: skip
         for title in titles:
             found = set()
-            wanted = plain_words(title)
+            wanted = title_words(title)
             for href, text in links(content.decode("utf-8", "replace")):
-                name = link_title(text)
-                if plain_words(name) == wanted or (
-                    self.starts and plain_words(name).startswith(wanted)
-                ):
+                name = title_words(link_title(text))
+                if name == wanted or (self.starts and name.startswith(wanted)):
                     found.add(urljoin(page, href))
             if found or not self.years:
                 break
@@ -630,6 +628,13 @@ def plain_words(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.casefold()).split())
 
 
+def title_words(text: str) -> str:
+    """A link's title to compare by: plain words, and a range of years written with a dash or
+    "to" alike ("2019-20 - 2024-25", "2019-20 to 2024-25": the regulator changed one to the
+    other in December 2026)."""
+    return re.sub(r"(?<=\d) to (?=\d)", " ", plain_words(text))
+
+
 @dataclass(frozen=True)
 class PublicFile:
     key: str
@@ -752,7 +757,7 @@ FILES = (
     PublicFile("shr_corrections", "shr", "Charter corrections, latest year",
                Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log")),
     PublicFile("shr_corrections_2019", "shr", "Charter corrections, 2019-20 to 2024-25",
-               Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log 2019-20 - 2024-25")),
+               Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log 2019-20 to 2024-25")),
     PublicFile("shr_corrections_2013", "shr", "Charter corrections, 2013-14 to 2018-19",
                Linked(SHR_SITE, STATISTICS, "Charter Data Correction Log 2013-14 to 2018-19")),
     PublicFile("shr_stock", "shr", "Homes of every landlord, by council area",
