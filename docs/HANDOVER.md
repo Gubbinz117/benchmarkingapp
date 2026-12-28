@@ -70,6 +70,13 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **All data on the HDD** (2026-12-28, for 0.10.2, not released): user's request. The release stack mounts the HDD folder
+  (`APP_DRIVE`) at `/drive` with `DRIVE=/drive`; the app's database moves there from the old `data` volume on its first
+  start (`deploy/move-data.py`: SQLite backup, integrity check, row counts, then rename). The old volume stays mounted in
+  0.10.2 for going back. **Next:** once the user has checked 0.10.2, a release drops the `data:/data` mount, then the user
+  removes the volume in Portainer (Volumes). Temp files of both apps are on the HDD; Docker logs capped (10 MB x 3).
+  Also in 0.10.2: the Housing Regulator's corrections log found again (titles' year ranges with a dash or "to"), expected
+  404s no longer logged as warnings.
 - **Logs made diagnosable** (2026-12-24, in 0.10.1): user's request after a collector run failed without
   saying why. Every line has time, level and process; downloads, GitHub, the collector link, notices, flows, PDFs, the API
   and the start-up scripts say what failed and why. Identical waiting notices are merged.

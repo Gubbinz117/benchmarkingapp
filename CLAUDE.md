@@ -177,6 +177,11 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
   logged with what was being done (source, file, address, run or report id) and why: `logger.exception` for the
   unexpected, its message for the expected, never a bare `except: continue` or only the error's class. Never log
   personal data, email addresses, tokens, keys, signatures or the ntfy topic (`accounts.outbox.why_unsent`).
+- **Nothing bulky on the SSD** (user's request, 2026-12-28): with `DRIVE` (the release stack's `/drive`, the HDD folder with
+  the `.devenv-backups` marker) the app's data, Tailscale's state and `TMPDIR` are in `benchmarkingapp/data` there, and it waits
+  for the drive rather than write elsewhere; `deploy/move-data.py` moved the old `/data` volume across once (0.10.2). The collector
+  is on the HDD too. Docker's own logs (SSD) are capped in both stacks. A new kind of file goes under `DATA_DIR` or `TMPDIR`, never
+  a fixed path. Chrome's socket limits the temp path's length: keep `DRIVE` short.
 - A migration that alters a bronze table must recreate its triggers (see bronze 0002).
 - **Deep links** (user's request): every view's state is in its address. A page that chooses anything itself (a
   remembered choice, the person's own council, a default) passes the whole address as `address`, which `nav.js` puts in

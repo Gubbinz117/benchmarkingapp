@@ -17,7 +17,8 @@ for run in first second; do
   # Nobody approves the sign-in here, so this also checks that the app doesn't depend on it.
   if [ "$run" = first ]; then export TAILSCALE=private; else export TAILSCALE=off; fi
   # The first run has no marker, like a missing drive, so its backups stay in /data/backups.
-  if [ "$run" = second ]; then touch "$BACKUP_DIR/.devenv-backups"; fi
+  # The second run has the HDD: its data moves there from /data, and stays off the SSD.
+  if [ "$run" = second ]; then touch "$BACKUP_DIR/.devenv-backups"; export DRIVE="$BACKUP_DIR"; fi
   deploy/entrypoint.sh &
   pid=$!
   n=0
@@ -110,6 +111,18 @@ PY
   pid=
 done
 ls "$BACKUP_DIR"/smoke/app-*.sqlite3
+# The first run's data moved to the HDD whole, and the second run used it there.
+moved="$BACKUP_DIR/benchmarkingapp/data"
+[ -f "$moved/moved-from-ssd" ] && [ -d "$moved/tmp" ] || { echo "the data didn't move to the drive"; exit 1; }
+python - "$moved/app.sqlite3" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+assert db.execute("SELECT COUNT(*) FROM accounts_user WHERE username = 'smoke'").fetchone()[0] == 1
+assert db.execute("SELECT COUNT(*) FROM gold_run").fetchone()[0] >= 1, "the first run's flow is lost"
+PY
+unset DRIVE
+# Without the drive's marker, the app waits rather than write to the SSD.
+if DRIVE=/nonexistent WAIT=0 deploy/entrypoint.sh; then echo "app ran without its drive"; exit 1; fi
 # The scheduler makes the first nightly copy as soon as it starts; the drive wasn't there yet.
 ls /data/backups/daily/app-*.sqlite3
 python deploy/sqlite-backup.py --daily

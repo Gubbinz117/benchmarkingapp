@@ -46,13 +46,25 @@ services:
       HISTORY_REPO: ${HISTORY_REPO:-Gubbinz117/benchmarkingapp}
       COLLECTOR_URL: ${COLLECTOR_URL:-}
       COLLECTOR_KEY: ${COLLECTOR_KEY:-}
+      # Everything the app keeps goes in its folder on the HDD (benchmarkingapp/data), never the
+      # system SSD. Without the drive's .devenv-backups marker the app waits rather than start.
+      DRIVE: /drive
     volumes:
+      - ${APP_DRIVE:-/mnt/data/app-backups}:/drive
+      # The old volume, on the SSD: read once, to move the data to the HDD (0.10.2). Kept for
+      # going back until it's removed in a later release.
       - data:/data
       # Pre-migration backups go to the server's backup drive, not the system
       # SSD. /mnt/data/app-backups is made by the drive setup, with a
       # .devenv-backups marker; each app writes to its own BACKUP_NAME folder.
       # If the drive is missing, the backup script falls back to /data/backups.
       - ${BACKUP_TARGET:-/mnt/data/app-backups}:/backups
+    # Docker keeps the container's log on the SSD: only the latest few MB.
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: "${LOG_MAX_FILES:-3}"
     mem_limit: ${APP_MEM_LIMIT:-2g}
     cpus: ${APP_CPUS:-2}
     healthcheck:

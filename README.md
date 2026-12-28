@@ -37,6 +37,10 @@ internet over HTTPS, follow [`docs/HTTPS.md`](docs/HTTPS.md).
 | `BACKUP_DIR` | empty (`/backups` in the stack) | Where the backup drive is mounted. Used only if it holds a `.devenv-backups` file; otherwise backups go to `/data/backups`, with a warning in the log |
 | `BACKUP_NAME` | `benchmarkingapp` | This app's folder in `BACKUP_DIR` |
 | `BACKUP_TARGET` | `/mnt/data/app-backups` | Stack only: the backup drive's folder on the server, mounted at `/backups`. The app's user (10001) must be able to write there |
+| `DRIVE` | empty (`/drive` in the stack) | Where the HDD is mounted. When set, everything the app keeps (database, Tailscale's state, temporary files) goes in `benchmarkingapp/data` inside it, never the system SSD; the app waits for its `.devenv-backups` marker. On the first start, the data in the old `/data` volume is moved there and checked |
+| `APP_DATA_DIR` | `$DRIVE/benchmarkingapp/data` | Another folder on the HDD for the app's data, if wanted |
+| `APP_DRIVE` | `/mnt/data/app-backups` | Stack only: the HDD's folder on the server, mounted at `/drive` |
+| `LOG_MAX_SIZE`, `LOG_MAX_FILES` | `10m`, `3` | Stack only (both stacks): Docker's own copy of the container's log is on the SSD, so it's kept to these |
 | `APP_URL` | empty | The address people open the app at, such as `https://bench.example.org`. Used for links in emails |
 | `EMAIL_HOST` | empty | Your mail service's SMTP server. With `EMAIL_FROM` and `APP_URL`, turns on email ([docs/EMAIL.md](docs/EMAIL.md)) |
 | `EMAIL_PORT` | `587` | Its port |

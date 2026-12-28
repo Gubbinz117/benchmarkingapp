@@ -12,6 +12,9 @@ if [ ! -e "$DRIVE/.devenv-backups" ]; then
 fi
 export DATA_DIR="${DATA_DIR:-$DRIVE/benchmarkingapp-collector/data}"
 mkdir -p "$DATA_DIR"
+# Temporary work files on the HDD too, never the system SSD.
+export TMPDIR="$DATA_DIR/tmp"
+rm -rf "$TMPDIR" && mkdir -p "$TMPDIR"
 # Nobody signs in to the collector, so this only has to exist.
 SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
 export SECRET_KEY

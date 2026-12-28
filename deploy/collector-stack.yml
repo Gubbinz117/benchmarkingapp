@@ -31,6 +31,12 @@ services:
       - ${COLLECTOR_DRIVE:-/mnt/data/app-backups}:/drive
     tmpfs:
       - /data
+    # Docker keeps the container's log on the SSD: only the latest few MB.
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: "${LOG_MAX_FILES:-3}"
     mem_limit: ${COLLECTOR_MEM_LIMIT:-1g}
     cpus: ${COLLECTOR_CPUS:-1}
     healthcheck:
