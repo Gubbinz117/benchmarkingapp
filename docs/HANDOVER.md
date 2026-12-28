@@ -70,7 +70,9 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
-- **All data on the HDD** (2026-12-28, in 0.10.2, promoted 2026-12-28; the user's Pull and redeploy unconfirmed): user's request. The release stack mounts the HDD folder
+- **Old SSD volume dropped** (2026-12-28, 0.10.3 prepared): the user checked 0.10.2 and asked to remove the old volume. The
+  stack's `/data` is a tmpfs; after redeploying, the user removes the `<stack>_data` volume in Portainer.
+- **All data on the HDD** (2026-12-28, in 0.10.2, live and checked by the user): user's request. The release stack mounts the HDD folder
   (`APP_DRIVE`) at `/drive` with `DRIVE=/drive`; the app's database moves there from the old `data` volume on its first
   start (`deploy/move-data.py`: SQLite backup, integrity check, row counts, then rename). The old volume stays mounted in
   0.10.2 for going back. **Next:** once the user has checked 0.10.2, a release drops the `data:/data` mount, then the user

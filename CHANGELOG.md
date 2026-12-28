@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.3 (2026-12-28)
+
+The app no longer uses the old volume on the SSD: its data has been on the HDD since 0.10.2. **After Pull and
+redeploy**, remove the old volume in Portainer: **Volumes**, tick the one named after the release stack ending in
+`_data` (it shows as Unused), then **Remove**. That frees its space on the SSD.
+
+- The app's `/data` is now only memory, as the collector's is, so nothing can be written to the SSD there.
+
 ## 0.10.2 (2026-12-28)
 
 Nothing to change in Portainer: the new settings default to the HDD folder already used for backups. Pull and

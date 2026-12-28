@@ -5,7 +5,7 @@
 
 services:
   app:
-    image: ghcr.io/gubbinz117/benchmarkingapp:0.10.2
+    image: ghcr.io/gubbinz117/benchmarkingapp:0.10.3
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8000}:8000"
@@ -51,14 +51,15 @@ services:
       DRIVE: /drive
     volumes:
       - ${APP_DRIVE:-/mnt/data/app-backups}:/drive
-      # The old volume, on the SSD: read once, to move the data to the HDD (0.10.2). Kept for
-      # going back until it's removed in a later release.
-      - data:/data
       # Pre-migration backups go to the server's backup drive, not the system
       # SSD. /mnt/data/app-backups is made by the drive setup, with a
       # .devenv-backups marker; each app writes to its own BACKUP_NAME folder.
       # If the drive is missing, the backup script falls back to /data/backups.
       - ${BACKUP_TARGET:-/mnt/data/app-backups}:/backups
+    # /data was the old volume on the SSD (moved to the HDD in 0.10.2). Now only memory, so
+    # nothing can be written to the SSD there.
+    tmpfs:
+      - /data
     # Docker keeps the container's log on the SSD: only the latest few MB.
     logging:
       driver: json-file
@@ -73,6 +74,3 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
-
-volumes:
-  data:
