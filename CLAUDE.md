@@ -143,13 +143,18 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     `export.py` starts `print_kernel.py`, which runs Selenium and Chrome limited by Landlock.
     Reports are people's own HTML: **never render or print them outside those processes**, let
     the preview iframe run scripts, or loosen `POLICY`.
+  - **Everything in the designer can be done without code** (user's rule); code is only an extra. `static/reports/designer.js`
+    (canvas, choosing, saving) with `designer/ui.js` (controls), `designer/tokens.js` (data in text as chips: a chip is a Jinja
+    expression `build()` writes and `parse()` reads back, anything else stays a code chip) and `designer/panels.js` (the tabs).
+    A new setting: clean it in `designs.py`, write CSS only when it isn't the default (older designs must look the same),
+    and give it a control. Conditions become `test()`, summaries `summary()`, sums `calc()` (in `render_kernel.py`).
   - `charts.py` draws SVG and `pictures.py` has the built-in SVG map, logo and icons.
     Never assume 8 councils in a family group or 32 in Scotland: results are often missing, so
     use `family_count` and `scot_count`, and say when there's no result.
     `starter.py` is the ready-made report (full or condensed) and snippets; the condensed
     layout's packing is in the `DATA` cell. Theme icons are in `pictures.THEMES`, `icon()` in templates. If `DATA` or the data card changes, add the
     old version's hash to `OLD_DATA` / `OLD_DATA_CARD`, so untouched copies can be updated. Compare changes to it with `_ref/LGBF/FinalReport.pdf`. `static/reports/designer.js`
-    is the designer: plain JavaScript, no build step.
+    is the designer: plain JavaScript modules, no build step (`config/storage.py` hashes their imports).
 - `api/`: the read-only OData 4 API (`/api/odata/`) and the Connect page with people's tokens.
   - `tables.py` lists what someone can read, as Django querysets. Datasets go in a temporary SQLite
     table. New silver tables need adding there. `query.py` uses odata-query to parse queries.

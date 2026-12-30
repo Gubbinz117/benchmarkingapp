@@ -7,7 +7,7 @@
 {% csrf_token %}
 {{ data|json_script:"design-data" }}
 {{ shell|json_script:"design-shell" }}
-<div id="designer" data-save="{% url 'design-save' design.pk %}" data-values="{% url 'column-values' %}" data-images="{% url 'image-add' %}">
+<div id="designer" data-save="{% url 'design-save' design.pk %}" data-values="{% url 'column-values' %}" data-images="{% url 'image-add' %}" data-design="{% url 'design' 0 %}"{% if report %} data-report="{% url 'report' report.pk %}#settings"{% endif %}>
   <header class="bar">
     <a href="{% if report %}{% url 'report' report.pk %}{% else %}{% url 'reports' %}{% endif %}">{% if report %}{{ report.name }}{% else %}Reports{% endif %}</a>
     {% if pages %}<label class="hidden" for="jump">Go to page</label><select id="jump">
@@ -17,25 +17,33 @@
     <span id="saved" role="status">Saved</span>
     <button type="button" id="undo" aria-keyshortcuts="Control+Z">Undo</button>
     <button type="button" id="redo" aria-keyshortcuts="Control+Y">Redo</button>
+    <button type="button" id="help-keys" data-keeps-pop title="Mouse and keyboard">Keys</button>
     <label class="hidden" for="zoom">Zoom</label><select id="zoom"><option value="0">Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
     {% if report %}<form method="post" action="{% url 'report-export' report.pk %}" id="export">{% csrf_token %}<button type="submit" class="primary">Make PDF</button></form>{% endif %}
-    <div class="switch" role="group" aria-label="View"><button type="button" id="view-design" aria-pressed="true">Design</button><button type="button" id="view-code" aria-pressed="false">Code</button></div>
+    <div class="switch" role="group" aria-label="View"><button type="button" id="view-design" aria-pressed="true">Design</button><button type="button" id="view-code" aria-pressed="false" title="Advanced: the HTML, Jinja2 and CSS the design makes">Code</button></div>
   </header>
   <aside class="pane" id="left" aria-label="Elements">
     <strong>Add</strong><div id="palette"></div>
-    <strong>On this {% if design.kind == "snippet" %}snippet{% else %}page{% endif %}</strong><ol id="layers"></ol>
+    <strong>On this {% if design.kind == "snippet" %}snippet{% else %}page{% endif %}</strong>
+    <p id="layers-empty" class="hint">Nothing yet. Click something above, or drag it onto the page.</p>
+    <ol id="layers"></ol>
   </aside>
   <div id="middle">
     <div id="notes" role="status"></div>
-    <div id="stage"><div id="canvas"><iframe id="frame" sandbox="allow-same-origin" title="Preview" tabindex="-1"></iframe><div id="overlay"></div></div></div>
+    <div id="stage"><div id="measure" hidden></div><div id="canvas"><iframe id="frame" sandbox="allow-same-origin" title="Preview" tabindex="-1"></iframe><div id="overlay"></div></div></div>
     <div id="code" hidden>
       <div id="code-help"></div>
       <label for="code-html">Template (HTML and Jinja2)</label><textarea id="code-html" class="code" spellcheck="false"></textarea>
       <label for="code-css">CSS</label><textarea id="code-css" class="code" spellcheck="false"></textarea>
       <details><summary>What you can use in a template</summary><dl class="facts code">{% verbatim %}
-        <dt>data("Notebook / Dataset", where={"column": "value"}, where_not={…}, sort="column", descending=true, limit=10)</dt><dd>Rows of one of your datasets</dd>
+        <dt>data("Notebook / Dataset", where={"column": "value"}, where_not={…}, tests=[("column", "&gt;", 5)], sort="column", descending=true, limit=10)</dt><dd>Rows of one of your datasets. tests use is, is not, &gt;, &gt;=, &lt;, &lt;=, contains, starts, blank and filled</dd>
         <dt>{{ row.value }} or {{ row["Any column"] }}</dt><dd>A value from a row</dd>
         <dt>{{ row.value|number("£#,##0.00") }}</dt><dd>A number in an Excel-style format</dd>
+        <dt>{{ row.name|blank("Not known") }}</dt><dd>Something else when a value is blank. Jinja's upper, lower and title work too</dd>
+        <dt>{% if test(row.value, "&gt;", row.median) %}…{% endif %}</dt><dd>A test, as in the Rules tab: numbers compare as numbers, missing values never pass</dd>
+        <dt>{{ summary(rows, "value", "mean") }}</dt><dd>count, sum, mean, median, min, max, first, last or distinct of a column</dd>
+        <dt>{{ calc(row.value, "-", row.median) }}</dt><dd>+, -, *, /, "% of" and "% change", blank when a value is missing</dd>
+        <dt>{% for row in rows %}…{% else %}…{% endfor %}</dt><dd>Something for each row, and what to show when there are none</dd>
         <dt>{% for group in rows|groups("column") %}</dt><dd>Rows split by a column</dd>
         <dt>{{ snippet("Name", rows, width=100, height=50) }}</dt><dd>A snippet, with sizes in mm</dd>
         <dt>{{ repeat("Name", rows, by="column", columns="auto", gap=5, width=400, height=200) }}</dt><dd>A snippet for each value. columns is "auto", "one row" or a number</dd>
@@ -45,10 +53,12 @@
         <dt>{{ badge(row.rank, color="#2f5b8f") }}</dt><dd>A rank on a ribbon</dd>
         <dt>{{ image(1) }}</dt><dd>One of your images</dd>
         <dt>{{ picture("councils", color="#dedede", highlight="Fife", highlight_color="#5d2381") }}</dt><dd>A picture from the app: "councils", "scotland" or "stirling"</dd>
+        <dt>{{ icon("Education", color="#5d2381") }}</dt><dd>An icon for a group of indicators</dd>
         <dt>{% for part in contents %}</dt><dd>The pages after this one, by heading: part.heading, and part.pages with name and numbers</dd>
         <dt>{{ vars.name }}, {{ each }}, {{ page_title }}, {{ page_name }}, {{ page_number }}, {{ page_count }}, {{ report.name }}</dt><dd>Report values, what this page is for, and page details</dd>{% endverbatim %}</dl></details>
     </div>
   </div>
-  <aside class="pane" id="right" aria-label="Properties"></aside>
+  <aside class="pane" id="right" aria-label="Settings"></aside>
+  <div id="toast" role="status" hidden></div>
 </div>
 {% endblock %}

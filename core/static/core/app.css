@@ -149,7 +149,8 @@ button.subtle { border-color: transparent; background: transparent; padding: .37
 fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; margin: 0 0 1rem; border: 0; min-width: 0; }
 legend { float: left; grid-column: 1 / -1; padding: 0; font-size: 1rem; font-weight: 600; }
 .field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
-.field label { font-weight: 600; }
+.field label, .field > .label { font-weight: 600; }
+.field > .label { display: block; }
 .field small { display: block; overflow-wrap: anywhere; white-space: pre-line; }
 .field .error { color: var(--bad-fg); font-weight: 600; }
 .field input, .field select { min-width: 0; }
@@ -555,3 +556,7 @@ td .worse, .profile .worse { color: var(--bad-fg); font-weight: 600; }
 .health-danger { border-left: 4px solid var(--bad-line); }
 .health-warning { border-left: 4px solid var(--warn-line); }
 .plain { display: block; font-weight: 400; color: var(--fg-3); margin-top: .125rem; max-width: 36rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: .75rem; margin: .25rem 0 .75rem; }
+.swatch { display: grid; justify-items: center; gap: .125rem; }
+.swatch input[type=color] { width: 3rem; height: 2rem; padding: 2px; }
+.swatch .tick { font-size: .75rem; }

@@ -11,8 +11,9 @@ import keyword
 import re
 
 from .pictures import NAMES as PICTURES
+from .pictures import THEMES
 
-TYPES = ("text", "image", "chart", "table", "trend", "badge", "snippet", "contents", "html")
+TYPES = ("text", "image", "chart", "table", "trend", "badge", "snippet", "contents", "list", "html")
 MAX_ELEMENTS, MAX_TEXT = 200, 50_000
 COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}")
 TOKEN = re.compile(r"(\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\})", re.S)
@@ -25,6 +26,44 @@ STYLE = {
 }
 WEIGHTS = (300, 400, 600, 700)
 ALIGN, VERTICAL = ("left", "center", "right"), ("top", "middle", "bottom")
+TEXT_ALIGN = (*ALIGN, "justify")
+# Fonts Chrome has when it makes the PDF: Open Sans comes with every report, DejaVu with the image.
+FONTS = {
+    "sans": '"DejaVu Sans", Verdana, sans-serif',
+    "serif": '"DejaVu Serif", Georgia, serif',
+    "mono": '"DejaVu Sans Mono", Consolas, monospace',
+}
+# Settings that write CSS only when they aren't the default, so older designs look the same.
+MORE_STYLE = {
+    "letter": (-5, 20, 0),  # letter spacing, pt
+    "line": (0, 4, 0),  # line height, 0 for the usual
+    "text_columns": (1, 6, 1),
+    "column_gap": (0, 50, 5),
+    "opacity": (0, 100, 100),
+    "rotate": (-360, 360, 0),
+    "shadow_x": (-20, 20, 0.2),
+    "shadow_y": (-20, 20, 0.5),
+    "shadow_blur": (0, 20, 0),
+    "angle": (0, 360, 180),
+}
+CHOICES = {
+    "font": ("", *FONTS),
+    "decoration": ("", "underline", "line-through", "overline"),
+    "transform": ("", "uppercase", "lowercase", "capitalize"),
+    "wrap": ("", "nowrap", "ellipsis"),
+    "border_style": ("solid", "dashed", "dotted", "double"),
+    "overflow": ("", "visible"),
+}
+SIDES = "trbl"
+# Tests in conditions and filters. "is" and "is not" take several values separated by ;.
+OPS = ("is", "is not", ">", ">=", "<", "<=", "contains", "starts", "blank", "filled")
+MARKERS = ("lines", "bullets", "numbers", "commas")
+INLINE = {"b", "strong", "i", "em", "u", "s", "sub", "sup", "br", "span", "a", "ul", "ol", "li"}
+LINK = re.compile(r"(https?://|mailto:)[^\s\"'<>]+")
+INLINE_STYLE = ("color", "background-color", "font-size", "font-weight", "font-style")
+INLINE_STYLE += ("text-decoration", "text-decoration-line")
+TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>")
+STYLE_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|[\w .%-]{1,40}")
 
 
 class DesignError(ValueError):
@@ -52,6 +91,112 @@ def items(value, limit: int) -> list[dict]:
     return [item for item in value[:limit] if isinstance(item, dict)]
 
 
+def choice(value, options, default=None):
+    return value if value in options else (options[0] if default is None else default)
+
+
+def clean_condition(value) -> dict | None:
+    """{"all": bool, "tests": [{"left", "op", "right"}]}: when to show something or change it."""
+    if not isinstance(value, dict):
+        return None
+    tests = [
+        {
+            "left": text(item.get("left")),
+            "op": choice(item.get("op"), OPS),
+            "right": text(item.get("right")),
+        }
+        for item in items(value.get("tests"), 10)
+        if text(item.get("left"))
+    ]
+    return {"all": value.get("all") is not False, "tests": tests} if tests else None
+
+
+def clean_rules(value) -> list[dict]:
+    """Styles used only when a condition holds."""
+    rules = []
+    for item in items(value, 10):
+        if when := clean_condition(item.get("when")):
+            rules.append(
+                {
+                    "when": when,
+                    "color": colour(item.get("color")),
+                    "background": colour(item.get("background")),
+                    "weight": item.get("weight") if item.get("weight") in WEIGHTS else 0,
+                    "italic": item.get("italic") is True,
+                }
+            )
+    return rules
+
+
+def rich_text(value: str) -> str:
+    """Formatted text from the designer: a few inline tags, tidied. Jinja parts stay as they are."""
+    parts = TOKEN.split(value)
+    for position in range(0, len(parts), 2):
+        out, at = [], 0
+        for match in TAG.finditer(parts[position]):
+            out.append(
+                parts[position][at : match.start()].replace("<", "&lt;").replace(">", "&gt;")
+            )
+            at = match.end()
+            closing, name = match[1], match[2].lower()
+            if name not in INLINE:
+                continue
+            if closing:
+                out.append("" if name == "br" else f"</{name}>")
+                continue
+            if name == "br":
+                out.append("<br>")
+                continue
+            style = ""
+            if name == "a":
+                found = re.search(r"""href\s*=\s*(["'])(.*?)\1""", match[3], re.S)
+                href = found[2].replace("&amp;", "&") if found else ""
+                style = f' href="{escape_attribute(href)}"' if LINK.fullmatch(href) else ""
+            if name == "span":
+                found = re.search(r"""style\s*=\s*(["'])(.*?)\1""", match[3], re.S)
+                kept = []
+                for rule in (found[2] if found else "").split(";"):
+                    prop, _, setting = rule.partition(":")
+                    prop, setting = prop.strip().lower(), setting.strip()
+                    if prop in INLINE_STYLE and STYLE_VALUE.fullmatch(setting):
+                        kept.append(f"{prop}: {setting}")
+                style = f' style="{"; ".join(kept)}"' if kept else ""
+            out.append(f"<{name}{style}>")
+        out.append(parts[position][at:].replace("<", "&lt;").replace(">", "&gt;"))
+        parts[position] = "".join(out)
+    return "".join(parts)
+
+
+def escape_attribute(value: str) -> str:
+    return value.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+def clean_style(style: dict) -> dict:
+    result = {name: number(style.get(name), *limits) for name, limits in STYLE.items()}
+    result |= {name: colour(style.get(name)) for name in ("color", "background", "border")}
+    result |= {
+        "align": choice(style.get("align"), TEXT_ALIGN, "left"),
+        "valign": choice(style.get("valign"), VERTICAL, "top"),
+        "weight": style.get("weight") if style.get("weight") in WEIGHTS else 400,
+        "shadow": style.get("shadow") is True,
+        "italic": style.get("italic") is True,
+    }
+    result |= {name: number(style.get(name), *limits) for name, limits in MORE_STYLE.items()}
+    result |= {name: choice(style.get(name), options) for name, options in CHOICES.items()}
+    result |= {name: colour(style.get(name)) for name in ("shadow_color", "background2")}
+    pad = style.get("pad")
+    result["pad"] = (
+        [number(value, 0, 100) for value in pad]
+        if isinstance(pad, list) and len(pad) == 4
+        else None
+    )
+    sides = style.get("border_sides")
+    result["border_sides"] = (
+        "".join(side for side in SIDES if isinstance(sides, str) and side in sides) or SIDES
+    )
+    return result
+
+
 def clean_data(data) -> dict | None:
     if not isinstance(data, dict) or not text(data.get("source")):
         return None
@@ -61,6 +206,9 @@ def clean_data(data) -> dict | None:
             {
                 "column": text(item.get("column")),
                 "is": item.get("is") is not False,
+                "op": choice(
+                    item.get("op"), OPS, "is" if item.get("is") is not False else "is not"
+                ),
                 "value": text(item.get("value")),
             }
             for item in items(data.get("filters"), 20)
@@ -78,6 +226,11 @@ def clean_element(item: dict, number_: int) -> dict:
         raise DesignError("Unknown element")
     style = item.get("style") if isinstance(item.get("style"), dict) else {}
     result = {
+        "name": text(item.get("name"), 100),
+        "hidden": item.get("hidden") is True,
+        "locked": item.get("locked") is True,
+        "show_if": clean_condition(item.get("show_if")),
+        "rules": clean_rules(item.get("rules")),
         "id": int(number(item.get("id"), 1, 100_000, number_)),
         "type": kind,
         "x": number(item.get("x"), -1000, 2000),
@@ -85,23 +238,25 @@ def clean_element(item: dict, number_: int) -> dict:
         "w": number(item.get("w"), 1, 2000, 50),
         "h": number(item.get("h"), 0.2, 2000, 20),
         "data": clean_data(item.get("data")),
-        "style": {name: number(style.get(name), *limits) for name, limits in STYLE.items()}
-        | {name: colour(style.get(name)) for name in ("color", "background", "border")}
-        | {
-            "align": style.get("align") if style.get("align") in ALIGN else "left",
-            "valign": style.get("valign") if style.get("valign") in VERTICAL else "top",
-            "weight": style.get("weight") if style.get("weight") in WEIGHTS else 400,
-            "shadow": style.get("shadow") is True,
-        },
+        "style": clean_style(style),
         "css": text(item.get("css"), 5000),
     }
     match kind:
-        case "text" | "html":
+        case "text" | "list":
+            result["rich"] = item.get("rich") is True
+            result["text"] = text(item.get("text"), MAX_TEXT)
+            if result["rich"]:
+                result["text"] = rich_text(result["text"])
+            if kind == "list":
+                result["marker"] = choice(item.get("marker"), MARKERS)
+                result["empty"] = text(item.get("empty"))
+        case "html":
             result["text"] = text(item.get("text"), MAX_TEXT)
         case "image":
             result["image"] = int(number(item.get("image"), 0, 1e12))
             result["fill"] = item.get("fill") is True
             result["picture"] = item.get("picture") if item.get("picture") in PICTURES else ""
+            result["icon"] = item.get("icon") if item.get("icon") in THEMES else ""
             result["highlight"] = text(item.get("highlight"))
             result["highlight_color"] = colour(item.get("highlight_color"))
         case "badge":
@@ -144,6 +299,11 @@ def clean_element(item: dict, number_: int) -> dict:
             result["gap"] = number(item.get("gap"), 0, 100, 8)
             result["stripes"] = item.get("stripes") is not False
             result["header"] = colour(item.get("header")) or "#2b4563"
+            result["header_text"] = colour(item.get("header_text")) or "#ffffff"
+            result["stripe"] = colour(item.get("stripe")) or "#eeeeee"
+            result["lines"] = choice(item.get("lines"), ("", "rows", "grid"))
+            result["line_color"] = colour(item.get("line_color")) or "#cccccc"
+            result["cell_padding"] = number(item.get("cell_padding"), 0, 10)
             result["columns"] = [
                 {
                     name: text(column.get(name))
@@ -151,6 +311,7 @@ def clean_element(item: dict, number_: int) -> dict:
                 }
                 | {"width": number(column.get("width"), 0, 100)}
                 | {"align": column.get("align") if column.get("align") in ALIGN else "center"}
+                | {"bold": column.get("bold") is True, "rules": clean_rules(column.get("rules"))}
                 for column in items(item.get("columns"), 40)
             ]
     return result
@@ -187,6 +348,25 @@ def clean_body(body) -> dict:
     return result
 
 
+def clean_theme(theme) -> dict:
+    """A report's own font, text colour and colours to choose from."""
+    theme = theme if isinstance(theme, dict) else {}
+    found = [colour(item) for item in (theme.get("colours") or [])[:12] if isinstance(item, str)]
+    return {
+        "font": choice(theme.get("font"), CHOICES["font"]),
+        "color": colour(theme.get("color")),
+        "colours": list(dict.fromkeys(item.lower() for item in found if item)),
+    }
+
+
+def theme_css(theme: dict) -> str:
+    theme = clean_theme(theme)
+    lines = [f"font-family: {FONTS[theme['font']]};" if theme["font"] else ""]
+    lines.append(f"color: {theme['color']};" if theme["color"] else "")
+    lines = [line for line in lines if line]
+    return f".page {{ {' '.join(lines)} }}" if lines else ""
+
+
 # From here on: writing the template
 
 
@@ -221,16 +401,56 @@ def escape(value: str) -> str:
     return "".join(parts)
 
 
+def values(value: str) -> str:
+    """One value, or a list of them separated by ;."""
+    found = [expression(part.strip()) for part in value.split(";")]
+    return found[0] if len(found) == 1 else f"[{', '.join(found)}]"
+
+
+def condition_code(condition: dict | None) -> str:
+    """A Jinja test, such as test(row.value, ">", 5) and test(each, "is", "Fife")."""
+    tests = []
+    for item in (condition or {}).get("tests", []):
+        if item["op"] not in ("is", "is not", "blank", "filled") and not item["right"].strip():
+            continue  # not finished yet: a comparison with nothing
+        if item["op"] in ("blank", "filled"):
+            tests.append(f"test({expression(item['left'])}, {literal(item['op'])})")
+        else:
+            right = (
+                values(item["right"])
+                if item["op"] in ("is", "is not")
+                else expression(item["right"])
+            )
+            tests.append(f"test({expression(item['left'])}, {literal(item['op'])}, {right})")
+    return f" {'and' if condition['all'] else 'or'} ".join(tests) if tests else ""
+
+
 def data_call(data: dict) -> str:
     def test(item):
-        values = [expression(part.strip()) for part in item["value"].split(";")]
-        value = values[0] if len(values) == 1 else f"[{', '.join(values)}]"
-        return f"{literal(item['column'])}: {value}"
+        return f"{literal(item['column'])}: {values(item['value'])}"
 
     parts = [literal(data["source"])]
-    for name, wanted in (("where", True), ("where_not", False)):
-        if tests := [test(item) for item in data["filters"] if item["is"] is wanted]:
+    filters = [
+        item | {"op": item.get("op") or ("is" if item["is"] else "is not")}
+        for item in data["filters"]
+    ]
+    for name, wanted in (("where", "is"), ("where_not", "is not")):
+        if tests := [test(item) for item in filters if item["op"] == wanted]:
             parts.append(f"{name}={{{', '.join(tests)}}}")
+    others = [
+        item
+        for item in filters
+        if item["op"] in ("blank", "filled")
+        or (item["op"] not in ("is", "is not") and item["value"].strip())
+    ]
+    if others:
+        tests = [
+            f"({literal(item['column'])}, {literal(item['op'])}"
+            + ("" if item["op"] in ("blank", "filled") else f", {expression(item['value'])}")
+            + ")"
+            for item in others
+        ]
+        parts.append(f"tests=[{', '.join(tests)}]")
     if data["sort"]:
         parts.append(f"sort={literal(data['sort'])}")
         if data["descending"]:
@@ -258,10 +478,17 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
     size_arguments = f"width={size[0]}, height={size[1]}"
     match item["type"]:
         case "text":
-            return f"<div>{escape(item['text'])}</div>"
+            return f"<div>{item['text'] if item['rich'] else escape(item['text'])}</div>"
+        case "list":
+            return listing(item)
         case "html":
             return item["text"]
         case "image":
+            if item["icon"]:
+                color = (
+                    f", color={literal(item['style']['color'])}" if item["style"]["color"] else ""
+                )
+                return f"{{{{ icon({literal(item['icon'])}{color}) }}}}"
             if item["picture"]:
                 options = [literal(item["picture"])]
                 if item["style"]["color"]:
@@ -341,6 +568,38 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
     return ""
 
 
+def listing(item: dict) -> str:
+    """A line for each row."""
+    line = item["text"] if item["rich"] else escape(item["text"])
+    empty = f"{{% else %}}{escape(item['empty'])}" if item["empty"] else ""
+    if item["marker"] == "commas":
+        return (
+            f"<div>{{% for row in rows %}}{line}{{% if not loop.last %}}, {{% endif %}}"
+            f"{empty}{{% endfor %}}</div>"
+        )
+    tag = {"bullets": "ul", "numbers": "ol"}.get(item["marker"])
+    if not tag:
+        return f"<div>{{% for row in rows %}}<p>{line}</p>{empty}{{% endfor %}}</div>"
+    empty = f'{{% else %}}<li class="empty">{escape(item["empty"])}</li>' if item["empty"] else ""
+    return f"<{tag}>{{% for row in rows %}}<li>{line}</li>{empty}{{% endfor %}}</{tag}>"
+
+
+def rule_classes(rules: list[dict], prefix: str) -> str:
+    """Classes that apply when each rule's condition holds."""
+    return "".join(
+        f"{{% if {condition_code(rule['when'])} %}} {prefix}{number_}{{% endif %}}"
+        for number_, rule in enumerate(rules, 1)
+    )
+
+
+def rule_css(selector: str, rule: dict) -> str:
+    lines = [f"color: {rule['color']};" if rule["color"] else ""]
+    lines.append(f"background: {rule['background']};" if rule["background"] else "")
+    lines.append(f"font-weight: {rule['weight']};" if rule["weight"] else "")
+    lines.append("font-style: italic;" if rule["italic"] else "")
+    return f"{selector} {{ {' '.join(line for line in lines if line)} }}\n"
+
+
 def table(item: dict) -> str:
     def attributes(column):
         width = f" width: {column['width']:g}%;" if column["width"] else ""
@@ -353,9 +612,17 @@ def table(item: dict) -> str:
             trend = f" {{{{ trend({field(column['change'])}, {better}, caption=false) }}}}"
         spark = f"{{{{ spark({field(column['spark'])}) }}}}" if column["spark"] else ""
         mark = ""
+        place = item["columns"].index(column) + 1
+        rules = rule_classes(column["rules"], f"c{place}-")
+        bold = " bold" if column["bold"] else ""
         if item["mark"]:
             same = f"({expression(column['text'])})|string == ({expression(item['mark'])})|string"
-            mark = f'{{% if {same} %}} class="marked"{{% endif %}}'
+            if rules or bold:
+                mark = f' class="{{% if {same} %}}marked{{% endif %}}{bold}{rules}"'
+            else:
+                mark = f'{{% if {same} %}} class="marked"{{% endif %}}'
+        elif rules or bold:
+            mark = f' class="{bold.strip()}{rules}"'
         style = f'style="text-align: {column["align"]}"'
         return f"    <td {style}{mark}>{spark}{escape(column['text'])}{trend}</td>"
 
@@ -403,30 +670,86 @@ def element_css(name: str, item: dict, size, percent: bool) -> str:
         f"width: {place(item['w'], size[0])}; height: {place(item['h'], size[1])};",
         f"font-size: {style['size']:g}pt;",
     ]
+    if style["font"]:
+        lines.append(f"font-family: {FONTS[style['font']]};")
     if style["weight"] != 400:
         lines.append(f"font-weight: {style['weight']:g};")
+    if style["italic"]:
+        lines.append("font-style: italic;")
+    for name_, rule in (("decoration", "text-decoration"), ("transform", "text-transform")):
+        if style[name_]:
+            lines.append(f"{rule}: {style[name_]};")
+    if style["letter"]:
+        lines.append(f"letter-spacing: {style['letter']:g}pt;")
+    if style["line"]:
+        lines.append(f"line-height: {style['line']:g};")
+    if style["wrap"]:
+        lines.append("white-space: nowrap;")
+    if style["text_columns"] > 1:
+        lines.append(f"columns: {style['text_columns']:g}; column-gap: {style['column_gap']:g}mm;")
     if style["align"] != "left":
         lines.append(f"text-align: {style['align']};")
     if style["valign"] != "top":
         lines.append(f"align-content: {'center' if style['valign'] == 'middle' else 'end'};")
-    for name_, rule in (("color", "color"), ("background", "background")):
-        if style[name_]:
-            lines.append(f"{rule}: {style[name_]};")
+    if style["color"]:
+        lines.append(f"color: {style['color']};")
+    if style["background2"]:
+        start = style["background"] or "transparent"
+        lines.append(
+            f"background: linear-gradient({style['angle']:g}deg, {start}, {style['background2']});"
+        )
+    elif style["background"]:
+        lines.append(f"background: {style['background']};")
     if style["border"] and style["border_width"]:
-        lines.append(f"border: {style['border_width']:g}mm solid {style['border']};")
+        line = f"{style['border_width']:g}mm {style['border_style']} {style['border']}"
+        if style["border_sides"] == SIDES:
+            lines.append(f"border: {line};")
+        else:
+            names = dict(zip(SIDES, ("top", "right", "bottom", "left"), strict=True))
+            lines += [f"border-{names[side]}: {line};" for side in style["border_sides"]]
     if style["radius"]:
         lines.append(f"border-radius: {style['radius']:g}mm;")
-    if style["padding"]:
+    if style["pad"]:
+        lines.append(f"padding: {' '.join(f'{value:g}mm' for value in style['pad'])};")
+    elif style["padding"]:
         lines.append(f"padding: {style['padding']:g}mm;")
     if style["shadow"]:
-        lines.append("box-shadow: 0.2mm 0.5mm 0 #dcdcdc;")
+        x, y, blur = (style[f"shadow_{part}"] for part in ("x", "y", "blur"))
+        lines.append(
+            f"box-shadow: {x:g}mm {y:g}mm {blur:g}mm {style['shadow_color'] or '#dcdcdc'};"
+        )
+    if style["opacity"] < 100:
+        lines.append(f"opacity: {style['opacity'] / 100:g};")
+    if style["rotate"]:
+        lines.append(f"transform: rotate({style['rotate']:g}deg);")
+    if style["overflow"]:
+        lines.append("overflow: visible;")
     if item["css"].strip():
         lines.append(item["css"].strip())
     result = f".{name} {{\n  " + "\n  ".join(lines) + "\n}\n"
+    if style["wrap"] == "ellipsis":
+        result += f".{name} > * {{ overflow: hidden; text-overflow: ellipsis; }}\n"
+    for number_, rule in enumerate(item["rules"], 1):
+        result += rule_css(f".{name}.rule-{number_}", rule)
+    if item["type"] == "list" and item["marker"] in ("bullets", "numbers"):
+        result += f".{name} li {{ margin-left: 1.2em; }}\n"
     if item["type"] == "table":
-        result += f".{name} thead th {{ background: {item['header']}; color: #fff; }}\n"
+        text_colour = "#fff" if item["header_text"] == "#ffffff" else item["header_text"]
+        result += f".{name} thead th {{ background: {item['header']}; color: {text_colour}; }}\n"
         if item["stripes"]:
-            result += f".{name} tbody tr:nth-child(even) {{ background: #eee; }}\n"
+            stripe = "#eee" if item["stripe"] == "#eeeeee" else item["stripe"]
+            result += f".{name} tbody tr:nth-child(even) {{ background: {stripe}; }}\n"
+        if item["lines"] == "rows":
+            result += f".{name} td {{ border-bottom: .2mm solid {item['line_color']}; }}\n"
+        elif item["lines"] == "grid":
+            result += f".{name} td, .{name} th {{ border: .2mm solid {item['line_color']}; }}\n"
+        if item["cell_padding"]:
+            result += f".{name} td, .{name} th {{ padding: {item['cell_padding']:g}mm; }}\n"
+        for place, column in enumerate(item["columns"], 1):
+            for number_, rule in enumerate(column["rules"], 1):
+                result += rule_css(f".{name} td.c{place}-{number_}", rule)
+        if any(column["bold"] for column in item["columns"]):
+            result += f".{name} td.bold {{ font-weight: 700; }}\n"
         if item["mark"]:
             color = item["mark_color"]
             result += f".{name} .marked {{ outline-color: {color}; color: {color}; }}\n"
@@ -452,6 +775,8 @@ def compile_body(body: dict, kind: str, size, snippets: dict[int, str]) -> tuple
     html, css = [], []
     in_snippet = kind == "snippet"
     for item in body.get("elements", []):
+        if item.get("hidden"):
+            continue
         # Different names, so that a page's CSS can't reach into a snippet.
         name = (
             f"{item['type']}-{item['id']}" if in_snippet else f"{kind}-{item['type']}-{item['id']}"
@@ -463,7 +788,10 @@ def compile_body(body: dict, kind: str, size, snippets: dict[int, str]) -> tuple
                 f"box.height * {item['h'] / size[1]:.4g}",
             )
         content = inner(item, size_here, snippets)
-        tag = f'<div class="item {item["type"]} {name}">{content}</div>'
+        rules = rule_classes(item["rules"], "rule-")
+        tag = f'<div class="item {item["type"]} {name}{rules}">{content}</div>'
+        if test := condition_code(item["show_if"]):
+            tag = f"{{% if {test} %}}{tag}{{% endif %}}"
         if item["data"]:
             tag = (
                 f"{{% with rows = {data_call(item['data'])} %}}"

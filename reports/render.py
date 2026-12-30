@@ -15,7 +15,7 @@ from django.utils.html import escape
 
 from gold.models import Dataset
 
-from .designs import WEIGHTS, code, data_call, literal, source_name
+from .designs import WEIGHTS, code, data_call, literal, source_name, theme_css
 from .models import Design, Image, Report
 
 logger = logging.getLogger(__name__)
@@ -85,6 +85,8 @@ def prepare(owner, report: Report | None, pages: list[Design]) -> tuple[dict, li
             css.insert(0, style)
     if report and report.css.strip():
         css.insert(0, report.css)
+    if report and (style := theme_css(report.theme)):
+        css.insert(0, style)
     return job, css
 
 

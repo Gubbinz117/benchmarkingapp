@@ -70,7 +70,13 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
-- **Old SSD volume dropped** (2026-12-28, 0.10.3 prepared): the user checked 0.10.2 and asked to remove the old volume. The
+- **Report designer, second pass** (2026-12-30, not released): the user found it unintuitive and asked for
+  everything to be possible in the GUI, with code only as an option, covering CSS, HTML and Jinja2. Data in text is
+  chips (`designer/tokens.js`: a token is a Jinja expression the menus can read back; anything else stays a code
+  chip). Conditions and style rules compile to `test()`; summaries and calculations to `summary()` and `calc()`
+  (render kernel). New style settings write CSS only when changed, so older designs and the ready-made report render
+  exactly as before. Report theme in `Report.theme` (reports 0002). Nothing about it has been seen by the user yet.
+- **Old SSD volume dropped** (2026-12-28, 0.10.3 prepared, not promoted: the user moved on to the designer): the user checked 0.10.2 and asked to remove the old volume. The
   stack's `/data` is a tmpfs; after redeploying, the user removes the `<stack>_data` volume in Portainer.
 - **All data on the HDD** (2026-12-28, in 0.10.2, live and checked by the user): user's request. The release stack mounts the HDD folder
   (`APP_DRIVE`) at `/drive` with `DRIVE=/drive`; the app's database moves there from the old `data` volume on its first
@@ -241,7 +247,8 @@
   changes, but only after the owner has run them once.
 - **Notebooks and datasets are private**, also from administrators. Sharing could come next.
 - **Report designer** (user's request): visual first, a wrapper around Jinja2, HTML and CSS, with
-  hand-editing possible, fed by gold datasets, PDFs through Selenium and Chrome. Three levels of
+  hand-editing possible, fed by gold datasets, PDFs through Selenium and Chrome. **Everything must be possible
+  without code** (user's request, 2026-12-30); code is an extra. Three levels of
   code: an element's own CSS, a Code element, or the whole page. Hand-edited pages can't be
   turned back into a visual design, so the last visual version is kept to go back to.
 - **The ready-made report has the same 32 pages as the LGBF repo's `FinalReport.pdf`** (user's

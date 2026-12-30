@@ -13,10 +13,19 @@ from gold.models import Dataset
 from silver import layer
 
 from . import starter
-from .designs import DesignError, clean_body, code, number, rename_snippet, source_name
+from .designs import (
+    DesignError,
+    clean_body,
+    clean_theme,
+    code,
+    number,
+    rename_snippet,
+    source_name,
+)
 from .export import queue
 from .models import Design, Export, Image, Report
 from .pictures import NAMES as PICTURES
+from .pictures import THEMES
 from .render import RenderError, document
 from .render import render as render_designs
 
@@ -87,6 +96,25 @@ def report_list(request):
     )
 
 
+FONT_NAMES = [
+    ("", "Open Sans"),
+    ("sans", "DejaVu Sans"),
+    ("serif", "DejaVu Serif (with serifs)"),
+    ("mono", "DejaVu Sans Mono (fixed width)"),
+]
+
+
+def theme_colours(request, design) -> list[str]:
+    """The colours offered in the designer: the report's own, or for a snippet all of them."""
+    if design.report:
+        return clean_theme(design.report.theme)["colours"]
+    found = [
+        clean_theme(item)["colours"]
+        for item in own(request, Report).values_list("theme", flat=True)
+    ]
+    return list(dict.fromkeys(colour for colours in found for colour in colours))[:12]
+
+
 def read_values(post) -> dict[str, str]:
     pairs = zip(post.getlist("key"), post.getlist("value"), strict=False)
     keys = ((re.sub(r"\W+", "_", key).strip("_")[:50], value) for key, value in pairs)
@@ -104,6 +132,23 @@ def report_page(request, pk):
         report.landscape = request.POST.get("landscape") != "no"
         report.css = request.POST.get("css", "").replace("\r\n", "\n")[:MAX_CODE]
         report.values = read_values(request.POST)
+        removed = set(request.POST.getlist("remove_colour"))
+        colours = [
+            item
+            for place, item in enumerate(request.POST.getlist("colour"))
+            if str(place) not in removed
+        ]
+        if request.POST.get("add_colour"):
+            colours.append(request.POST.get("new_colour", ""))
+        report.theme = clean_theme(
+            {
+                "font": request.POST.get("font", ""),
+                "color": request.POST.get("text_color", "")
+                if request.POST.get("own_color")
+                else "",
+                "colours": colours,
+            }
+        )
         report.save()
         return redirect("report", pk=pk)
     exports = report.exports.defer("pdf")
@@ -115,6 +160,8 @@ def report_page(request, pk):
             "base": report.designs.filter(kind=Design.Kind.BASE).first(),
             "pages": report.designs.filter(kind=Design.Kind.PAGE),
             "papers": list(Report.PAPERS),
+            "theme": clean_theme(report.theme),
+            "fonts": FONT_NAMES,
             "export": exports.first(),
             "ready": exports.filter(state=Export.State.DONE).first(),
         },
@@ -318,6 +365,9 @@ def design_page(request, pk):
         "images": list(own(request, Image).values("id", "name")),
         "pictures": PICTURES,
         "values": sorted(design.report.values) if design.report else [],
+        "colours": theme_colours(request, design),
+        "icons": list(THEMES),
+        "fonts": FONT_NAMES,
     }
     pages = design.report.designs.filter(kind=Design.Kind.PAGE) if design.report else []
     return render(

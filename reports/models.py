@@ -15,6 +15,8 @@ class Report(models.Model):
     landscape = models.BooleanField(default=True)
     values = models.JSONField(default=dict)  # name -> text, used as {{ vars.name }}
     css = models.TextField(blank=True)  # applies to every page
+    # Chosen on the report page: {"font", "color", "colours": [...]}, see designs.clean_theme
+    theme = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

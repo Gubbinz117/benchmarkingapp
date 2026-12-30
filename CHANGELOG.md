@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- **The report designer, redone so everything can be done without code** (code stays as an option):
+  - **Data in text as chips.** "+ Data" puts in a value from the data, a summary of several rows (average, median,
+    total, lowest, highest, count), a calculation between columns, a report value or a page number. Click a chip to
+    change it. Numbers get a format chosen by name (pounds, percentages, decimal places) or your own pattern.
+  - **Formatting in text**: bold, italic, underline, crossed out, raised, colour, bullet and numbered lists, links.
+  - **Rules tab**: show something only when a condition holds (such as when a figure is missing), and change its
+    colour, fill or weight when another holds. Table columns have their own rules, for red and green cells.
+  - **Menus instead of typed codes**: filters ("is more than", "contains", "is blank" and others) with a list of the
+    column's values to pick from, "this page's value", chart axes from a number or a column, the grey range from two
+    columns, dashed periods picked from the data.
+  - **Style tab**: font, letter and line spacing, capitals, wrapping, text columns, fill fading to a second colour,
+    opacity, border style and sides, round corners, space on each side, shadow, turning. Ready-made styles (title,
+    heading, caption, card, banner and more). Tables: heading text colour, stripe colour, lines, cell spacing.
+  - **Report style** on the report page: font, text colour and the report's own colours, offered first wherever a
+    colour is chosen.
+  - **New things to add**: heading, figure, list (a line for each row), box, line, page number, icons.
+  - **Working on a page**: settings in tabs (Content, Data, Style, Rules, Layout); choose several things (Shift-click
+    or drag a box) to line them up, space them evenly or style them together; copy and paste, also between pages;
+    right-click menu; copy and paste a style; hide or lock things in the list on the left, rename them, drag to
+    reorder; a grid to snap to; drag something from the left onto the page. "Keys" lists the shortcuts.
+
 ## 0.10.3 (2026-12-28)
 
 The app no longer uses the old volume on the SSD: its data has been on the HDD since 0.10.2. **After Pull and

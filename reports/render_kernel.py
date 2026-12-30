@@ -64,6 +64,88 @@ def as_number(value):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def numeric(value):
+    """A number, also from text such as "12.5", or None."""
+    if (found := as_number(value)) is not None:
+        return found
+    if isinstance(value, str):
+        found = number(value.strip().replace(",", ""))
+        return found if isinstance(found, (int, float)) else None
+    return None
+
+
+def blank(value) -> bool:
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def test(left, op, right=None) -> bool:
+    """A condition from the designer. Numbers compare as numbers, anything else as text."""
+    if op == "blank":
+        return blank(left)
+    if op == "filled":
+        return not blank(left)
+    if op in ("is", "is not"):
+        wanted = right if isinstance(right, (list, tuple)) else [right]
+        same = any(
+            numeric(left) == numeric(item) if None not in (numeric(left), numeric(item))
+            else str(left) == str(item)
+            for item in wanted
+        )  # fmt: skip
+        return same if op == "is" else not same
+    if op == "contains":
+        return str(right).lower() in str(left).lower()
+    if op == "starts":
+        return str(left).lower().startswith(str(right).lower())
+    if blank(left) or blank(right):
+        return False
+    a, b = numeric(left), numeric(right)
+    if a is None or b is None:
+        a, b = str(left), str(right)
+    return {">": a > b, ">=": a >= b, "<": a < b, "<=": a <= b}.get(op, False)
+
+
+def calc(left, op, right):
+    """Arithmetic that gives a blank, not an error, when a value is missing."""
+    a, b = numeric(left), numeric(right)
+    if a is None or b is None:
+        return ""
+    if op == "/":
+        return a / b if b else ""
+    if op == "% of":
+        return a / b if b else ""
+    if op == "% change":
+        return (a - b) / abs(b) if b else ""
+    return {"+": a + b, "-": a - b, "*": a * b}.get(op, "")
+
+
+SUMMARIES = ("count", "sum", "mean", "median", "min", "max", "first", "last", "distinct")
+
+
+def summary(rows, column, how="mean"):
+    """One figure from a column of several rows: count, sum, mean, median, min, max, first..."""
+    rows = list(rows)
+    if how == "count":
+        return sum(not blank(row[column]) for row in rows)
+    if how == "distinct":
+        return len({str(row[column]) for row in rows if not blank(row[column])})
+    if how in ("first", "last"):
+        filled = [row[column] for row in rows if not blank(row[column])]
+        return (filled[0] if how == "first" else filled[-1]) if filled else ""
+    found = sorted(value for row in rows if (value := numeric(row[column])) is not None)
+    if not found:
+        return ""
+    if how == "sum":
+        return sum(found)
+    if how == "min":
+        return found[0]
+    if how == "max":
+        return found[-1]
+    if how == "median":
+        middle = len(found) // 2
+        return found[middle] if len(found) % 2 else (found[middle - 1] + found[middle]) / 2
+    return sum(found) / len(found)
+
+
 class Renderer:
     def __init__(self, folder: str, job: dict):
         from jinja2 import ChainableUndefined
@@ -88,6 +170,7 @@ class Renderer:
         self.environment = Environment(autoescape=True, undefined=Missing)
         self.environment.filters |= {
             "number": self.show,
+            "blank": lambda value, instead="": instead if blank(value) else value,
             "groups": self.groups,
             "first_row": lambda rows: rows[0] if rows else self.no_row,
             "last_row": lambda rows: rows[-1] if rows else self.no_row,
@@ -103,6 +186,9 @@ class Renderer:
             "picture": self.picture,
             "badge": self.badge,
             "icon": self.icon,
+            "test": test,
+            "calc": calc,
+            "summary": summary,
             "vars": job["values"],
             "report": {"name": job["name"]},
         }
@@ -146,7 +232,9 @@ class Renderer:
             self.indexes[name, column] = found
         return self.indexes[name, column]
 
-    def data(self, name, where=None, where_not=None, sort="", descending=False, limit=0):
+    def data(
+        self, name, where=None, where_not=None, sort="", descending=False, limit=0, tests=()
+    ):  # fmt: skip
         rows = None
         for column, wanted in (where or {}).items():
             wanted = wanted if isinstance(wanted, (list, tuple)) else [wanted]
@@ -161,6 +249,8 @@ class Renderer:
             unwanted = unwanted if isinstance(unwanted, (list, tuple)) else [unwanted]
             unwanted = {str(value) for value in unwanted}
             rows = [row for row in rows if str(row[column]) not in unwanted]
+        for column, op, *right in tests or ():
+            rows = [row for row in rows if test(row[column], op, *right[:1])]
         if sort:
             # Numbers first, then text, then blanks, whichever way round.
             filled = [row for row in rows if row[sort] != ""]

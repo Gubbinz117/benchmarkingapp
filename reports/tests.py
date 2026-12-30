@@ -36,7 +36,7 @@ from .charts import (
     small_svg,
     ticks,
 )
-from .designs import DesignError, clean_body, compile_body
+from .designs import DesignError, clean_body, compile_body, rich_text, theme_css
 from .models import Design, Export, Image, Report
 from .pictures import FILES, badge_svg, picture_svg, plain_name, theme_icon_svg
 from .render import RenderError, document
@@ -96,6 +96,117 @@ class DesignTests(SimpleTestCase):
         )
         self.assertIn("1 &lt; 2 {{ row.value < 3 }}", html)
         self.assertIn(".page-text-1 {\n  left: 10mm; top: 10mm;", css)
+
+
+class DesignerTests(SimpleTestCase):
+    """What the designer's panels can set, written as templates and CSS."""
+
+    def compile(self, *elements):
+        return compile_body(clean_body({"elements": list(elements)}), "page", (420, 297), {})
+
+    def test_style_settings_write_css_only_when_used(self):
+        style = {
+            "italic": True, "letter": 1, "line": 1.5, "transform": "uppercase", "font": "serif",
+            "pad": [1, 2, 3, 4], "border": "#123456", "border_width": 0.5, "border_style": "dashed",
+            "border_sides": "tb", "shadow": True, "shadow_blur": 1, "shadow_color": "#000000",
+            "background": "#ffffff", "background2": "#eeeeee", "angle": 90, "opacity": 50,
+            "rotate": 10, "wrap": "ellipsis", "text_columns": 2, "align": "justify",
+        }  # fmt: skip
+        _, css = self.compile(element("text", text="Hi", style=style))
+        for rule in (
+            "font-style: italic;", "letter-spacing: 1pt;", "line-height: 1.5;",
+            "text-transform: uppercase;", '"DejaVu Serif"', "padding: 1mm 2mm 3mm 4mm;",
+            "border-top: 0.5mm dashed #123456;", "border-bottom: 0.5mm dashed #123456;",
+            "box-shadow: 0.2mm 0.5mm 1mm #000000;",
+            "background: linear-gradient(90deg, #ffffff, #eeeeee);", "opacity: 0.5;",
+            "transform: rotate(10deg);", "white-space: nowrap;", "text-overflow: ellipsis",
+            "columns: 2; column-gap: 5mm;", "text-align: justify;",
+        ):  # fmt: skip
+            self.assertIn(rule, css)
+        self.assertNotIn("border-left", css)
+        _, plain = self.compile(element("text", text="Hi"))
+        self.assertEqual(
+            plain,
+            ".page-text-1 {\n  left: 10mm; top: 10mm;\n  width: 100mm; height: 50mm;\n"
+            "  font-size: 11pt;\n}\n",
+        )
+
+    def test_formatted_text_keeps_only_simple_formatting(self):
+        self.assertEqual(
+            rich_text(
+                '<b onclick="x()">Hi</b><script>bad()</script><br/>'
+                '<span style="color: red; position: fixed">{{ row.a < 2 }}</span><p>x</p>'
+            ),
+            '<b>Hi</b>bad()<br><span style="color: red">{{ row.a < 2 }}</span>x',
+        )
+        body = clean_body(
+            {"elements": [element("text", text="<i>{{ row.a }}</i> & <x>", rich=True)]}
+        )
+        html, _ = compile_body(body, "page", (420, 297), {})
+        self.assertIn("<div><i>{{ row.a }}</i> & </div>", html)
+
+    def test_conditions_and_rules_are_tests(self):
+        show = {"tests": [{"left": "{{ row.value }}", "op": ">", "right": "2"},
+                          {"left": "{{ each }}", "op": "is", "right": "a; {{ vars.b }}"},
+                          {"left": "{{ row.code }}", "op": "<", "right": " "}]}  # fmt: skip
+        rule = {"when": {"all": False, "tests": [{"left": "{{ row.rank }}", "op": "blank"}]},
+                "color": "#a4262c", "weight": 700}  # fmt: skip
+        html, css = self.compile(element("text", text="x", show_if=show, rules=[rule]),
+                                 element("text", text="gone", hidden=True))  # fmt: skip
+        self.assertIn(
+            '{% if test(row.value, ">", "2") and test(each, "is", ["a", vars.b]) %}', html
+        )
+        self.assertIn('{% if test(row.rank, "blank") %} rule-1{% endif %}', html)
+        self.assertIn(".page-text-1.rule-1 { color: #a4262c; font-weight: 700; }", css)
+        self.assertNotIn("gone", html)
+
+    def test_filters_lists_and_icons(self):
+        data = {"source": "A / B", "filters": [
+            {"column": "value", "op": ">", "value": "{{ vars.low }}"},
+            {"column": "code", "op": "filled"},
+            {"column": "code", "op": "contains", "value": ""},
+            {"column": "group", "is": False, "value": "x"},
+        ]}  # fmt: skip
+        html, css = self.compile(
+            element("list", data, text="{{ row.code }}", marker="bullets", empty="None"),
+            element("list", data, text="{{ row.code }}", marker="commas"),
+            element("image", icon="Education", style={"color": "#5d2381"}),
+        )
+        self.assertIn(
+            'data("A / B", where_not={"group": "x"}, tests=[("value", ">", vars.low), '
+            '("code", "filled")])',
+            html,
+        )
+        self.assertIn(
+            '<ul>{% for row in rows %}<li>{{ row.code }}</li>{% else %}<li class="empty">None'
+            "</li>{% endfor %}</ul>",
+            html,
+        )
+        self.assertIn("{% if not loop.last %}, {% endif %}", html)
+        self.assertIn('{{ icon("Education", color="#5d2381") }}', html)
+        self.assertIn(".page-list-1 li { margin-left: 1.2em; }", css)
+
+    def test_table_columns_with_rules(self):
+        rule = {"when": {"tests": [{"left": "{{ row.value }}", "op": ">=", "right": "3"}]},
+                "background": "#d1e7dd"}  # fmt: skip
+        table = element("table", {"source": "A / B"}, lines="grid", header_text="#000000",
+                        columns=[{"text": "{{ row.value }}", "label": "V", "bold": True,
+                                  "rules": [rule]}])  # fmt: skip
+        html, css = self.compile(table)
+        self.assertIn(
+            '<td style="text-align: center" class="bold{% if test(row.value, ">=", "3") %} '
+            'c1-1{% endif %}">',
+            html,
+        )
+        self.assertIn(".page-table-1 td.c1-1 { background: #d1e7dd; }", css)
+        self.assertIn("color: #000000;", css)
+        self.assertIn("border: .2mm solid #cccccc;", css)
+
+    def test_report_theme(self):
+        self.assertEqual(theme_css({"font": "mono", "color": "#111111", "colours": ["#FFF", 3]}),
+                         '.page { font-family: "DejaVu Sans Mono", Consolas, monospace; '
+                         "color: #111111; }")  # fmt: skip
+        self.assertEqual(theme_css({"font": "comic"}), "")
 
 
 class ChartTests(SimpleTestCase):
@@ -279,6 +390,44 @@ class RenderTests(SignedIn, TestCase):
                 "P: “Figures / Latest” has no column called “wrong”.",
             ],
         )
+
+    def test_what_the_designer_uses(self):
+        rows = 'data("Figures / Latest")'
+        sums = (("value", "mean"), ("value", "median"), ("value", "count"), ("group", "distinct"))
+        parts = [
+            "[" + " ".join(f'{{{{ summary({rows}, "{a}", "{b}") }}}}' for a, b in sums),
+            f' {{{{ summary({rows}, "value", "last") }}}} {{{{ summary([], "value", "max") }}}}]',
+            '[{{ calc(1, "-", "") }} {{ calc(3, "% change", 2) }} {{ calc(1, "/", 0) }}]',
+            '[{% if test("10", ">", 9) and test("", "blank") and not test("", ">", 1) %}yes',
+            '{% endif %}{{ test("B", "is", ["a", "B"]) }} {{ test(2, "is", "2.0") }}]',
+            '[{{ ""|blank("none") }}]',
+            '[{% for r in data("Figures / Latest", tests=[("value", ">", 2)]) %}',
+            "{{ r.code }}{% endfor %}",
+            '{% for r in data("Figures / Latest", tests=[("value", "blank")]) %}',
+            "{{ r.code }}{% endfor %}]",
+        ]
+        found = self.render(self.page("".join(parts)))
+        self.assertIn("[2.25 2.25 2 2 3 ]", found["html"])
+        self.assertIn("[ 0.5 ]", found["html"])
+        self.assertIn("[yesTrue True]", found["html"])
+        self.assertIn("[none]", found["html"])
+        self.assertIn("[CB]", found["html"])
+
+    def test_designed_rules_and_lists(self):
+        data = {"source": "Figures / Latest", "filters": [], "sort": "code"}
+        rule = {"when": {"tests": [{"left": "{{ row.value }}", "op": ">", "right": "2"}]},
+                "color": "#a4262c"}  # fmt: skip
+        hide = {"tests": [{"left": "{{ vars.council }}", "op": "contains", "right": "nowhere"}]}
+        body = clean_body({"elements": [
+            element("list", data, text="{{ row.code }}", marker="numbers"),
+            element("text", {**data, "sort": "value", "descending": True}, text="T", rules=[rule]),
+            element("text", text="never", show_if=hide),
+        ]})  # fmt: skip
+        page = self.page(body=body, use_code=False)
+        found = self.render(page)
+        self.assertIn("<ol><li>A &lt;1&gt;</li><li>B</li><li>C</li></ol>", found["html"])
+        self.assertIn('class="item text page-text-2 rule-1"', found["html"])
+        self.assertNotIn("never", found["html"])
 
     def test_mistakes_are_explained(self):
         for html, message in (
@@ -479,6 +628,26 @@ class PageTests(SignedIn, TestCase):
         )
         self.client.post(change, {"action": "delete-report"})
         self.assertEqual(Report.objects.count(), 1)
+
+    def test_report_style(self):
+        self.client.post(reverse("reports"), {"name": "Mine"})
+        report = Report.objects.get()
+        self.client.post(
+            reverse("report", args=[report.pk]),
+            {"name": "Mine", "paper": "A3", "font": "serif", "own_color": "yes",
+             "text_color": "#123456", "colour": ["#ff0000", "#00ff00", "bad"],
+             "remove_colour": ["1"], "add_colour": "yes", "new_colour": "#0000FF"},
+        )  # fmt: skip
+        report.refresh_from_db()
+        self.assertEqual(
+            report.theme,
+            {"font": "serif", "color": "#123456", "colours": ["#ff0000", "#0000ff"]},
+        )
+        page = report.designs.get(kind="page")
+        answer = self.client.get(reverse("design", args=[page.pk]))
+        self.assertContains(answer, "#0000ff")
+        found = self.save(page, body={"elements": []})
+        self.assertIn('.page { font-family: "DejaVu Serif"', found["css"][0])
 
     def test_saving_a_design(self):
         self.client.post(reverse("reports"), {"name": "Mine"})

@@ -85,7 +85,9 @@ Without that, notebooks refuse to run and the rest of the app still works.
 
 ## Reports
 
-Pages are Jinja2 templates with CSS, written by the visual designer or by hand. Templates are
+Pages are Jinja2 templates with CSS, written by the visual designer or by hand. Everything can be
+done in the designer without code: values from the data, summaries and conditions are chosen from
+menus. Templates are
 filled in under the same limits as notebooks. Selenium and headless Chrome, both in the image,
 then make the PDF. That process can only read system files and the finished page, scripts are
 off, and nothing can load from the network. The report font is

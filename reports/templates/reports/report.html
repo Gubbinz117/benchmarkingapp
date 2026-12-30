@@ -37,13 +37,27 @@
     <div class="field"><label for="paper">Paper</label><select id="paper" name="paper">{% for name in papers %}<option{% if name == report.paper %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
     <div class="field"><label for="landscape">Direction</label><select id="landscape" name="landscape"><option value="yes">Landscape</option><option value="no"{% if not report.landscape %} selected{% endif %}>Portrait</option></select></div>
   </fieldset>
+  <h3>Style</h3>
+  <p>The report's font and text colour, and its own colours, offered first wherever you choose a colour.</p>
+  <fieldset>
+    <div class="field"><label for="font">Font</label><select id="font" name="font">{% for value, label in fonts %}<option value="{{ value }}"{% if value == theme.font %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="text-color">Text colour</label>
+      <div class="pair"><input type="color" id="text-color" name="text_color" value="{{ theme.color|default:'#242424' }}">
+        <label class="tick"><input type="checkbox" name="own_color" value="yes"{% if theme.color %} checked{% endif %}> Use this, not the usual dark grey</label></div></div>
+  </fieldset>
+  <div class="field"><span class="label">Report colours</span>
+    <div class="swatches">{% for colour in theme.colours %}
+      <div class="swatch"><input type="color" name="colour" value="{{ colour }}" aria-label="Colour {{ forloop.counter }}">
+        <label class="tick"><input type="checkbox" name="remove_colour" value="{{ forloop.counter0 }}"> Remove</label></div>{% endfor %}
+      <div class="swatch"><input type="color" name="new_colour" value="#5d2381" aria-label="New colour">
+        <label class="tick"><input type="checkbox" name="add_colour" value="yes" data-tick-on-change> Add</label></div></div></div>
   <h3>Values</h3>
   <p>Text to use on any page, such as a date. A value called date is written as
     <span class="code">{% verbatim %}{{ vars.date }}{% endverbatim %}</span> on the page.</p>
   <div id="values">{% for key, value in report.values.items %}
     <div class="pair"><input name="key" value="{{ key }}" aria-label="Name" maxlength="50"><input name="value" value="{{ value }}" aria-label="Value"></div>{% endfor %}
     <div class="pair"><input name="key" aria-label="New name" placeholder="New name" maxlength="50"><input name="value" aria-label="New value" placeholder="Value"></div></div>
-  <details><summary>CSS for every page</summary><div class="field"><label class="hidden" for="css">CSS</label><textarea id="css" name="css" class="code" spellcheck="false">{{ report.css }}</textarea></div></details>
+  <details><summary>Advanced: CSS for every page</summary><div class="field"><label class="hidden" for="css">CSS</label><textarea id="css" name="css" class="code" spellcheck="false">{{ report.css }}</textarea></div></details>
   <p class="actions"><button type="submit" class="primary">Save settings</button></p>
 </form>
 <form method="post" action="{% url 'report-change' report.pk %}" class="actions">{% csrf_token %}

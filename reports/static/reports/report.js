@@ -28,3 +28,8 @@ async function watch() {
   setTimeout(watch, 1000);
 }
 watch();
+
+// Choosing a new colour adds it, without having to tick Add as well.
+for (const tick of document.querySelectorAll("[data-tick-on-change]")) {
+  tick.closest(".swatch").querySelector("input[type=color]").addEventListener("input", () => { tick.checked = true; });
+}
