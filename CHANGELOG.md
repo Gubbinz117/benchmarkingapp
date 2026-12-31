@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (2026-12-31)
+
+What to try: **Appearance** in the sidebar (pick a style, colour and fonts); the report designer (everything
+without code, chart look under each chart's Look heading, snippets under Add); a flow with the new blocks
+("Find a block" searches them); Connect, where tokens and the address now show whole with a Copy button.
+Nothing to change in Portainer. 0.10.3 was never put live, so its change comes with this one: the old SSD
+volume is no longer used.
 
 - **Appearance: your own look for the site** (sidebar → Appearance). Pick one of the ten styles websites use most:
   Fluent (the standard), Material, Minimal, Flat, Glass, Soft, Neo-brutalist, Corporate, Editorial or Retro. Then
