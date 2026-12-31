@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Appearance: your own look for the site** (sidebar → Appearance). Pick one of the ten styles websites use most:
+  Fluent (the standard), Material, Minimal, Flat, Glass, Soft, Neo-brutalist, Corporate, Editorial or Retro. Then
+  choose light, dark or your device's setting, an accent colour (ten ready-made or your own), the background,
+  the sidebar, fonts for text and headings, text size and corners. Changes show straight away and follow you
+  to any device; nobody else's view changes. Text stays readable whatever colour you pick.
+- **Scroll bars match the look**: slim and rounded as standard, and in each style's own shape and colours.
 - **Fixed: tokens, the API address and the two-step sign-in key showed one character per line** on the Connect
   and two-step pages (a chart style shared their name). They now show whole, each with a Copy button.
 - **Flows: nearly everything pandas does to a table, as blocks** (no code needed; formulas stay as the extra):

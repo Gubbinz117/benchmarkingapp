@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Appearance{% endblock %}
+{% block scripts %}<script src="{% static 'core/appearance.js' %}" defer></script>{% endblock %}
+{% block content %}
+<h1>Appearance</h1>
+<p>How the site looks for you, on any device you sign in on. Changes apply as you choose them. Nobody else's view changes, and reports keep their own design.</p>
+
+<form method="post" id="appearance" class="appearance">{% csrf_token %}
+<div>
+  <fieldset>
+    <legend>Style</legend>
+    <p class="help">The ten looks websites use most. A style sets the shapes, shadows and fonts; the colour and fonts below can change any of them.</p>
+    <div class="looks">{% for key, style in styles.items %}
+      <label class="look">
+        <input type="radio" name="style" value="{{ key }}"{% if theme.style == key %} checked{% endif %}>
+        <span class="mini {{ key }}" aria-hidden="true"><i class="s"></i><span class="p"><i class="t"></i><i class="c"></i><i class="b"></i></span></span>
+        <strong>{{ style.label }}{% if key == "fluent" %} <small>(standard)</small>{% endif %}</strong>
+        <small>{{ style.about }}</small>
+      </label>{% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Light or dark</legend>
+    <div class="segmented">{% for key, label in modes.items %}
+      <label><input type="radio" name="mode" value="{{ key }}"{% if theme.mode == key %} checked{% endif %}>{{ label }}</label>{% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Accent colour</legend>
+    <p class="help">Buttons, links, highlights and the colours of the pages around them. A very light colour is darkened where text sits on it, so everything stays readable.</p>
+    <div class="swatches">{% for value, label in accents.items %}
+      <label class="swatch" style="--c: {{ value }}" title="{{ label }}"><input type="radio" name="accent" value="{{ value }}" aria-label="{{ label }}"{% if theme.accent == value %} checked{% endif %}></label>{% endfor %}
+      <label class="own-colour"><span class="swatch" style="--c: conic-gradient(red, yellow, lime, aqua, blue, magenta, red)"><input type="radio" name="accent" value="own" aria-label="Your own colour"{% if own_accent %} checked{% endif %}></span>
+        <input type="color" name="own_accent" value="{{ theme.accent }}" aria-label="Choose your own colour"> Your own</label>
+    </div>
+    <div class="pair">
+      <label>Background
+        <select name="background">{% for key, label in backgrounds.items %}<option value="{{ key }}"{% if theme.background == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Sidebar
+        <select name="sidebar">{% for key, label in sidebars.items %}<option value="{{ key }}"{% if theme.sidebar == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Fonts</legend>
+    <p class="help">Fonts already on your computer or phone, so nothing is downloaded. If one is missing, the nearest alike is used.</p>
+    <div class="pair">
+      <label>Text
+        <select name="font" data-sample="font-sample"><option value="style"{% if theme.font == "style" %} selected{% endif %}>The style's own: {{ style_font }}</option>{% for key, label, stack in fonts %}<option value="{{ key }}" data-stack="{{ stack }}"{% if theme.font == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <span class="font-sample" id="font-sample" style="font-family: {{ font_now }}">Fife's figures for 2024-25, 1,234.5</span></label>
+      <label>Headings
+        <select name="heading" data-sample="heading-sample"><option value="style"{% if theme.heading == "style" %} selected{% endif %}>The style's own: {{ style_heading }}</option><option value="same"{% if theme.heading == "same" %} selected{% endif %}>The same as the text</option>{% for key, label, stack in fonts %}<option value="{{ key }}" data-stack="{{ stack }}"{% if theme.heading == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <span class="font-sample" id="heading-sample" style="font-family: {{ heading_now }}; font-weight: 700">Council spending</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Size and shape</legend>
+    <p class="help">Text size makes everything bigger or smaller together, as zooming does.</p>
+    <div class="pair">
+      <div><span class="label">Text size</span><br>
+        <div class="segmented">{% for key, label in sizes.items %}
+          <label><input type="radio" name="size" value="{{ key }}"{% if theme.size == key %} checked{% endif %}>{{ label }}</label>{% endfor %}
+        </div></div>
+      <label>Corners
+        <select name="corners">{% for key, label in corners.items %}<option value="{{ key }}"{% if theme.corners == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    </div>
+  </fieldset>
+
+  <p class="actions">
+    <noscript><button type="submit" class="primary">Save</button></noscript>
+    <button type="submit" name="reset" value="1"{% if standard %} disabled{% endif %}>Back to the standard look</button>
+    <span role="status" id="appearance-status" class="help"></span>
+  </p>
+</div>
+
+<aside class="preview" aria-label="Preview">
+  <h2>Preview</h2>
+  <div class="card">
+    <h3>Fife: Children's services</h3>
+    <p>Cost per primary pupil rose by 3.2% to £6,284, the family group's median being £6,102.</p>
+    <p><a href="#appearance">A link</a> · <span class="badge brand">Family group</span> <span class="badge">Not confirmed</span></p>
+    <p class="actions"><button type="button" class="primary">Main button</button> <button type="button">Other button</button></p>
+  </div>
+  <div class="card table">
+    <table><thead><tr><th>Council</th><th class="number">2024-25</th></tr></thead>
+      <tbody><tr><th scope="row">Fife</th><td class="number">6,284</td></tr><tr><th scope="row">Group median</th><td class="number">6,102</td></tr></tbody></table>
+  </div>
+  <div class="message success" role="none">Good news looks like this.</div>
+  <div class="message danger" role="none">Problems look like this.</div>
+</aside>
+</form>
+{% endblock %}

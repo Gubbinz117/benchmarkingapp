@@ -70,6 +70,11 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **Appearance** (2026-12-31, not released): the user asked for a theming menu with the ten most popular website
+  styles and control of colour and font. `core/themes.py` (no Django) works out a whole palette from one accent in
+  OKLCH, with text kept at 4.5:1; fonts are system font stacks (Modern Font Stacks, CC0), so nothing is downloaded
+  (the content policy allows our own fonts only). Stored per person in `User.theme` (accounts 0006). Scroll bars
+  follow each style (user's follow-up). With no choices made, pages are as before apart from the new scroll bars.
 - **Flows, fuller set of blocks** (2026-12-31, not released): the user asked for a user-friendly approach like the
   designer's, covering everything people do with pandas to transform tables. Checked against pandas, Power Query,
   Alteryx, KNIME and dplyr: 21 new blocks in `gold/transforms.py`, more options on the old ones, about 40 formula

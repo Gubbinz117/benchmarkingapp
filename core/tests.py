@@ -57,3 +57,57 @@ class PageTests(SignedIn, TestCase):
             self.assertEqual([item["groups"] for item in results], [groups])
         self.assertContains(self.client.get("/indicators/X1/"), 'class="mine"', count=1)
         self.assertContains(self.client.get("/council-map.svg?council=Fife"), "#ffffff")
+
+
+class ThemeTests(SignedIn, TestCase):
+    """Each person's look (core/themes.py): the standard look adds nothing, text stays readable."""
+
+    def test_standard_look_adds_nothing(self):
+        from core import themes
+
+        self.assertEqual((themes.css({}), themes.body_class({})), ("", ""))
+        page = self.client.get("/")
+        self.assertContains(page, '<html lang="en">')
+        self.assertContains(page, '<style id="theme"></style>')
+
+    def test_only_known_choices_are_kept(self):
+        from core import themes
+
+        wild = {"style": "<script>", "accent": "red; } body { display: none", "font": "Comic",
+                "mode": "dark", "extra": "x"}  # fmt: skip
+        cleaned = themes.clean(wild)
+        self.assertEqual(cleaned, {**themes.DEFAULT, "mode": "dark"})
+        self.assertEqual(themes.clean({"accent": "#0F6CBD"})["accent"], "#0f6cbd")
+
+    def test_every_accent_reads(self):
+        from core import themes
+
+        pairs = [("fg", "bg-card"), ("fg", "bg-page"), ("fg-2", "bg-card"), ("fg-3", "bg-card"),
+                 ("link", "bg-card"), ("on-brand", "brand"), ("brand-fg", "brand-bg"),
+                 ("side-fg", "side"), ("fg", "bg-head")]  # fmt: skip
+        for accent in [*themes.ACCENTS, "#ffff00", "#ffffff", "#000000", "#00ffcc"]:
+            for background in themes.SURFACES:
+                for dark in (False, True):
+                    colours = themes.palette(accent, background, dark)
+                    for ink, under in pairs:
+                        found = themes.contrast(colours[ink], colours[under])
+                        self.assertGreaterEqual(found, 4.5, (accent, background, dark, ink, under))
+
+    def test_choosing_a_look(self):
+        url = "/appearance/"
+        self.assertContains(self.client.get(url), "Neo-brutalist")
+        form = {"style": "editorial", "mode": "dark", "accent": "own", "own_accent": "#0F6CBD",
+                "heading": "slab", "size": "large"}  # fmt: skip
+        answer = self.client.post(url, form, headers={"Accept": "application/json"}).json()
+        self.assertEqual(answer["class"], "style-editorial side-light")
+        self.assertIn("color-scheme: dark", answer["css"])
+        self.assertIn("Rockwell", answer["css"])
+        self.assertIn("font-size: 112.5%", answer["css"])
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.theme["accent"], "#0f6cbd")
+        self.assertNotIn("background", self.user.theme)  # only what differs is kept
+        page = self.client.get("/")
+        self.assertContains(page, '<html lang="en" class="style-editorial side-light">')
+        self.assertRedirects(self.client.post(url, {"reset": "1"}), url)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.theme, {})

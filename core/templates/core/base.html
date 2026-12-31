@@ -1,10 +1,12 @@
 {% load static %}<!doctype html>
-<html lang="en">
+<html lang="en"{% if theme_class %} class="{{ theme_class }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Overview{% endblock %} | Benchmarking App</title>
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
+  <link rel="stylesheet" href="{% static 'core/themes.css' %}">
+  <style id="theme">{{ theme_css|safe }}</style>{# only known choices and worked-out colours: core/themes.py #}
   <script src="{% static 'core/nav.js' %}" defer></script>
   <script src="{% static 'core/drill.js' %}" defer></script>
   <script src="{% static 'core/search.js' %}" defer></script>
@@ -57,6 +59,7 @@
     <div class="account">
       {% if user.demo_until %}<span class="visitor">{% include "core/icons/person.svg" %}Demo visitor</span>{% else %}
       <a href="{% url 'password' %}"{% if here == "password" or here == "password-changed" %} aria-current="page"{% endif %}>{% include "core/icons/person.svg" %}{{ user.username }}</a>{% endif %}
+      <a href="{% url 'appearance' %}"{% if here == "appearance" %} aria-current="page"{% endif %}>{% include "core/icons/palette.svg" %}Appearance</a>
       <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit" class="subtle">Sign out</button></form>
     </div>
     {% endwith %}{% endif %}

@@ -9,6 +9,8 @@ class User(AbstractUser):
     council = models.CharField(max_length=100, blank=True)  # the one their overview shows
     # A demo visitor's account (demo.py): removed, with all it made, after this time.
     demo_until = models.DateTimeField(null=True, blank=True)
+    # Their look for the site: style, colours and fonts (core/themes.py; {} is the standard look).
+    theme = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [

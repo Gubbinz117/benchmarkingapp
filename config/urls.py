@@ -31,6 +31,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("search/", search, name="search"),
     path("views/", saved_views, name="saved-views"),
+    path("appearance/", views.appearance, name="appearance"),
     path("health/", health, name="health"),
     path("data/revisions/", revisions, name="revisions"),
     path("views/save", save_view, name="save-view"),

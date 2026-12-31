@@ -279,3 +279,61 @@ def healthz(request):
         },
         status=200 if ok else 503,
     )
+
+
+@never_cache
+def appearance(request):
+    """Each person's look for the site: a style, colours and fonts (core/themes.py).
+
+    The look's classes go on <html> (so the page's scroll bar follows them too).
+    Choices apply as they're made: the page sends the form and swaps in the new look without
+    reloading (`appearance.js`); without scripts, saving reloads the page."""
+    from . import themes
+
+    user = request.user
+    if request.method == "POST":
+        if "reset" in request.POST:
+            user.theme = {}
+        else:
+            raw = {key: request.POST.get(key, "") for key in themes.DEFAULT}
+            if raw["accent"] == "own":
+                raw["accent"] = request.POST.get("own_accent", "")
+            # Only what differs from the standard look is kept.
+            user.theme = {
+                key: value
+                for key, value in themes.clean(raw).items()
+                if value != themes.DEFAULT[key]
+            }
+        user.save(update_fields=["theme"])
+        if request.headers.get("Accept") == "application/json":
+            style = themes.STYLES[themes.clean(user.theme)["style"]]
+            heading = style["heading"]
+            return JsonResponse({
+                "css": themes.css(user.theme),
+                "class": themes.body_class(user.theme),
+                "font": themes.FONTS[style["font"]][0],
+                "heading": "the text's font" if heading == "same" else themes.FONTS[heading][0],
+            })  # fmt: skip
+        return redirect("appearance")
+    theme = themes.clean(user.theme)
+    style_default = themes.STYLES[theme["style"]]
+    context = {
+        "theme": theme,
+        "styles": themes.STYLES,
+        "accents": themes.ACCENTS,
+        "own_accent": theme["accent"] not in themes.ACCENTS,
+        "modes": themes.MODES,
+        "backgrounds": themes.BACKGROUNDS,
+        "sidebars": themes.SIDEBARS,
+        "fonts": [(key, label, stack) for key, (label, stack) in themes.FONTS.items()],
+        "font_now": themes.FONTS[themes.chosen(theme)["font"]][1],
+        "heading_now": themes.FONTS[themes.chosen(theme)["heading"]][1],
+        "style_font": themes.FONTS[style_default["font"]][0],
+        "style_heading": "the text's font"
+        if style_default["heading"] == "same"
+        else themes.FONTS[style_default["heading"]][0],
+        "sizes": {key: label for key, (label, _) in themes.SIZES.items()},
+        "corners": themes.CORNERS,
+        "standard": not user.theme,
+    }
+    return render(request, "core/appearance.html", context)

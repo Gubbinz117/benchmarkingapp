@@ -201,6 +201,11 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
 - Design: few clicks matter most (user's request). Act on choices straight away (`data-submit` and
   `data-go` in `nav.js`, `filter.js`), and put actions in lists. Colours are variables in `app.css`,
   for light and dark; the purple is the reports' own.
+  - **Appearance** (user's request, 2026-12-31): each person picks one of ten styles, light or dark, an accent colour,
+    background, sidebar, fonts, text size and corners (`core/themes.py`, `themes.css`, `User.theme`). Classes go on
+    `<html>` and the colours in the page's `<style id="theme">`, worked out on the server. **New CSS uses the variables**
+    (colours, `--radius-*`, `--font`, `--font-head`, `--on-brand`, `--side-strong`, `--scroll-*`), never fixed values,
+    or the looks miss it. Text on any accent keeps 4.5:1 (`ThemeTests`). Status and chart colours never change.
 - `core` `run_scheduler` runs beside the web server: daily ingest, then any stale builds. The Data page's "Check for new files now"
   only leaves an `UpdateRequest` for it (`updates.py`), so two checks never run together. `upkeep.py` makes nightly
   backups with `deploy/sqlite-backup.py --daily` and warns about failed backups, a missing drive and low space.
