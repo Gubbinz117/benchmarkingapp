@@ -70,6 +70,12 @@
   Chart or table switch (charts by default, `detail_charts.py`), on cost indicators' spending page too. The user
   found a dot-on-range chart with each row on its own scale hard to read for a cost's parts: those are paired bars
   (council, group median) on one scale.
+- **Flows, fuller set of blocks** (2026-12-31, not released): the user asked for a user-friendly approach like the
+  designer's, covering everything people do with pandas to transform tables. Checked against pandas, Power Query,
+  Alteryx, KNIME and dplyr: 21 new blocks in `gold/transforms.py`, more options on the old ones, about 40 formula
+  functions, and an editor with search, a function list, value suggestions, notes and Duplicate. The table of pandas
+  calls and blocks is in `docs/TRANSFORMS.md`. Still never people's code: forms and the formula tree only. Checked
+  in the real sandbox on a flow using every new block, and by `MoreBlocksTests`.
 - **Report designer, second pass** (2026-12-30, not released): the user found it unintuitive and asked for
   everything to be possible in the GUI, with code only as an option, covering CSS, HTML and Jinja2. Data in text is
   chips (`designer/tokens.js`: a token is a Jinja expression the menus can read back; anything else stays a code

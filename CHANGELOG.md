@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Flows: nearly everything pandas does to a table, as blocks** (no code needed; formulas stay as the extra):
+  - **New blocks**: Keep rows by position, Random sample, Remove rows with blanks, Reorder columns, Replace values,
+    Tidy text, Take part of the text, Date parts (incl. financial year), Quick calculation, Conditional column
+    (if this then that, without a formula), Group numbers into bands (quartiles, equal bands or your own), Running
+    total, Moving figure, Value from another row, Number the rows, Figure across columns, Rescale (z-score, 0 to 1,
+    index to 100), Count each value, Swap rows and columns, Describe the columns, Correlation.
+  - **More in the old ones**: filter by "between", "not one of", "ends with", a pattern or a formula; joins that keep
+    only matching or only unmatched rows, right and cross joins; append with only shared columns and a "came from"
+    column; group by standard deviation, quartiles, most common or joined text; fill blanks by interpolating, mean,
+    median or most common, within groups; change several columns' type at once, also to dates; rename with a prefix,
+    suffix or tidy names; split text into columns or rows; keep the last or no duplicates; sort blanks first.
+  - **About 40 new formula functions**, among them dates (`financial_year`, `add_months`, `format_date`), text
+    (`title`, `split_part`, `text_between`, `first_number`) and numbers (`percent_change`, `divide`, `clamp`).
+  - **Easier editor**: "Find a block" search (also by other tools' words, like vlookup or melt), an "Insert a
+    function" list and operator buttons for formulas, values suggested from the data, notes on blocks, Duplicate,
+    and "Show rows" that follows the block you choose.
+  - Text now sorts ignoring capitals.
+
 - **The report designer, redone so everything can be done without code** (code stays as an option):
   - **Data in text as chips.** "+ Data" puts in a value from the data, a summary of several rows (average, median,
     total, lowest, highest, count), a calculation between columns, a report value or a page number. Click a chip to

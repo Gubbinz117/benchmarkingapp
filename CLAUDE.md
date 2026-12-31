@@ -131,6 +131,10 @@ Django 6.1 + SQLite, one image, one Portainer stack. Read `docs/HANDOVER.md` fir
     it). Figures and averages carry `period_shown`. A saved dataset holds up to 250,000 rows.
   - `formula.py`, `blocks.py` and `flow.py` have no Django: they also run in `flow_kernel.py`. A new block needs its
     form in `BLOCKS`, a check in `plan()` and its work in `run()`. Never `eval` or build SQL from what people type.
+    `transforms.py` (no Django either) holds the newer blocks, merged into `blocks.BLOCKS`; `blocks.PALETTE` orders
+    the list, and `WORDS` in `flow.js` lets the search find a block by other tools' names. **Everything people do
+    with pandas to a table should be a block** (user's request, 2026-12-31): a form, never code (`docs/TRANSFORMS.md`).
+    Formula functions need a `FUNCTION_GROUPS` entry. A changed setting keeps old flows reading (`flow.clean`).
   - `run_jobs` (in `core`, its own process) sends the outbox, makes PDFs and runs flows, one at a time. `runner.py`
     copies the owner's silver layer to a temporary database and starts `flow_kernel.py` as a separate process.
   - `sandbox.py` locks that process down before any user code runs. **Never weaken it or let code

@@ -720,3 +720,185 @@ class PageTests(SignedIn, TestCase):
         self.assertEqual(len(results.outputs["b1"]["outputs"]["out"]["rows"][0][0]), 200)
         with self.assertRaises(ValueError):
             Results().feed(b'{"type": "block", "id": "../x"}\n')
+
+
+class MoreBlocksTests(TestCase):
+    """The fuller set of blocks (2026-12-31): each one's columns and work, on a small table."""
+
+    def setUp(self):
+        import pandas
+
+        from .blocks import kinds_of
+
+        self.frame = pandas.DataFrame({
+            "council": ["Fife", "Angus", "fife", "Moray", "Angus", None],
+            "family": ["A", "B", "A", "B", "B", "A"],
+            "year": ["2021-22", "2021-22", "2022-23", "2022-23", "2022-23", "2021-22"],
+            "value": [10.0, 20.0, None, 40.0, 25.0, 5.0],
+            "other": [1.0, 2.0, 3.0, None, 5.0, 6.0],
+            "date": ["2024-03-04", "31/12/2023", None, "45000", "2024-04-01", "2023-01-15"],
+        })  # fmt: skip
+        self.columns = kinds_of(self.frame)
+
+    def work(self, kind, settings):
+        from .blocks import kinds_of, plan
+        from .blocks import run as run_block
+
+        planned = plan(kind, settings, [self.columns], {"last": {}})["out"]
+        result = run_block(kind, settings, [self.frame], None)["out"]
+        if planned is not None:
+            self.assertEqual(list(planned), list(result.columns), kind)
+            found = kinds_of(result)
+            for name, kind_of in planned.items():
+                if result[name].notna().any():
+                    self.assertEqual(found[name], kind_of, f"{kind}: {name}")
+        return result
+
+    def column(self, kind, settings, name=None):
+        values = self.work(kind, settings)[name or settings["name"]]
+        return [None if value is None or value != value else value for value in values]
+
+    def test_rows(self):
+        between = {"column": "value", "test": "between", "value": "10", "value2": "25"}
+        self.assertEqual(len(self.work("filter", {"match": "all", "conditions": [between]})), 3)
+        pattern = {"column": "council", "test": "matches", "value": "f*e"}
+        self.assertEqual(len(self.work("filter", {"match": "all", "conditions": [pattern]})), 2)
+        formula = {"match": "formula", "formula": "value > other * 5"}
+        self.assertEqual(list(self.work("filter", formula)["council"]), ["Fife", "Angus"])
+        last = self.work("slice", {"which": "last", "count": 1, "within": ["family"]})
+        self.assertEqual(list(last["value"].fillna(0)), [25.0, 5.0])
+        none = self.work("distinct", {"columns": ["council"], "keep": "none"})
+        self.assertEqual(list(none["council"].fillna("-")), ["Fife", "fife", "Moray", "-"])
+        self.assertEqual(len(self.work("drop_blank", {"columns": [], "how": "any"})), 3)
+        sample = {"how": "count", "count": 2, "seed": 1, "within": []}
+        self.assertEqual(list(self.work("sample", sample).index), [0, 1])
+        ordered = self.work("sort", {"sorts": [{"column": "council"}], "blanks": "first"})
+        self.assertEqual(list(ordered["council"].fillna("-"))[:2], ["-", "Angus"])
+
+    def test_columns(self):
+        moved = self.work("move", {"mode": "after", "columns": ["value"], "anchor": "council"})
+        self.assertEqual(list(moved.columns)[:3], ["council", "value", "family"])
+        numbers = self.work("select", {"mode": "keep_type", "kind": "number"})
+        self.assertEqual(list(numbers.columns), ["value", "other"])
+        tidy = self.work("rename", {"mode": "prefix", "text": "x_", "only": ["value"]})
+        self.assertIn("x_value", tidy.columns)
+        dates = self.work("convert", {"columns": ["date"], "to": "date"})["date"]
+        self.assertEqual(list(dates.fillna("")), ["2024-03-04", "2023-12-31", "", "2023-03-15",
+                                                 "2024-04-01", "2023-01-15"])  # fmt: skip
+        filled = self.work("fill", {"columns": ["value"], "method": "median", "within": ["family"]})
+        self.assertEqual(filled["value"][2], 7.5)
+        between = self.work("fill", {"columns": ["value"], "method": "between"})
+        self.assertEqual(between["value"][2], 30.0)
+        swaps = [{"find": "", "put": "Nowhere"}, {"find": "ANGUS", "put": "Angus council"}]
+        replaced = self.work("replace", {"columns": ["council"], "mode": "whole",
+                                         "replacements": swaps})["council"]  # fmt: skip
+        self.assertEqual(list(replaced)[1::4], ["Angus council", "Nowhere"])
+        parts = self.work("date_parts", {"column": "date", "parts": ["financial_year", "weekday"]})
+        self.assertEqual(parts["date_financial_year"][4], "2024-25")
+        self.assertEqual(parts["date_weekday"][0], "Monday")
+        taken = {"column": "year", "what": "between", "after": "-", "before": "", "name": "end"}
+        self.assertEqual(self.column("extract", taken)[0], "22")
+        words = self.work("split", {"column": "year", "separator": "-", "mode": "rows"})
+        self.assertEqual(len(words), 12)
+
+    def test_calculations(self):
+        quick = {"a": "value", "op": "percent_of", "b_kind": "column", "b_column": "other",
+                 "name": "q"}  # fmt: skip
+        self.assertEqual(self.column("quick", quick)[:2], [1000.0, 1000.0])
+        rules = [{"column": "value", "test": ">", "value": "20", "then": "High"},
+                 {"column": "value", "test": "blank", "then_kind": "column",
+                  "then_column": "council"}]  # fmt: skip
+        conditional = {"rules": rules, "otherwise": "Low", "name": "level"}
+        self.assertEqual(self.column("conditional", conditional), ["Low", "Low", "fife", "High",
+                                                                    "High", "Low"])  # fmt: skip
+        bands = [{"up_to": 10, "label": ""}, {"up_to": 25, "label": "Middle"}, {"up_to": ""}]
+        edges = {"column": "value", "method": "edges", "bands": bands, "name": "band"}
+        self.assertEqual(self.column("bin", edges), ["up to 10", "Middle", None, "over 25",
+                                                     "Middle", "up to 10"])  # fmt: skip
+        quartiles = {"column": "value", "method": "quantile", "count": 2, "labels": "range",
+                     "name": "half"}  # fmt: skip
+        self.assertEqual(self.column("bin", quartiles)[3], "25 to 40")
+        running = {"how": "sum", "column": "value", "order": "year", "within": ["family"],
+                   "name": "run"}  # fmt: skip
+        self.assertEqual(self.column("cumulative", running), [10.0, 20.0, None, 60.0, 85.0, 15.0])
+        moving = {"how": "mean", "column": "value", "size": 2, "complete": True, "name": "ma"}
+        self.assertEqual(self.column("rolling", moving)[1], 15.0)
+        shifted = {"column": "council", "steps": 1, "direction": "next", "within": ["family"],
+                   "name": "next"}  # fmt: skip
+        self.assertEqual(self.column("shift", shifted)[0], "fife")
+        numbered = {"order": "value", "descending": True, "within": ["family"], "start": 1,
+                    "name": "n"}  # fmt: skip
+        self.assertEqual(self.column("row_number", numbered), [1.0, 3.0, 3.0, 1.0, 2.0, 2.0])
+        across = {"how": "which_max", "columns": ["value", "other"], "name": "top"}
+        self.assertEqual(self.column("row_figure", across)[2], "other")
+        index = {"column": "value", "how": "index", "base_column": "year",
+                 "base_value": "2021-22", "within": ["family"], "name": "i"}  # fmt: skip
+        self.assertEqual(self.column("scale", index), [100.0, 100.0, None, 200.0, 125.0, 50.0])
+        ranked = {"column": "value", "best": "highest", "method": "dense", "within": [],
+                  "name": "r"}  # fmt: skip
+        self.assertEqual(self.column("rank", ranked), [4.0, 3.0, None, 1.0, 2.0, 5.0])
+
+    def test_summaries(self):
+        counted = self.work("count_values", {"columns": ["family"], "share": True, "name": "n"})
+        self.assertEqual(list(counted["share"]), [0.5, 0.5])
+        hows = ("std", "q1", "q3", "filled", "mode", "join")
+        group = {"by": ["family"], "measures": [
+            {"how": how, "column": "council" if how in ("mode", "join") else "value", "name": how}
+            for how in hows]}  # fmt: skip
+        summary = self.work("group", group)
+        self.assertEqual(summary["join"][0], "Fife, fife")
+        self.assertEqual(summary["q3"][1], 32.5)
+        pivot = {"rows": ["family"], "names": "year", "values": "value", "how": "median",
+                 "fill": "0"}  # fmt: skip
+        from .blocks import run as run_block
+
+        wide = run_block("pivot", pivot, [self.frame], None)["out"]
+        self.assertEqual(list(wide["2022-23"]), [0.0, 32.5])
+        described = self.work("profile", {"columns": ["value"]})
+        self.assertEqual((described["blanks"][0], described["median"][0]), (1.0, 20.0))
+        pairs = self.work("correlate", {"columns": ["value", "other"], "method": "pearson"})
+        self.assertEqual(pairs["rows"][0], 4.0)
+        turned = run_block("transpose", {"header": "", "name": "column"}, [self.frame], None)["out"]
+        self.assertEqual(list(turned["column"])[:2], ["council", "family"])
+
+    def test_joins(self):
+        import pandas
+
+        from .blocks import run as run_block
+
+        left = pandas.DataFrame({"k": ["a", "b", "c"], "x": [1.0, 2.0, 3.0]})
+        right = pandas.DataFrame({"k": ["a", "a", "d"], "y": [4.0, 5.0, 6.0]})
+        pairs = [{"left": "k", "right": "k"}]
+
+        def join(how):
+            return run_block("join", {"how": how, "pairs": pairs}, [left, right], None)["out"]
+
+        self.assertEqual(list(join("anti")["k"]), ["b", "c"])
+        self.assertEqual(list(join("semi")["k"]), ["a"])
+        self.assertEqual(list(join("right")["k"]), ["a", "a", "d"])
+        self.assertEqual(len(join("cross")), 9)
+        both = run_block("append", {"columns": "common", "source": "from"}, [left, right], None)
+        self.assertEqual(list(both["out"].columns), ["k", "from"])
+
+    def test_new_formula_functions(self):
+        import pandas
+
+        frame = pandas.DataFrame({"d": ["2024-03-04"], "t": ["about 12.5%"], "n": [-2.0]})
+        found = {
+            source: evaluate(parse(source), frame)[0]
+            for source in ('financial_year(d)', 'format_date(d, "D MMMM YYYY")',
+                           'add_months(d, 1)', 'first_number(t)', 'title("south east")',
+                           'coalesce(blank, n)', 'divide(1, 0, 7)', 'matches(t, "*12?5*")',
+                           'split_part("a-b-c", "-", -1)', 'pad("7", 3, "0")')
+        }  # fmt: skip
+        wanted = ["2023-24", "4 March 2024", "2024-04-04", 12.5, "South East", -2.0, 7.0, True,
+                  "c", "007"]  # fmt: skip
+        self.assertEqual(list(found.values()), wanted)
+
+    def test_old_blocks_still_read(self):
+        # Convert and Fill took one column before; such flows still work.
+        old = {"id": "b1", "kind": "convert", "settings": {"column": "x", "to": "text"}}
+        flow = clean({"blocks": [old], "lines": []})
+        self.assertEqual(flow["blocks"][0]["settings"]["columns"], ["x"])
+        converted = self.work("fill", {"column": "value", "method": "value", "value": "0"})
+        self.assertEqual(converted["value"][2], 0.0)

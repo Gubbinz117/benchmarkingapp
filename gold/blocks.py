@@ -9,12 +9,34 @@ runs inside the locked-down flow process.
 import re
 
 try:
-    from .formula import FLAG, NUMBER, TEXT, FormulaError, check, evaluate, parse
+    from .formula import (
+        FLAG,
+        NUMBER,
+        TEXT,
+        FormulaError,
+        check,
+        evaluate,
+        matches,
+        parse,
+        round_half_up,
+    )
 except ImportError:  # in the flow process, which has this folder on its path instead
-    from formula import FLAG, NUMBER, TEXT, FormulaError, check, evaluate, parse
+    from formula import (
+        FLAG,
+        NUMBER,
+        TEXT,
+        FormulaError,
+        check,
+        evaluate,
+        matches,
+        parse,
+        round_half_up,
+    )
 
 MAX_ROWS = 1_000_000  # inside a flow; saved datasets have their own limit
 MAX_LIST = 200  # items in one setting
+TEXT_TESTS = ("contains", "not contains", "starts", "ends", "matches")
+NO_VALUE = ("blank", "filled", "true", "false")
 TESTS = {
     "=": "is",
     "!=": "isn't",
@@ -23,13 +45,19 @@ TESTS = {
     "<": "is less than",
     "<=": "is at most",
     "one of": "is one of (separate with ;)",
+    "not one of": "isn't one of (separate with ;)",
+    "between": "is between",
     "contains": "contains",
+    "not contains": "doesn't contain",
     "starts": "starts with",
+    "ends": "ends with",
+    "matches": "matches a pattern (* is anything, ? one character)",
     "blank": "is blank",
     "filled": "isn't blank",
     "true": "is true",
     "false": "is false",
 }
+GROUP_FIGURES = ("median", "mean", "min", "max", "sum", "count", "std", "q1", "q3", "first", "last")
 HOWS = {
     "count": "Count of rows",
     "sum": "Sum",
@@ -40,7 +68,16 @@ HOWS = {
     "first": "First",
     "last": "Last",
     "distinct": "Number of different values",
+    "filled": "Count of values that aren't blank",
+    "std": "Standard deviation",
+    "var": "Variance",
+    "q1": "Lower quartile (25%)",
+    "q3": "Upper quartile (75%)",
+    "mode": "Most common value",
+    "join": "Every value, joined with commas",
 }
+NUMBER_HOWS = ("sum", "mean", "median", "std", "var", "q1", "q3")
+COUNT_HOWS = ("count", "distinct", "filled")
 TABLES = {
     "indicator_values": "Indicator values",
     "indicators": "Indicators",
@@ -110,9 +147,22 @@ BLOCKS = {
                 "name": "match",
                 "label": "Keep rows that pass",
                 "type": "choice",
-                "choices": {"all": "every test", "any": "any test"},
+                "choices": {"all": "every test", "any": "any test", "formula": "a formula"},
             },
-            {"name": "conditions", "label": "Tests", "type": "conditions", "choices": TESTS},
+            {
+                "name": "conditions",
+                "label": "Tests",
+                "type": "conditions",
+                "choices": TESTS,
+                "when": ["match", "all", "any"],
+            },
+            {
+                "name": "formula",
+                "label": "Keep rows where",
+                "type": "formula",
+                "when": ["match", "formula"],
+                "help": "A formula that gives true or false, such as value > family_median",
+            },
         ],
     },
     "top": {
@@ -135,13 +185,33 @@ BLOCKS = {
         "group": "Rows",
         "label": "Remove duplicates",
         "help": "Keep the first row for each combination of the chosen columns, or of all of them.",
-        "fields": [{"name": "columns", "label": "Columns", "type": "columns", "optional": True}],
+        "fields": [
+            {"name": "columns", "label": "Columns", "type": "columns", "optional": True},
+            {
+                "name": "keep",
+                "label": "Keep",
+                "type": "choice",
+                "choices": {
+                    "first": "the first of each",
+                    "last": "the last of each",
+                    "none": "only rows that aren't repeated at all",
+                },
+            },
+        ],
     },
     "sort": {
         "group": "Rows",
         "label": "Sort",
-        "help": "Put the rows in order. Blanks go last.",
-        "fields": [{"name": "sorts", "label": "Sort by", "type": "sorts"}],
+        "help": "Put the rows in order.",
+        "fields": [
+            {"name": "sorts", "label": "Sort by", "type": "sorts"},
+            {
+                "name": "blanks",
+                "label": "Blanks go",
+                "type": "choice",
+                "choices": {"last": "last", "first": "first"},
+            },
+        ],
     },
     "select": {
         "group": "Columns",
@@ -152,45 +222,116 @@ BLOCKS = {
                 "name": "mode",
                 "label": "",
                 "type": "choice",
-                "choices": {"keep": "Keep only these", "remove": "Remove these"},
+                "choices": {
+                    "keep": "Keep only these",
+                    "remove": "Remove these",
+                    "keep_type": "Keep only columns of a type",
+                    "remove_type": "Remove columns of a type",
+                    "keep_like": "Keep only columns whose names contain",
+                    "remove_like": "Remove columns whose names contain",
+                },
             },
-            {"name": "columns", "label": "Columns", "type": "columns"},
+            {
+                "name": "columns",
+                "label": "Columns",
+                "type": "columns",
+                "when": ["mode", "keep", "remove"],
+            },
+            {
+                "name": "kind",
+                "label": "Type",
+                "type": "choice",
+                "choices": {NUMBER: "Numbers", TEXT: "Text", FLAG: "True or false"},
+                "when": ["mode", "keep_type", "remove_type"],
+            },
+            {
+                "name": "pattern",
+                "label": "Names containing (* is anything)",
+                "type": "text",
+                "when": ["mode", "keep_like", "remove_like"],
+            },
         ],
     },
     "rename": {
         "group": "Columns",
         "label": "Rename",
-        "help": "Give columns new names.",
-        "fields": [{"name": "renames", "label": "Columns", "type": "renames"}],
+        "help": "Give columns new names, one by one or several at once.",
+        "fields": [
+            {
+                "name": "mode",
+                "label": "",
+                "type": "choice",
+                "choices": {
+                    "columns": "Choose new names",
+                    "prefix": "Add text before the names",
+                    "suffix": "Add text after the names",
+                    "replace": "Replace text in the names",
+                    "tidy": "Tidy names (lower case, _ for spaces)",
+                    "upper": "Names in capitals",
+                    "title": "Names With Capitals",
+                },
+            },
+            {"name": "renames", "label": "Columns", "type": "renames", "when": ["mode", "columns"]},
+            {"name": "text", "label": "Text", "type": "text", "when": ["mode", "prefix", "suffix"]},
+            {"name": "find", "label": "Find", "type": "text", "when": ["mode", "replace"]},
+            {
+                "name": "put",
+                "label": "Put instead",
+                "type": "text",
+                "optional": True,
+                "when": ["mode", "replace"],
+            },
+            {
+                "name": "only",
+                "label": "Only these columns (or all of them)",
+                "type": "columns",
+                "optional": True,
+                "when": ["mode", "prefix", "suffix", "replace", "tidy", "upper", "title"],
+            },
+        ],
     },
     "convert": {
         "group": "Columns",
         "label": "Change type",
         "help": (
-            "Treat a column as numbers, text or true/false. "
-            "Values that can't be turned into numbers become blank."
+            "Treat columns as numbers, text, true/false or dates. "
+            "Values that can't be turned into numbers or dates become blank."
         ),
         "fields": [
-            {"name": "column", "label": "Column", "type": "column"},
+            {"name": "columns", "label": "Columns", "type": "columns"},
             {
                 "name": "to",
                 "label": "To",
                 "type": "choice",
-                "choices": {NUMBER: "Numbers", TEXT: "Text", FLAG: "True or false"},
+                "choices": {
+                    NUMBER: "Numbers",
+                    TEXT: "Text",
+                    FLAG: "True or false",
+                    "date": "Dates, written as 2024-03-31",
+                    "whole": "Whole numbers (rounded)",
+                },
             },
         ],
     },
     "fill": {
         "group": "Columns",
         "label": "Fill blanks",
-        "help": "Put a value in the blank cells of a column, or the value from the row above.",
+        "help": "Put something in the blank cells of columns.",
         "fields": [
-            {"name": "column", "label": "Column", "type": "column"},
+            {"name": "columns", "label": "Columns", "type": "columns"},
             {
                 "name": "method",
                 "label": "With",
                 "type": "choice",
-                "choices": {"value": "this value", "above": "the value above"},
+                "choices": {
+                    "value": "this value",
+                    "above": "the value above",
+                    "below": "the value below",
+                    "between": "a value in between those above and below (numbers)",
+                    "mean": "the mean (numbers)",
+                    "median": "the median (numbers)",
+                    "mode": "the most common value",
+                },
             },
             {"name": "value", "label": "Value", "type": "text", "when": ["method", "value"]},
             {
@@ -198,19 +339,45 @@ BLOCKS = {
                 "label": "Only within groups of",
                 "type": "columns",
                 "optional": True,
-                "when": ["method", "above"],
+                "when": ["method", "above", "below", "between", "mean", "median", "mode"],
             },
         ],
     },
     "split": {
         "group": "Columns",
         "label": "Split text",
-        "help": "Take one part of a text column, such as 2024 from 2024-25.",
+        "help": "Split text at a separator: keep one part, or make a column or row of each.",
         "fields": [
             {"name": "column", "label": "Column", "type": "column", "kinds": [TEXT]},
             {"name": "separator", "label": "Split at", "type": "text"},
-            {"name": "part", "label": "Part (1 is the first, -1 the last)", "type": "number"},
-            {"name": "name", "label": "New column", "type": "text"},
+            {
+                "name": "mode",
+                "label": "Then",
+                "type": "choice",
+                "choices": {
+                    "part": "keep one part",
+                    "columns": "make a column of each part",
+                    "rows": "make a row of each part",
+                },
+            },
+            {
+                "name": "part",
+                "label": "Part (1 is the first, -1 the last)",
+                "type": "number",
+                "when": ["mode", "part"],
+            },
+            {
+                "name": "count",
+                "label": "Up to this many columns",
+                "type": "number",
+                "when": ["mode", "columns"],
+            },
+            {
+                "name": "name",
+                "label": "New column (or the start of their names)",
+                "type": "text",
+                "when": ["mode", "part", "columns"],
+            },
         ],
     },
     "join_text": {
@@ -246,10 +413,19 @@ BLOCKS = {
                 "choices": {
                     "inner": "rows that match on both sides",
                     "left": "every left row",
+                    "right": "every right row",
                     "outer": "every row from both sides",
+                    "semi": "left rows that have a match (no right columns)",
+                    "anti": "left rows that have no match (no right columns)",
+                    "cross": "every left row with every right row",
                 },
             },
-            {"name": "pairs", "label": "Match", "type": "pairs"},
+            {
+                "name": "pairs",
+                "label": "Match",
+                "type": "pairs",
+                "when": ["how", "inner", "left", "right", "outer", "semi", "anti"],
+            },
         ],
     },
     "append": {
@@ -257,7 +433,23 @@ BLOCKS = {
         "label": "Append",
         "help": "Put tables one under the other. Columns are matched by name.",
         "inputs": "many",
-        "fields": [],
+        "fields": [
+            {
+                "name": "columns",
+                "label": "Columns",
+                "type": "choice",
+                "choices": {
+                    "all": "every column (blank where a table doesn't have it)",
+                    "common": "only the columns every table has",
+                },
+            },
+            {
+                "name": "source",
+                "label": "A column saying which table each row came from (optional)",
+                "type": "text",
+                "optional": True,
+            },
+        ],
     },
     "group": {
         "group": "Summarise",
@@ -281,8 +473,15 @@ BLOCKS = {
                 "label": "If there's more than one",
                 "type": "choice",
                 "choices": {
-                    key: HOWS[key] for key in ("first", "sum", "mean", "min", "max", "count")
+                    key: HOWS[key]
+                    for key in ("first", "last", "sum", "mean", "median", "min", "max", "count")
                 },
+            },
+            {
+                "name": "fill",
+                "label": "Put this where there's nothing (optional)",
+                "type": "text",
+                "optional": True,
             },
         ],
     },
@@ -291,7 +490,16 @@ BLOCKS = {
         "label": "Unpivot",
         "help": "Turn columns into rows: one row for each of the chosen columns.",
         "fields": [
-            {"name": "columns", "label": "Columns to turn into rows", "type": "columns"},
+            {
+                "name": "mode",
+                "label": "",
+                "type": "choice",
+                "choices": {
+                    "these": "Turn these columns into rows",
+                    "others": "Keep these columns, turn all the others into rows",
+                },
+            },
+            {"name": "columns", "label": "Columns", "type": "columns"},
             {"name": "names_as", "label": "Name column", "type": "text"},
             {"name": "values_as", "label": "Value column", "type": "text"},
         ],
@@ -307,6 +515,18 @@ BLOCKS = {
                 "label": "1 is the",
                 "type": "choice",
                 "choices": {"highest": "highest", "lowest": "lowest"},
+            },
+            {
+                "name": "method",
+                "label": "Equal values",
+                "type": "choice",
+                "choices": {
+                    "min": "share the best rank (1, 2, 2, 4)",
+                    "dense": "share a rank, with no gaps (1, 2, 2, 3)",
+                    "first": "take turns, in the rows' order (1, 2, 3, 4)",
+                    "average": "share the average rank (1, 2.5, 2.5, 4)",
+                    "percent": "as a percentile instead (0 to 1, 1 the best)",
+                },
             },
             {"name": "within", "label": "In each group of", "type": "columns", "optional": True},
             {"name": "name", "label": "New column", "type": "text"},
@@ -358,9 +578,7 @@ BLOCKS = {
                 "name": "how",
                 "label": "Figure",
                 "type": "choice",
-                "choices": {
-                    key: HOWS[key] for key in ("median", "mean", "min", "max", "sum", "count")
-                },
+                "choices": {key: HOWS[key] for key in GROUP_FIGURES},
             },
             {"name": "column", "label": "Of", "type": "column", "kinds": [NUMBER]},
             {"name": "within", "label": "In each group of", "type": "columns"},
@@ -416,20 +634,23 @@ DEFAULTS = {
     "filter": {"match": "all", "conditions": [{"column": "", "test": "=", "value": ""}]},
     "top": {"which": "top", "count": 5},
     "select": {"mode": "keep", "columns": []},
-    "fill": {"method": "value", "value": ""},
-    "split": {"separator": "-", "part": 1},
+    "fill": {"method": "value", "value": "", "columns": []},
+    "split": {"separator": "-", "mode": "part", "part": 1, "count": 2},
     "join_text": {"separator": " "},
-    "convert": {"to": NUMBER},
+    "convert": {"to": NUMBER, "columns": []},
+    "distinct": {"keep": "first"},
+    "rename": {"mode": "columns", "renames": [{"column": "", "name": ""}]},
+    "append": {"columns": "all", "source": ""},
     "join": {"how": "left", "pairs": [{"left": "", "right": ""}]},
     "group": {"measures": [{"column": "", "how": "mean", "name": ""}]},
-    "pivot": {"how": "first"},
-    "unpivot": {"names_as": "column", "values_as": "value"},
-    "rank": {"best": "highest", "name": "rank"},
+    "pivot": {"how": "first", "fill": ""},
+    "unpivot": {"mode": "these", "names_as": "column", "values_as": "value"},
+    "rank": {"best": "highest", "method": "min", "name": "rank"},
     "change": {"since": "previous", "how": "difference", "name": "change"},
     "share": {"name": "share"},
     "group_figure": {"how": "median", "within": [], "name": "group_median"},
     "report_data": {"basis": "real", "years": 10},
-    "sort": {"sorts": [{"column": "", "descending": False}]},
+    "sort": {"sorts": [{"column": "", "descending": False}], "blanks": "last"},
     "calculate": {"name": "", "formula": ""},
     "save": {"name": "", "descriptions": {}},
 }
@@ -523,6 +744,153 @@ def typed(value: str, kind: str):
     return value
 
 
+def formula_kind(source, columns: dict) -> str:
+    if not isinstance(source, str) or not source.strip():
+        raise BlockError("Fill in a formula.")
+    try:
+        return check(parse(source), columns)
+    except FormulaError as problem:
+        raise BlockError(str(problem)) from None
+
+
+def check_test(line: dict, columns: dict) -> str:
+    """Check one test from a list of tests. Returns its column."""
+    name = column(line, "column", columns, "Column")
+    test = choice(line, "test", TESTS, "a test")
+    if test in ("true", "false") and columns[name] != FLAG:
+        raise BlockError(f"{name} isn't true or false.")
+    if test in TEXT_TESTS and columns[name] != TEXT:
+        raise BlockError(f"{name} isn't text.")
+    if test in NO_VALUE:
+        return name
+    values = [line.get("value", "")] + ([line.get("value2", "")] if test == "between" else [])
+    for value in values:
+        if not isinstance(value, str) or len(value) > 2000:
+            raise BlockError("A test's value is too long.")
+        if test == "between" and not value.strip():
+            raise BlockError("Fill in both ends of between.")
+        for part in value.split(";") if test in ("one of", "not one of") else [value]:
+            if test not in ("=", "!=") or part.strip():
+                typed(part.strip(), columns[name] if test not in TEXT_TESTS else TEXT)
+    return name
+
+
+def row_test(frame, line: dict, columns: dict):
+    """Which rows pass one test, as a Series of True and False. Text is compared ignoring case."""
+    series, test = frame[line["column"]], line["test"]
+    value, kind_of = line.get("value", ""), columns[line["column"]]
+    empty = series.isna() | (series.astype("object") == "")
+
+    def each(check):
+        return series.map(lambda item: bool(check(item))).astype(bool)
+
+    def lowered(item):
+        return str(item).lower() if item is not None and item == item else ""
+
+    match test:
+        case "blank":
+            return empty.astype(bool)
+        case "filled":
+            return (~empty).astype(bool)
+        case "true" | "false":
+            want = test == "true"
+            return each(lambda item: item is not None and item == item and bool(item) == want)
+        case "contains" | "not contains":
+            part = value.lower()
+            found = each(lambda item: part in lowered(item))
+            return found if test == "contains" else ~found
+        case "starts":
+            return each(lambda item: lowered(item).startswith(value.lower()))
+        case "ends":
+            return each(lambda item: lowered(item).endswith(value.lower()))
+        case "matches":
+            return each(lambda item: matches(lowered(item), value))
+        case "one of" | "not one of":
+            wanted = {typed(part.strip(), kind_of) for part in value.split(";")}
+            if kind_of == TEXT:
+                lower = {str(item).lower() for item in wanted}
+                found = each(lambda item: isinstance(item, str) and item.lower() in lower)
+            else:
+                found = (series.isin(wanted) & ~empty).astype(bool)
+            return found if test == "one of" else ~found
+        case "between":
+            low, high = (typed(item.strip(), kind_of) for item in (value, line["value2"]))
+            if kind_of == TEXT:
+                low, high = str(low).lower(), str(high).lower()
+                return each(lambda item: isinstance(item, str) and low <= item.lower() <= high)
+            return (series.ge(low) & series.le(high) & ~empty).astype(bool)
+    if test in ("=", "!=") and not value.strip():
+        return (empty if test == "=" else ~empty).astype(bool)
+    wanted = typed(value.strip(), kind_of)
+    if kind_of == TEXT and test in ("=", "!="):
+        lower = wanted.lower()
+        same = each(lambda item: isinstance(item, str) and item.lower() == lower)
+        return same if test == "=" else ~same
+    compare = {"=": series.eq, "!=": series.ne, ">": series.gt, ">=": series.ge,
+               "<": series.lt, "<=": series.le}[test]  # fmt: skip
+    result = compare(wanted)
+    return (result & ~empty if test != "!=" else result).fillna(False).astype(bool)
+
+
+JOINS = ("inner", "left", "right", "outer", "semi", "anti", "cross")
+RANKS = ("min", "dense", "first", "average", "percent")
+SELECT_MODES = ("keep", "remove", "keep_type", "remove_type", "keep_like", "remove_like")
+
+
+def some_columns(settings: dict, columns: dict, label: str) -> list:
+    """The chosen columns, also from flows saved when a block took only one."""
+    if not settings.get("columns") and settings.get("column"):
+        return [column(settings, "column", columns, label)]
+    return column_list(settings, "columns", columns, label)
+
+
+def selected_columns(settings: dict, columns: dict) -> list:
+    mode = choice(settings, "mode", SELECT_MODES, "keep or remove")
+    if mode in ("keep", "remove"):
+        chosen = column_list(settings, "columns", columns, "Columns")
+    elif mode in ("keep_type", "remove_type"):
+        kind = choice(settings, "kind", (NUMBER, TEXT, FLAG), "a type")
+        chosen = [name for name, found in columns.items() if found == kind]
+    else:
+        pattern = text(settings, "pattern", "Names containing").lower()
+        wanted = pattern if "*" in pattern else f"*{pattern}*"
+        chosen = [name for name in columns if matches(name.lower(), wanted)]
+    if mode.startswith("keep"):
+        return chosen if mode == "keep" else [name for name in columns if name in chosen]
+    return [name for name in columns if name not in chosen]
+
+
+def new_names(settings: dict, columns: dict) -> dict:
+    """{old name: new name} for a Rename block."""
+    mode = settings.get("mode", "columns")
+    if mode == "columns":
+        return {
+            column(line, "column", columns, "Column"): new_name(line.get("name"), "New name")
+            for line in items(settings, "renames", "Columns")
+        }
+    only = column_list(settings, "only", columns, "Columns", optional=True) or list(columns)
+    if mode in ("prefix", "suffix"):
+        words = settings.get("text", "")
+        if not isinstance(words, str) or not words or len(words) > 100:
+            raise BlockError("Fill in the text to add.")
+        return {name: words + name if mode == "prefix" else name + words for name in only}
+    if mode == "replace":
+        find = text(settings, "find", "Find", limit=100)
+        put = settings.get("put", "") if isinstance(settings.get("put", ""), str) else ""
+        return {name: name.replace(find, put[:100]).strip() for name in only}
+    if mode == "tidy":
+        return {
+            name: re.sub(r"_+", "_", re.sub(r"[^\w]+", "_", name.strip().lower())).strip("_")
+            for name in only
+        }
+    if mode == "upper":
+        return {name: name.upper() for name in only}
+    if mode == "title":
+        return {name: " ".join(word[:1].upper() + word[1:] for word in name.split(" "))
+                for name in only}  # fmt: skip
+    raise BlockError("Choose how to rename.")
+
+
 def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
     """Check the settings and work out the columns each output gives.
 
@@ -531,6 +899,8 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
     blocks whose columns depend on the data. Returns {output: columns, or None if unknown}.
     Raises BlockError.
     """
+    if kind in transforms.BLOCKS:
+        return transforms.plan(kind, settings, inputs, known)
     columns = inputs[0] if inputs else {}
     out = dict(columns)
     match kind:
@@ -556,24 +926,13 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                 choice(settings, "service_area", known.get("areas", ()), "a return")
             return {"out": dict(known["tables"][table])}
         case "filter":
-            choice(settings, "match", ("all", "any"), "how tests combine")
-            for line in items(settings, "conditions", "Tests"):
-                name = column(line, "column", columns, "Column")
-                test = choice(line, "test", TESTS, "a test")
-                if test in ("true", "false") and columns[name] != FLAG:
-                    raise BlockError(f"{name} isn't true or false.")
-                if test in ("contains", "starts") and columns[name] != TEXT:
-                    raise BlockError(f"{name} isn't text.")
-                if test not in ("blank", "filled", "true", "false"):
-                    value = line.get("value", "")
-                    if not isinstance(value, str) or len(value) > 2000:
-                        raise BlockError("A test's value is too long.")
-                    for part in value.split(";") if test == "one of" else [value]:
-                        if test != "=" or part.strip():
-                            typed(
-                                part.strip(),
-                                columns[name] if test not in ("contains", "starts") else TEXT,
-                            )
+            match = choice(settings, "match", ("all", "any", "formula"), "how tests combine")
+            if match == "formula":
+                if formula_kind(settings.get("formula"), columns) not in (FLAG, "blank"):
+                    raise BlockError("The formula should give true or false, such as value > 10.")
+            else:
+                for line in items(settings, "conditions", "Tests"):
+                    check_test(line, columns)
         case "top":
             choice(settings, "which", ("top", "bottom"), "highest or lowest")
             whole(settings, "count", "How many", 1, 100_000)
@@ -581,47 +940,63 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
             column_list(settings, "within", columns, "Groups", optional=True)
         case "distinct":
             column_list(settings, "columns", columns, "Columns", optional=True)
+            choice(settings | {"keep": settings.get("keep", "first")}, "keep",
+                   ("first", "last", "none"), "which to keep")  # fmt: skip
         case "sort":
             for line in items(settings, "sorts", "Sort by"):
                 column(line, "column", columns, "Sort by")
+            choice({"blanks": settings.get("blanks", "last")}, "blanks", ("first", "last"),
+                   "where blanks go")  # fmt: skip
         case "select":
-            mode = choice(settings, "mode", ("keep", "remove"), "keep or remove")
-            chosen = column_list(settings, "columns", columns, "Columns")
-            if mode == "keep":
-                out = {name: columns[name] for name in chosen}
-            else:
-                out = {name: kind for name, kind in columns.items() if name not in chosen}
-                if not out:
-                    raise BlockError("That would remove every column.")
+            out = {name: columns[name] for name in selected_columns(settings, columns)}
+            if not out:
+                raise BlockError("That leaves no columns.")
         case "rename":
             out = {}
-            renames = {}
-            for line in items(settings, "renames", "Columns"):
-                renames[column(line, "column", columns, "Column")] = new_name(
-                    line.get("name"), "New name"
-                )
+            renames = new_names(settings, columns)
             for name, kind in columns.items():
                 wanted = renames.get(name, name)
+                if not wanted:
+                    raise BlockError(f"{name} would have no name.")
                 if wanted in out:
                     raise BlockError(f"Two columns would be called {wanted}.")
                 out[wanted] = kind
         case "convert":
-            name = column(settings, "column", columns, "Column")
-            out[name] = choice(settings, "to", (NUMBER, TEXT, FLAG), "a type")
+            to = choice(settings, "to", (NUMBER, TEXT, FLAG, "date", "whole"), "a type")
+            for name in some_columns(settings, columns, "Columns"):
+                out[name] = {"date": TEXT, "whole": NUMBER}.get(to, to)
         case "fill":
-            name = column(settings, "column", columns, "Column")
-            if choice(settings, "method", ("value", "above"), "what to fill with") == "value":
-                typed(text(settings, "value", "Value"), columns[name])
+            names = some_columns(settings, columns, "Columns")
+            methods = ("value", "above", "below", "between", "mean", "median", "mode")
+            method = choice(settings, "method", methods, "what to fill with")
+            if method == "value":
+                value = text(settings, "value", "Value")
+                for name in names:
+                    typed(value, columns[name])
             else:
                 column_list(settings, "within", columns, "Groups", optional=True)
+            if method in ("between", "mean", "median"):
+                if wrong := [name for name in names if columns[name] != NUMBER]:
+                    raise BlockError(f"That needs numbers, and {wrong[0]} isn't.")
         case "split":
-            column(settings, "column", columns, "Column", [TEXT])
+            name = column(settings, "column", columns, "Column", [TEXT])
             if not isinstance(settings.get("separator"), str) or not settings["separator"]:
                 raise BlockError("Fill in where to split.")
-            part = whole(settings, "part", "Part", -100, 100)
-            if part == 0:
-                raise BlockError("Part 1 is the first, -1 the last. There's no part 0.")
-            out[new_name(settings.get("name"))] = TEXT
+            mode = settings.get("mode", "part")
+            if mode == "part":
+                part = whole(settings, "part", "Part", -100, 100)
+                if part == 0:
+                    raise BlockError("Part 1 is the first, -1 the last. There's no part 0.")
+                out[new_name(settings.get("name"))] = TEXT
+            elif mode == "columns":
+                count = whole(settings, "count", "How many columns", 2, 50)
+                start = new_name(settings.get("name"), "The start of the new columns' names")
+                for number in range(1, count + 1):
+                    out[f"{start}_{number}"] = TEXT
+            elif mode == "rows":
+                out[name] = TEXT
+            else:
+                raise BlockError("Choose what to do with the parts.")
         case "join_text":
             column_list(settings, "columns", columns, "Columns")
             if not isinstance(settings.get("separator", ""), str):
@@ -639,7 +1014,12 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
             out[name] = kind_found if kind_found != "blank" else TEXT
         case "join":
             left, right = inputs[0], inputs[1]
-            choice(settings, "how", ("inner", "left", "outer"), "which rows to keep")
+            how = choice(settings, "how", JOINS, "which rows to keep")
+            if how == "cross":
+                out = dict(left)
+                for name, kind in right.items():
+                    out[name if name not in out else f"{name}_right"] = kind
+                return {"out": out}
             pairs = items(settings, "pairs", "Match")
             for pair in pairs:
                 a = column(pair, "left", left, "Left column")
@@ -648,6 +1028,8 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                     raise BlockError(
                         f"{a} and {b} are different types. Change one with Change type."
                     )
+            if how in ("semi", "anti"):
+                return {"out": dict(left)}
             keys = {pair["right"] for pair in pairs if pair["right"] == pair["left"]}
             out = dict(left)
             for name, kind in right.items():
@@ -659,6 +1041,16 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
             for one in inputs:
                 for name, kind in one.items():
                     out[name] = kind if out.get(name, kind) == kind else TEXT
+            mode = settings.get("columns", "all")
+            choice({"columns": mode}, "columns", ("all", "common"), "which columns")
+            if mode == "common":
+                out = {
+                    name: kind for name, kind in out.items() if all(name in one for one in inputs)
+                }
+            if source := text(settings, "source", "Source column", optional=True, limit=100):
+                if source in out:
+                    raise BlockError(f"There's already a column called {source}.")
+                out[source] = NUMBER
         case "group":
             by = column_list(settings, "by", columns, "Group by", optional=True)
             out = {name: columns[name] for name in by}
@@ -666,7 +1058,7 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                 how = choice(line, "how", HOWS, "a figure")
                 if how != "count":
                     source = column(line, "column", columns, "Figure of")
-                    if how in ("sum", "mean", "median") and columns[source] != NUMBER:
+                    if how in NUMBER_HOWS and columns[source] != NUMBER:
                         raise BlockError(f"{HOWS[how]} needs numbers, and {source} isn't.")
                 name = new_name(
                     line.get("name") or f"{how}_{line.get('column', 'rows')}", "Figure name"
@@ -675,7 +1067,9 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
                     raise BlockError(f"Two columns would be called {name}.")
                 kind_found = (
                     NUMBER
-                    if how in ("count", "sum", "mean", "median", "distinct")
+                    if how in NUMBER_HOWS + COUNT_HOWS
+                    else TEXT
+                    if how == "join"
                     else columns[source]
                 )
                 out[name] = kind_found
@@ -688,14 +1082,20 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
             how = choice(
                 settings,
                 "how",
-                ("first", "sum", "mean", "min", "max", "count"),
+                ("first", "last", "sum", "mean", "median", "min", "max", "count"),
                 "what to do with more than one",
             )
-            if how in ("sum", "mean") and columns[values] != NUMBER:
+            if how in NUMBER_HOWS and columns[values] != NUMBER:
                 raise BlockError(f"{HOWS[how]} needs numbers.")
+            if fill := text(settings, "fill", "Fill", optional=True):
+                typed(fill, NUMBER if how == "count" else columns[values])
             return {"out": known.get("last", {}).get("out")}
         case "unpivot":
             chosen = column_list(settings, "columns", columns, "Columns")
+            if settings.get("mode", "these") == "others":
+                chosen = [name for name in columns if name not in chosen]
+                if not chosen:
+                    raise BlockError("There are no other columns to turn into rows.")
             names_as = new_name(settings.get("names_as"), "Name column")
             values_as = new_name(settings.get("values_as"), "Value column")
             out = {name: kind for name, kind in columns.items() if name not in chosen}
@@ -708,10 +1108,9 @@ def plan(kind: str, settings: dict, inputs: list[dict], known: dict) -> dict:
             column_list(settings, "within", columns, "Groups", optional=kind != "group_figure")
             if kind == "rank":
                 choice(settings, "best", ("highest", "lowest"), "which is first")
+                choice({"method": settings.get("method", "min")}, "method", RANKS, "equal values")
             if kind == "group_figure":
-                choice(
-                    settings, "how", ("median", "mean", "min", "max", "sum", "count"), "a figure"
-                )
+                choice(settings, "how", GROUP_FIGURES, "a figure")
             out[new_name(settings.get("name"))] = NUMBER
         case "change":
             column(settings, "column", columns, "Value", [NUMBER])
@@ -774,6 +1173,11 @@ def as_kind(series, kind):
 
     if kind == NUMBER:
         return pandas.to_numeric(series, errors="coerce").astype("float64")
+    if kind == "whole":
+        numbers = pandas.to_numeric(series, errors="coerce").astype("float64")
+        return numbers.map(lambda item: item if item != item else round_half_up(item, 0))
+    if kind == "date":
+        return evaluate(["call", "date", [["column", series.name, 0]], 0], series.to_frame())
     if kind == FLAG:
         words = {"true": True, "yes": True, "1": True, "false": False, "no": False, "0": False}
 
@@ -802,6 +1206,8 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
     """Do a block's work. `frames` are the DataFrames reaching it; returns {output: frame}."""
     import pandas
 
+    if kind in transforms.BLOCKS:
+        return transforms.run(kind, settings, frames, context)
     frame = frames[0] if frames else None
     columns = kinds_of(frame) if frame is not None else {}
     match kind:
@@ -819,82 +1225,18 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
                 equal["service_area"] = settings["service_area"]
             return {"out": context.read_table(settings["table"], equal)}
         case "filter":
-            tests = []
-            for line in settings["conditions"]:
-                series, test = frame[line["column"]], line["test"]
-                value = line.get("value", "")
-                kind_of = columns[line["column"]]
-                empty = series.isna() | (series.astype("object") == "")
-                if test == "blank":
-                    tests.append(empty)
-                elif test == "filled":
-                    tests.append(~empty)
-                elif test in ("true", "false"):
-                    tests.append(
-                        series.map(
-                            lambda item, want=(test == "true"): (
-                                item is not None and item == item and bool(item) == want
-                            )
-                        )
-                    )
-                elif test in ("contains", "starts"):
-                    texts = series.astype("object").where(~empty, "")
-                    method = "contains" if test == "contains" else "startswith"
-                    if method == "contains":
-                        tests.append(
-                            texts.map(lambda item, part=value: part.lower() in str(item).lower())
-                        )
-                    else:
-                        tests.append(
-                            texts.map(
-                                lambda item, part=value: str(item).lower().startswith(part.lower())
-                            )
-                        )
-                elif test == "one of":
-                    wanted = {typed(part.strip(), kind_of) for part in value.split(";")}
-                    if kind_of == TEXT:
-                        lowered = {str(item).lower() for item in wanted}
-                        tests.append(
-                            series.map(
-                                lambda item, want=lowered: (
-                                    isinstance(item, str) and item.lower() in want
-                                )
-                            )
-                        )
-                    else:
-                        tests.append(series.isin(wanted) & ~empty)
-                else:
-                    if test in ("=", "!=") and not value.strip():
-                        tests.append(empty if test == "=" else ~empty)
-                        continue
-                    wanted = typed(value.strip(), kind_of)
-                    if kind_of == TEXT and test in ("=", "!="):
-                        lowered = wanted.lower()
-                        same = series.astype("object").map(
-                            lambda item, want=lowered: (
-                                isinstance(item, str) and item.lower() == want
-                            )
-                        )
-                        tests.append(same if test == "=" else ~same)
-                        continue
-                    compare = {
-                        "=": series.eq,
-                        "!=": series.ne,
-                        ">": series.gt,
-                        ">=": series.ge,
-                        "<": series.lt,
-                        "<=": series.le,
-                    }[test]
-                    tests.append(compare(wanted) & (~empty if test != "!=" else True))
+            if settings["match"] == "formula":
+                keep = evaluate(parse(settings["formula"]), frame)
+                keep = keep.map(
+                    lambda item: bool(item) if item is not None and item == item else False
+                )
+                return {"out": frame[keep.values.astype(bool)].reset_index(drop=True)}
+            tests = [row_test(frame, line, columns) for line in settings["conditions"]]
             if not tests:
                 return {"out": frame}
-            keep = tests[0].astype(bool)
+            keep = tests[0]
             for test in tests[1:]:
-                keep = (
-                    (keep & test.astype(bool))
-                    if settings["match"] == "all"
-                    else (keep | test.astype(bool))
-                )
+                keep = (keep & test) if settings["match"] == "all" else (keep | test)
             return {"out": frame[keep.values].reset_index(drop=True)}
         case "top":
             within = settings.get("within") or []
@@ -913,57 +1255,59 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             return {"out": kept.reset_index(drop=True)}
         case "distinct":
             chosen = settings.get("columns") or None
-            return {"out": frame.drop_duplicates(chosen).reset_index(drop=True)}
+            keep = {"first": "first", "last": "last", "none": False}[settings.get("keep", "first")]
+            return {"out": frame.drop_duplicates(chosen, keep=keep).reset_index(drop=True)}
         case "sort":
             names = [line["column"] for line in settings["sorts"]]
             ascending = [not line.get("descending") for line in settings["sorts"]]
+            blanks = settings.get("blanks", "last")
             result = frame
             for name, up in reversed(list(zip(names, ascending, strict=True))):
-                result = result.sort_values(name, ascending=up, na_position="last", kind="stable")
+                key = sort_key(result[name].reset_index(drop=True), columns[name])
+                positions = key.sort_values(ascending=up, na_position=blanks, kind="stable").index
+                result = result.iloc[positions]
             return {"out": result.reset_index(drop=True)}
         case "select":
-            if settings["mode"] == "keep":
-                return {"out": frame[settings["columns"]]}
-            return {"out": frame.drop(columns=settings["columns"])}
+            return {"out": frame[selected_columns(settings, columns)]}
         case "rename":
-            return {
-                "out": frame.rename(
-                    columns={line["column"]: line["name"].strip() for line in settings["renames"]}
-                )
-            }
+            return {"out": frame.rename(columns=new_names(settings, columns))}
         case "convert":
             result = frame.copy()
-            result[settings["column"]] = as_kind(result[settings["column"]], settings["to"])
+            for name in some_columns(settings, columns, "Columns"):
+                result[name] = as_kind(result[name], settings["to"])
             return {"out": result}
         case "fill":
-            result, name = frame.copy(), settings["column"]
-            empty = result[name].isna() | (result[name].astype("object") == "")
-            if settings["method"] == "value":
-                value = typed(settings["value"].strip(), columns[name])
-                result[name] = result[name].astype("object").where(~empty, value)
-                if columns[name] == NUMBER:
-                    result[name] = result[name].astype("float64")
-            else:
-                cleaned = result[name].where(~empty)
-                within = settings.get("within") or []
-                result[name] = (
-                    cleaned.groupby([result[item] for item in within], dropna=False).ffill()
-                    if within
-                    else cleaned.ffill()
-                )
+            result = frame.copy()
+            for name in some_columns(settings, columns, "Columns"):
+                result[name] = filled(result, name, columns[name], settings)
             return {"out": result}
         case "split":
-            result, part = frame.copy(), int(settings["part"])
-
-            def piece(item):
-                if not isinstance(item, str):
-                    return None
-                parts = item.split(settings["separator"])
-                index = part - 1 if part > 0 else part
-                return parts[index].strip() if -len(parts) <= index < len(parts) else None
-
+            result, mode = frame.copy(), settings.get("mode", "part")
+            source, separator = settings["column"], settings["separator"]
+            if mode == "rows":
+                parts = result[source].map(
+                    lambda item: (
+                        [part.strip() for part in item.split(separator)]
+                        if isinstance(item, str)
+                        else [None]
+                    )
+                )
+                if parts.map(len).sum() > MAX_ROWS:
+                    raise BlockError(f"That makes more than {MAX_ROWS:,} rows.")
+                result[source] = parts
+                result = result.explode(source, ignore_index=True)
+                result[source] = result[source].astype("object")
+                return {"out": result}
+            if mode == "columns":
+                count, start = int(settings["count"]), settings["name"].strip()
+                for number in range(1, count + 1):
+                    result[f"{start}_{number}"] = result[source].map(
+                        lambda item, n=number: split_part(item, separator, n)
+                    ).astype("object")  # fmt: skip
+                return {"out": result}
+            part = int(settings["part"])
             result[settings["name"].strip()] = (
-                result[settings["column"]].map(piece).astype("object")
+                result[source].map(lambda item: split_part(item, separator, part)).astype("object")
             )
             return {"out": result}
         case "join_text":
@@ -980,7 +1324,30 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             return {"out": result}
         case "join":
             left, right = frames
+            if settings["how"] == "cross":
+                if len(left) * len(right) > MAX_ROWS:
+                    raise BlockError(
+                        f"That makes {len(left) * len(right):,} rows. "
+                        f"A flow can handle {MAX_ROWS:,}."
+                    )
+                renamed = {name: f"{name}_right" for name in right.columns if name in left.columns}
+                return {"out": left.merge(right.rename(columns=renamed), how="cross")}
             pairs = settings["pairs"]
+            if settings["how"] in ("semi", "anti"):
+                keys = right[[pair["right"] for pair in pairs]].drop_duplicates()
+                keys.columns = [f"__key{n}" for n in range(len(pairs))]
+                found = (
+                    left.merge(
+                        keys.assign(__found=True),
+                        how="left",
+                        left_on=[pair["left"] for pair in pairs],
+                        right_on=list(keys.columns),
+                    )["__found"]
+                    .notna()
+                    .values
+                )
+                keep = found if settings["how"] == "semi" else ~found
+                return {"out": left[keep].reset_index(drop=True)}
             left_keys = [pair["left"] for pair in pairs]
             right_keys = [pair["right"] for pair in pairs]
             if right[right_keys].duplicated().any() and left[left_keys].duplicated().any():
@@ -1003,7 +1370,7 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             extra = [
                 name for name, other in zip(left_keys, right_keys, strict=True) if name != other
             ]
-            if settings["how"] == "outer":
+            if settings["how"] in ("outer", "right"):
                 for name, other in zip(left_keys, right_keys, strict=True):
                     if name != other:
                         result[name] = result[name].where(result[name].notna(), result[other])
@@ -1017,7 +1384,10 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
                 )
             return {"out": result.reset_index(drop=True)}
         case "append":
-            return {"out": pandas.concat(frames, ignore_index=True, sort=False)}
+            join = "inner" if settings.get("columns") == "common" else "outer"
+            if source := (settings.get("source") or "").strip():
+                frames = [one.assign(**{source: number + 1}) for number, one in enumerate(frames)]
+            return {"out": pandas.concat(frames, ignore_index=True, sort=False, join=join)}
         case "group":
             by = settings.get("by") or []
             parts = {}
@@ -1053,6 +1423,7 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             )
             table = frame.assign(**{settings["names"]: names})
             how = settings["how"]
+            filler = (settings.get("fill") or "").strip()
             result = table.pivot_table(
                 index=settings["rows"],
                 columns=settings["names"],
@@ -1064,26 +1435,35 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             result.columns = [str(name) for name in result.columns]
             if len(result.columns) > 500:
                 raise BlockError("That makes more than 500 columns.")
+            if filler:
+                value = typed(filler, NUMBER if how == "count" else columns[settings["values"]])
+                result = result.astype("object").where(result.notna(), value)
+                result = result.infer_objects()
             return {"out": result.reset_index()}
         case "unpivot":
-            keep = [name for name in frame.columns if name not in settings["columns"]]
+            chosen = settings["columns"]
+            if settings.get("mode", "these") == "others":
+                chosen = [name for name in frame.columns if name not in chosen]
+            keep = [name for name in frame.columns if name not in chosen]
             result = frame.melt(
                 id_vars=keep,
-                value_vars=settings["columns"],
+                value_vars=chosen,
                 var_name=settings["names_as"].strip(),
                 value_name=settings["values_as"].strip(),
             )
             return {"out": result}
         case "rank":
             result, within = frame.copy(), settings.get("within") or []
-            ascending = settings["best"] == "lowest"
+            method = settings.get("method", "min")
+            # A percentile: 1 for the best, so lowest-is-best ranks high values low.
+            ascending = (settings["best"] == "lowest") != (method == "percent")
+            options = {"method": "average" if method == "percent" else method,
+                       "ascending": ascending, "pct": method == "percent"}  # fmt: skip
             values = result[settings["column"]]
             ranked = (
-                values.groupby([result[name] for name in within], dropna=False).rank(
-                    method="min", ascending=ascending
-                )
+                values.groupby([result[name] for name in within], dropna=False).rank(**options)
                 if within
-                else values.rank(method="min", ascending=ascending)
+                else values.rank(**options)
             )
             result[settings["name"].strip()] = ranked
             return {"out": result}
@@ -1102,8 +1482,12 @@ def run(kind: str, settings: dict, frames: list, context) -> dict:
             values = result[settings["column"]]
             groups = [result[name] for name in settings["within"]]
             how = settings["how"]
-            figure = values.groupby(groups, dropna=False).transform(
-                how if how != "count" else "count"
+            quartile = {"q1": 0.25, "q3": 0.75}.get(how)
+            grouped = values.groupby(groups, dropna=False)
+            figure = (
+                grouped.transform(lambda part, q=quartile: part.quantile(q))
+                if quartile
+                else grouped.transform(how)
             )
             result[settings["name"].strip()] = figure.astype("float64")
             return {"out": result}
@@ -1162,4 +1546,111 @@ def summarise(values, how: str):
         case "max":
             present = values.dropna()
             return present.max() if len(present) else None
+        case "filled":
+            return int((values.notna() & (values.astype("object") != "")).sum())
+        case "std" | "var":
+            numbers = pandas.to_numeric(values, errors="coerce")
+            return numbers.std() if how == "std" else numbers.var()
+        case "q1" | "q3":
+            numbers = pandas.to_numeric(values, errors="coerce")
+            return numbers.quantile(0.25 if how == "q1" else 0.75)
+        case "mode":
+            present = values[values.notna() & (values.astype("object") != "")]
+            if not len(present):
+                return None
+            counts = present.value_counts(sort=False)
+            return counts.index[counts.to_numpy().argmax()]
+        case "join":
+            present = [as_text_value(item) for item in values if item is not None and item == item]
+            return ", ".join(item for item in present if item)[:10_000]
     raise BlockError("Unknown figure")
+
+
+def constant(value):
+    """A function giving the same value for any row: a column of one value with .map()."""
+    return lambda _item: value
+
+
+def as_text_value(item) -> str:
+    if isinstance(item, bool):
+        return "true" if item else "false"
+    if isinstance(item, float) and item.is_integer():
+        return str(int(item))
+    return str(item)
+
+
+def split_part(item, separator: str, part: int):
+    if not isinstance(item, str):
+        return None
+    parts = item.split(separator)
+    index = part - 1 if part > 0 else part
+    return parts[index].strip() if -len(parts) <= index < len(parts) else None
+
+
+def sort_key(series, kind: str):
+    """Text sorts ignoring case, as people expect; blanks are missing, so they go together."""
+    if kind == TEXT:
+        return series.map(lambda item: item.lower() if isinstance(item, str) and item else None)
+    return series
+
+
+def filled(frame, name: str, kind: str, settings: dict):
+    """A column with its blanks filled as a Fill blanks block says."""
+    series = frame[name]
+    empty = series.isna() | (series.astype("object") == "")
+    method = settings["method"]
+    if method == "value":
+        value = typed(settings["value"].strip(), kind)
+        result = series.astype("object").where(~empty, value)
+        return result.astype("float64") if kind == NUMBER else result
+    cleaned = series.where(~empty)
+    within = settings.get("within") or []
+    grouped = cleaned.groupby([frame[item] for item in within], dropna=False) if within else None
+
+    def each(work):
+        return grouped.transform(work) if grouped is not None else work(cleaned)
+
+    match method:
+        case "above":
+            return grouped.ffill() if grouped is not None else cleaned.ffill()
+        case "below":
+            return grouped.bfill() if grouped is not None else cleaned.bfill()
+        case "between":
+            return each(lambda part: part.interpolate(limit_area="inside"))
+        case "mean" | "median":
+            figure = (
+                grouped.transform(method) if grouped is not None else getattr(cleaned, method)()
+            )
+            return cleaned.fillna(figure)
+        case "mode":
+            return cleaned.fillna(each(lambda part: part.map(constant(summarise(part, "mode")))))
+    raise BlockError("Choose what to fill with.")
+
+
+# The fuller set of blocks lives in transforms.py, which uses the helpers above.
+try:
+    from . import transforms
+except ImportError:  # in the flow process
+    import transforms
+
+BLOCKS.update(transforms.BLOCKS)
+DEFAULTS.update(transforms.DEFAULTS)
+for spec in BLOCKS.values():
+    spec.setdefault("inputs", 1)
+    spec.setdefault("outputs", ["out"])
+# The order the editor lists them in, by group.
+PALETTE = [
+    "read",
+    "filter", "sort", "top", "slice", "sample", "distinct", "drop_blank",
+    "select", "rename", "move", "convert", "fill", "replace", "clean_text", "split", "extract",
+    "join_text", "date_parts",
+    "quick", "conditional", "calculate", "bin", "cumulative", "rolling", "shift", "row_number",
+    "row_figure", "scale",
+    "join", "append",
+    "group", "pivot", "unpivot", "count_values", "transpose", "profile", "correlate",
+    "rank", "change", "share", "group_figure", "report_data",
+    "save",
+]  # fmt: skip
+assert sorted(PALETTE) == sorted(BLOCKS), set(PALETTE) ^ set(BLOCKS)
+BLOCKS = {kind: BLOCKS[kind] for kind in PALETTE}
+NEEDS_LAST = ("pivot", "report_data", *transforms.NEEDS_LAST)

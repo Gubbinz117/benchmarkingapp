@@ -17,7 +17,7 @@ from reports.starter import ready_flow, ready_settings
 
 from .blocks import BLOCKS, DEFAULTS
 from .flow import FlowError, blank, check, clean
-from .formula import HELP
+from .formula import FUNCTION_GROUPS, HELP
 from .ipynb import to_ipynb
 from .models import Dataset, Notebook, Run
 from .recipes import recipes
@@ -161,6 +161,7 @@ def notebook_page(request, pk):
         "areas": known["areas"],
         "sources": [[key, item["title"]] for key, item in known["sources"].items()],
         "functions": HELP,
+        "function_groups": FUNCTION_GROUPS,
         "state": page_state(notebook),
     }
     return render(request, "gold/flow.html", {"notebook": notebook, "data": data})

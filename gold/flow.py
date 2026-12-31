@@ -13,10 +13,10 @@ import json
 import re
 
 try:
-    from .blocks import BLOCKS, DEFAULTS, MAX_ROWS, BlockError, kinds_of, plan
+    from .blocks import BLOCKS, DEFAULTS, MAX_ROWS, NEEDS_LAST, BlockError, kinds_of, plan
     from .blocks import run as run_block
 except ImportError:  # in the flow process, which has this folder on its path instead
-    from blocks import BLOCKS, DEFAULTS, MAX_ROWS, BlockError, kinds_of, plan
+    from blocks import BLOCKS, DEFAULTS, MAX_ROWS, NEEDS_LAST, BlockError, kinds_of, plan
     from blocks import run as run_block
 
 VERSION = 1
@@ -76,6 +76,10 @@ def clean(flow) -> dict:
             raise FlowError("A block's place couldn't be read.") from None
         note = block.get("note", "")
         seen.add(block_id)
+        if kind in ("convert", "fill") and settings.get("column") and not settings.get("columns"):
+            # These took one column before 2026-12-31, and now take several.
+            settings = {**settings, "columns": [settings["column"]]}
+            settings.pop("column")
         blocks.append(
             {
                 "id": block_id,
@@ -274,7 +278,7 @@ def run(flow: dict, context, upto: str = "", report=None) -> dict:
                 context.known | {"last": {}},
             )
         except BlockError as error:
-            if block["kind"] not in ("pivot", "report_data"):
+            if block["kind"] not in NEEDS_LAST:
                 report and report(block["id"], {"error": str(error)})
                 raise FlowError(f"{label(block)}: {error}") from None
         try:

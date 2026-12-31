@@ -52,6 +52,45 @@ FUNCTIONS = {
     "ends_with": ([TEXT, TEXT], FLAG),
     "replace": ([TEXT, TEXT, TEXT], TEXT),
     "first_year": ([TEXT], NUMBER),
+    # Added with the fuller set of blocks (2026-12-31)
+    "coalesce": (["any", "any", "..."], "same"),
+    "in_list": (["any", "any", "..."], FLAG),
+    "between": ([NUMBER, NUMBER, NUMBER], FLAG),
+    "is_number": (["any"], FLAG),
+    "mod": ([NUMBER, NUMBER], NUMBER),
+    "power": ([NUMBER, NUMBER], NUMBER),
+    "log": ([NUMBER], NUMBER),
+    "log10": ([NUMBER], NUMBER),
+    "exp": ([NUMBER], NUMBER),
+    "sign": ([NUMBER], NUMBER),
+    "trunc": ([NUMBER], NUMBER),
+    "clamp": ([NUMBER, NUMBER, NUMBER], NUMBER),
+    "percent_change": ([NUMBER, NUMBER], NUMBER),
+    "divide": ([NUMBER, NUMBER, NUMBER], NUMBER),
+    "title": ([TEXT], TEXT),
+    "sentence": ([TEXT], TEXT),
+    "mid": ([TEXT, NUMBER, NUMBER], TEXT),
+    "find": ([TEXT, TEXT], NUMBER),
+    "count_of": ([TEXT, TEXT], NUMBER),
+    "split_part": ([TEXT, TEXT, NUMBER], TEXT),
+    "text_between": ([TEXT, TEXT, TEXT], TEXT),
+    "pad": ([TEXT, NUMBER, TEXT], TEXT),
+    "squash": ([TEXT], TEXT),
+    "digits": ([TEXT], TEXT),
+    "first_number": ([TEXT], NUMBER),
+    "matches": ([TEXT, TEXT], FLAG),
+    "date": (["any"], TEXT),
+    "year": ([TEXT], NUMBER),
+    "month": ([TEXT], NUMBER),
+    "day": ([TEXT], NUMBER),
+    "quarter": ([TEXT], NUMBER),
+    "weekday": ([TEXT], TEXT),
+    "month_name": ([TEXT], TEXT),
+    "financial_year": ([TEXT], TEXT),
+    "days_between": ([TEXT, TEXT], NUMBER),
+    "add_days": ([TEXT, NUMBER], TEXT),
+    "add_months": ([TEXT, NUMBER], TEXT),
+    "format_date": ([TEXT, TEXT], TEXT),
 }
 
 HELP = {
@@ -81,7 +120,57 @@ HELP = {
     "ends_with": "ends_with(text, end)",
     "replace": "replace(text, find, put instead)",
     "first_year": "first_year(year): 2024 from 2024-25",
+    "coalesce": "coalesce(a, b, ...): the first that isn't blank",
+    "in_list": "in_list(value, a, b, ...): true if it's one of them",
+    "between": "between(number, low, high): true from low to high",
+    "is_number": "is_number(value): true if it reads as a number",
+    "mod": "mod(number, by): what's left over",
+    "power": "power(number, power)",
+    "log": "log(number): natural logarithm",
+    "log10": "log10(number)",
+    "exp": "exp(number)",
+    "sign": "sign(number): -1, 0 or 1",
+    "trunc": "trunc(number): drop the decimals",
+    "clamp": "clamp(number, low, high): kept between low and high",
+    "percent_change": "percent_change(new, old): 10 for 10%",
+    "divide": "divide(number, by, used when it can't): such as divide(a, b, 0)",
+    "title": "title(text): Each Word Capitalised",
+    "sentence": "sentence(text): First letter capital",
+    "mid": "mid(text, from, how many): 1 is the first character",
+    "find": "find(text, part): where it starts, 0 if it isn't there",
+    "count_of": "count_of(text, part): how many times it's there",
+    "split_part": "split_part(text, at, part): -1 is the last part",
+    "text_between": "text_between(text, after, before)",
+    "pad": 'pad(text, length, with): such as pad(code, 3, "0")',
+    "squash": "squash(text): no spaces at the ends, single spaces inside",
+    "digits": "digits(text): only the digits",
+    "first_number": 'first_number(text): 12.5 from "about 12.5%"',
+    "matches": "matches(text, pattern): * is anything, ? one character",
+    "date": "date(value): any date as 2024-03-31",
+    "year": "year(date)",
+    "month": "month(date): 1 to 12",
+    "day": "day(date)",
+    "quarter": "quarter(date): 1 to 4",
+    "weekday": "weekday(date): Monday ...",
+    "month_name": "month_name(date): January ...",
+    "financial_year": "financial_year(date): 2023-24, starting in April",
+    "days_between": "days_between(start, end)",
+    "add_days": "add_days(date, days)",
+    "add_months": "add_months(date, months)",
+    "format_date": 'format_date(date, "DD MMM YYYY"): also D, MM, MMMM, YY, ddd',
 }
+FUNCTION_GROUPS = {
+    "Logic": ["if", "case", "coalesce", "blank_to", "is_blank", "in_list", "between", "is_number"],
+    "Numbers": ["round", "round_whole", "floor", "ceiling", "trunc", "abs", "sign", "sqrt", "power",
+                "log", "log10", "exp", "mod", "lowest", "highest", "clamp", "percent_change",
+                "divide", "number"],
+    "Text": ["text", "fixed", "upper", "lower", "title", "sentence", "trim", "squash", "length",
+             "left", "right", "mid", "find", "count_of", "contains", "starts_with", "ends_with",
+             "matches", "replace", "split_part", "text_between", "pad", "digits", "first_number",
+             "first_year"],
+    "Dates": ["date", "year", "month", "day", "quarter", "weekday", "month_name",
+              "financial_year", "days_between", "add_days", "add_months", "format_date"],
+}  # fmt: skip
 
 TOKEN = re.compile(
     r"""(?P<space>\s+)
@@ -509,6 +598,9 @@ def evaluate(tree: list, frame):
                     index=index,
                     dtype="object",
                 )
+        found = more(name, values)
+        if found is not None:
+            return found
         text = text_of(values[0])
         match name:
             case "upper":
@@ -566,10 +658,259 @@ def evaluate(tree: list, frame):
                 ).astype("float64")
         raise FormulaError(f"No function {name}()")
 
+    def numbers_of(series):
+        if pandas.api.types.is_numeric_dtype(series.dtype) and series.dtype != bool:
+            return as_number(series)
+        cleaned = text_of(series).map(
+            lambda item: re.sub(r"[£,%\s]", "", item) if isinstance(item, str) else None
+        )
+        return pandas.to_numeric(cleaned, errors="coerce").astype("float64")
+
+    def dates(series):
+        """Any dates as Timestamps: 2024-03-31 first, then UK order (31/03/2024), then
+        Excel's day numbers."""
+        import warnings
+
+        text = text_of(series)
+        iso = pandas.to_datetime(text.str.slice(0, 10), format="%Y-%m-%d", errors="coerce")
+        rest = text.where(iso.isna() & text.notna())
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if rest.notna().any():
+                other = pandas.to_datetime(rest, format="mixed", dayfirst=True, errors="coerce")
+            else:
+                other = pandas.Series(pandas.NaT, index=index)
+        found = iso.fillna(other)
+        serial = pandas.to_numeric(text, errors="coerce")
+        excel = serial.between(20000, 80000) & (text.str.len() <= 8)
+        if excel.any():
+            days = pandas.to_timedelta(serial.where(excel), unit="D")
+            found = found.where(~excel, pandas.Timestamp("1899-12-30") + days)
+        return found
+
+    def iso(stamps):
+        return stamps.map(lambda item: None if item is pandas.NaT else item.strftime("%Y-%m-%d"))
+
+    def per_row(function, *columns, dtype="object"):
+        return pandas.Series(
+            [function(*items) for items in zip(*columns, strict=True)], index=index, dtype=dtype
+        )
+
+    def more(name, values):
+        """The functions added with the fuller set of blocks. None if it isn't one of them."""
+        match name:
+            case "coalesce":
+                result = values[0].astype("object")
+                for value in values[1:]:
+                    result = result.where(~blank(result), value.astype("object"))
+                return result
+            case "in_list":
+                first = values[0].astype("object")
+                hit = pandas.Series(False, index=index)
+                for value in values[1:]:
+                    hit |= first.eq(value.astype("object")) & ~blank(first)
+                return hit.astype("object")
+            case "between":
+                number, low, high = (as_number(value) for value in values)
+                return ((number >= low) & (number <= high)).fillna(False).astype("object")
+            case "is_number":
+                return numbers_of(values[0]).notna().astype("object")
+        if name in ("mod", "power", "log", "log10", "exp", "sign", "trunc", "clamp",
+                    "percent_change", "divide"):  # fmt: skip
+            numbers = [as_number(value) for value in values]
+            first = numbers[0]
+            with numpy.errstate(all="ignore"):
+                match name:
+                    case "mod":
+                        result = first % numbers[1].where(numbers[1] != 0)
+                    case "power":
+                        result = first ** numbers[1]
+                    case "log":
+                        result = numpy.log(first.where(first > 0))
+                    case "log10":
+                        result = numpy.log10(first.where(first > 0))
+                    case "exp":
+                        result = numpy.exp(first.where(first < 700))
+                    case "sign":
+                        result = numpy.sign(first)
+                    case "trunc":
+                        result = numpy.trunc(first)
+                    case "clamp":
+                        result = first.clip(lower=numbers[1], upper=numbers[2])
+                    case "percent_change":
+                        old = numbers[1]
+                        result = (first - old) / old.abs().where(old != 0) * 100
+                    case "divide":
+                        result = (first / numbers[1].where(numbers[1] != 0)).fillna(numbers[2])
+            return result.where(numpy.isfinite(result)).astype("float64")
+        if name in FUNCTION_GROUPS["Dates"]:
+            stamps = dates(values[0])
+            match name:
+                case "date":
+                    return iso(stamps)
+                case "year" | "month" | "day" | "quarter":
+                    return getattr(stamps.dt, name).astype("float64")
+                case "weekday":
+                    return stamps.dt.day_name().astype("object").where(stamps.notna(), None)
+                case "month_name":
+                    return stamps.dt.month_name().astype("object").where(stamps.notna(), None)
+                case "financial_year":
+                    return stamps.map(
+                        lambda item: (
+                            None
+                            if item is pandas.NaT
+                            else (lambda y: f"{y}-{(y + 1) % 100:02d}")(
+                                item.year if item.month >= 4 else item.year - 1
+                            )
+                        )
+                    )
+                case "days_between":
+                    return (dates(values[1]) - stamps).dt.days.astype("float64")
+                case "add_days":
+                    days = as_number(values[1]).clip(-1e6, 1e6)
+                    return iso(stamps + pandas.to_timedelta(days, unit="D"))
+                case "add_months":
+                    months = as_number(values[1]).clip(-12000, 12000)
+                    return per_row(
+                        lambda item, count: None
+                        if item is pandas.NaT or count != count
+                        else (item + pandas.DateOffset(months=int(count))).strftime("%Y-%m-%d"),
+                        stamps, months,
+                    )  # fmt: skip
+                case "format_date":
+                    return per_row(
+                        lambda item, pattern: None
+                        if item is pandas.NaT or not isinstance(pattern, str)
+                        else item.strftime(date_pattern(pattern)),
+                        stamps, text_of(values[1]),
+                    )  # fmt: skip
+        text = text_of(values[0])
+        match name:
+            case "title":
+                return text.map(
+                    lambda item: (
+                        None
+                        if item is None
+                        else re.sub(
+                            r"(^|[\s\-(/])(\w)", lambda m: m[1] + m[2].upper(), item.lower()
+                        )
+                    )
+                )
+            case "sentence":
+                return text.map(
+                    lambda item: (
+                        None if not isinstance(item, str) else item[:1].upper() + item[1:].lower()
+                    )
+                )
+            case "squash":
+                return text.map(
+                    lambda item: None if not isinstance(item, str) else " ".join(item.split())
+                )
+            case "digits":
+                return text.map(
+                    lambda item: None if not isinstance(item, str) else re.sub(r"\D", "", item)
+                )
+            case "first_number":
+                found = text.str.extract(r"(-?\d[\d,]*(?:\.\d+)?|-?\.\d+)", expand=False)
+                return pandas.to_numeric(found.str.replace(",", ""), errors="coerce").astype(
+                    "float64"
+                )
+            case "mid":
+                starts = as_number(values[1]).fillna(1).clip(1, 1e6).astype(int)
+                counts = as_number(values[2]).fillna(0).clip(0, 1e6).astype(int)
+                return per_row(mid_of, text, starts, counts)
+            case "find" | "count_of":
+                parts = text_of(values[1])
+                if name == "find":
+                    return per_row(find_in, text, parts, dtype="float64")
+                return per_row(count_in, text, parts, dtype="float64")
+            case "split_part":
+                parts = as_number(values[2]).fillna(1).clip(-1000, 1000).astype(int)
+                return per_row(split_part, text, text_of(values[1]), parts)
+            case "text_between":
+                return per_row(text_between, text, text_of(values[1]), text_of(values[2]))
+            case "pad":
+                lengths = as_number(values[1]).fillna(0).clip(0, 1000).astype(int)
+                fills = text_of(values[2])
+                return per_row(pad_to, text, lengths, fills)
+            case "matches":
+                return per_row(matches, text, text_of(values[1]))
+        return None
+
     result = walk(tree)
     if not isinstance(result, pandas.Series):
         result = constant(result, BLANK)
     return result
+
+
+DATE_PARTS = re.compile(r"YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd")
+DATE_CODES = {"YYYY": "%Y", "YY": "%y", "MMMM": "%B", "MMM": "%b", "MM": "%m", "M": "%-m",
+              "DD": "%d", "D": "%-d", "dddd": "%A", "ddd": "%a"}  # fmt: skip
+
+
+def date_pattern(pattern: str) -> str:
+    """DD MMM YYYY and the like, as strftime's codes. Everything else stays as it is."""
+    pattern = pattern[:100].replace("%", "%%")
+    return DATE_PARTS.sub(lambda part: DATE_CODES[part[0]], pattern)
+
+
+def mid_of(item, start, count):
+    return item[start - 1 :][:count] if isinstance(item, str) else None
+
+
+def find_in(item, part):
+    return item.find(part) + 1 if isinstance(item, str) and isinstance(part, str) else None
+
+
+def count_in(item, part):
+    if not isinstance(item, str):
+        return None
+    return item.count(part) if isinstance(part, str) and part else 0
+
+
+def pad_to(item, size, fill):
+    fill = fill if isinstance(fill, str) and fill else "0"
+    return item.rjust(size, fill[0]) if isinstance(item, str) else None
+
+
+def split_part(item, separator, part):
+    if not isinstance(item, str):
+        return None
+    pieces = item.split(separator) if isinstance(separator, str) and separator else [item]
+    index = part - 1 if part > 0 else part
+    return pieces[index].strip() if part and -len(pieces) <= index < len(pieces) else None
+
+
+def text_between(item, after, before):
+    if not isinstance(item, str):
+        return None
+    start = 0
+    after = after if isinstance(after, str) else ""
+    before = before if isinstance(before, str) else ""
+    if after:
+        found = item.find(after)
+        if found < 0:
+            return None
+        start = found + len(after)
+    end = item.find(before, start) if before else len(item)
+    return item[start:end] if end >= 0 else None
+
+
+_PATTERNS: dict = {}
+
+
+def matches(item, pattern):
+    """A simple pattern: * is anything, ? one character. Never a regular expression typed in."""
+    import fnmatch
+
+    if not isinstance(item, str) or not isinstance(pattern, str):
+        return False
+    if pattern not in _PATTERNS:
+        if len(_PATTERNS) > 500:
+            _PATTERNS.clear()
+        # Runs of * are one *, so the pattern can't be made slow.
+        _PATTERNS[pattern] = re.compile(fnmatch.translate(re.sub(r"\*+", "*", pattern[:200])), re.I)
+    return bool(_PATTERNS[pattern].match(item))
 
 
 def round_half_up(number: float, places: int) -> float:

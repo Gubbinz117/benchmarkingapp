@@ -10,13 +10,15 @@ const csrf = { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]
 const WIDTH = 190;
 const TESTS_WITHOUT_VALUE = new Set(["blank", "filled", "true", "false"]);
 const NEXT = {
-  read: ["filter", "select", "calculate", "join", "save"],
+  read: ["filter", "select", "quick", "join", "group", "save"],
   report_data: ["save", "filter", "select"],
-  join: ["select", "calculate", "filter", "save"],
-  group: ["sort", "calculate", "save"],
+  join: ["select", "quick", "filter", "save"],
+  group: ["sort", "quick", "pivot", "save"],
+  pivot: ["quick", "row_figure", "save"],
+  filter: ["group", "sort", "select", "save"],
   save: [],
 };
-const COMMON = ["filter", "calculate", "select", "group", "join", "sort", "save"];
+const COMMON = ["filter", "quick", "conditional", "select", "group", "join", "sort", "save"];
 
 let flow = start.flow, name = start.name, keepUpdated = start.keep_updated;
 let state = start.state, version = state.version;
@@ -200,6 +202,7 @@ function add(kind, after = selected, port = null) {
   selected = item.id;
   changed();
   panel();
+  $("board").querySelector(`.block[data-id="${item.id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
 }
 
 function freeName(wanted) {
@@ -255,8 +258,15 @@ function title(item) {
     case "save": return settings.name || "Save dataset";
     case "calculate": return settings.name ? `${settings.name} = ${settings.formula || "…"}` : "Calculate";
     case "report_data": return settings.council || "Ready-made report data";
+    case "quick": case "conditional": case "extract": case "bin": case "cumulative": case "rolling": case "shift": case "row_number": case "row_figure": case "scale":
+      return settings.name || "";
     default: return "";
   }
+}
+
+function choiceLabel(item, key) {
+  const definition = BLOCKS[item.kind].fields.find((one) => one.name === key);
+  return definition?.choices?.[item.settings[key]] ?? "";
 }
 
 function summary(item) {
@@ -270,7 +280,20 @@ function summary(item) {
     case "join": return (settings.pairs || []).map((pair) => `${pair.left} = ${pair.right}`).join(", ");
     case "rank": case "change": case "share": case "group_figure": return settings.name ? `${settings.name} from ${settings.column || "?"}` : "";
     case "top": return `${settings.which === "bottom" ? "Lowest" : "Highest"} ${settings.count} of ${settings.column || "?"}`;
-    case "rename": return (settings.renames || []).map((line) => `${line.column} → ${line.name}`).join(", ");
+    case "rename": return settings.mode && settings.mode !== "columns" ? choiceLabel(item, "mode") : (settings.renames || []).map((line) => `${line.column} → ${line.name}`).join(", ");
+    case "quick": return `${settings.a || "?"} ${BLOCKS.quick.fields[1].choices[settings.op] || ""} ${settings.b_kind === "value" ? settings.b_value ?? "" : settings.b_column || "?"}`;
+    case "conditional": return (settings.rules || []).map((rule) => `${rule.column || "?"} ${BLOCKS.filter.fields[1].choices[rule.test] || ""} ${TESTS_WITHOUT_VALUE.has(rule.test) ? "" : rule.value ?? ""} → ${rule.then_kind === "column" ? rule.then_column || "?" : rule.then || "blank"}`).join("; ");
+    case "slice": return choiceLabel(item, "which") + (["first", "last", "every"].includes(settings.which) ? `: ${settings.count}` : `: ${settings.start} to ${settings.end}`);
+    case "sample": return settings.how === "percent" ? `${settings.percent}% of rows` : `${settings.count} rows`;
+    case "drop_blank": case "count_values": case "profile": case "correlate": case "clean_text": case "convert": case "fill": case "replace":
+      return list(settings.columns) || (settings.column ? settings.column : "");
+    case "move": return settings.mode === "alphabetical" ? "A to Z" : `${list(settings.columns)} ${choiceLabel(item, "mode").replace("Move these ", "")}`;
+    case "bin": case "cumulative": case "rolling": case "scale": case "extract": case "shift": return settings.column ? `from ${settings.column}` : "";
+    case "row_figure": return `${choiceLabel(item, "how")} of ${list(settings.columns)}`;
+    case "date_parts": return `${settings.column || "?"}: ${(settings.parts || []).length} parts`;
+    case "split": return `${settings.column || "?"} at “${settings.separator ?? ""}”`;
+    case "pivot": return settings.names ? `A column for each ${settings.names}` : "";
+    case "unpivot": return list(settings.columns);
     default: return "";
   }
 }
@@ -344,6 +367,7 @@ function drawCanvas() {
     make("span", { className: "kind" }, description.label),
     title(item) ? make("strong", {}, title(item)) : null,
     summary(item) ? make("small", {}, summary(item)) : null,
+    item.note ? make("small", { className: "block-note" }, item.note) : null,
     badge(item));
     node.append(face);
     for (let slot = 0; slot < inputs; slot++) {
@@ -532,15 +556,82 @@ function order() {
 function drawPalette() {
   const palette = $("palette");
   if (palette.childElementCount) return;
+  const search = make("input", { type: "search", placeholder: "Find a block…", "aria-label": "Find a block", className: "find" });
+  palette.append(search);
   const groups = {};
   for (const [kind, description] of Object.entries(BLOCKS)) (groups[description.group] ??= []).push([kind, description]);
+  const entries = [];
   for (const [group, kinds] of Object.entries(groups)) {
-    palette.append(make("h2", {}, group));
+    const heading = make("h2", {}, group);
+    palette.append(heading);
     for (const [kind, description] of kinds) {
-      palette.append(make("button", { type: "button", title: description.help, onclick: () => add(kind) }, description.label));
+      const node = make("button", { type: "button", title: description.help, onclick: () => add(kind) }, description.label);
+      palette.append(node);
+      entries.push({ node, heading, words: `${description.label} ${description.help} ${group} ${WORDS[kind] ?? ""}`.toLowerCase() });
     }
   }
+  const empty = make("p", { className: "help", hidden: true }, "No block does that. Try other words, or Calculate for a formula.");
+  palette.append(empty);
+  search.addEventListener("input", () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = new Set();
+    for (const entry of entries) {
+      const hit = words.every((word) => entry.words.includes(word));
+      entry.node.hidden = !hit;
+      if (hit) shown.add(entry.heading);
+    }
+    for (const entry of entries) entry.heading.hidden = !shown.has(entry.heading);
+    empty.hidden = shown.size > 0;
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") entries.find((entry) => !entry.node.hidden)?.node.click();
+  });
 }
+
+// What people might call a block, in pandas, Excel, SQL or Power Query, so the search finds it.
+const WORDS = {
+  filter: "where query subset keep rows remove rows condition",
+  sort: "order sort_values arrange",
+  top: "nlargest nsmallest best worst highest lowest",
+  slice: "head tail iloc first last limit skip",
+  sample: "random",
+  distinct: "drop_duplicates unique dedupe duplicates",
+  drop_blank: "dropna missing nan null empty",
+  select: "columns choose drop keep select_dtypes",
+  rename: "headers names prefix suffix",
+  move: "reorder order columns",
+  convert: "astype type cast number text date",
+  fill: "fillna ffill bfill interpolate missing nan null impute",
+  replace: "map recode substitute find",
+  clean_text: "strip trim lower upper title case whitespace punctuation",
+  split: "explode str.split delimiter text to columns",
+  extract: "left right mid substring str.extract characters",
+  join_text: "concatenate combine text cat",
+  date_parts: "dt year month quarter weekday financial year dates",
+  quick: "arithmetic add subtract multiply divide percentage difference",
+  conditional: "if then else case when np.where np.select",
+  calculate: "formula expression assign eval new column",
+  bin: "cut qcut bucket band quartile decile quintile percentile group ranges",
+  cumulative: "cumsum cumcount cummax cummin running total expanding",
+  rolling: "moving average window smooth",
+  shift: "lag lead previous next diff",
+  row_number: "index cumcount counter id",
+  row_figure: "axis=1 sum across row total idxmax",
+  scale: "normalise normalize standardise zscore index minmax",
+  join: "merge vlookup lookup combine match left right inner outer anti semi cross",
+  append: "concat union stack rows bind",
+  group: "groupby aggregate summarise total count mean median sum",
+  pivot: "pivot_table crosstab wide columns from rows",
+  unpivot: "melt long wide stack columns to rows",
+  count_values: "value_counts frequency tally",
+  transpose: "T flip swap rotate",
+  profile: "describe info summary statistics",
+  correlate: "corr correlation relationship",
+  rank: "position order league table percentile",
+  change: "diff pct_change growth since last year",
+  share: "proportion percent of total",
+  group_figure: "transform group median average",
+};
 
 // The settings of the chosen block, or of the flow when none is chosen
 
@@ -561,14 +652,40 @@ function panel() {
   pane.append(make("div", { id: "block-status" }));
   inputsPanel(pane, item);
   for (const definition of description.fields) {
-    if (definition.when && !definition.when.slice(1).includes(item.settings[definition.when[0]] ?? "")) continue;
+    if (!showing(item, definition)) continue;
     const control = control_for(item, definition);
-    if (control) pane.append(control);
+    if (!control) continue;
+    if (definition.help && definition.type !== "formula") control.append(make("small", { className: "help" }, definition.help));
+    pane.append(control);
   }
+  pane.append(make("details", { className: "note" }, make("summary", {}, item.note ? "Note" : "Add a note"),
+    make("textarea", { rows: 2, maxLength: 500, value: item.note ?? "", "aria-label": "Note", placeholder: "Why this block is here, for you and others",
+      oninput: (event) => { item.note = event.target.value; debouncedChange(); } })));
   pane.append(make("div", { className: "actions" },
-    description.outputs.length ? make("button", { type: "button", onclick: () => inspect(item.id, description.outputs[0]) }, "Show rows") : null,
+    description.outputs.length ? make("button", { type: "button", className: "primary", onclick: () => inspect(item.id, description.outputs[0]) }, "Show rows") : null,
+    description.inputs !== 0 || item.kind === "read" ? make("button", { type: "button", onclick: () => duplicate(item.id) }, "Duplicate") : null,
     make("button", { type: "button", onclick: () => remove(item.id) }, "Delete block")));
   refreshPanelStatus();
+  if (shown && shown.id !== item.id && description.outputs.length) inspect(item.id, description.outputs[0]);
+}
+
+// A field shows when its `when` says so: ["field", "value", ...], or "*" for any value at all.
+function showing(item, definition) {
+  if (!definition.when) return true;
+  const [key, ...values] = definition.when;
+  const now = item.settings[key] ?? "";
+  return values.includes("*") ? Boolean(now) : values.includes(now);
+}
+
+function duplicate(id) {
+  const original = block(id);
+  const copy = { ...structuredClone(original), id: newId(), x: original.x + 30, y: original.y + 110 };
+  if (copy.kind === "save") copy.settings.name = freeName(copy.settings.name || "Dataset");
+  flow.blocks.push(copy);
+  for (const line of linesInto(id)) flow.lines.push({ ...line, to: copy.id });
+  selected = copy.id;
+  changed();
+  panel();
 }
 
 function refreshPanelStatus() {
@@ -609,8 +726,8 @@ function inputsPanel(pane, item) {
   }
 }
 
-function columnChoices(columns, kinds = null, now = "") {
-  const choices = [["", "Choose…"]];
+function columnChoices(columns, kinds = null, now = "", none = "Choose…") {
+  const choices = [["", none]];
   for (const [column, type] of columns ?? []) {
     if (!kinds || kinds.includes(type)) choices.push([column, `${column} (${type === "flag" ? "true/false" : type})`]);
   }
@@ -663,19 +780,62 @@ function control_for(item, definition) {
       return field(definition.label, make("input", { type: "number", value: settings[key] ?? "", oninput: (event) => typing(event.target.value === "" ? "" : Number(event.target.value)) }));
     case "column":
       return field(definition.label, options(make("select", { onchange: (event) => update(event.target.value, true) }),
-        columnChoices(columns, definition.kinds, settings[key]), settings[key]));
+        columnChoices(columns, definition.kinds, settings[key], definition.optional ? "None" : "Choose…"), settings[key]));
+    case "tick":
+      return make("label", { className: "tick" }, make("input", { type: "checkbox", checked: Boolean(settings[key]), onchange: (event) => update(event.target.checked, true) }), definition.label);
+    case "value":
+      return field(definition.label, valueBox(item, settings[definition.of], settings[key], typing));
+    case "options": {
+      const chosen = new Set(settings[key] ?? []);
+      return field(definition.label, make("div", { className: "choices", role: "group", "aria-label": definition.label },
+        ...Object.entries(definition.choices).map(([value, label]) => make("button", {
+          type: "button", "aria-pressed": String(chosen.has(value)),
+          onclick: () => { if (chosen.has(value)) chosen.delete(value); else chosen.add(value); update(Object.keys(definition.choices).filter((one) => chosen.has(one)), true); },
+        }, label))));
+    }
+    case "replacements":
+      return field(definition.label, rowsEditor(item, key, (row) => [
+        make("input", { "aria-label": "Find", placeholder: "Find (empty: blank cells)", value: row.find ?? "", oninput: (event) => { row.find = event.target.value; debouncedChange(); } }),
+        make("span", {}, "→"),
+        make("input", { "aria-label": "Replace with", placeholder: "Replace with (empty: blank)", value: row.put ?? "", oninput: (event) => { row.put = event.target.value; debouncedChange(); } }),
+      ], { find: "", put: "" }, "Add a replacement"));
+    case "bins":
+      return field(definition.label, rowsEditor(item, key, (row, number) => [
+        make("input", { type: "number", "aria-label": "Up to", placeholder: number === (settings[key] ?? []).length - 1 ? "Up to (empty: anything higher)" : "Up to", value: row.up_to ?? "",
+          oninput: (event) => { row.up_to = event.target.value === "" ? "" : Number(event.target.value); debouncedChange(); } }),
+        make("input", { "aria-label": "Name", placeholder: "Name (optional)", value: row.label ?? "", oninput: (event) => { row.label = event.target.value; debouncedChange(); } }),
+      ], { up_to: "", label: "" }, "Add a band"));
+    case "rules":
+      return field(definition.label, rowsEditor(item, key, (row) => [make("div", { className: "rule" },
+        make("div", { className: "row" }, ...testRow(item, row, columns, definition.choices)),
+        make("div", { className: "row" }, make("span", {}, "then"),
+          options(make("select", { "aria-label": "Then", onchange: (event) => { row.then_kind = event.target.value; changed(); panel(); } }),
+            [["value", "this value"], ["column", "the value of"]], row.then_kind ?? "value"),
+          (row.then_kind ?? "value") === "column"
+            ? options(make("select", { "aria-label": "Column", onchange: (event) => { row.then_column = event.target.value; changed(); } }), columnChoices(columns, null, row.then_column), row.then_column)
+            : make("input", { "aria-label": "Result", placeholder: "Result (empty: blank)", value: row.then ?? "", oninput: (event) => { row.then = event.target.value; debouncedChange(); } })))],
+      { column: "", test: "=", value: "", then_kind: "value", then: "" }, "Add a test"));
     case "columns": {
       const chosen = settings[key] ?? [];
       const box = make("div", { className: "chips-editor" },
         ...chosen.map((column, number) => make("span", { className: "chip" }, column,
           make("button", { type: "button", className: "subtle", "aria-label": `Remove ${column}`, onclick: () => { chosen.splice(number, 1); update(chosen, true); } }, "×"))));
-      const left = columns.filter(([column]) => !chosen.includes(column));
+      const left = columns.filter(([column, type]) => !chosen.includes(column) && (!definition.kinds || definition.kinds.includes(type)));
+      const numbers = left.filter(([, type]) => type === "number").map(([column]) => column);
+      const texts = left.filter(([, type]) => type === "text").map(([column]) => column);
       const adder = options(make("select", {
         onchange: (event) => {
-          if (event.target.value === "*") update([...chosen, ...left.map(([column]) => column)], true);
-          else if (event.target.value) update([...chosen, event.target.value], true);
+          const value = event.target.value;
+          if (value === "*") update([...chosen, ...left.map(([column]) => column)], true);
+          else if (value === "*number") update([...chosen, ...numbers], true);
+          else if (value === "*text") update([...chosen, ...texts], true);
+          else if (value) update([...chosen, value], true);
         },
-      }), [["", "Add a column…"], ...(left.length > 1 ? [["*", "All the others"]] : []), ...left.map(([column]) => [column, column])], "");
+      }), [["", "Add a column…"], ...(left.length > 1 ? [["*", "All the others"]] : []),
+        ...(numbers.length > 1 && numbers.length < left.length ? [["*number", "All the number columns"]] : []),
+        ...(texts.length > 1 && texts.length < left.length ? [["*text", "All the text columns"]] : []),
+        ...left.map(([column, type]) => [column, `${column} (${type === "flag" ? "true/false" : type})`])], "");
+      if (chosen.length) box.append(make("button", { type: "button", className: "link", onclick: () => update([], true) }, "Clear"));
       box.append(adder);
       return field(definition.label + (definition.optional ? " (optional)" : ""), box);
     }
@@ -691,17 +851,44 @@ function control_for(item, definition) {
           area.focus();
         },
       }), [["", "Insert a column…"], ...columns.map(([column]) => [column, column])], "");
-      const help = make("details", {}, make("summary", {}, "Functions"),
-        make("p", {}, "Use + - * / ^, = != < > <= >=, and, or, not, & to join text, \"quotes\" for text, [square brackets] for column names with spaces, and blank."),
-        make("ul", { className: "functions" }, ...Object.values(start.functions).map((text) => make("li", { className: "code" }, text))));
-      return make("div", {}, field(definition.label, area), insert, help);
+      const explain = make("small", { className: "help" }, definition.help || "Choose a function to put it in, then replace the words in it.");
+      const functions = make("select", {
+        "aria-label": "Insert a function",
+        onchange: (event) => {
+          const name = event.target.value;
+          if (!name) return;
+          const usage = start.functions[name];
+          const call = usage.split(":")[0].trim();
+          area.setRangeText(call, area.selectionStart, area.selectionEnd, "end");
+          const inner = area.value.lastIndexOf(call) + name.length + 1;
+          area.setSelectionRange(inner, inner + call.length - name.length - 2);
+          explain.textContent = usage;
+          typing(area.value);
+          event.target.value = "";
+          area.focus();
+        },
+      }, make("option", { value: "" }, "Insert a function…"),
+      ...Object.entries(start.function_groups).map(([group, names]) => make("optgroup", { label: group },
+        ...names.map((name) => make("option", { value: name, title: start.functions[name] }, start.functions[name])))));
+      const operators = make("div", { className: "operators", role: "group", "aria-label": "Insert" },
+        ...["+", "-", "*", "/", "=", "!=", ">", "<", ">=", "<=", "and", "or", "not", "&", "blank", "( )"].map((text) => make("button", {
+          type: "button", className: "subtle", onclick: () => {
+            const put = text === "( )" ? "()" : /^[a-z]/.test(text) ? ` ${text} ` : ` ${text} `;
+            area.setRangeText(put, area.selectionStart, area.selectionEnd, "end");
+            if (text === "( )") area.setSelectionRange(area.selectionStart - 1, area.selectionStart - 1);
+            typing(area.value);
+            area.focus();
+          },
+        }, text)));
+      const help = make("details", {}, make("summary", {}, "How formulas work"),
+        make("p", {}, "Use + - * / ^, = != < > <= >=, and, or, not, & to join text, \"quotes\" for text, [square brackets] for column names with spaces, and blank. Every function:"),
+        ...Object.entries(start.function_groups).map(([group, names]) => make("div", {}, make("strong", {}, group),
+          make("ul", { className: "functions" }, ...names.map((name) => make("li", { className: "code" }, start.functions[name]))))));
+      return make("div", { className: "formula" }, field(definition.label, area), make("div", { className: "inserts" }, insert, functions), operators, explain, help);
     }
     case "conditions":
-      return field(definition.label, rowsEditor(item, key, (row) => [
-        options(make("select", { "aria-label": "Column", onchange: (event) => { row.column = event.target.value; changed(); } }), columnChoices(columns, null, row.column), row.column),
-        options(make("select", { "aria-label": "Test", onchange: (event) => { row.test = event.target.value; changed(); panel(); } }), Object.entries(definition.choices), row.test),
-        TESTS_WITHOUT_VALUE.has(row.test) ? null : make("input", { "aria-label": "Value", value: row.value ?? "", oninput: (event) => { row.value = event.target.value; debouncedChange(); } }),
-      ], { column: "", test: "=", value: "" }, "Add a test"));
+      return field(definition.label, rowsEditor(item, key, (row) => [make("div", { className: "row wrap" }, ...testRow(item, row, columns, definition.choices))],
+        { column: "", test: "=", value: "" }, "Add a test"));
     case "sorts":
       return field(definition.label, rowsEditor(item, key, (row) => [
         options(make("select", { "aria-label": "Column", onchange: (event) => { row.column = event.target.value; changed(); } }), columnChoices(columns, null, row.column), row.column),
@@ -739,6 +926,42 @@ function control_for(item, definition) {
       ], { theme: "", note: "" }, "Add a line"));
   }
   return null;
+}
+
+const valueCache = new Map();
+async function upstreamValues(item, column) {
+  const line = flow.lines.find((other) => other.to === item.id && other.input === 0);
+  if (!line || !column) return [];
+  const key = `${line.from}|${line.port}|${state.version}|${state.run.finished ?? ""}`;
+  if (!valueCache.has(key)) {
+    valueCache.set(key, fetch(root.dataset.block.replace("BLOCK", line.from), { headers: { Accept: "application/json" } })
+      .then((answer) => (answer.ok ? answer.json() : {})).catch(() => ({})));
+  }
+  const table = (await valueCache.get(key)).outputs?.[line.port];
+  const place = table?.columns.findIndex(([name]) => name === column) ?? -1;
+  if (place < 0) return [];
+  const seen = new Set();
+  for (const row of table.rows) if (row[place] !== null && row[place] !== "") seen.add(String(row[place]));
+  return [...seen].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).slice(0, 200);
+}
+
+// A text box that suggests the values a column had at the last run.
+function valueBox(item, column, now, onInput, label = "Value") {
+  const list = make("datalist", { id: `values${++fieldCount}` });
+  const box = make("input", { value: now ?? "", "aria-label": label, list: list.id, placeholder: label === "Value" ? "Type or choose" : label,
+    oninput: (event) => onInput(event.target.value) });
+  upstreamValues(item, column).then((values) => list.replaceChildren(...values.map((value) => make("option", { value }))));
+  return make("span", { className: "value-box" }, box, list);
+}
+
+function testRow(item, row, columns, choices) {
+  return [
+    options(make("select", { "aria-label": "Column", onchange: (event) => { row.column = event.target.value; changed(); panel(); } }), columnChoices(columns, null, row.column), row.column),
+    options(make("select", { "aria-label": "Test", onchange: (event) => { row.test = event.target.value; changed(); panel(); } }), Object.entries(choices), row.test),
+    TESTS_WITHOUT_VALUE.has(row.test) ? null : valueBox(item, row.column, row.value, (value) => { row.value = value; debouncedChange(); },
+      row.test === "between" ? "From" : "Value"),
+    row.test === "between" ? valueBox(item, row.column, row.value2, (value) => { row.value2 = value; debouncedChange(); }, "To") : null,
+  ];
 }
 
 let typingTimer = null;
