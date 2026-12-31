@@ -1,6 +1,7 @@
 """Charts as plain SVG, so they print sharply and need no scripts."""
 
 import math
+import re
 from html import escape
 
 GRID, INK, FONT = "#e6e6e6", "#333", 2.9  # font size in mm
@@ -94,6 +95,102 @@ def runs(values: list) -> list[list[int]]:
     return [*found, current] if current else found
 
 
+# Chart settings the designer offers, with the defaults that draw charts as they always were.
+LOOK = {
+    "title": "", "x_title": "", "y_title": "", "text_size": 0, "text_color": "", "grid": "y",
+    "grid_color": "", "axis_line": False, "background": "", "legend_at": "top", "curve": "smooth",
+    "point_labels": False, "stack": False, "bar_width": 75, "ticks": 0, "x_angle": 0, "colors": [],
+}  # fmt: skip
+DASHES = {"solid": "", "dash": "2 1.2", "dot": ".25 1", "dashdot": "2 .9 .25 .9", "long": "4 1.5"}
+MARKERS = ("none", "circle", "square", "diamond", "triangle", "cross")
+PALETTE = ("#5d2381", "#23815d", "#2b4563", "#c25700", "#0f6cbd", "#a4262c", "#7a7a7a", "#8a6d00")
+
+
+HEX = re.compile(r"#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?")
+CHOICES = {"grid": ("y", "x", "both", "none"), "legend_at": ("top", "bottom", "right", "none"),
+           "curve": ("smooth", "straight", "steps")}  # fmt: skip
+LIMITS = {"text_size": (0, 24), "bar_width": (10, 100), "ticks": (0, 20), "x_angle": (0, 90)}
+
+
+def clean_look(look) -> dict:
+    """Chart settings as LOOK has them, whatever was given: they may come from people's own code."""
+    look = look if isinstance(look, dict) else {}
+    out = {}
+    for name, default in LOOK.items():
+        value = look.get(name, default)
+        if name in CHOICES:
+            value = value if value in CHOICES[name] else default
+        elif name in LIMITS:
+            low, high = LIMITS[name]
+            ok = isinstance(value, (int, float)) and not isinstance(value, bool) and value == value
+            value = round(min(max(value, low), high), 1) if ok else default
+        elif name == "colors":
+            value = value if isinstance(value, list) else []
+            value = [item for item in value[:12] if isinstance(item, str) and HEX.fullmatch(item)]
+        elif isinstance(default, bool):
+            value = value is True
+        elif name.endswith(("color", "background")):
+            value = value if isinstance(value, str) and HEX.fullmatch(value) else ""
+        else:
+            value = str(value)[:200] if value is not None else ""
+        out[name] = value
+    return out
+
+
+def clean_series_style(style) -> dict:
+    """A series' own look: only what differs from how it would be drawn anyway."""
+    style = style if isinstance(style, dict) else {}
+    out = {}
+    if style.get("dash") in DASHES and style["dash"] != "solid":
+        out["dash"] = style["dash"]
+    if style.get("marker") in MARKERS:
+        out["marker"] = style["marker"]
+    for name, low, high in (("width", 0.1, 5), ("marker_size", 0.3, 5), ("opacity", 5, 100)):
+        value = style.get(name)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value:
+            out[name] = round(min(max(value, low), high), 2)
+    if style.get("fill") is True:
+        out["fill"] = True
+    return out
+
+
+def marker(shape: str, x: float, y: float, size: float, color: str) -> str:
+    """A point on a line, with a white edge so it stands out."""
+    paint = f'fill="{color}" stroke="#fff" stroke-width=".3"'
+    d, a, b = size * 1.3, x - size, x + size
+    if shape == "square":
+        side = size * 2
+        return (
+            f'<rect x="{a:.2f}" y="{y - size:.2f}" width="{side:.2f}" height="{side:.2f}" {paint}/>'
+        )
+    if shape == "cross":
+        return (
+            f'<path d="M{a:.2f},{y - size:.2f}L{b:.2f},{y + size:.2f}M{a:.2f},{y + size:.2f}'
+            f'L{b:.2f},{y - size:.2f}" stroke="{color}" stroke-width="{size * 0.5:.2f}"/>'
+        )
+    if shape == "diamond":
+        corners = [(x, y - d), (x + d, y), (x, y + d), (x - d, y)]
+    elif shape == "triangle":
+        corners = [(x, y - d), (x + d, y + d * 0.8), (x - d, y + d * 0.8)]
+    else:
+        return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{size:.2f}" {paint}/>'
+    return f'<path d="M{"L".join(f"{px:.2f},{py:.2f}" for px, py in corners)}Z" {paint}/>'
+
+
+def line_path(points, top, bottom, how: str) -> str:
+    """Smoothed, straight or in steps. Straight stretches are written as curves, so that
+    dashed years can split them in the same places."""
+    if how == "smooth" or len(points) < 2:
+        return curve(points, top, bottom)
+    path = f"M{points[0][0]:.2f},{points[0][1]:.2f}"
+    for (x0, y0), (x, y) in zip(points, points[1:], strict=False):
+        if how == "steps":
+            path += f"L{(x0 + x) / 2:.2f},{y0:.2f}L{(x0 + x) / 2:.2f},{y:.2f}L{x:.2f},{y:.2f}"
+        else:
+            path += f"C{x0:.2f},{y0:.2f} {x:.2f},{y:.2f} {x:.2f},{y:.2f}"
+    return path
+
+
 def chart_svg(
     labels,
     series,
@@ -107,39 +204,76 @@ def chart_svg(
     legend=True,
     ends=None,
     band=None,
+    look=None,
+    say=None,
 ) -> str:
-    """`series` is [(values, label, colour)]. Sizes are in mm. `show` writes the axis labels.
+    """`series` is [(values, label, colour)] or [(values, label, colour, style)]. Sizes are in mm.
+    `show` writes the axis labels, `say` a value.
 
     `ends` writes the latest value of each line, next to where it ends. `band` is [(low, high)]
     for each point, such as the range of a group: a grey band behind lines, or a whisker beside
-    each column. Kind "columns" draws the first series as columns and the others as ticks.
+    each column. Kind "columns" draws the first series as columns and the others as ticks, and
+    "scatter" only the points. `look` holds the designer's chart settings (LOOK); a series'
+    style has width, dash, marker, marker_size, fill and opacity.
     """
+    look = clean_look(look)
     labels, width, height = labels[:MAX_POINTS], max(width, 10), max(height, 10)
-    series = [(list(values[:MAX_POINTS]), label, color) for values, label, color in series]
+    series = [
+        (list(item[0][:MAX_POINTS]), item[1], item[2], clean_series_style((*item, {})[3]))
+        for item in series
+    ]
     band = [(None, None)] * len(labels) if band is None else list(band[:MAX_POINTS])
-    numbers = [v for values, _, _ in series for v in values if v is not None]
+    say = say or ends or (lambda value: f"{value:g}")
+    stacked = look["stack"] and kind in ("bar", "area", "line")
+    if stacked:
+        # Each series on top of the ones before; a missing value adds nothing.
+        totals, piled = [0.0] * len(labels), []
+        for values, label, color, style in series:
+            bottoms = list(totals)
+            totals = [t + (v or 0) for t, v in zip(totals, values, strict=False)]
+            piled.append((list(totals), label, color, style, bottoms))
+        numbers = totals + [0]
+    else:
+        numbers = [v for values, *_ in series for v in values if v is not None]
     numbers += [v for pair in band for v in pair if v is not None]
     if not labels or not numbers:
         return ""
+    font = look["text_size"] * 0.3528 if look["text_size"] else FONT
+    ink, lines = look["text_color"] or INK, look["grid_color"] or GRID
     least, most = min(numbers), max(numbers)
     if low is None:
         # Start at 0, so that small changes don't look big.
         low = 0
     # A fixed axis still stretches to fit, because a flattened line would mislead.
-    wanted = min(max(height / 8, 5), 10)
+    wanted = look["ticks"] or min(max(height / 8, 5), 10)
     marks = ticks(min(low, least), max(0 if high is None else high, most), wanted)
     low, high = marks[0], marks[-1]
 
     names = show(marks)
-    top = FONT * 2.2 if legend else FONT
+    legend = legend and look["legend_at"] != "none"
+    title = font * 1.6 if look["title"] else 0
+    top = title + (font * 2.2 if legend and look["legend_at"] == "top" else font)
     letters = max(width_of(label) for label in labels)
-    longest = letters * FONT
-    left = max(max(width_of(name) for name in names) * FONT + 2, longest / 2)
-    right, bottom = width - max(longest / 2, FONT * 0.5), height - FONT * 2
-    latest = [values[-1] for values, _, _ in series]
-    if ends and kind != "bar":
+    longest = letters * font
+    turned = look["x_angle"]
+    left = max(max(width_of(name) for name in names) * font + 2, 0 if turned else longest / 2)
+    if look["y_title"]:
+        left += font * 1.5
+    right = width - (font * 0.5 if turned else max(longest / 2, font * 0.5))
+    if legend and look["legend_at"] == "right":
+        right = min(right, width - max(width_of(item[1]) for item in series) * font - 7)
+    under = font * 2
+    if turned:
+        under = font + longest * math.sin(math.radians(turned)) + font * 0.4
+    if look["x_title"]:
+        under += font * 1.5
+    if legend and look["legend_at"] == "bottom":
+        under += font * 1.7
+    bottom = height - under
+    latest = [values[-1] for values, *_ in (piled if stacked else series)]
+    if ends and kind not in ("bar", "scatter"):
         room = [width_of(ends(value)) for value in latest if value is not None]
-        right = min(right, width - max(room, default=0) * FONT * 1.1 - 3)
+        right = min(right, width - max(room, default=0) * font * 1.1 - 3)
     if kind in ("bar", "columns"):
         slot = (right - left) / len(labels)
         places = [left + slot * (n + 0.5) for n in range(len(labels))]
@@ -152,95 +286,292 @@ def chart_svg(
 
     out = [
         f'<svg class="chart" viewBox="0 0 {width:.2f} {height:.2f}" width="{width:.2f}mm" '
+        f'height="{height:.2f}mm" font-size="{font:.2f}" font-weight="600" fill="{ink}" role="img">'
+        if look != LOOK
+        else f'<svg class="chart" viewBox="0 0 {width:.2f} {height:.2f}" width="{width:.2f}mm" '
         f'height="{height:.2f}mm" font-size="{FONT}" font-weight="600" fill="{INK}" role="img">'
     ]
+    if look["background"]:
+        out.append(
+            f'<rect x="{left:.2f}" y="{top:.2f}" width="{right - left:.2f}" '
+            f'height="{bottom - top:.2f}" fill="{look["background"]}"/>'
+        )
+    if look["title"]:
+        out.append(words(0, font * 1.15, look["title"], size=font * 1.3, weight=700, color=ink))
+    if look["y_title"]:
+        middle = (top + bottom) / 2
+        out.append(
+            f'<text transform="translate({font * 0.9:.2f},{middle:.2f}) rotate(-90)" '
+            f'text-anchor="middle" font-weight="400">{escape(look["y_title"])}</text>'
+        )
     for mark, name in zip(marks, names, strict=True):
         y = level(mark)
+        if look["grid"] in ("y", "both"):
+            out.append(
+                f'<path d="M{left:.2f},{y:.2f}H{right:.2f}" stroke="{lines}" stroke-width=".25"/>'
+            )
         out.append(
-            f'<path d="M{left:.2f},{y:.2f}H{right:.2f}" stroke="{GRID}" stroke-width=".25"/>'
-            f'<text x="{left - 1.5:.2f}" y="{y + FONT * 0.35:.2f}" text-anchor="end">'
+            f'<text x="{left - 1.5:.2f}" y="{y + font * 0.35:.2f}" text-anchor="end">'
             f"{escape(name)}</text>"
         )
+    if look["grid"] in ("x", "both"):
+        out += [f'<path d="M{x:.2f},{top:.2f}V{bottom:.2f}" stroke="{lines}" stroke-width=".25"/>'
+                for x in places]  # fmt: skip
     # Make the labels smaller if that fits them all in. Otherwise leave some out.
     # As if there were at least 10, so that charts of the same size have the same labels.
     room = (right - left) / max(9, len(labels) - (kind not in ("bar", "columns"))) - 0.8
-    small = min(FONT, max(SMALLEST, room / letters)) if letters else FONT
-    every = max(1, math.ceil(letters * small / max(room, 0.1) - 0.001))
+    if turned:
+        small, every = font, max(1, math.ceil(font * 1.2 / max(room, 0.1)))
+    else:
+        small = min(font, max(SMALLEST, room / letters)) if letters else font
+        every = max(1, math.ceil(letters * small / max(room, 0.1) - 0.001))
     shown = list(range(len(labels) - 1, -1, -every))
     if len(shown) > 1:
         shown[-1] = 0  # always show where it starts
+    below = bottom + font * 1.5 if look != LOOK else height - FONT * 0.5
     for position in shown:
+        if turned:
+            out.append(
+                f'<text transform="translate({places[position]:.2f},{bottom + font * 1.1:.2f}) '
+                f'rotate(-{turned})" font-size="{small:.2f}" text-anchor="end">'
+                f"{escape(labels[position])}</text>"
+            )
+            continue
         out.append(
-            f'<text x="{places[position]:.2f}" y="{height - FONT * 0.5:.2f}" '
+            f'<text x="{places[position]:.2f}" y="{below:.2f}" '
             f'font-size="{small:.2f}" text-anchor="middle">{escape(labels[position])}</text>'
         )
+    if look["x_title"]:
+        y = height - (font * 1.9 if legend and look["legend_at"] == "bottom" else font * 0.3)
+        out.append(words((left + right) / 2, y, look["x_title"], "middle", font, 400, ink))
 
     base = level(0) if low < 0 < high else level(low)
+    if look["axis_line"]:
+        out.append(
+            f'<path d="M{left:.2f},{top:.2f}V{bottom:.2f}M{left:.2f},{base:.2f}H{right:.2f}" '
+            f'stroke="{ink}" stroke-width=".3" fill="none"/>'
+        )
     if kind == "columns":
-        out += columns(series, band, places, slot, level, base, labels, dashed)
+        out += columns(
+            [item[:3] for item in series], band, places, slot, level, base, labels, dashed
+        )
         series_drawn = []
     else:
         out += band_path(band, places, level, top, bottom)
-        series_drawn = series
-    for order, (values, _, color) in enumerate(series_drawn):
+        series_drawn = piled if stacked else [(*item, None) for item in series]
+    for order, (values, _, color, style, bottoms) in enumerate(series_drawn):
+        opacity = style.get("opacity", 100)
+        fade = f' opacity="{opacity / 100:g}"' if opacity < 100 else ""
         if kind == "bar":
-            bar = slot * 0.75 / len(series)
-            for place, value in zip(places, values, strict=True):
-                if value is not None:
-                    x = place - slot * 0.375 + bar * order
-                    y = level(value)
-                    out.append(
-                        f'<rect x="{x:.2f}" y="{min(y, base):.2f}" width="{bar:.2f}" '
-                        f'height="{max(abs(base - y), 0.1):.2f}" fill="{color}"/>'
+            share = look["bar_width"] / 100
+            bar = slot * share / (1 if stacked else len(series))
+            for n, (place, value) in enumerate(zip(places, values, strict=True)):
+                if value is None or (stacked and value == bottoms[n]):
+                    continue
+                x = place - slot * share / 2 + (0 if stacked else bar * order)
+                y, start = level(value), level(bottoms[n]) if stacked else base
+                out.append(
+                    f'<rect x="{x:.2f}" y="{min(y, start):.2f}" width="{bar:.2f}" '
+                    f'height="{max(abs(start - y), 0.1):.2f}" fill="{color}"{fade}/>'
+                )
+                if look["point_labels"]:
+                    shown_value = value - bottoms[n] if stacked else value
+                    y_text = (
+                        (y + start) / 2 + font * 0.35 if stacked else min(y, start) - font * 0.3
                     )
+                    shade = ink_on(color) if stacked else ink
+                    text = say(shown_value)
+                    out.append(words(x + bar / 2, y_text, text, "middle", font * 0.85, 400, shade))
             continue
+        thick = style.get("width", 0.9)
+        pattern = DASHES.get(style.get("dash", "solid"), "")
+        shape = style.get("marker") or ("circle" if kind == "scatter" else "none")
+        size = style.get("marker_size", 1.2 if kind == "scatter" else 1)
+        fill = (
+            (kind == "area" and order == 0 and not stacked)
+            or style.get("fill")
+            or (stacked and kind == "area")
+        )
         for run in runs(values):
             points = [(places[n], level(values[n])) for n in run]
-            if len(points) == 1:
+            if len(points) == 1 and shape == "none":
                 x, y = points[0]
                 out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".8" fill="{color}"/>')
-                continue
-            path = curve(points, top, bottom)
-            if kind == "area" and order == 0:
-                out.append(
-                    f'<path d="{path}L{points[-1][0]:.2f},{base:.2f}H{points[0][0]:.2f}Z" '
-                    f'fill="{color}" fill-opacity=".5"/>'
-                )
-            # A line into a dashed year is dashed. Draw each stretch from the same curve.
-            pieces = path.split("C")
-            for at, piece in stretches(pieces, points, [labels[n] in dashed for n in run]):
-                dash = ' stroke-dasharray="2 1.2"' if at else ""
-                out.append(
-                    f'<path d="{piece}" fill="none" stroke="{color}" stroke-width=".9"{dash}/>'
-                )
+            elif len(points) > 1 and kind != "scatter":
+                path = line_path(points, top, bottom, look["curve"])
+                if fill:
+                    if stacked:
+                        under_line = [(places[n], level(bottoms[n])) for n in reversed(run)]
+                        back = line_path(under_line, top, bottom, look["curve"])
+                        out.append(
+                            f'<path d="{path}L{back[1:]}Z" fill="{color}" fill-opacity=".5"{fade}/>'
+                        )
+                    else:
+                        strength = ".5" if order == 0 and kind == "area" else ".3"
+                        out.append(
+                            f'<path d="{path}L{points[-1][0]:.2f},{base:.2f}H{points[0][0]:.2f}Z" '
+                            f'fill="{color}" fill-opacity="{strength}"{fade}/>'
+                        )
+                # A line into a dashed year is dashed. Draw each stretch from the same curve.
+                pieces = path.split("C")
+                flags = [labels[n] in dashed for n in run]
+                if look["curve"] == "steps":
+                    pieces, flags = [path], [False] * len(run)
+                for at, piece in stretches(pieces, points, flags):
+                    dash = (
+                        ' stroke-dasharray="2 1.2"'
+                        if at
+                        else (f' stroke-dasharray="{pattern}"' if pattern else "")
+                    )
+                    caps = ' stroke-linecap="round"' if style.get("dash") == "dot" else ""
+                    wide = ".9" if thick == 0.9 else f"{thick:g}"
+                    out.append(
+                        f'<path d="{piece}" fill="none" stroke="{color}" '
+                        f'stroke-width="{wide}"{dash}{caps}{fade}/>'
+                    )
+            if shape != "none":
+                out += [marker(shape, x, y, size, color) for x, y in points]
+            if look["point_labels"]:
+                for n in run:
+                    shown_value = values[n] - bottoms[n] if stacked else values[n]
+                    y = level(values[n]) - max(size, 1) - font * 0.3
+                    out.append(
+                        words(places[n], y, say(shown_value), "middle", font * 0.85, 400, ink)
+                    )
     if ends and kind == "columns":
         # Beside the last column: the council's value, then the others' in their colours
         x = places[-1] + slot * 0.42
         found = [(level(v), v, n) for n, v in enumerate(latest) if v is not None]
         found.sort()
-        spots = apart([y for y, *_ in found], FONT * 1.25, top, bottom)
+        spots = apart([y for y, *_ in found], font * 1.25, top, bottom)
         for y, (_, value, order) in zip(spots, found, strict=True):
-            weight, shade = (400, MUTED) if order else (700, INK)
-            out.append(words(x + 1.2, y + FONT * 0.35, ends(value), weight=weight, color=shade))
-    elif ends and kind != "bar":
+            weight, shade = (400, MUTED) if order else (700, ink)
+            out.append(words(x + 1.2, y + font * 0.35, ends(value), "start", font, weight, shade))
+    elif ends and kind not in ("bar", "scatter"):
         marks = [(level(v), v, s[2], n) for n, (v, s) in enumerate(zip(latest, series, strict=True))
                  if v is not None]  # fmt: skip
         out += [dot(right, y, color) for y, _, color, _ in reversed(marks)]
         marks.sort()
         # Keep the numbers apart when the lines end close together.
-        spots = apart([y for y, *_ in marks], FONT * 1.25, top, bottom)
+        spots = apart([y for y, *_ in marks], font * 1.25, top, bottom)
         for y, (_, value, _, order) in zip(spots, marks, strict=True):
-            weight, shade = (400, MUTED) if order else (700, INK)
-            out.append(words(right + 2.4, y + FONT * 0.35, ends(value), weight=weight, color=shade))
+            weight, shade = (400, MUTED) if order else (700, ink)
+            out.append(
+                words(right + 2.4, y + font * 0.35, ends(value), "start", font, weight, shade)
+            )
     if legend:
-        x = left
-        for _, label, color in series:
+        out += legend_marks(series, look, font, left, right, top, height, title)
+    return "".join(out) + "</svg>"
+
+
+def legend_marks(series, look, font, left, right, top, height, title) -> list[str]:
+    """The legend: along the top (as before), along the bottom, or down the right."""
+    out, at = [], look["legend_at"]
+    x, y = left, title + font * 0.35
+    if at == "bottom":
+        y = height - font * 1.15
+    elif at == "right":
+        x, y = right + 3, top
+    for _, label, color, style in series:
+        dash = DASHES.get(style.get("dash", "solid"), "")
+        if dash and at != "top":
+            sample = (
+                f'<path d="M{x:.2f},{y + 0.5:.2f}h4" stroke="{color}" stroke-width="1" '
+                f'stroke-dasharray="{dash}"/>'
+            )
+        else:
+            sample = f'<rect x="{x:.2f}" y="{y:.2f}" width="4" height="1" fill="{color}"/>'
+        if at == "top" and look == LOOK:
             out.append(
                 f'<rect x="{x:.2f}" y="{FONT * 0.35:.2f}" width="4" height="1" fill="{color}"/>'
                 f'<text x="{x + 5:.2f}" y="{FONT * 1.05:.2f}">{escape(label)}</text>'
             )
-            x += 9 + width_of(label) * FONT
-    return "".join(out) + "</svg>"
+        else:
+            out.append(
+                f'{sample}<text x="{x + 5:.2f}" y="{y + font * 0.7:.2f}">{escape(label)}</text>'
+            )
+        if at == "right":
+            y += font * 1.5
+        else:
+            x += 9 + width_of(label) * font
+    return out
+
+
+def pie_svg(labels, values, colors, width, height, donut=False, say=None, look=None) -> str:
+    """A share of the whole for each row, as slices, with a legend beside it. `colors` are used
+    in turn for the slices drawn."""
+    look = clean_look(look)
+    font = look["text_size"] * 0.3528 if look["text_size"] else FONT
+    ink = look["text_color"] or INK
+    drawn = [(label, value) for label, value in zip(labels, values, strict=False)
+             if value is not None and value > 0][:60]  # fmt: skip
+    colors = list(colors) or list(PALETTE)
+    parts = [(label, value, colors[n % len(colors)]) for n, (label, value) in enumerate(drawn)]
+    total = sum(value for _, value, _ in parts)
+    if not parts or not total:
+        return ""
+    say = say or (lambda value: f"{value:g}")
+    title = font * 1.6 if look["title"] else 0
+    key = max(width_of(label) for label, _, _ in parts) * font + font * 6
+    show_key = look["legend_at"] != "none"
+    size = min(height - title, width - (key if show_key else 0)) - 1
+    if size < 5:
+        size, show_key = min(width, height - title) - 1, False
+    r = size / 2
+    cx, cy = r + 0.5, title + r + 0.5
+    out = (
+        [words(0, font * 1.15, look["title"], size=font * 1.3, weight=700, color=ink)]
+        if look["title"]
+        else []
+    )
+    angle = -math.pi / 2
+    for _, value, color in parts:
+        turn = value / total * math.tau
+        if turn >= math.tau - 1e-9:
+            out.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="{color}"/>')
+        else:
+            x0, y0 = cx + r * math.cos(angle), cy + r * math.sin(angle)
+            x1, y1 = cx + r * math.cos(angle + turn), cy + r * math.sin(angle + turn)
+            big = 1 if turn > math.pi else 0
+            out.append(
+                f'<path d="M{cx:.2f},{cy:.2f}L{x0:.2f},{y0:.2f}A{r:.2f},{r:.2f} 0 {big} 1 '
+                f'{x1:.2f},{y1:.2f}Z" fill="{color}" stroke="#fff" stroke-width=".3"/>'
+            )
+        if look["point_labels"] and turn > 0.3:
+            middle = angle + turn / 2
+            spot = r * (0.78 if donut else 0.62)
+            x, y = cx + spot * math.cos(middle), cy + spot * math.sin(middle) + font * 0.35
+            share = f"{value / total:.0%}"
+            out.append(words(x, y, share, "middle", font * 0.85, 700, ink_on(color)))
+        angle += turn
+    if donut:
+        out.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r * 0.55:.2f}" fill="#fff"/>')
+        out.append(words(cx, cy + font * 0.4, say(total), "middle", font * 1.1, 700, ink))
+    if show_key:
+        room = max(1, int((height - title) // (font * 1.45)))
+        listed = parts if len(parts) <= room else parts[: room - 1]
+        x, y = size + 3, title + max(font, (size - len(listed) * font * 1.45) / 2)
+        if len(listed) < len(parts):
+            more = len(parts) - len(listed)
+            out.append(words(x + font * 1.4, y + len(listed) * font * 1.45, f"and {more} more",
+                             size=font, weight=400, color=MUTED))  # fmt: skip
+        for label, value, color in listed:
+            out.append(
+                f'<rect x="{x:.2f}" y="{y - font * 0.75:.2f}" width="{font * 0.9:.2f}" '
+                f'height="{font * 0.9:.2f}" rx=".3" fill="{color}"/>'
+            )
+            out.append(
+                words(
+                    x + font * 1.4,
+                    y,
+                    f"{label}  {value / total:.0%}",
+                    size=font,
+                    weight=400,
+                    color=ink,
+                )
+            )
+            y += font * 1.45
+    return canvas(width, height, out, "chart pie")
 
 
 def band_path(band, places, level, top, bottom) -> list[str]:

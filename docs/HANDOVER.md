@@ -76,6 +76,11 @@
   chip). Conditions and style rules compile to `test()`; summaries and calculations to `summary()` and `calc()`
   (render kernel). New style settings write CSS only when changed, so older designs and the ready-made report render
   exactly as before. Report theme in `Report.theme` (reports 0002). Nothing about it has been seen by the user yet.
+  Charts (user's follow-up: "everything possible in Plotly" in the GUI): `charts.LOOK` and each series' `style`,
+  cleaned by `clean_look`/`clean_series_style` both when saved and when drawn (people's own code can pass anything);
+  scatter, pie and ring. Charts stay our own SVG (no scripts in reports, sharp in PDFs), so it covers Plotly's
+  static styling, not its interactivity (hover, zoom), which a PDF can't use. With the default look the SVG is byte
+  for byte as before (checked on 320 random charts). Snippets are listed by name under Add (user's choice: left bar).
 - **Old SSD volume dropped** (2026-12-28, 0.10.3 prepared, not promoted: the user moved on to the designer): the user checked 0.10.2 and asked to remove the old volume. The
   stack's `/data` is a tmpfs; after redeploying, the user removes the `<stack>_data` volume in Portainer.
 - **All data on the HDD** (2026-12-28, in 0.10.2, live and checked by the user): user's request. The release stack mounts the HDD folder

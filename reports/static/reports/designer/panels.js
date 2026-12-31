@@ -173,7 +173,93 @@ function snippetContent(item) {
 }
 
 const KINDS = [["line", "Lines"], ["area", "Lines, the first one filled"], ["bar", "Bars"], ["columns", "Columns, with marks for the others"],
+  ["scatter", "Points only"], ["pie", "Pie, a slice for each row"], ["donut", "Ring, a slice for each row, with the total"],
   ["across", "Bars across, one for each row"], ["rank", "Rank over time, 1 at the top"], ["small", "Small line, no axis"], ["share", "One bar, split by count"]];
+const LOOK = {
+  title: "", x_title: "", y_title: "", text_size: 0, text_color: "", grid: "y", grid_color: "", axis_line: false, background: "",
+  legend_at: "top", curve: "smooth", point_labels: false, stack: false, bar_width: 75, ticks: 0, x_angle: 0, colors: [],
+};
+const AXES = ["area", "line", "bar", "columns", "scatter"], PIES = ["pie", "donut"];
+const DASH = [["solid", "Solid"], ["dash", "Dashes"], ["dot", "Dots"], ["dashdot", "Dash and dot"], ["long", "Long dashes"]];
+const MARKER = [["", "Automatic"], ["none", "None"], ["circle", "Circles"], ["square", "Squares"], ["diamond", "Diamonds"], ["triangle", "Triangles"], ["cross", "Crosses"]];
+const SLICES = ["#5d2381", "#23815d", "#2b4563", "#c25700", "#0f6cbd", "#a4262c", "#7a7a7a", "#8a6d00"];
+
+// How one series is drawn: only the settings that differ from the default are kept.
+function seriesLook(line, kind) {
+  line.style ||= {};
+  const style = line.style;
+  const view = new Proxy(style, {
+    get: (target, key) => target[key] ?? { width: 0.9, dash: "solid", marker: "", marker_size: kind === "scatter" ? 1.2 : 1, opacity: 100, fill: false }[key],
+    set: (target, key, value) => {
+      const plain = { width: 0.9, dash: "solid", marker: "", marker_size: kind === "scatter" ? 1.2 : 1, opacity: 100, fill: false }[key];
+      if (value === plain || value === "" || Number.isNaN(value)) delete target[key]; else target[key] = value;
+      return true;
+    },
+  });
+  const parts = [amountField("Opacity", view, "opacity", "%", { min: 5, max: 100, step: 5 })];
+  if (kind !== "bar") {
+    if (kind !== "scatter") {
+      parts.unshift(amountField("Line width", view, "width", "pt", { min: 0.1, max: 5, step: 0.1 }),
+        field("Line", select(view, "dash", DASH), { all: false }));
+      parts.push(tick(view, "fill", "Fill below the line"));
+    }
+    parts.push(field("Points", select(view, "marker", MARKER), { all: false }),
+      amountField("Point size", view, "marker_size", "mm", { min: 0.3, max: 5, step: 0.1 }));
+  }
+  return section("How it's drawn", [grid(...parts)], { open: false, id: "series-look" });
+}
+
+function chartLook(item) {
+  const kind = item.kind, pie = PIES.includes(kind), source = sourceFor(item);
+  if (!AXES.includes(kind) && !pie) return [hint("This kind of chart has a fixed look, apart from its colours and size.")];
+  item.look = { ...LOOK, ...(item.look || {}) };
+  const look = item.look;
+  if (item.legend === false) { look.legend_at = "none"; item.legend = true; } // the older switch
+  const sections = [
+    section("Titles", [
+      textEditor(look, "title", () => source, { single: true, label: "Title above the chart", placeholder: "None" }),
+      pie ? null : textEditor(look, "x_title", () => source, { single: true, label: "Title along the bottom", placeholder: "None" }),
+      pie ? null : textEditor(look, "y_title", () => source, { single: true, label: "Title up the side", placeholder: "None" }),
+    ], { id: "chart-titles" }),
+    section("Text", [grid(
+      amountField("Size", look, "text_size", "pt", { min: 0, max: 24, step: 0.5 }),
+      colour(look, "text_color", "Colour"),
+      hint("Size 0 is the usual size, a little over 8 pt."))], { open: false, id: "chart-text" }),
+    section("Legend", [grid(
+      field("Where", choices(look, "legend_at", [["top", "Top"], ["bottom", "Bottom"], ["right", "Right"], ["none", "None"]], { label: "Legend" })),
+      tick(look, "point_labels", pie ? "Each slice's share on it" : "A value on each point or bar"))], { open: false, id: "chart-legend" }),
+  ];
+  if (pie) {
+    look.colors = look.colors.length ? look.colors : [...SLICES];
+    const swatches = look.colors.map((_, index) => {
+      const holder = { get value() { return look.colors[index]; }, set value(colour) { look.colors[index] = colour; } };
+      return colour(holder, "value", `Slice ${index + 1}`, { none: false });
+    });
+    sections.push(section("Slice colours", [grid(...swatches),
+      make("div", { className: "actions all" },
+        look.colors.length < 12 ? button("Add a colour", () => { look.colors.push(SLICES[look.colors.length % SLICES.length]); hooks.changed(); hooks.panel(); }) : null,
+        look.colors.length > 1 ? button("Remove the last", () => { look.colors.pop(); hooks.changed(); hooks.panel(); }, "subtle") : null),
+      hint("Used in turn, one for each row. With more rows than colours they start again.")], { open: false, id: "chart-slices" }));
+    return sections;
+  }
+  sections.push(
+    section("Axes and grid", [grid(
+      field("Gridlines", choices(look, "grid", [["y", "Across"], ["x", "Up"], ["both", "Both"], ["none", "None"]], { label: "Gridlines" })),
+      colour(look, "grid_color", "Gridline colour"),
+      tick(look, "axis_line", "Draw the axis lines"),
+      amountField("About this many steps", look, "ticks", "", { min: 0, max: 20, step: 1 }),
+      amountField("Turn the labels along the bottom", look, "x_angle", "°", { min: 0, max: 90, step: 15 }),
+      colour(look, "background", "Plot background"),
+      hint("0 steps chooses for the size of the chart."))], { open: false, id: "chart-axes" }),
+    section(kind === "bar" ? "Bars" : "Lines", [grid(
+      kind === "bar" ? amountField("Bar width", look, "bar_width", "% of the space", { min: 10, max: 100, step: 5 })
+        : kind === "scatter" || kind === "columns" ? null
+          : field("Shape", choices(look, "curve", [["smooth", "Smooth"], ["straight", "Straight"], ["steps", "Steps"]], { label: "Line shape" })),
+      ["bar", "area", "line"].includes(kind) ? tick(look, "stack", kind === "bar" ? "Stack the bars" : "Stack the lines, each on the one before") : null)],
+    { open: false, id: "chart-lines" }));
+  return sections;
+}
+
 
 // A chart setting: automatic, a number, or taken from a column (stored as @column).
 function settingField(item, key, label, source, { auto = "Automatic", numbers = true } = {}) {
@@ -191,19 +277,21 @@ function settingField(item, key, label, source, { auto = "Automatic", numbers = 
 function chartContent(item) {
   const source = sourceFor(item), kind = item.kind, share = kind === "share", one = ["small", "rank", "across"].includes(kind);
   const parts = [grid(field("Kind of chart", select(item, "kind", KINDS, { after: hooks.panel })),
-    kind === "across" ? field("Names from", select(item, "across", namesOf(source)))
+    kind === "across" || PIES.includes(kind) ? field("Names from", select(item, "across", namesOf(source)))
       : kind === "small" ? field("First and last label from", select(item, "across", withNone("No labels", namesOf(source))))
         : share ? null : field("Along the bottom", select(item, "across", namesOf(source))))];
-  const series = item.series.slice(0, one ? 1 : undefined);
-  parts.push(heading(share ? "Parts" : one ? "Shown" : "Lines and bars"));
+  const pie = PIES.includes(kind);
+  const series = item.series.slice(0, one || pie ? 1 : undefined);
+  parts.push(heading(share ? "Parts" : one || PIES.includes(kind) ? "Shown" : "Lines and bars"));
   parts.push(...list(series, (line, index) => make("div", { className: "part" },
     make("div", { className: "line" }, make("span", {}, share ? `Part ${index + 1}` : one ? "Values" : `Series ${index + 1}`),
       index ? button("Up", () => { move(item.series, index, index - 1); hooks.changed(); hooks.panel(); }, "subtle") : null,
       button("Remove", () => { item.series.splice(index, 1); hooks.changed(); hooks.panel(); }, "subtle")),
     grid(field(share ? "Count rows where this column" : "Column", select(line, "column", share ? namesOf(source) : numbersOf(source)), { all: !share && one }),
       one ? null : share ? field("says", input(line, "label"), { all: false }) : textEditor(line, "label", () => source, { single: true, label: "Name in the legend", placeholder: line.column }),
-      kind === "across" && item.signs ? null : colour(line, "color", "Colour", { none: false }))), {
-    add: one && item.series.length ? null : () => {
+      kind === "across" && item.signs || pie ? null : colour(line, "color", "Colour", { none: false })),
+    AXES.includes(kind) && kind !== "columns" ? seriesLook(line, kind) : null), {
+    add: (one || pie) && item.series.length ? null : () => {
       const name = (share ? namesOf(source) : numbersOf(source))[item.series.length] ?? (share ? namesOf(source) : numbersOf(source))[0];
       if (!name) return;
       const palette = ["#5d2381", "#23815d", "#2b4563", "#c25700", "#0f6cbd", "#a4262c", "#7a7a7a", "#8a6d00"];
@@ -226,12 +314,14 @@ function chartContent(item) {
       hint("Taking it from a column allows for years when some councils are missing.")));
   } else if (kind === "small") {
     parts.push(heading("Axis"), grid(settingField(item, "low", "From", source, { auto: "Fill the height" }), settingField(item, "high", "To", source)));
+  } else if (PIES.includes(kind)) {
+    parts.push(heading("Numbers"), grid(formatField(item, "format", source)));
   } else if (!share) {
     parts.push(heading("Axis"), grid(settingField(item, "low", "From", source, { auto: "0" }), settingField(item, "high", "To", source, { auto: "The highest value" }),
       formatField(item, "format", source),
       valueEditor(item, "dashed", () => source, { label: "Dashed periods", column: item.across, several: true }),
-      tick(item, "legend", "Show the legend"), kind === "bar" ? null : tick(item, "ends", "Show the latest values at the ends")));
-    if (kind !== "bar") {
+      kind === "bar" || kind === "scatter" ? null : tick(item, "ends", "Show the latest values at the ends")));
+    if (kind !== "bar" && kind !== "scatter") {
       const [low, high] = (item.band || ";").split(";");
       const band = { low, high };
       const set = () => { item.band = band.low && band.high ? `${band.low};${band.high}` : ""; };
@@ -241,6 +331,7 @@ function chartContent(item) {
         hint("Such as the lowest and highest in the family group. Lines get a band, columns a whisker.")));
     }
   }
+  parts.push(heading("Look"), ...chartLook(item));
   return parts;
 }
 

@@ -429,6 +429,38 @@ class RenderTests(SignedIn, TestCase):
         self.assertIn('class="item text page-text-2 rule-1"', found["html"])
         self.assertNotIn("never", found["html"])
 
+    def test_chart_look(self):
+        def chart(data, **more):
+            return {**element("chart", data), **more}
+
+        data = {"source": "Figures / Latest", "filters": [], "sort": "code"}
+        style = {"dash": "dot", "marker": "square", "width": 2, "evil": "x"}
+        styled = {"column": "value", "label": "V", "color": "#123456", "style": style}
+        look = {"title": "Rank of {{ vars.council }}", "grid": "both", "legend_at": "bottom",
+                "curve": "steps", "background": "red;}", "text_size": 99}  # fmt: skip
+        body = clean_body({"elements": [
+            chart(data, kind="line", across="code", series=[styled], look=look),
+            chart(data, kind="donut", across="code", series=[styled],
+                    look={"colors": ["#111111", "#222222", "bad"], "point_labels": True}),
+            chart(data, kind="scatter", across="code", series=[styled]),
+        ]})  # fmt: skip
+        line = body["elements"][0]
+        self.assertEqual(
+            line["series"][0]["style"], {"dash": "dot", "marker": "square", "width": 2}
+        )
+        self.assertEqual((line["look"]["background"], line["look"]["text_size"]), ("", 24))
+        self.assertEqual(body["elements"][1]["look"]["colors"], ["#111111", "#222222"])
+        found = self.render(self.page(body=body, use_code=False))
+        self.assertIn(">Rank of Fife &amp; co<", found["html"])
+        self.assertIn('stroke-dasharray=".25 1"', found["html"])
+        self.assertIn('class="chart pie"', found["html"])
+        self.assertIn('fill="#222222"', found["html"])
+        # Unchanged settings write nothing, so older designs compile as before.
+        plain = chart(data, kind="line", across="code", series=[{"column": "value"}])
+        html, _ = compile_body(clean_body({"elements": [plain]}), "page", (420, 297), {})
+        self.assertNotIn("look=", html)
+        self.assertIn('"#5d2381")', html)
+
     def test_mistakes_are_explained(self):
         for html, message in (
             ("ok\n{{ 1 + }}", "P, line 2: unexpected"),

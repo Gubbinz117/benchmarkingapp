@@ -17,7 +17,8 @@ import sysconfig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "gold"), os.path.join(HERE, "..", "silver")]
-from charts import across_svg, chart_svg, rank_svg, share_svg, small_svg  # noqa: E402
+import charts  # noqa: E402
+from charts import across_svg, chart_svg, pie_svg, rank_svg, share_svg, small_svg  # noqa: E402
 from formats import format_number, format_ticks  # noqa: E402
 from pictures import badge_svg, picture_svg, theme_icon_svg, trend_svg  # noqa: E402
 from sandbox import SandboxError, lock_down  # noqa: E402
@@ -285,11 +286,30 @@ class Renderer:
     def chart(
         self, rows, series, x, width, height, kind="area", low=None, high=None, format="",
         dashed="", legend=True, ends=False, mark="", mark_color="#5d2381", line="", rank="",
-        signs=False, count="", band="",
+        signs=False, count="", band="", look=None,
     ):  # fmt: skip
-        rows, series = list(rows), list(series)
+        rows, series = list(rows), [tuple(item) for item in series]
         pattern = str(format or "#,##0.##")
         width, height = float(width), float(height)
+        look = dict(look) if isinstance(look, dict) else None
+        if kind in ("pie", "donut"):
+            if not series:
+                return ""
+            column, _, color, *_ = series[0]
+            # One slice a row, named by the column along the bottom, in the series' colours.
+            palette = charts.clean_look(look)["colors"] or [
+                str(self.escape(color)),
+                *charts.PALETTE[1:],
+            ]
+            return self.Markup(
+                pie_svg(
+                    [str(row[x]) if x else "" for row in rows],
+                    [as_number(row[column]) for row in rows],
+                    palette,
+                    width, height, donut=kind == "donut",
+                    say=lambda value: format_number(value, pattern), look=look,
+                )
+            )  # fmt: skip
         if kind in ("small", "rank", "across", "share"):
             return self.Markup(
                 self.other_chart(
@@ -301,8 +321,13 @@ class Renderer:
             chart_svg(
                 [str(row[x]) for row in rows],
                 [
-                    ([as_number(row[column]) for row in rows], str(label), str(self.escape(color)))
-                    for column, label, color in series
+                    (
+                        [as_number(row[item[0]]) for row in rows],
+                        str(item[1]),
+                        str(self.escape(item[2])),
+                        item[3] if len(item) > 3 else {},
+                    )
+                    for item in series
                 ],
                 width,
                 height,
@@ -318,6 +343,8 @@ class Renderer:
                 ]
                 if str(band).count(";") == 1
                 else None,
+                look=look,
+                say=lambda value: format_number(value, pattern),
             )
         )
 
@@ -331,12 +358,12 @@ class Renderer:
             counts = [
                 (str(name), sum(str(row[column]) == str(name) for row in rows),
                  str(self.escape(color)))
-                for column, name, color in series
+                for column, name, color, *_ in series
             ]  # fmt: skip
             return share_svg(counts, width, height)
         if not rows or not series:
             return ""
-        column, label, color = series[0]
+        column, label, color = series[0][:3]
         color = str(self.escape(color))
         values = [as_number(row[column]) for row in rows]
         labels = [str(row[x]) if x else "" for row in rows]

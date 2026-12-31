@@ -15,6 +15,13 @@
   - **Style tab**: font, letter and line spacing, capitals, wrapping, text columns, fill fading to a second colour,
     opacity, border style and sides, round corners, space on each side, shadow, turning. Ready-made styles (title,
     heading, caption, card, banner and more). Tables: heading text colour, stripe colour, lines, cell spacing.
+  - **Chart look**: title, axis titles (with data in them), text size and colour, gridlines across, up, both or
+    none and their colour, axis lines, roughly how many steps, turned labels, a plot background, legend at the top,
+    bottom, right or none, smooth, straight or stepped lines, stacked lines or bars, bar width, a value on each point.
+    Each series: line width, solid, dashed or dotted, points (circles, squares, diamonds, triangles, crosses) and
+    their size, a fill below, opacity. New kinds: points only, pie and ring (with the total in the middle, and slice
+    colours to choose). Charts that weren't changed look exactly as before.
+  - **Snippets listed by name** on the left under Add: click one, or drag it onto the page.
   - **Report style** on the report page: font, text colour and the report's own colours, offered first wherever a
     colour is chosen.
   - **New things to add**: heading, figure, list (a line for each row), box, line, page number, icons.

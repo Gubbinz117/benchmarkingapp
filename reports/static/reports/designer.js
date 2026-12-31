@@ -27,7 +27,7 @@ const PALETTE = [
   ["Text", [["text", "Text"], ["heading", "Heading"], ["number", "Figure"], ["list", "List"]]],
   ["Shapes and pictures", [["box", "Box"], ["line", "Line"], ["image", "Image"]]],
   ["Data", [["table", "Table"], ["chart", "Chart"], ["trend", "Trend arrow"], ["badge", "Rank badge"]]],
-  ["Page", [["pages", "Page number"], ["contents", "Contents"], ["snippet", "Snippet"]]],
+  ["Page", [["pages", "Page number"], ["contents", "Contents"]]],
   ["Advanced", [["html", "Code"]]],
 ];
 
@@ -66,6 +66,18 @@ function newData() {
 const field = (name) => (/^[A-Za-z]\w*$/.test(name) ? `row.${name}` : `row[${JSON.stringify(name)}]`);
 
 function newElement(type, at = null) {
+  if (type.startsWith("snippet:")) {
+    // One of the person's own snippets, at the size it was designed.
+    const found = snippets.find((entry) => String(entry.id) === type.slice(8));
+    const item = newElement("snippet", at);
+    if (found) {
+      const fit = Math.min(1, state.size[0] / (found.size?.[0] || 1), state.size[1] / (found.size?.[1] || 1));
+      Object.assign(item, { snippet: found.id, w: round((found.size?.[0] ?? item.w) * fit), h: round((found.size?.[1] ?? item.h) * fit) });
+      item.x = at ? Math.round(at[0] - item.w / 2) : Math.round((state.size[0] - item.w) / 2);
+      item.y = at ? Math.round(at[1] - item.h / 2) : Math.round((state.size[1] - item.h) / 2);
+    }
+    return item;
+  }
   const [width, height] = state.size;
   const style = structuredClone({ ...DEFAULT_STYLE, size: isSnippet ? 9 : 12 });
   const item = { type, data: null, css: "", style, name: "", hidden: false, locked: false, show_if: null, rules: [] };
@@ -814,6 +826,15 @@ for (const [group, items] of PALETTE) {
     return node;
   });
   $("palette").append(make("div", { className: "palette-group" }, make("span", {}, group), make("div", {}, ...buttons)));
+}
+{
+  const list = snippets.map((entry) => {
+    const node = button(entry.name, () => add(newElement(`snippet:${entry.id}`)), "", { draggable: true, title: `Add the snippet ${entry.name}: click, or drag it onto the page` });
+    node.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/x-element", `snippet:${entry.id}`); event.dataTransfer.effectAllowed = "copy"; });
+    return node;
+  });
+  $("palette").append(make("div", { className: "palette-group snippets" }, make("span", {}, "Snippets"),
+    list.length ? make("div", {}, ...list) : make("p", { className: "hint" }, "None yet. Make them on the Reports page.")));
 }
 $("undo").addEventListener("click", () => travel(-1));
 $("redo").addEventListener("click", () => travel(1));

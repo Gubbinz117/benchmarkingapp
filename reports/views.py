@@ -360,7 +360,9 @@ def design_page(request, pk):
             for dataset in own_datasets(request).defer("content")
         ],
         "snippets": [
-            {"id": key, "name": name} for key, name in names(request).items() if key != design.pk
+            {"id": item.pk, "name": item.name, "size": list(item.size)}
+            for item in own(request, Design).filter(kind=Design.Kind.SNIPPET).order_by("name")
+            if item.pk != design.pk
         ],
         "images": list(own(request, Image).values("id", "name")),
         "pictures": PICTURES,

@@ -10,6 +10,7 @@ import json
 import keyword
 import re
 
+from .charts import LOOK, clean_look, clean_series_style
 from .pictures import NAMES as PICTURES
 from .pictures import THEMES
 
@@ -282,11 +283,14 @@ def clean_element(item: dict, number_: int) -> dict:
             result["mark_color"] = colour(item.get("mark_color")) or "#5d2381"
             result |= {name: text(str(item.get(name) or "")) for name in ("low", "high")}
             result["legend"] = item.get("legend") is not False
+            look = item.get("look") if isinstance(item.get("look"), dict) else {}
+            result["look"] = clean_look({**look, **{n: text(look.get(n), 200) for n in LOOK_TEXT}})
             result["series"] = [
                 {
                     "column": text(line.get("column")),
                     "label": text(line.get("label")),
                     "color": colour(line.get("color")) or "#5d2381",
+                    "style": clean_series_style(line.get("style")),
                 }
                 for line in items(item.get("series"), 8)
                 if text(line.get("column"))
@@ -317,8 +321,25 @@ def clean_element(item: dict, number_: int) -> dict:
     return result
 
 
-KINDS = ("area", "line", "bar", "columns", "small", "rank", "across", "share")
-NO_AXIS = ("small", "share")  # these need no column along the bottom
+KINDS = (
+    "area",
+    "line",
+    "bar",
+    "columns",
+    "scatter",
+    "pie",
+    "donut",
+    "small",
+    "rank",
+    "across",
+    "share",
+)
+NO_AXIS = ("small", "share")
+LOOK_TEXT = (
+    "title",
+    "x_title",
+    "y_title",
+)  # may hold data, as chips  # these need no column along the bottom
 
 
 def clean_body(body) -> dict:
@@ -536,7 +557,9 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
                 return ""
             series = ",\n    ".join(
                 f"({literal(line['column'])}, {expression(line['label'] or line['column'])}, "
-                f"{literal(line['color'])})"
+                f"{literal(line['color'])}"
+                + (f", {json.dumps(line['style'])}" if line.get("style") else "")
+                + ")"
                 for line in item["series"]
             )
             options = [f"kind={literal(item['kind'])}", f"x={literal(item['across'])}"]
@@ -561,6 +584,13 @@ def inner(item: dict, size: tuple[str, str], snippets: dict[int, str]) -> str:
                     options.append("signs=true")
             if not item["legend"]:
                 options.append("legend=false")
+            look = item.get("look") or LOOK
+            if changed := {n: v for n, v in look.items() if v != LOOK[n]}:
+                pairs = [
+                    f"{literal(n)}: {expression(v) if n in LOOK_TEXT else json.dumps(v)}"
+                    for n, v in changed.items()
+                ]
+                options.append(f"look={{{', '.join(pairs)}}}")
             options.append(size_arguments)
             return f"{{{{ chart(rows, [\n    {series}\n  ], {', '.join(options)}) }}}}"
         case "table":
