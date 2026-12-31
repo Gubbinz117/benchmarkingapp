@@ -62,6 +62,20 @@ document.addEventListener("click", (event) => {
   copyLink(target, address.href);
 });
 
+// Copy a piece of text shown on the page: a token, an address, a key (<button data-copy="...">).
+document.addEventListener("click", async (event) => {
+  const target = event.target.closest("[data-copy]");
+  if (!target) return;
+  let said = "Copied";
+  try {
+    await navigator.clipboard.writeText(target.dataset.copy);
+  } catch {
+    said = "Couldn't copy: select the text instead";
+  }
+  target.dataset.done = said;
+  setTimeout(() => { delete target.dataset.done; }, 2000);
+});
+
 // Saving a view saves the address as it is now, with any card or panel opened since.
 for (const field of document.querySelectorAll("[data-address-now]")) {
   field.form.addEventListener("submit", () => { field.value = location.pathname + location.search + location.hash; });

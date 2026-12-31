@@ -324,6 +324,9 @@ class TokenPageTests(SignedIn, TestCase):
         page = self.client.post(confirm.url, {"password": "correct-horse-42"})
         text = page.context["text"]
         self.assertContains(page, text)
+        # Shown whole with a Copy button; "key" is a chart legend's swatch, under an inch wide.
+        self.assertContains(page, f'<button type="button" data-copy="{text}">Copy</button>')
+        self.assertNotContains(page, 'class="key"')
         self.assertNotContains(self.client.get("/connect/"), text)
         headers = {"Authorization": f"Bearer {text}"}
         self.client.logout()

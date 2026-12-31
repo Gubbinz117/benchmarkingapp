@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: tokens, the API address and the two-step sign-in key showed one character per line** on the Connect
+  and two-step pages (a chart style shared their name). They now show whole, each with a Copy button.
 - **Flows: nearly everything pandas does to a table, as blocks** (no code needed; formulas stay as the extra):
   - **New blocks**: Keep rows by position, Random sample, Remove rows with blanks, Reorder columns, Replace values,
     Tidy text, Take part of the text, Date parts (incl. financial year), Quick calculation, Conditional column

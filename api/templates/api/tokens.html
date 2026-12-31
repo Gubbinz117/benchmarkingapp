@@ -6,7 +6,7 @@
 {% if new %}
 <div class="message success" role="status">
   <strong>Copy this token now. It won't be shown again.</strong><br>
-  <code class="key">{{ text }}</code><br>
+  <span class="copyable"><code class="copy-text">{{ text }}</code> <button type="button" data-copy="{{ text }}">Copy</button></span><br>
   {{ new.name }}, works until {{ new.expires_at|date:"j M Y" }}.
 </div>{% endif %}
 <h2>Your tokens</h2>
@@ -34,7 +34,7 @@
 <h2>Power BI and Excel</h2>
 <ol class="steps">
   <li>In Power BI choose <strong>Get data</strong>, then <strong>OData feed</strong>. In Excel: <strong>Data</strong>, <strong>Get Data</strong>, <strong>From Other Sources</strong>, <strong>From OData Feed</strong>.</li>
-  <li>Enter this address:<br><code class="key">{{ root }}</code></li>
+  <li>Enter this address:<br><span class="copyable"><code class="copy-text">{{ root }}</code> <button type="button" data-copy="{{ root }}">Copy</button></span></li>
   <li>Choose <strong>Basic</strong>. Enter your username, and the token as the password.</li>
   <li>Tick the tables you want. Link <code>Indicators</code> to the others by <code>code</code>.</li>
 </ol>
@@ -47,7 +47,7 @@
   <thead><tr><th>Name</th><th>What it is</th><th>Open the first 100 rows</th></tr></thead>
   <tbody>{% for table in tables %}
     <tr>
-      <th scope="row"><code class="key">{{ table.name }}</code></th>
+      <th scope="row"><code class="copy-text">{{ table.name }}</code></th>
       <td data-label="What it is">{{ table.title }}</td>
       <td data-label="Open"><a href="{{ root }}{{ table.name }}?$top=100">JSON</a>, <a href="{{ root }}{{ table.name }}?$top=100&amp;$format=xml">XML</a>, <a href="{{ root }}{{ table.name }}?$top=100&amp;$format=csv">CSV</a></td>
     </tr>{% endfor %}
